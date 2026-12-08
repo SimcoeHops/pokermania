@@ -305,6 +305,7 @@
   });
   ['pointerup', 'pointercancel', 'pointermove', 'pointerleave'].forEach(t => $('#seats').addEventListener(t, e => { if (t === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; clearTimeout(lpT); }));
   $('#seats').addEventListener('contextmenu', e => { if (e.target.closest('.seat.hero')) { e.preventDefault(); Pn.showCoach(); } });
+  ['selectstart', 'dragstart'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#table,#coachPop,#actionBar') && !e.target.closest('input,textarea')) e.preventDefault(); }, true));
   PM.app = { toast, cfg: () => cfg, game: () => game };
   PM.sfx.preload(); openSetup(true);
 })(window);
