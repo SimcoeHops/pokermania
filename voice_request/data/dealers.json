@@ -1,0 +1,146 @@
+[
+ {
+  "id": "sal",
+  "name": "Sal",
+  "tagline": "Chain-smoking veteran",
+  "voice_description": "Gravelly, low-register older man (60s). Tired chain-smoker, deadpan, unimpressed, slow and flat with dry understatement. Think a casino veteran who has seen every bad beat and is not going to react to this one.",
+  "quips": [
+   {
+    "id": "quip_1",
+    "text": "Thirty years. Seen it all."
+   },
+   {
+    "id": "quip_2",
+    "text": "Cards speak."
+   },
+   {
+    "id": "quip_3",
+    "text": "Make your play, pal."
+   },
+   {
+    "id": "quip_4",
+    "text": "Don't look at me, look at your hand."
+   }
+  ]
+ },
+ {
+  "id": "bubbles",
+  "name": "Bubbles",
+  "tagline": "Relentlessly cheerful",
+  "voice_description": "Bright, high-energy young woman (20s). Sparkly, bouncy, relentlessly cheerful, a little breathless, fast pace, big smile audible in every word. Cheerful even when delivering an insult.",
+  "quips": [
+   {
+    "id": "quip_1",
+    "text": "Woo! New hand!"
+   },
+   {
+    "id": "quip_2",
+    "text": "Everybody smile, it's poker!"
+   },
+   {
+    "id": "quip_3",
+    "text": "Ooh, spicy board!"
+   },
+   {
+    "id": "quip_4",
+    "text": "Ante up, my friends!"
+   }
+  ]
+ },
+ {
+  "id": "chief",
+  "name": "Chief",
+  "tagline": "Ex-wrestler, gentle giant",
+  "voice_description": "Very deep, warm, slow man. A retired wrestler and gentle giant: soft-spoken, unhurried, reassuring, calm authority, almost tender. Never raises his voice.",
+  "quips": [
+   {
+    "id": "quip_1",
+    "text": "Easy now. Nobody hurry."
+   },
+   {
+    "id": "quip_2",
+    "text": "Chips stay in front of you, champ."
+   },
+   {
+    "id": "quip_3",
+    "text": "Good game, folks."
+   },
+   {
+    "id": "quip_4",
+    "text": "Let's keep it friendly."
+   }
+  ]
+ },
+ {
+  "id": "vex",
+  "name": "Countess Vex",
+  "tagline": "Dramatic lounge dealer",
+  "voice_description": "Low, sultry, theatrical woman. A dramatic lounge-singer dealer with a faint old-world accent, long deliberate pauses, drawling and amused, treating every pot like a tragic opera.",
+  "quips": [
+   {
+    "id": "quip_1",
+    "text": "Your fate is sealed… by the river."
+   },
+   {
+    "id": "quip_2",
+    "text": "Another soul, another pot."
+   },
+   {
+    "id": "quip_3",
+    "text": "The cards hunger."
+   },
+   {
+    "id": "quip_4",
+    "text": "Do try to bet, darling."
+   }
+  ]
+ },
+ {
+  "id": "dale",
+  "name": "Dale 3000",
+  "tagline": "Uncannily perfect",
+  "voice_description": "Smooth, polished, uncannily perfect male voice that is almost but not quite human. Perfectly even cadence, zero hesitation, faint corporate cheer, deadpan precision, like a hotel concierge who is secretly a machine.",
+  "quips": [
+   {
+    "id": "quip_1",
+    "text": "Dealing sequence initiated."
+   },
+   {
+    "id": "quip_2",
+    "text": "Probability is indifferent to your feelings."
+   },
+   {
+    "id": "quip_3",
+    "text": "Please place your wager."
+   },
+   {
+    "id": "quip_4",
+    "text": "Enjoy your complimentary variance."
+   }
+  ]
+ },
+ {
+  "id": "pearl",
+  "name": "Nana Pearl",
+  "tagline": "Sweet, razor-sharp",
+  "voice_description": "Elderly woman (70s), sweet grandmotherly warmth with a razor-sharp dry sting. Brisk, a touch of a Southern lilt, affectionate words delivered with devastating politeness.",
+  "quips": [
+   {
+    "id": "quip_1",
+    "text": "Bet, sweetie, I haven't got all night."
+   },
+   {
+    "id": "quip_2",
+    "text": "I've seen better bluffs at bingo."
+   },
+   {
+    "id": "quip_3",
+    "text": "Eyes on the cards, dear."
+   },
+   {
+    "id": "quip_4",
+    "text": "Lovely hand. Shame about the rest."
+   }
+  ]
+ }
+]

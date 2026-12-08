@@ -1,0 +1,822 @@
+[
+ {
+  "id": "n_0",
+  "text": "zero",
+  "group": "number"
+ },
+ {
+  "id": "n_1",
+  "text": "one",
+  "group": "number"
+ },
+ {
+  "id": "n_2",
+  "text": "two",
+  "group": "number"
+ },
+ {
+  "id": "n_3",
+  "text": "three",
+  "group": "number"
+ },
+ {
+  "id": "n_4",
+  "text": "four",
+  "group": "number"
+ },
+ {
+  "id": "n_5",
+  "text": "five",
+  "group": "number"
+ },
+ {
+  "id": "n_6",
+  "text": "six",
+  "group": "number"
+ },
+ {
+  "id": "n_7",
+  "text": "seven",
+  "group": "number"
+ },
+ {
+  "id": "n_8",
+  "text": "eight",
+  "group": "number"
+ },
+ {
+  "id": "n_9",
+  "text": "nine",
+  "group": "number"
+ },
+ {
+  "id": "n_10",
+  "text": "ten",
+  "group": "number"
+ },
+ {
+  "id": "n_11",
+  "text": "eleven",
+  "group": "number"
+ },
+ {
+  "id": "n_12",
+  "text": "twelve",
+  "group": "number"
+ },
+ {
+  "id": "n_13",
+  "text": "thirteen",
+  "group": "number"
+ },
+ {
+  "id": "n_14",
+  "text": "fourteen",
+  "group": "number"
+ },
+ {
+  "id": "n_15",
+  "text": "fifteen",
+  "group": "number"
+ },
+ {
+  "id": "n_16",
+  "text": "sixteen",
+  "group": "number"
+ },
+ {
+  "id": "n_17",
+  "text": "seventeen",
+  "group": "number"
+ },
+ {
+  "id": "n_18",
+  "text": "eighteen",
+  "group": "number"
+ },
+ {
+  "id": "n_19",
+  "text": "nineteen",
+  "group": "number"
+ },
+ {
+  "id": "n_20",
+  "text": "twenty",
+  "group": "number"
+ },
+ {
+  "id": "n_30",
+  "text": "thirty",
+  "group": "number"
+ },
+ {
+  "id": "n_40",
+  "text": "forty",
+  "group": "number"
+ },
+ {
+  "id": "n_50",
+  "text": "fifty",
+  "group": "number"
+ },
+ {
+  "id": "n_60",
+  "text": "sixty",
+  "group": "number"
+ },
+ {
+  "id": "n_70",
+  "text": "seventy",
+  "group": "number"
+ },
+ {
+  "id": "n_80",
+  "text": "eighty",
+  "group": "number"
+ },
+ {
+  "id": "n_90",
+  "text": "ninety",
+  "group": "number"
+ },
+ {
+  "id": "n_hundred",
+  "text": "hundred",
+  "group": "number"
+ },
+ {
+  "id": "n_thousand",
+  "text": "thousand",
+  "group": "number"
+ },
+ {
+  "id": "n_and",
+  "text": "and",
+  "group": "number"
+ },
+ {
+  "id": "n_point",
+  "text": "point",
+  "group": "number"
+ },
+ {
+  "id": "u_dollars",
+  "text": "dollars",
+  "group": "unit"
+ },
+ {
+  "id": "u_dollar",
+  "text": "dollar",
+  "group": "unit"
+ },
+ {
+  "id": "u_percent",
+  "text": "percent",
+  "group": "unit"
+ },
+ {
+  "id": "u_to_one",
+  "text": "to one",
+  "group": "unit"
+ },
+ {
+  "id": "r_two",
+  "text": "Two",
+  "group": "rank"
+ },
+ {
+  "id": "rp_two",
+  "text": "Twos",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_two",
+  "text": "Two-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_three",
+  "text": "Three",
+  "group": "rank"
+ },
+ {
+  "id": "rp_three",
+  "text": "Threes",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_three",
+  "text": "Three-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_four",
+  "text": "Four",
+  "group": "rank"
+ },
+ {
+  "id": "rp_four",
+  "text": "Fours",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_four",
+  "text": "Four-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_five",
+  "text": "Five",
+  "group": "rank"
+ },
+ {
+  "id": "rp_five",
+  "text": "Fives",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_five",
+  "text": "Five-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_six",
+  "text": "Six",
+  "group": "rank"
+ },
+ {
+  "id": "rp_six",
+  "text": "Sixes",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_six",
+  "text": "Six-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_seven",
+  "text": "Seven",
+  "group": "rank"
+ },
+ {
+  "id": "rp_seven",
+  "text": "Sevens",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_seven",
+  "text": "Seven-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_eight",
+  "text": "Eight",
+  "group": "rank"
+ },
+ {
+  "id": "rp_eight",
+  "text": "Eights",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_eight",
+  "text": "Eight-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_nine",
+  "text": "Nine",
+  "group": "rank"
+ },
+ {
+  "id": "rp_nine",
+  "text": "Nines",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_nine",
+  "text": "Nine-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_ten",
+  "text": "Ten",
+  "group": "rank"
+ },
+ {
+  "id": "rp_ten",
+  "text": "Tens",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_ten",
+  "text": "Ten-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_jack",
+  "text": "Jack",
+  "group": "rank"
+ },
+ {
+  "id": "rp_jack",
+  "text": "Jacks",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_jack",
+  "text": "Jack-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_queen",
+  "text": "Queen",
+  "group": "rank"
+ },
+ {
+  "id": "rp_queen",
+  "text": "Queens",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_queen",
+  "text": "Queen-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_king",
+  "text": "King",
+  "group": "rank"
+ },
+ {
+  "id": "rp_king",
+  "text": "Kings",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_king",
+  "text": "King-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "r_ace",
+  "text": "Ace",
+  "group": "rank"
+ },
+ {
+  "id": "rp_ace",
+  "text": "Aces",
+  "group": "rank_plural"
+ },
+ {
+  "id": "rh_ace",
+  "text": "Ace-high",
+  "group": "rank_high"
+ },
+ {
+  "id": "s_spades",
+  "text": "Spades",
+  "group": "suit"
+ },
+ {
+  "id": "s_hearts",
+  "text": "Hearts",
+  "group": "suit"
+ },
+ {
+  "id": "s_diamonds",
+  "text": "Diamonds",
+  "group": "suit"
+ },
+ {
+  "id": "s_clubs",
+  "text": "Clubs",
+  "group": "suit"
+ },
+ {
+  "id": "c_of",
+  "text": "of",
+  "group": "card"
+ },
+ {
+  "id": "h_royal_flush",
+  "text": "Royal Flush",
+  "group": "hand"
+ },
+ {
+  "id": "h_straight_flush",
+  "text": "Straight Flush",
+  "group": "hand"
+ },
+ {
+  "id": "h_full_house",
+  "text": "Full House",
+  "group": "hand"
+ },
+ {
+  "id": "h_flush",
+  "text": "Flush",
+  "group": "hand"
+ },
+ {
+  "id": "h_straight",
+  "text": "Straight",
+  "group": "hand"
+ },
+ {
+  "id": "h_two_pair",
+  "text": "Two Pair",
+  "group": "hand"
+ },
+ {
+  "id": "h_high_card",
+  "text": "High Card",
+  "group": "hand"
+ },
+ {
+  "id": "h_pair",
+  "text": "Pair",
+  "group": "hand"
+ },
+ {
+  "id": "h_three",
+  "text": "Three",
+  "group": "hand"
+ },
+ {
+  "id": "h_four",
+  "text": "Four",
+  "group": "hand"
+ },
+ {
+  "id": "h_a_pair_of",
+  "text": "a Pair of",
+  "group": "hand"
+ },
+ {
+  "id": "h_full_of",
+  "text": "full of",
+  "group": "hand"
+ },
+ {
+  "id": "h_two_pair_prefix",
+  "text": "Two Pair,",
+  "group": "hand"
+ },
+ {
+  "id": "h_full_house_prefix",
+  "text": "Full House,",
+  "group": "hand"
+ },
+ {
+  "id": "p_hand_start_01",
+  "text": "Hand",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_02",
+  "text": "New hand, number",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_03",
+  "text": "You have the button",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_04",
+  "text": "has the button",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_05",
+  "text": "You are on the button",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_06",
+  "text": "is on the button",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_07",
+  "text": "Blinds are",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_08",
+  "text": "small blind",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_09",
+  "text": "big blind",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_10",
+  "text": "and the blinds are",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_11",
+  "text": "with the button on",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_12",
+  "text": "you",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_13",
+  "text": "this hand",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_14",
+  "text": "button with you",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_hand_start_15",
+  "text": "button at",
+  "group": "phrase:hand_start"
+ },
+ {
+  "id": "p_street_01",
+  "text": "Flop",
+  "group": "phrase:street"
+ },
+ {
+  "id": "p_street_02",
+  "text": "Turn",
+  "group": "phrase:street"
+ },
+ {
+  "id": "p_street_03",
+  "text": "River",
+  "group": "phrase:street"
+ },
+ {
+  "id": "p_street_04",
+  "text": "Last card: no more draws, only decisions.",
+  "group": "phrase:street"
+ },
+ {
+  "id": "p_street_05",
+  "text": "The picture is mostly unchanged.",
+  "group": "phrase:street"
+ },
+ {
+  "id": "p_street_06",
+  "text": "That card adds to the flush possibilities",
+  "group": "phrase:street"
+ },
+ {
+  "id": "p_street_07",
+  "text": "It paired the board",
+  "group": "phrase:street"
+ },
+ {
+  "id": "p_texture_01",
+  "text": "Five to a flush on board; anyone with that suit has it.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_02",
+  "text": "Four to a flush; one card of that suit makes it.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_03",
+  "text": "Monotone: a flush is possible right now.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_04",
+  "text": "Three of one suit: a flush is possible.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_05",
+  "text": "Two of one suit, so flush draws are out there.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_06",
+  "text": "The board is paired, so trips and full houses are possible and bluffs get cheaper.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_07",
+  "text": "Very connected, so straight draws are everywhere.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_08",
+  "text": "Somewhat connected.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_09",
+  "text": "Dry and disconnected, which favors whoever raised before the flop.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_texture_10",
+  "text": "The board barely changed.",
+  "group": "phrase:texture"
+ },
+ {
+  "id": "p_allin_01",
+  "text": "You are all-in for",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_allin_02",
+  "text": "is all-in for",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_allin_03",
+  "text": "All-in:",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_allin_04",
+  "text": "you push",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_allin_05",
+  "text": "pushes",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_allin_06",
+  "text": "with",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_allin_07",
+  "text": "still in the hand",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_allin_08",
+  "text": "players remain",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_allin_09",
+  "text": "That is a lot of chips; the other players now need real equity to continue.",
+  "group": "phrase:allin"
+ },
+ {
+  "id": "p_hero_turn_01",
+  "text": "Action's on you:",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_02",
+  "text": "to call into",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_03",
+  "text": "You need about",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_04",
+  "text": "equity to break even",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_05",
+  "text": "Your decision:",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_06",
+  "text": "to call",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_07",
+  "text": "Pot odds",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_08",
+  "text": "So you need about",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_09",
+  "text": "It costs",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_10",
+  "text": "to see this through, into a pot of",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_11",
+  "text": "the math says you need roughly",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_12",
+  "text": "to call profitably",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_13",
+  "text": "in the middle",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_14",
+  "text": "Break-even equity is",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_hero_turn_15",
+  "text": "equity",
+  "group": "phrase:hero_turn"
+ },
+ {
+  "id": "p_award_01",
+  "text": "You win",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_02",
+  "text": "wins",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_03",
+  "text": "uncontested",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_04",
+  "text": "Everyone else folded; you take",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_05",
+  "text": "takes",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_06",
+  "text": "scoops",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_07",
+  "text": "without a showdown",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_08",
+  "text": "Split pot:",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_09",
+  "text": "chop it",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_10",
+  "text": "with",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_11",
+  "text": "You take it:",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_12",
+  "text": "takes it:",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_13",
+  "text": "wins the pot",
+  "group": "phrase:award"
+ },
+ {
+  "id": "p_award_14",
+  "text": "Note: checking was free there.",
+  "group": "phrase:award"
+ }
+]

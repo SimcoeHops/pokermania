@@ -1,0 +1,211 @@
+POKERMANIA — DEALER VOICE PACK: MASTER PROMPT FOR THE COMFYUI TTS SESSION
+==========================================================================
+
+You are driving a local ComfyUI text-to-speech setup (assume it is installed and working). Your job is to
+produce a pack of pre-rendered dealer voice clips for PokerMania, a static, fully offline Texas Hold'em
+practice site. The browser's built-in speech synthesis sounded awful, so the site will instead play your
+audio files. There is no server at runtime: every clip is a static MP3 file, so quality, naming and
+organisation matter a lot. Please read this whole file before generating anything.
+
+Everything you need to speak is in the data/ folder next to this file:
+  data/dealers.json        the 6 dealer voices: id, name, voice description, and each dealer's 4 catchphrases
+  data/asides.json         214 jokes/asides (id, pool, text). The same text is spoken by every dealer.
+  data/fragments.json      164 short building blocks (numbers, card ranks, suits, hand names, phrases)
+  data/persona_names.json  the 24 opponent names, for "X wins the pot" style lines
+
+Do not edit the text. If a line mispronounces or you want a spelling tweak for pronunciation, put the tweak in
+a "spoken" field in your own manifest and leave "text" untouched.
+
+
+0. HOW THE SITE WILL USE THESE (so you understand why the rules below exist)
+----------------------------------------------------------------------------
+The dealer says two kinds of things:
+
+  A) COMPLETE STATIC CLIPS. An aside (a joke) or a catchphrase is a fixed sentence, so each is rendered once
+     per dealer as a whole clip with full natural performance. These are the most audible, so they get the
+     most effort.
+
+  B) SPLICED FACTS. The useful half of the commentary contains live numbers and cards ("Flop: King of Hearts,
+     Seven of Spades... pot is one hundred twenty dollars... you need about thirty-three percent"). These can't
+     be pre-rendered whole, so the site will concatenate short fragments from data/fragments.json. These must
+     therefore be short, cleanly cut, and tonally consistent so that splicing sounds smooth, not robotic.
+
+Because there are six dealers, each clip is rendered six times in six different voices. Consistency within a
+dealer matters more than anything else: a dealer must sound like the SAME person in every file.
+
+
+1. GLOBAL AUDIO RULES (apply to every section)
+----------------------------------------------
+- Format: MP3, mono, 24 kHz, ~48 kbps CBR (speech). No stereo. No ID3 art.  (iOS Safari must play them.)
+- Loudness: normalise every clip to -16 LUFS integrated, true peak <= -1.0 dBFS. Same target for every
+  dealer, so switching dealers never changes volume.
+- Trim: remove leading silence to ~30 ms and trailing silence to ~80 ms for full clips, ~15 ms for fragments.
+  Add a 5 ms fade in/out to avoid clicks. Keep natural breaths in the middle of long lines, delete
+  breaths/clicks/noise at the start or end.
+- No music, no reverb, no room effects, no background noise, no stylised radio filter. Dry, close-mic,
+  clean. (The site adds nothing; what you ship is what plays.)
+- Keep the same seed policy per dealer where the model allows it (or the same reference voice/embedding) so
+  the voice identity is stable across all of that dealer's files.
+- Never let a clip exceed 12 seconds. If a line runs long, regenerate with a slightly faster pace rather
+  than cutting it.
+- Quality gate: after rendering, run speech-to-text (Whisper or similar) on each clip and compare with the
+  text. If the word error rate is above ~15%, or the clip has glitches, repeated words, clipped endings,
+  robotic artefacts or a wrong voice, regenerate (up to 4 attempts, new seed each time). Log every clip that
+  needed retries and every clip that never passed.
+- Do not put any real person's name or a celebrity voice impression in any file name, voice name or
+  manifest. Use only the dealer ids below.
+
+
+2. FOLDER LAYOUT AND NAMING (strict; the site loads files by constructed path)
+------------------------------------------------------------------------------
+Create everything under one root folder named  voice/  :
+
+  voice/
+    README.txt                      short summary: model used, settings, date, anything unusual
+    qa_report.json                  per-clip: dealer, id, attempts, ASR text, WER, passed (true/false)
+    <dealer_id>/                    one folder per dealer, ids exactly: sal bubbles chief vex dale pearl
+      voice.json                    voice description used, model/checkpoint name, reference/seed info, settings
+      manifest.json                 every clip in this folder: id, relative path, text, duration_ms, loudness
+      aside/                        <aside id>.mp3   e.g. aside_flop_03.mp3     (from data/asides.json "id")
+      quip/                         <quip id>.mp3    e.g. quip_2.mp3            (from data/dealers.json)
+      frag/                         <fragment id>.mp3 e.g. n_17.mp3, r_ace.mp3  (from data/fragments.json "id")
+      name/                         <persona id>.mp3 e.g. marty.mp3            (from data/persona_names.json)
+
+File names must be lowercase, ASCII only, and be exactly "<id>.mp3" using the ids in the JSON files. Do not
+add numbering schemes, dealer prefixes, spaces or extra suffixes. Every id in the data files must exist for
+every dealer (6 dealers x (214 asides + 4 quips + 164 fragments + 24 names = 406 files) = 2,436 files). manifest.json must list
+every one and the build is not done until a script confirms zero missing files.
+
+Finally, produce  voice_pack.zip  containing the voice/ folder (keep the folder as the zip's top level),
+and report the total size. Target: under ~90 MB total. If it would be bigger, lower the bitrate to 40 kbps
+before dropping anything.
+
+
+3. THE DEALER VOICES (one section per dealer: the voice description + how to perform)
+--------------------------------------------------------------------------------------
+Pipeline suggestion: for each dealer, first generate a short audition (3 lines, see section 4) and keep the
+best reference/seed, then render everything with it. Voice descriptions are also in data/dealers.json.
+Where your model takes a style or instruct prompt, use the description verbatim plus the performance notes.
+
+3.1  sal  — "Sal", chain-smoking veteran
+     VOICE: Gravelly, low-register older man (60s). Tired chain-smoker, deadpan, unimpressed, slow and flat
+     with dry understatement. A casino veteran who has seen every bad beat and will not react to this one.
+     PERFORM: low energy, slow, downward inflection at the ends of sentences, zero enthusiasm even on
+     insults. Jokes land because he does not push them. A little rasp is good, but every word must stay clear.
+     SAMPLE LINE TO JUDGE IT: "Everyone check? Thrilling. Truly, I'm moved."
+
+3.2  bubbles  — "Bubbles", relentlessly cheerful
+     VOICE: Bright, high-energy young woman (20s). Sparkly, bouncy, relentlessly cheerful, slightly
+     breathless, fast pace, audible smile. Stays chipper even while delivering an insult.
+     PERFORM: upward inflection, lots of life in the vowels, quick tempo. Not shrill, not cartoonish, not a
+     children's-TV voice; think the friendliest cocktail-bar host alive.
+     SAMPLE LINE: "Woo! New hand! Everybody smile, it's poker!"
+
+3.3  chief  — "Chief", ex-wrestler, gentle giant
+     VOICE: Very deep, warm, slow man. Soft-spoken, unhurried, reassuring, calm authority, almost tender.
+     Never raises his voice, not even for all-ins.
+     PERFORM: slow, round, patient pacing; short pauses between phrases; kindness even in the roasts.
+     SAMPLE LINE: "Easy now. Nobody hurry. Chips stay in front of you, champ."
+
+3.4  vex  — "Countess Vex", dramatic lounge dealer
+     VOICE: Low, sultry, theatrical woman with a faint old-world accent. Long deliberate pauses, drawling
+     and amused, treats every pot like a tragic opera.
+     PERFORM: slow, sensual, dramatic emphasis on key words, elongated vowels, knowing half-smile. Camp but
+     controlled; the accent should be light, not a caricature, and never hurt intelligibility.
+     SAMPLE LINE: "Your fate is sealed... by the river."
+
+3.5  dale  — "Dale 3000", uncannily perfect
+     VOICE: Smooth, polished, almost-but-not-quite-human male voice. Perfectly even cadence, no hesitation,
+     faint corporate cheer, deadpan precision; a hotel concierge who is secretly a machine.
+     PERFORM: flat, precise, evenly spaced words, no breath sounds, tiny hint of pleasantness. Do NOT apply
+     a robot/vocoder filter; the uncanniness should come from the delivery, not an effect. (Dale is the
+     one voice where perfectly consistent pacing across clips is the whole point.)
+     SAMPLE LINE: "Probability is indifferent to your feelings."
+
+3.6  pearl  — "Nana Pearl", sweet, razor-sharp
+     VOICE: Elderly woman (70s), sweet grandmotherly warmth with a razor-sharp dry sting. Brisk, a touch of a
+     Southern lilt, affectionate words delivered with devastating politeness.
+     PERFORM: warm and slightly sing-song, then a clipped, flat beat on the cruel word. Gentle chuckle-free
+     delivery (do not insert laughs). The sweetness must be sincere so the insult hits.
+     SAMPLE LINE: "I've seen better bluffs at bingo, sweetie."
+
+
+4. STEP-BY-STEP BUILD ORDER
+---------------------------
+Please follow this order so I can listen and veto early instead of after the whole run:
+
+ STEP 1  AUDITION.  For each dealer, render the sample line above plus two longer asides picked from
+         data/asides.json (one from pool "flop", one from pool "allin") and the fragment "Flop" + numbers
+         "one hundred twenty dollars" spliced together. Save as voice/_audition/<dealer>_1.mp3 .. _4.mp3.
+         STOP and tell me to listen before continuing. (If I am not available, continue with your best
+         judgment but keep the audition files.)
+
+ STEP 2  QUIPS and FRAGMENTS for every dealer (small, and they determine how good the splicing sounds).
+
+ STEP 3  ASIDES for every dealer, in this order: start, flop, turn, river, allin, bigpot, win, lose,
+         smallpot, fold, freefold, rake, straddle, twice (the pool name is the "pool" field; shipping
+         can be partial in that order if something goes wrong).
+
+ STEP 4  Build manifests, run the QA pass, run a script that verifies every expected file exists, zip.
+
+Process dealers one at a time (all of sal, then all of bubbles, ...) so the voice model/reference only has to
+be loaded once per dealer.
+
+
+5. SPECIAL NOTES FOR THE ASIDES (data/asides.json, 214 lines, 14 pools)
+------------------------------------------------------------------------
+- These are the jokes. They are meant to be funny, dry, self-deprecating and a bit snobby/insulting toward
+  the table. Land the joke: pace and a small beat before the punchline matter more than volume.
+- Deliver each exactly once, in one take, as the dealer character. Do not add words, laughter, "ha ha",
+  or stage directions. Do not read the pool name.
+- Commas and em dashes are natural pauses. Preserve the rhythm of the written line.
+- Pools "start/flop/turn/river/allin/bigpot/win/lose" are the most frequent: give them the most care
+  (retry more aggressively on QA).
+
+6. SPECIAL NOTES FOR THE FRAGMENTS (data/fragments.json, 164 items)
+--------------------------------------------------------------------
+These get spliced, e.g.  [p_street_01 "Flop"] [r_king][c_of][s_hearts] ... [n_1 n_hundred n_20 "one hundred twenty"]
+[u_dollars].  Rules:
+- Render each fragment as a clean, standalone, SHORT clip with NO sentence-final drop for lead-in words and
+  numbers: say them as if they were in the middle of a sentence, steady, level pitch, continuing intonation
+  (like reading a list). Phrases that end a sentence in the text (they end in a period or colon) get natural
+  falling/closing intonation.
+- A trick that works well: render each fragment inside a neutral carrier sentence, e.g. "Number, <x>, next." and
+  cut out just <x> with a forced aligner, or use the model's own prosody-control if it has one. Use
+  whichever gives the cleanest splice. Tell me in voice/README.txt which method you used.
+- Fragment text is lowercase for numbers on purpose ("seventeen"), but say them with the same energy as
+  the rest of that dealer's lines. Group "number" fragments should have matched pitch and speed so
+  "one hundred twenty" sounds like one phrase when spliced.
+- "n_and" is only used between hundreds and tens ("one hundred AND twenty") if I choose to, so make it
+  light and quick.
+- Hand-name fragments (group "hand") such as "Full House" or "a Pair of" are spoken as lead-ins; the rank
+  fragment ("Aces", rank_plural) follows. Likewise "full of" sits between two plural ranks.
+- Ranks come in three forms: singular ("King"), plural ("Kings"), and "-high" ("King-high"). Keep all three
+  consistent in pitch.
+- Opponent names (data/persona_names.json) are NOT fragments by default. Add them as a separate folder
+  voice/<dealer_id>/name/<persona id>.mp3 (24 files per dealer), spoken naturally, ending level so a
+  following word can be spliced ("Marty ... wins"). Use the "spoken" field for pronunciation. This is part
+  of Step 2.
+
+7. THE "RANDOM" CHECK AND THE FALLBACK
+--------------------------------------
+The site picks a dealer at random each session, so every dealer must be complete or the pack will have
+holes. If a dealer cannot be finished, tell me which one and why; do not ship half a dealer silently. The
+site will fall back to the old browser voice for a dealer whose manifest.json is missing, so a complete
+manifest.json is also the signal that a dealer is ready.
+
+8. WHAT I WILL DO WITH YOUR OUTPUT
+----------------------------------
+I will unzip voice_pack.zip into the repository's assets/ folder (so files live at assets/voice/<dealer>/...),
+and write a small sequencer in the web app that (a) plays the whole aside clip, (b) splices fragments for
+the factual part, and (c) falls back to text-only if a file is missing. Please therefore do not rename,
+nest or restructure anything beyond what section 2 specifies. If you believe a different structure would
+sound better, explain it in voice/README.txt but still ship the structure above.
+
+9. FINAL REPORT (print this when you finish)
+--------------------------------------------
+- Model/checkpoint and any reference-audio method used for each dealer (no real people's names).
+- Total file count per dealer vs expected (should be 214 + 4 + 164 + 24 = 406 each, 2,436 total).
+- Clips that needed >2 attempts, and clips that never passed QA.
+- Final zip size and total duration of audio per dealer.
+- Anything I should listen to first because you are unsure of it.
