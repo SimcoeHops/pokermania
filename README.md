@@ -1,5 +1,7 @@
 # PokerMania — Texas Hold'em Practice Room
 
+> **Disclaimer:** this is a silly experiment by one person who is, by his own admission, bad at poker and only marginally better at software; please do not take anything here seriously, least of all the coach.
+
 A fully local, no-backend **No-Limit Hold'em cash-game simulator** for getting comfortable before you sit down in a real card room.
 You play against 1–9 AI opponents with distinct, human-like styles and a dealer with a personality, while a coach panel shows
 live odds and plain-English advice. It's meant to be useful *and* funny.
