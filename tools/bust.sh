@@ -3,4 +3,6 @@
 cd "$(dirname "$0")/.." || exit 1
 v=$(cat css/*.css js/*.js | cksum | cut -d' ' -f1)
 sed -i -E "s#((src|href)=\"(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" index.html
+sed -i -E "s#var B='[0-9a-z]*'#var B='$v'#" index.html
+printf '{"v":"%s"}\n' "$v" > version.json
 echo "stamped v=$v"

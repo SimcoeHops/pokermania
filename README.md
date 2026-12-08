@@ -46,6 +46,8 @@ It's a static site, so any static host works. With **GitHub Pages**: repo *Setti
 The site is then served at `https://<user>.github.io/pokermania/`.
 
 ## Development
+
+Run `npm run bust` before pushing: it stamps asset URLs and `version.json` so phones never serve a stale build.
 ```
 npm test                           # evaluator, odds and engine tests
 npm run simulate                   # bot-vs-bot run: chip conservation + stats per persona
