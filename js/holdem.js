@@ -232,7 +232,18 @@
       }
     }
 
+    /** The part of the biggest bet that nobody matched goes straight back to its owner; it is never a pot that can be "won". */
+    returnUncalled() {
+      const c = this.seats.filter(s => s.total > 0).sort((a, b) => b.total - a.total);
+      if (!c.length || c[0].folded || c[0].out) return null;
+      const top = c[0], refund = top.total - (c[1] ? c[1].total : 0);
+      if (refund <= 0) return null;
+      top.total -= refund; top.stack += refund; this.pot -= refund;
+      return { seat: top, amount: refund };
+    }
     async finish() {
+      const uncalled = this.returnUncalled();
+      if (uncalled) await this.emit('uncalled', uncalled);
       const live = this.inHand();
       const awards = []; let showdown = false, rake = 0, twice = false; const runBoards = [];
       const pots = this.buildPots();
@@ -278,7 +289,7 @@
       this.seats.forEach(s => { if (!s.out) { s.stats.net += (net[s.id] || 0) - s.total; } if (s.vpipd) s.stats.vpip++; if (s.pfrd) s.stats.pfr++; if (s.sawFlop) s.stats.saw_flop++; });
       const winners = [...new Set(awards.map(a => a.seat))]; winners.forEach(w => w.stats.won++);
       this.pot = 0;
-      const result = { handNo: this.handNo, awards, showdown, board: this.board.slice(), pots, rake, twice, runBoards, results: this.seats.filter(s => !s.out).map(s => ({ seat: s, net: (net[s.id] || 0) - s.total, start: s.startStack, end: s.stack })) };
+      const result = { uncalled, handNo: this.handNo, awards, showdown, board: this.board.slice(), pots, rake, twice, runBoards, results: this.seats.filter(s => !s.out).map(s => ({ seat: s, net: (net[s.id] || 0) - s.total, start: s.startStack, end: s.stack })) };
       this.seats.forEach(s => { s.invested = s.total; s.total = 0; });
       await this.emit('award', result);
       await this.emit('hand_end', result);

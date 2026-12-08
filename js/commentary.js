@@ -68,10 +68,10 @@
   function heroFold(info) { return info && info.toCall === 0 ? join('Note: checking was free there.', J.freefold()) : null; }
   function award(d, g) {
     const sum = {}; d.awards.forEach(a => { sum[a.seat.id] = (sum[a.seat.id] || 0) + a.amount; });
-    const ids = Object.keys(sum), w = g.seats[ids[0]], tot = d.awards.reduce((a, x) => a + x.amount, 0), who = w.isHuman ? 'You win' : w.name + ' wins';
+    const ids = Object.keys(sum), mainA = d.awards.find(a => a.pot === 0) || d.awards[0], chop = d.awards.some(a => d.awards.some(b => b !== a && b.pot === a.pot && b.run === a.run)), w = chop ? g.seats[ids[0]] : mainA.seat, tot = d.awards.reduce((a, x) => a + x.amount, 0), who = w.isHuman ? 'You win' : w.name + ' wins';
     let head;
     if (!d.showdown) head = pickT([`${who} ${fmt(sum[w.id])} uncontested.`, `Everyone else folded; ${w.isHuman ? 'you take' : w.name + ' takes'} ${fmt(sum[w.id])}.`, `${w.isHuman ? 'You scoop' : w.name + ' scoops'} ${fmt(sum[w.id])} without a showdown.`]);
-    else if (ids.length > 1) head = `Split pot: ${ids.map(i => (g.seats[i].isHuman ? 'You' : g.seats[i].name)).join(' and ')} chop it.`;
+    else if (chop) head = `Split pot: ${ids.map(i => (g.seats[i].isHuman ? 'You' : g.seats[i].name)).join(' and ')} chop it.`;
     else { const a = d.awards.find(x => x.seat === w); head = pickT([`${who} ${fmt(sum[w.id])}${a && a.hand ? ' with ' + a.hand : ''}.`, `${w.isHuman ? 'You take' : w.name + ' takes'} it: ${fmt(sum[w.id])}${a && a.hand ? ', ' + a.hand : ''}.`, `${a && a.hand ? a.hand.charAt(0).toUpperCase() + a.hand.slice(1) + ' wins ' : 'Pot goes to '}${w.isHuman ? 'you' : w.name} for ${fmt(sum[w.id])}.`]); }
     const big = tot > g.bb * 40;
     const tail = d.twice ? maybe(0.5, J.twice) : d.rake > 0 && R.rand() < 0.3 ? J.rake() : big ? maybe(0.5, J.bigpot) : !d.showdown ? maybe(0.3, () => (tot > g.bb * 8 ? J.fold() : J.smallpot())) : (w.isHuman ? maybe(0.3, J.win) : maybe(0.3, J.lose));

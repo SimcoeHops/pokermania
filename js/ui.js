@@ -8,8 +8,13 @@
   const cfg = { speed: 1, reveal: false, hud: false, profiles: false };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
   let seatEls = [], betEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
-  const sleep = ms => new Promise(r => setTimeout(r, Math.max(0, ms * cfg.speed)));
-  const sleepRaw = ms => new Promise(r => setTimeout(r, ms));
+  /* every timer belongs to an "epoch" (one table session). init() starts a new epoch, so animations, sleeps and bubbles left over
+     from the previous session can never draw onto the new table: sleeps reject with Abort, later() callbacks are dropped. */
+  let epoch = 0;
+  const wait = (ms) => { const e = epoch; return new Promise((res, rej) => setTimeout(() => e === epoch ? res() : rej(new PM.Abort()), Math.max(0, ms))); };
+  const sleep = ms => wait(ms * cfg.speed);
+  const sleepRaw = ms => wait(ms);
+  const later = (fn, ms) => { const e = epoch; return setTimeout(() => { if (e === epoch) fn(); }, ms); };
 
   function bestFive(cards) {
     let best = -1, pick = null; const n = cards.length;
@@ -20,7 +25,7 @@
   }
 
   function init(g) {
-    game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
+    epoch++; clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
     setDealer(game.dealer);
     seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = [];
     if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.dataset.g = 'button'; dealerBtn.style.pointerEvents = 'auto'; dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
@@ -121,7 +126,7 @@
     clearTimeout(beatTimer); const parts = text.split('\u2016'), dur = t => t.length > 70 ? 12000 : 10000;
     say(parts[0], dur(parts[0]));
     pendingBeat = parts[1] ? () => { pendingBeat = null; say(parts[1], dur(parts[1])); } : null;
-    if (pendingBeat) beatTimer = setTimeout(pendingBeat, dur(parts[0]) + 150);
+    if (pendingBeat) beatTimer = later(pendingBeat, dur(parts[0]) + 150);
     if (cfg.commentary === 'voice') PM.commentary.speak(parts.join(' '), game.dealer); return true;
   }
   let beatTimer = null, pendingBeat = null;
@@ -132,7 +137,7 @@
   }
   function chat(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove());
-    const b = el('div', 'bubble', text.replace(/</g, '&lt;')); d.appendChild(b); setTimeout(() => b.remove(), 2600);
+    const b = el('div', 'bubble', text.replace(/</g, '&lt;')); d.appendChild(b); later(() => b.remove(), 2600);
   }
   function blurt(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return;
@@ -143,7 +148,7 @@
     if (br.left < tr.left + 6) shift = tr.left + 6 - br.left; else if (br.right > tr.right - 6) shift = tr.right - 6 - br.right;
     if (shift) { b.style.marginLeft = shift + 'px'; b.style.setProperty('--ax', (-shift) + 'px'); }
     b.style.animation = '';
-    setTimeout(() => { b.remove(); d.style.zIndex = ''; }, 8400);
+    later(() => { b.remove(); d.style.zIndex = ''; }, 8400);
   }
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
@@ -188,7 +193,7 @@
         await sleep(260);
         const hero = game.seats.find(s => s.isHuman);
         for (const s of game.seats) if (!s.out && (s.isHuman || cfg.reveal)) {
-          holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); setTimeout(() => c.classList.add('up'), k * 140); }); if (s.isHuman) S.flip();
+          holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 140); }); if (s.isHuman) S.flip();
         }
         await sleep(520); break;
       }
@@ -225,7 +230,7 @@
           const target = $$('.slot', boardEl)[0];
           const c = G.cardEl(d.cards[k], false); G.setCard(c, d.cards[k]); boardEl.replaceChild(c, target);
           flyIn(c, from, 460); S.deal(); await sleep(150);
-          setTimeout(() => { c.classList.add('up'); S.flip(); }, 380 + k * 40);
+          later(() => { c.classList.add('up'); S.flip(); }, 380 + k * 40);
         }
         const names = d.cards.map(c => PM.cards.RANKS[c >> 2].replace('T', '10') + PM.cards.SUIT_SYM[c & 3]).join(' ');
         if (!dsay(PM.commentary.street(game, d), 5200)) say((d.street === 'flop' ? 'Flop' : d.street === 'turn' ? 'Turn' : 'River') + ': ' + names, 2600);
@@ -239,10 +244,11 @@
       }
       case 'showdown': {
         betEls.forEach(b => b.style.opacity = 0); say(d.run ? 'Showdown · run ' + d.run + ' of 2' : 'Showdown', 1800);
-        for (const s of d.live) { holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); setTimeout(() => c.classList.add('up'), k * 120); }); S.flip(); setAct(s, s.handName.replace(/^an? /, ''), ''); await sleep(380); }
+        for (const s of d.live) { holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); setAct(s, s.handName.replace(/^an? /, ''), ''); await sleep(380); }
         await sleep(600); break;
       }
       case 'uncontested': { betEls.forEach(b => b.style.opacity = 0); break; }
+      case 'uncalled': { S.chip(2); say(`${fmt(d.amount)} uncalled, returned to ${d.seat.isHuman ? 'you' : d.seat.name}`, 2200); break; }
       case 'award': {
         betEls.forEach(b => b.style.opacity = 0);
         const heroWin = d.awards.some(a => a.seat.isHuman && a.amount > 0);
@@ -263,6 +269,7 @@
         const title = main.map(w => `${w.isHuman ? 'You win' : w.name + ' wins'} ${fmt(sumBy[w.id])}`).join(' · ');
         let sub = d.showdown ? main.map(w => w.handName ? (w.isHuman ? 'You: ' : w.name + ': ') + w.handName : '').filter(Boolean).join(' | ') : (heroWin ? 'Everyone folded' : 'Uncontested');
         if (d.twice) { const byRun = [0, 1].map(r => [...new Set(d.awards.filter(a => a.run === r).map(a => a.seat.isHuman ? 'You' : a.seat.name))].join(' & ')); sub = `Run 1: ${byRun[0]} · Run 2: ${byRun[1]}`; }
+        if (d.uncalled) sub += (sub ? ' · ' : '') + `uncalled ${fmt(d.uncalled.amount)} returned`;
         if (d.rake > 0) sub += (sub ? ' · ' : '') + `house rake ${fmt(d.rake)}`;
         banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}">${title}<small>${sub}</small></div>`;
         if (!dsay(PM.commentary.award(d, game), 5200)) say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);

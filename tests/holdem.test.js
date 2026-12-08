@@ -17,6 +17,18 @@ const shove = async (s, info) => info.canRaise ? { type: 'raise', to: 1e9 } : { 
   await gb.playHand();
   ok(gb.seats.reduce((a, s) => a + s.stack, 0) === 303, 'chop conserves chips');
   ok(gb.seats.every(s => s.stack === 101), 'three-way chop returns each stack (got ' + gb.seats.map(s => s.stack) + ')');
+  // Scenario F: an uncalled bet is returned, never "won"; rake ignores it
+  { const gu = new PM.Game({ sb: 1, bb: 2, button: 1, seats: [{ stack: 500 }, { stack: 100 }], hooks: { act: shove } });
+    const ru = await gu.playHand(); const tot = gu.seats[0].stack + gu.seats[1].stack;
+    ok(ru.uncalled && ru.uncalled.amount === 400 && ru.uncalled.seat.id === 0, 'uncalled 400 returned to the big stack (' + (ru.uncalled && ru.uncalled.amount) + ')');
+    ok(ru.pots.every(p => p.eligible.length >= 2) && ru.awards.length === 1, 'no single-eligible pot is awarded (' + ru.awards.length + ' award)');
+    ok(tot === 600 && (gu.seats[0].stack === 600 || gu.seats[1].stack === 200), 'stacks are 600/0 or 400/200, never a 300 chop (' + gu.seats.map(x => x.stack) + ')');
+    let flop = false; const gr = new PM.Game({ sb: 1, bb: 2, button: 1, rake: { pct: 0.5, cap: 100 }, seats: [{ stack: 100 }, { stack: 100 }], hooks: { act: async (s, info) => {
+      if (info.toCall) return { type: gr.street === 'preflop' && s.id === 0 ? 'call' : gr.street === 'preflop' ? 'fold' : 'fold' };
+      if (gr.street === 'preflop') return { type: 'check' };
+      return s.id === 1 ? { type: 'raise', to: 40 } : { type: 'check' }; } } });
+    const rr = await gr.playHand();
+    ok(rr.rake === 2 && gr.totalChips() === 200, 'rake is taken on the 4 contested chips, not the 40 uncalled (rake ' + rr.rake + ')'); }
   // Scenario C: a SHORT all-in must not re-open raising for a player who already acted (call/fold only)
   { let aSecond = null, aCount = 0;
     const gs = new PM.Game({ sb: 5, bb: 10, button: 1, seats: [{ stack: 150 }, { stack: 1000 }, { stack: 1000 }], hooks: { act: async (s, info) => {

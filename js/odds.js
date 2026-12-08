@@ -92,16 +92,22 @@
   }
 
   /* ---------- Outs (cards that improve hero's made-hand category using a hole card) ---------- */
+  /* hand category the community cards make on their own (4-card boards can only pair up; the evaluator needs 5 cards) */
+  function boardCat(nb) {
+    if (nb.length >= 5) return evalCards(nb, nb.length) >> 20;
+    const cnt = {}; nb.forEach(c => { cnt[c >> 2] = (cnt[c >> 2] || 0) + 1; }); const v = Object.values(cnt).sort((x, y) => y - x);
+    return v[0] === 4 ? 7 : v[0] === 3 ? 3 : v[0] === 2 && v[1] === 2 ? 2 : v[0] === 2 ? 1 : 0;
+  }
   function outs(hole, board) {
     if (board.length < 3 || board.length > 4) return null;
     const dead = new Uint8Array(52); hole.forEach(c => dead[c] = 1); board.forEach(c => dead[c] = 1);
     const cur = evalCards(hole.concat(board)), curCat = cur >> 20, byCat = {}; const list = [];
     for (let c = 0; c < 52; c++) {
       if (dead[c]) continue;
-      const nb = board.concat([c]), sc = evalCards(hole.concat(nb)), bsc = evalCards(nb, nb.length);
+      const nb = board.concat([c]), sc = evalCards(hole.concat(nb));
       const cat = sc >> 20;
-      if (cat > curCat && sc > bsc) { (byCat[cat] = byCat[cat] || []).push(c); list.push(c); }
-      else if (cat === curCat && cat <= 1 && sc > cur && sc > bsc && (cat === 1 ? true : false)) { /* kicker/overpair improvements ignored */ }
+      // an out must lift YOUR hand above what the board alone makes (a card that only pairs the board is not an out)
+      if (cat > curCat && cat > boardCat(nb)) { (byCat[cat] = byCat[cat] || []).push(c); list.push(c); }
     }
     const unseen = 52 - 2 - board.length;
     return { list, byCat, count: list.length, unseen, pNext: list.length / unseen };

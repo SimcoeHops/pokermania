@@ -25,6 +25,7 @@
     return a;
   }
   PM.rng = { randInt, rand, shuffle, u32 };
+  PM.Abort = class Abort extends Error { };
 
   /* ---------- Cards: int 0..51, rank = c>>2 (0='2' .. 12='A'), suit = c&3 (0 c,1 d,2 h,3 s) ---------- */
   const RANKS = '23456789TJQKA', SUITS = 'cdhs';

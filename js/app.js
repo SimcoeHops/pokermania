@@ -17,7 +17,7 @@
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
-  class Abort extends Error { }
+  const Abort = PM.Abort;
   const speedMul = () => ({ slow: 1.5, normal: 1, fast: 0.45, turbo: 0.02 }[cfg.speed] || 1);
 
   /* beginner-friendly decision feedback: a readable card that stays 12s; tap it to dismiss */
@@ -41,6 +41,7 @@
   const stackFor = (bb) => Math.round(bb * (40 + Math.min(160, Math.abs(R.rand() + R.rand() + R.rand() - 1.5) * 90 + 55)) / 1);
 
   /* ---------- run it twice: bots agree ~65% of the time; you get asked when you're in the hand ---------- */
+  let rtCancel = null;
   async function askRunTwice(my, live) {
     const bots = live.filter(s => !s.isHuman); const refuser = bots.find(s => R.rand() > 0.65 + (s.persona ? (s.persona.station || 0) * 0.2 : 0));
     const hero = live.find(s => s.isHuman);
@@ -49,8 +50,8 @@
     return new Promise(res => {
       openModal(`<h2>Run it twice? <em>♠</em></h2><p class="lead">Everyone is all-in. The remaining board cards can be dealt <b>twice</b>, with each run winning half the pot. Same average result, smaller swings.</p>
         <button class="go" id="rt2y">Run it twice</button><button class="small-btn" style="width:100%;margin-top:10px" id="rt2n">Once is enough</button>`);
-      let done = false; const fin = v => { if (done) return; done = true; closeModal(); res(v); };
-      $('#rt2y').onclick = () => fin(true); $('#rt2n').onclick = () => fin(false); setTimeout(() => fin(false), 15000);
+      let done = false, tm = 0; const fin = v => { if (done) return; done = true; clearTimeout(tm); rtCancel = null; if (my === sid) closeModal(); res(v); };
+      rtCancel = () => fin(false); $('#rt2y').onclick = () => fin(true); $('#rt2n').onclick = () => fin(false); tm = setTimeout(() => fin(false), 15000);
     });
   }
 
@@ -123,7 +124,7 @@
       }
     } catch (e) { if (!(e instanceof Abort)) { console.error(e); toast('Error: ' + e.message); } }
   }
-  function cancelWaits() { clearTimeout(autoTimer); if (humanResolve) { const r = humanResolve; humanResolve = null; r({ type: 'fold' }); } if (nextResolve) { const r = nextResolve; nextResolve = null; r(); } }
+  function cancelWaits() { clearTimeout(autoTimer); if (rtCancel) rtCancel(); if (humanResolve) humanResolve({ type: 'fold' }); /* wrap() tears down its own key handler */ if (nextResolve) { const r = nextResolve; nextResolve = null; r(); } }
 
   async function postHand(my) {
     // rebuys / replacements for broke bots
@@ -164,7 +165,7 @@
   function maybeBlurt(key) {
     const i = plan.indexOf(key); if (i < 0 || !cfg.banter) return; plan.splice(i, 1);
     const pool = game.seats.filter(s => !s.isHuman && !s.out && s.persona && s.id !== lastSpeaker); if (!pool.length) return;
-    const sp = pool[R.randInt(pool.length)]; lastSpeaker = sp.id; setTimeout(() => { if (cfg.banter) UI.blurt(sp, PM.blurts.lineFor(sp.persona.id)); }, 350 + R.randInt(900));
+    const sp = pool[R.randInt(pool.length)]; lastSpeaker = sp.id; const mySid = sid; setTimeout(() => { if (cfg.banter && mySid === sid) UI.blurt(sp, PM.blurts.lineFor(sp.persona.id)); }, 350 + R.randInt(900));
   }
   function setBanterBtn() { const b = $('#bChat'); b.classList.toggle('off', !cfg.banter); b.title = 'Random table banter: ' + (cfg.banter ? 'on' : 'off'); }
 
@@ -218,8 +219,10 @@
       $('#actInfo').innerHTML = `Pot <b>${fmt(pot)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(pot / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
       PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; if (c.toCall > 0) $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; else $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
       const stamp = { handNo: game.handNo, street: game.street };
-      const wrap = (a) => { if (!humanResolve) return; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); PM.panel.onCoach = null; Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); resolve(a); };
+      let settled = false;
+      const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); PM.panel.onCoach = null; if (my === sid) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); resolve(a); };
       const key = e => {
+        if (my !== sid) { settled = true; document.removeEventListener('keydown', key); return; }
         if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return; const k = e.key.toLowerCase();
         if (k === 'f' && toCall > 0) wrap({ type: 'fold' }); else if (k === 'c') wrap({ type: toCall ? 'call' : 'check' });
         else if ((k === 'r' || k === 'enter') && canRaise) wrap({ type: 'raise', to: cur }); else if (k === 'a' && canRaise) wrap({ type: 'raise', to: hi });

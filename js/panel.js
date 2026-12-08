@@ -11,7 +11,7 @@
   const pct = (x, d) => (x * 100).toFixed(d === undefined ? 1 : d) + '%';
   const miniCards = (cs) => { const w = document.createElement('div'); w.className = 'mini'; cs.forEach(c => { const e = G.cardEl(c, true); w.appendChild(e); }); return w; };
 
-  function init(game) { P.game = game; P.hist = []; P.bank = []; P.seen = new Set(); P.revealed = new Set(); P.decisions = []; P.audit = { rank: new Array(13).fill(0), suit: new Array(4).fill(0), n: 0 }; renderCards(); renderLog(); renderStats(); renderOdds(null); }
+  function init(game) { P.token++; P.game = game; P.hist = []; P.bank = []; P.seen = new Set(); P.revealed = new Set(); P.decisions = []; P.audit = { rank: new Array(13).fill(0), suit: new Array(4).fill(0), n: 0 }; renderCards(); renderLog(); renderStats(); renderOdds(null); }
   const hero = () => P.game.seats.find(s => s.isHuman);
 
   /* ---------- tabs ---------- */

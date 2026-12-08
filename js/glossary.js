@@ -130,8 +130,8 @@
   const g = (k, t) => `<span class="gl" data-g="${k}" tabindex="0">${t}</span>`;
   // auto-link terms inside advice text
   const AUTO = [['semi-bluff', 'semibluff'], ['implied odds', 'impliedodds'], ['pot odds', 'potodds'], ['3-bet', '3bet'], ['4-bet', '4bet'], ['value', 'value'], ['equity', 'equity'], ['outs', 'outs'], ['kicker', 'kicker'], ['range', 'range'], ['limping', 'limp'], ['position', 'position'], ['draws', 'draw'], ['draw', 'draw'], ['bluff', 'bluff'], ['all-in', 'allin'], ['big blind', 'bb'], ['probe bet', 'bet'], ['protection', 'protection'], ['EV', 'ev']];
-  const re = new RegExp('(?<![\\w-])(' + AUTO.map(a => a[0].replace(/[-]/g, '\\-')).join('|') + ')(?![\\w-])', 'gi'); const map = Object.fromEntries(AUTO.map(a => [a[0].toLowerCase(), a[1]]));
-  const link = html => html.split(/(<[^>]+>)/).map(seg => seg.startsWith('<') ? seg : seg.replace(re, m => g(map[m.toLowerCase()], m))).join('');
+  const re = new RegExp('(^|[^\\w-])(' + AUTO.map(a => a[0].replace(/[-]/g, '\\-')).join('|') + ')(?![\\w-])', 'gi'); /* no lookbehind: it throws on Safari < 16.4 */ const map = Object.fromEntries(AUTO.map(a => [a[0].toLowerCase(), a[1]]));
+  const link = html => html.split(/(<[^>]+>)/).map(seg => seg.startsWith('<') ? seg : seg.replace(re, (m, pre, w) => pre + g(map[w.toLowerCase()], w))).join('');
 
   /* ---------- tooltip behaviour ---------- */
   let tip, cur = null, timer = 0, hide = 0, suppress = 0;
