@@ -1,0 +1,13 @@
+{
+  "deal":    { "duration": 0.6, "text": "A single playing card slid across a casino felt table, soft paper-on-felt whoosh, gentle and warm, close microphone, dry, no music, no voices" },
+  "flip":    { "duration": 0.5, "text": "A playing card being turned face up on a felt table, soft quiet flick, gentle, warm, dry, no music, no voices" },
+  "chip":    { "duration": 0.5, "text": "A single clay poker chip placed down on a padded felt table, soft low click, warm, dry, no music" },
+  "chips":   { "duration": 1.2, "text": "A small handful of clay poker chips clattering and stacking on a felt table, soft low-pitched clack, warm, not shrill, dry, no music" },
+  "check":   { "duration": 0.6, "text": "Two soft knuckle taps on a padded casino poker table, muted wood-and-felt thud, dry, no music" },
+  "fold":    { "duration": 0.7, "text": "Two playing cards tossed lightly forward across a felt table, gentle soft slide, quiet, dry, no music" },
+  "shuffle": { "duration": 2.5, "text": "A deck of playing cards being riffle shuffled and bridged, soft realistic card flutter, close microphone, warm, no music" },
+  "allin":   { "duration": 1.8, "text": "A big pile of poker chips pushed forward across a felt table in one slide, heavy low rumble of clay chips, warm, no music" },
+  "win":     { "duration": 1.8, "text": "A short cheerful casino win sound, warm coins pouring into a tray with a soft bell chime, pleasant, not harsh, no voices" },
+  "lose":    { "duration": 1.0, "text": "A subtle low soft disappointed trombone slide down, gentle and funny, muted, no voices" },
+  "turn":    { "duration": 0.6, "text": "A soft gentle bell ping notification, round warm tone, short, not shrill, no music" }
+}

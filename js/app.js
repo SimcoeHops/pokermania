@@ -230,5 +230,5 @@
   $('#bPanel').onclick = () => { if (matchMedia('(max-width:900px)').matches) $('#panel').classList.toggle('open'); else { document.body.classList.toggle('nopanel'); const p = $('#panel'); p.style.display = document.body.classList.contains('nopanel') ? 'none' : ''; setTimeout(UI.layout, 50); } };
   $('#pClose').onclick = () => $('#panel').classList.remove('open');
   PM.app = { toast, cfg: () => cfg, game: () => game };
-  openSetup(true);
+  PM.sfx.preload(); openSetup(true);
 })(window);
