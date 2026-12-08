@@ -305,3 +305,6 @@ button[data-g],.tag[data-g],.dbtn[data-g],.pill[data-g],.potamt[data-g],.hud[dat
 
 /* commentary: tap the bubble to advance/dismiss */
 #table > #dealerSay{pointer-events:auto;cursor:pointer}
+
+#critique{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 190px);transform:translateX(-50%);z-index:61;width:min(92vw,420px);background:#0b1a12f2;border:1px solid #e6c36a88;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #000b;opacity:0;pointer-events:none;transition:.25s;display:flex;flex-direction:column;gap:4px;text-align:left}
+#critique.on{opacity:1;pointer-events:auto;cursor:pointer}#critique b{color:#ffcf6e;font:700 15px Inter}#critique span{font:500 13.5px/1.4 Inter;color:#e8f0ea}#critique i{font:11px Inter;color:#8fa699;font-style:normal;align-self:flex-end}

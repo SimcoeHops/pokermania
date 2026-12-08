@@ -20,6 +20,11 @@
   class Abort extends Error { }
   const speedMul = () => ({ slow: 1.5, normal: 1, fast: 0.45, turbo: 0.02 }[cfg.speed] || 1);
 
+  /* beginner-friendly decision feedback: a readable card that stays 12s; tap it to dismiss */
+  function critique(head, why) {
+    let c = $('#critique'); if (!c) { c = document.createElement('div'); c.id = 'critique'; c.onclick = () => c.classList.remove('on'); document.body.appendChild(c); }
+    c.innerHTML = `<b>${head}</b><span>${why}</span><i>tap to dismiss</i>`; c.classList.add('on'); clearTimeout(critique.t); critique.t = setTimeout(() => c.classList.remove('on'), 12000);
+  }
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
 
   /* ---------- opponent selection ---------- */
@@ -310,6 +315,6 @@
   ['pointerup', 'pointercancel', 'pointermove', 'pointerleave'].forEach(t => $('#seats').addEventListener(t, e => { if (t === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; clearTimeout(lpT); }));
   $('#seats').addEventListener('contextmenu', e => { if (e.target.closest('.seat.hero')) { e.preventDefault(); Pn.showCoach(); } });
   ['selectstart', 'dragstart'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#table,#coachPop,#actionBar') && !e.target.closest('input,textarea')) e.preventDefault(); }, true));
-  PM.app = { toast, cfg: () => cfg, game: () => game };
+  PM.app = { toast, critique, cfg: () => cfg, game: () => game };
   PM.sfx.preload(); openSetup(true);
 })(window);

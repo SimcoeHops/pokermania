@@ -179,30 +179,35 @@
   }
 
   /* ---------- decision grading ---------- */
+  /* decision feedback, written for beginners: a headline, then a plain-English reason */
+  function verdict(bad, head, why) { return { bad, head, why, text: head + ' ' + why }; }
+  function record(c, v) {
+    if (!v) return; P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v));
+    if (v.bad && P.level !== 'blind' && PM.app && PM.app.critique) PM.app.critique(v.head, v.why);
+  }
   function grade(action, info, stamp) {
     const c = P.coach; if (!c || P.game.street === 'idle') return; P.peek = false;
     if (stamp && (c.handNo !== stamp.handNo || c.street !== stamp.street)) return; // odds belong to a different decision
+    const e = c.eq !== undefined ? pct(c.eq, 0) : '', need = c.need !== undefined ? pct(c.need, 0) : '';
     if (c.toCall === 0 && c.eq !== undefined && c.pot > 0 && P.game.board.length) { // bets and checks (postflop)
       let v = null; const isBet = action.type === 'raise';
-      if (!isBet && c.eq > 0.7) v = { bad: true, text: `Checked with ~${pct(c.eq, 0)} equity — a value bet would have been better` };
-      else if (isBet && c.eq > 0.62) v = { bad: false, text: `Good value bet: ~${pct(c.eq, 0)} equity` };
-      else if (isBet && c.eq < 0.25 && !(P.coach.advice || '').match(/Semi/)) v = { bad: true, text: `Bet with only ~${pct(c.eq, 0)} equity — fine as a bluff, a leak if you thought you were ahead` };
-      else if (!isBet && c.eq < 0.3) v = { bad: false, text: `Good check: weak hand (~${pct(c.eq, 0)}) takes the free card` };
-      if (v) { P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v)); if (v.bad && P.level !== 'blind') PM.app && PM.app.toast('⚠ ' + v.text); }
-      return;
+      if (!isBet && c.eq > 0.7) v = verdict(true, 'You checked a strong hand.', `You win about ${e} of the time here. When you're likely ahead, betting gets paid by worse hands; checking lets them see cards for free.`);
+      else if (isBet && c.eq > 0.62) v = verdict(false, 'Nice bet.', `You win about ${e} of the time, so betting for value makes money.`);
+      else if (isBet && c.eq < 0.25 && !(P.coach.advice || '').match(/Semi/)) v = verdict(true, 'That bet was a bluff.', `You win only about ${e} of the time. Bluffing can work, but only when you mean to. Betting a weak hand hoping it's good is a leak.`);
+      else if (!isBet && c.eq < 0.3) v = verdict(false, 'Good check.', `Your hand is weak (about ${e}), so seeing the next card for free is the cheap, sensible play.`);
+      record(c, v); return;
     }
     if (c.toCall > 0 && action.type === 'raise' && c.eq !== undefined) {
-      const v = c.eq > 0.7 ? { bad: false, text: `Good raise for value: ~${pct(c.eq, 0)} equity` } : c.eq < c.need - 0.12 ? { bad: true, text: `Raised with ~${pct(c.eq, 0)} equity vs ${pct(c.need, 0)} needed — a pure bluff; only do it on purpose` } : null;
-      if (v) { P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v)); if (v.bad && P.level !== 'blind') PM.app && PM.app.toast('⚠ ' + v.text); }
-      return;
+      const v = c.eq > 0.7 ? verdict(false, 'Good raise.', `You win about ${e} of the time, so building the pot is right.`) : c.eq < c.need - 0.12 ? verdict(true, 'That raise was a bluff.', `You win only about ${e}, and calling would need ${need}. Bluff raises can work, but do it on purpose, not by accident.`) : null;
+      record(c, v); return;
     }
     if (c.toCall > 0 && c.eq !== undefined) {
-      let verdict = null;
-      if (action.type === 'fold' && c.eq > c.need + 0.08) verdict = { bad: true, text: `Folded with ~${pct(c.eq, 0)} equity, needing only ${pct(c.need, 0)} (≈ +${fmt(Math.max(0, c.ev))} EV forfeited)` };
-      else if (action.type === 'call' && c.eq < c.need - 0.08) verdict = { bad: true, text: `Called needing ${pct(c.need, 0)} with only ~${pct(c.eq, 0)} equity (≈ −${fmt(Math.max(0, -c.ev))} EV)` };
-      else if (action.type === 'call' && c.eq > c.need + 0.03) verdict = { bad: false, text: `Good call: ${pct(c.eq, 0)} vs ${pct(c.need, 0)} needed` };
-      else if (action.type === 'fold' && c.eq < c.need - 0.04) verdict = { bad: false, text: `Good fold: ${pct(c.eq, 0)} vs ${pct(c.need, 0)} needed` };
-      if (verdict) { P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, verdict)); if (verdict.bad && P.level !== 'blind') PM.app && PM.app.toast('⚠ ' + verdict.text); }
+      let v = null; const ev = Math.max(0, Math.abs(c.ev || 0));
+      if (action.type === 'fold' && c.eq > c.need + 0.08) v = verdict(true, 'You folded a hand worth calling.', `You win about ${e} of the time and only needed ${need} to break even, so calling would have made about ${fmt(ev)} on average. Folding gave that up.`);
+      else if (action.type === 'call' && c.eq < c.need - 0.08) v = verdict(true, 'That call was too expensive.', `You win about ${e} of the time but needed ${need} to break even, so this call loses about ${fmt(ev)} on average. Folding saves money here.`);
+      else if (action.type === 'call' && c.eq > c.need + 0.03) v = verdict(false, 'Good call.', `You win about ${e} and only needed ${need}, so the price was right.`);
+      else if (action.type === 'fold' && c.eq < c.need - 0.04) v = verdict(false, 'Good fold.', `You win about ${e} but would need ${need} to break even. Folding was the cheap, correct play.`);
+      record(c, v);
     }
   }
 
