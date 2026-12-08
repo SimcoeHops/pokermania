@@ -1,2 +1,6 @@
 node_modules/
 *.png
+
+repomix-*.txt
+AUDIT_PROMPT.md
+assets/source/

@@ -48,3 +48,10 @@ npm run simulate      # bot-vs-bot run: chip conservation + VPIP/PFR/AF per pers
 node tools/gen_preflop.js 250000   # regenerate js/preflop.js
 ```
 Layout: `js/core.js` (RNG, cards, evaluator) · `odds.js` · `holdem.js` (engine) · `ai.js` · `ui.js` · `panel.js` · `app.js` · `cardsvg.js`.
+
+## Credits & assets
+- **Code:** written with Claude (Anthropic). Fonts (Cinzel, Inter, Playfair Display) are open-licensed Google Fonts.
+- **Avatars** (`assets/avatars/`): AI-generated illustrations (Google Gemini), made for this project.
+- **Sound effects** (`assets/sfx/`): generated with ElevenLabs sound generation for this project.
+- All people, bios and "blurts" are fictional and satirical; any resemblance to real people is coincidence.
+- No license is granted for reuse of the art or audio without the owner's permission. This is a personal practice tool, not real-money gambling.
