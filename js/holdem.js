@@ -16,6 +16,7 @@
         acted: false, seenCount: -1, isHuman: false, persona: null, lastAction: null, handsPlayed: 0,
         stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 }
       }, s));
+      this.opts = { rake: opts.rake || null, straddle: opts.straddle || 0, runTwice: !!opts.runTwice }; this.rakeTotal = 0;
       this.hooks = opts.hooks || {}; this.makeDeck = opts.makeDeck || (() => PM.rng.shuffle(PM.cards.newDeck()));
       this.button = opts.button !== undefined ? opts.button : this.seats.length - 1;
       this.handNo = 0; this.board = []; this.deck = []; this.burned = []; this.street = 'idle';
@@ -27,7 +28,7 @@
     nextIdx(i, pred) { for (let k = 1; k <= this.n; k++) { const j = (i + k) % this.n; if (pred(this.seats[j])) return j; } return -1; }
     inHand() { return this.seats.filter(s => !s.out && !s.folded); }
     canAct(s) { return !s.out && !s.folded && !s.allIn; }
-    totalChips() { return this.seats.reduce((a, s) => a + s.stack + s.total, 0); }
+    totalChips() { return this.seats.reduce((a, s) => a + s.stack + s.total, 0) + this.rakeTotal; }
 
     positionOf(seat) {
       const live = this.handSeats; const order = []; let i = this.button;
@@ -54,21 +55,28 @@
       this.handSeats.forEach(s => { s.stats.hands++; s.position = this.positionOf(s); });
       await this.emit('hand_start', { handNo: this.handNo, button: this.button, sbIdx, bbIdx });
       this.post(this.seats[sbIdx], this.sb); this.post(this.seats[bbIdx], this.bb);
-      this.currentBet = Math.max(this.seats[sbIdx].bet, this.seats[bbIdx].bet);
-      await this.emit('blinds', { sbIdx, bbIdx });
+      this.seats.forEach(s => { s.straddled = false; }); this.straddleIdx = -1; this.sawFlopHand = false;
+      if (this.opts.straddle > 0 && hs.length >= 4) { // optional UTG straddle (bots only): 2x the big blind, acts last pre-flop
+        const u = this.nextIdx(bbIdx, s => !s.out), us = this.seats[u];
+        const loose = us.persona ? Math.max(0.4, Math.min(1.8, us.persona.loose || 1)) : 1;
+        if (!us.isHuman && us.stack > this.bb * 4 && PM.rng.rand() < this.opts.straddle * loose) { this.post(us, this.bb * 2); us.straddled = true; this.straddleIdx = u; }
+      }
+      this.currentBet = Math.max(this.seats[sbIdx].bet, this.seats[bbIdx].bet, this.straddleIdx >= 0 ? this.seats[this.straddleIdx].bet : 0);
+      await this.emit('blinds', { sbIdx, bbIdx, straddleIdx: this.straddleIdx });
       // deal two cards each, starting left of button
       const dealOrder = []; let di = this.button; for (let k = 0; k < hs.length; k++) { di = this.nextIdx(di, s => !s.out); dealOrder.push(di); }
       for (let r = 0; r < 2; r++) for (const i of dealOrder) { this.seats[i].hole.push(this.draw()); }
       await this.emit('deal_hole', { order: dealOrder });
 
-      let first = this.nextIdx(bbIdx, s => this.canAct(s));
+      let first = this.nextIdx(this.straddleIdx >= 0 ? this.straddleIdx : bbIdx, s => this.canAct(s));
       let done = await this.bettingRound(first);
       const streets = ['flop', 'turn', 'river'];
       for (let si = 0; si < 3 && !done; si++) {
+        if (this.inHand().length > 1 && this.seats.filter(x => this.canAct(x)).length <= 1) break; // all-in: finish() runs the board out (once or twice)
         this.collectBets();
         this.burned.push(this.draw());
         const cards = []; const n = si === 0 ? 3 : 1; for (let k = 0; k < n; k++) { const c = this.draw(); this.board.push(c); cards.push(c); }
-        this.street = streets[si];
+        this.street = streets[si]; this.sawFlopHand = true;
         this.currentBet = 0; this.minRaise = this.bb; this.fullRaiseCount = 0;
         this.seats.forEach(s => { s.acted = false; s.seenCount = -1; s.bet = 0; if (!s.folded && !s.out && si === 0) s.sawFlop = true; });
         await this.emit('street', { street: this.street, cards });
@@ -192,46 +200,85 @@
       return pots;
     }
 
+    /** "No flop, no drop" rake taken from the pots in order (main pot first). Returns chips raked. */
+    applyRake(pots, contested) {
+      const r = this.opts.rake; if (!r || !r.pct || !(contested || this.sawFlopHand)) return 0;
+      const total = pots.reduce((a, p) => a + p.amount, 0); let rake = Math.min(r.cap || Infinity, Math.floor(total * r.pct));
+      rake = Math.min(rake, Math.max(0, total - 1)); const out = rake;
+      for (const p of pots) { const t = Math.min(p.amount, rake); p.amount -= t; rake -= t; if (rake <= 0) break; }
+      return out;
+    }
+
+    /** Pay each pot to its best hand(s) on the given board; `part` = fraction of each pot handled by this run (1, or 1/2 each when run twice). */
+    awardPots(pots, live, board, awards, runIdx, runs) {
+      live.forEach(s => { s.score = evalCards(s.hole.concat(board), 7); s.handName = describe(s.score); });
+      pots.forEach((p, idx) => {
+        const amount = runs === 1 ? p.amount : (runIdx === 0 ? Math.floor(p.amount / 2) : p.amount - Math.floor(p.amount / 2));
+        if (amount <= 0) return;
+        let best = -1; p.eligible.forEach(s => { if (s.score > best) best = s.score; });
+        const winners = p.eligible.filter(s => s.score === best);
+        const share = Math.floor(amount / winners.length); let rem = amount - share * winners.length;
+        const ordered = []; for (let k = 1; k <= this.n; k++) { const s = this.seats[(this.button + k) % this.n]; if (winners.includes(s)) ordered.push(s); }
+        ordered.forEach(s => { let amt = share; if (rem > 0) { amt++; rem--; } awards.push({ seat: s, amount: amt, pot: idx, hand: s.handName, run: runIdx, main: idx === 0 && pots.length > 0, contested: p.eligible.length > 1 }); });
+      });
+    }
+
+    async dealRunout(label) {
+      while (this.board.length < 5) {
+        this.burned.push(this.draw());
+        const n = this.board.length === 0 ? 3 : 1; const cards = []; for (let k = 0; k < n; k++) { const c = this.draw(); this.board.push(c); cards.push(c); }
+        this.street = this.board.length === 3 ? 'flop' : this.board.length === 4 ? 'turn' : 'river';
+        await this.emit('street', { street: this.street, cards, runout: true, run: label });
+      }
+    }
+
     async finish() {
       const live = this.inHand();
-      const awards = []; let showdown = false;
+      const awards = []; let showdown = false, rake = 0, twice = false; const runBoards = [];
       const pots = this.buildPots();
       if (live.length === 1) {
+        rake = this.applyRake(pots, false);
         const w = live[0]; const amt = pots.reduce((a, p) => a + p.amount, 0);
         awards.push({ seat: w, amount: amt, pot: 0, hand: null });
         await this.emit('uncontested', { winner: w, amount: amt });
       } else {
         showdown = true;
-        // run out the board if needed (all-in)
+        rake = this.applyRake(pots, true);
         if (this.board.length < 5) {
-          const missing = 5 - this.board.length; const stNames = { 0: 'flop', 3: 'flop', 4: 'turn' };
-          await this.emit('runout_start', {});
-          while (this.board.length < 5) {
-            this.burned.push(this.draw());
-            const n = this.board.length === 0 ? 3 : 1; const cards = []; for (let k = 0; k < n; k++) { const c = this.draw(); this.board.push(c); cards.push(c); }
-            this.street = this.board.length === 3 ? 'flop' : this.board.length === 4 ? 'turn' : 'river';
-            await this.emit('street', { street: this.street, cards, runout: true });
+          const snap = this.board.slice();
+          if (this.opts.runTwice && this.hooks.runTwice) twice = !!(await this.hooks.runTwice(live, this));
+          await this.emit('runout_start', { twice });
+          await this.dealRunout(1);
+          runBoards.push(this.board.slice());
+          this.street = 'showdown';
+          if (twice) {
+            this.awardPots(pots, live, this.board, awards, 0, 2); live.forEach(s => { s.shown = true; });
+            await this.emit('showdown', { live, run: 1 });
+            this.board = snap.slice();
+            await this.emit('run_two', { keep: snap.length });
+            await this.dealRunout(2);
+            runBoards.push(this.board.slice());
+            this.street = 'showdown';
+            this.awardPots(pots, live, this.board, awards, 1, 2);
+            live.forEach(s => { s.shown = true; });
+            await this.emit('showdown', { live, run: 2 });
           }
         }
-        this.street = 'showdown';
-        live.forEach(s => { s.score = evalCards(s.hole.concat(this.board), 7); s.handName = describe(s.score); s.shown = true; s.stats.wtsd++; });
-        await this.emit('showdown', { live });
-        pots.forEach((p, idx) => {
-          let best = -1; p.eligible.forEach(s => { if (s.score > best) best = s.score; });
-          const winners = p.eligible.filter(s => s.score === best);
-          const share = Math.floor(p.amount / winners.length); let rem = p.amount - share * winners.length;
-          // odd chips: first winner left of the button
-          const ordered = []; for (let k = 1; k <= this.n; k++) { const s = this.seats[(this.button + k) % this.n]; if (winners.includes(s)) ordered.push(s); }
-          ordered.forEach(s => { let amt = share; if (rem > 0) { amt++; rem--; } awards.push({ seat: s, amount: amt, pot: idx, hand: s.handName, main: idx === 0 && pots.length > 0, contested: p.eligible.length > 1 }); });
-        });
+        if (!twice) {
+          this.street = 'showdown'; live.forEach(s => { s.shown = true; });
+          this.awardPots(pots, live, this.board, awards, 0, 1);
+          await this.emit('showdown', { live });
+        }
+        live.forEach(s => { s.stats.wtsd++; });
       }
       // pay
       const net = {};
       awards.forEach(a => { a.seat.stack += a.amount; net[a.seat.id] = (net[a.seat.id] || 0) + a.amount; });
+      this.rakeTotal += rake;
       this.seats.forEach(s => { if (!s.out) { s.stats.net += (net[s.id] || 0) - s.total; } if (s.vpipd) s.stats.vpip++; if (s.pfrd) s.stats.pfr++; if (s.sawFlop) s.stats.saw_flop++; });
       const winners = [...new Set(awards.map(a => a.seat))]; winners.forEach(w => w.stats.won++);
       this.pot = 0;
-      const result = { handNo: this.handNo, awards, showdown, board: this.board.slice(), pots, results: this.seats.filter(s => !s.out).map(s => ({ seat: s, net: (net[s.id] || 0) - s.total, start: s.startStack, end: s.stack })) };
+      const result = { handNo: this.handNo, awards, showdown, board: this.board.slice(), pots, rake, twice, runBoards, results: this.seats.filter(s => !s.out).map(s => ({ seat: s, net: (net[s.id] || 0) - s.total, start: s.startStack, end: s.stack })) };
       this.seats.forEach(s => { s.invested = s.total; s.total = 0; });
       await this.emit('award', result);
       await this.emit('hand_end', result);

@@ -12,7 +12,7 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas' };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off' };
   const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'] };
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
@@ -35,6 +35,20 @@
   }
   const stackFor = (bb) => Math.round(bb * (40 + Math.min(160, Math.abs(R.rand() + R.rand() + R.rand() - 1.5) * 90 + 55)) / 1);
 
+  /* ---------- run it twice: bots agree ~65% of the time; you get asked when you're in the hand ---------- */
+  async function askRunTwice(my, live) {
+    const bots = live.filter(s => !s.isHuman); const refuser = bots.find(s => R.rand() > 0.65 + (s.persona ? (s.persona.station || 0) * 0.2 : 0));
+    const hero = live.find(s => s.isHuman);
+    if (!hero) return !refuser;
+    if (refuser) { UI.say(`${refuser.name} declines to run it twice`, 2400); await UI.sleep(1300); return false; }
+    return new Promise(res => {
+      openModal(`<h2>Run it twice? <em>♠</em></h2><p class="lead">Everyone is all-in. The remaining board cards can be dealt <b>twice</b>, with each run winning half the pot. Same average result, smaller swings.</p>
+        <button class="go" id="rt2y">Run it twice</button><button class="small-btn" style="width:100%;margin-top:10px" id="rt2n">Once is enough</button>`);
+      let done = false; const fin = v => { if (done) return; done = true; closeModal(); res(v); };
+      $('#rt2y').onclick = () => fin(true); $('#rt2n').onclick = () => fin(false); setTimeout(() => fin(false), 15000);
+    });
+  }
+
   /* ---------- save / resume (browser storage + file export) ---------- */
   const SAVE_KEY = 'pokermania.save.v1';
   function snapshot() {
@@ -52,7 +66,7 @@
     Object.assign(cfg, d.cfg); save();
     const seats = d.seats.map(s => s.isHuman ? { name: 'You', isHuman: true, stack: s.stack } : { name: s.name, persona: A.byId[s.pid] || A.ROSTER[0], stack: s.stack, face: s.face });
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
-    game = new PM.Game({ sb: d.sb, bb: d.bb, seats, button: d.button, hooks: { event: (t, e) => onEvent(my, t, e), act: (s, info) => onAct(my, s, info) } });
+    game = new PM.Game({ sb: d.sb, bb: d.bb, seats, button: d.button, hooks: { event: (t, e) => onEvent(my, t, e), act: (s, info) => onAct(my, s, info), runTwice: (live) => askRunTwice(my, live) } });
     game.handNo = d.handNo; game.dealer = PM.dealers.byId[d.dealer] || PM.dealers.random();
     game.seats.forEach((s, i) => { const o = d.seats[i]; s.stats = Object.assign(s.stats, o.stats); s.handsPlayed = o.handsPlayed; if (o.ai) s.ai = o.ai; if (o.stack0) s.stack0 = o.stack0; });
     PM.game = game; applyLive(); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
@@ -71,7 +85,7 @@
     const ids = pickRoster(n, cfg.field, cfg.custom); const seats = [{ name: 'You', isHuman: true, stack: st.bb * cfg.buyin }];
     ids.forEach(id => { const P = A.byId[id]; seats.push({ name: P.name, persona: P, stack: stackFor(st.bb), face: id }); });
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
-    game = new PM.Game({ sb: st.sb, bb: st.bb, seats, button: seats.length - 1, hooks: { event: (t, d) => onEvent(my, t, d), act: (s, info) => onAct(my, s, info) } });
+    game = new PM.Game({ sb: st.sb, bb: st.bb, seats, button: seats.length - 1, hooks: { event: (t, d) => onEvent(my, t, d), act: (s, info) => onAct(my, s, info), runTwice: (live) => askRunTwice(my, live) } });
     game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer];
     game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
     applyLive(); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
@@ -81,6 +95,8 @@
   }
   function applyLive() {
     UI.cfg.speed = speedMul(); UI.cfg.reveal = cfg.reveal; UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles;
+    if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
+      game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
     { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); }
     setBanterBtn(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     if (G.state.fourColor !== cfg.fourColor) { G.state.fourColor = cfg.fourColor; G.clearCache(); }
@@ -221,6 +237,10 @@
       <div class="fld"><label>Your buy-in</label>${seg('buyin', [[40, '40 bb', 'Short stack'], [100, '100 bb', fmt(st[draft.stakeIdx].bb * 100)], [200, '200 bb', 'Deep stack']], draft.buyin)}</div>
       <div class="fld"><label>Who’s at the table</label>${seg('field', Object.entries(FIELDS).map(([k, f]) => [k, f.n, f.d]), draft.field)}
         ${draft.field === 'custom' ? `<div class="seatpick" style="margin-top:10px">${Array.from({ length: draft.opps }, (_, i) => `<select data-seat="${i}">${A.ROSTER.map(p => `<option value="${p.id}" ${draft.custom[i] === p.id ? 'selected' : ''}>${p.name} — ${p.style} (${p.tier})</option>`).join('')}</select>`).join('')}</div>` : ''}</div>
+      <div class="fld"><label>Casino rules <small class="mut">(optional realism)</small></label>
+        <div class="mut" style="margin:0 0 4px">Rake · the house takes a cut of pots that see a flop</div>${seg('rake', [['off', 'None', 'Free'], ['light', 'Light', '5%, small cap'], ['vegas', 'Vegas', '10%, ~$5 cap']], draft.rake)}
+        <div class="mut" style="margin:8px 0 4px">Straddle · a bot sometimes posts an extra 2× blind UTG</div>${seg('straddle', [['off', 'Off', ''], ['sometimes', 'Sometimes', 'Now and then']], draft.straddle)}
+        <div class="mut" style="margin:8px 0 4px">Run it twice · offered when everyone is all-in</div>${seg('runTwice', [['off', 'Off', ''], ['ask', 'Offer it', 'Bots agree ~65%']], draft.runTwice)}</div>
       <div class="fld"><label>Room</label>${seg('theme', Object.entries(THEMES).map(([k, t]) => [k, t[0], t[1]]), draft.theme)}</div>
       <div class="fld"><label>Your dealer</label><div class="opts" data-seg="dealer">${[['random', 'Surprise me', 'A random dealer personality']].concat(PM.dealers.DEALERS.map(d => [d.id, d.name, d.tag])).map(([v, t, d]) => `<button class="opt ${String(draft.dealer) === v ? 'on' : ''}" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
       <div class="fld"><label>Practice assistance</label>${seg('coach', [['coach', 'Full coach', 'Odds + advice + decision grading'], ['odds', 'Odds only', 'Equity, outs, pot odds — no advice'], ['blind', 'Vegas mode', 'Nothing until you peek']], draft.coach)}</div>

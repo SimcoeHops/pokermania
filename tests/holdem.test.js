@@ -27,6 +27,31 @@ const shove = async (s, info) => info.canRaise ? { type: 'raise', to: 1e9 } : { 
     await gs.playHand();
     ok(aSecond && aSecond.toCall === 50 && aSecond.canRaise === false, 'short all-in does not re-open raising (toCall ' + (aSecond && aSecond.toCall) + ', canRaise ' + (aSecond && aSecond.canRaise) + ')');
   }
+  // Scenario D: rake ("no flop, no drop"), capped, with chips conserved incl. the house take
+  { const g1 = new PM.Game({ sb: 1, bb: 2, button: 1, rake: { pct: 0.1, cap: 5 }, seats: [{ stack: 100 }, { stack: 100 }], hooks: { act: shove } });
+    const r = await g1.playHand();
+    ok(r.rake === 5 && g1.rakeTotal === 5 && g1.seats[0].stack + g1.seats[1].stack === 195 || (g1.seats[0].stack === 97 && g1.seats[1].stack === 98), 'rake capped at $5 on a $200 pot (rake ' + r.rake + ', stacks ' + g1.seats.map(s => s.stack) + ')');
+    ok(g1.totalChips() === 200, 'rake: chips + house take conserved');
+    const g2 = new PM.Game({ sb: 1, bb: 2, button: 1, rake: { pct: 0.1, cap: 5 }, seats: [{ stack: 100 }, { stack: 100 }, { stack: 100 }], hooks: { act: async (s, i) => i.toCall && s.id !== 1 ? { type: 'fold' } : { type: 'check' } } });
+    const r2 = await g2.playHand(); ok(r2.rake === 0, 'no flop, no drop: pre-flop fold-out is not raked (rake ' + r2.rake + ')'); }
+  // Scenario E: straddle (UTG posts 2xBB, acts last pre-flop) and run-it-twice
+  { let sawStr = -1, strBet = 0, firstActor = -1; const gs = new PM.Game({ sb: 5, bb: 10, button: 5, straddle: 1, seats: Array.from({ length: 6 }, () => ({ stack: 1000, persona: { loose: 1 } })), hooks: {
+      event: async (t, d, g) => { if (t === 'blinds') { sawStr = d.straddleIdx; if (sawStr >= 0) strBet = g.seats[sawStr].bet; } },
+      act: async (s, info) => { if (firstActor < 0) firstActor = s.id; return { type: 'fold' }; } } });
+    await gs.playHand();
+    ok(sawStr >= 0 && strBet === 20, 'straddle posts 2xBB (idx ' + sawStr + ', bet ' + strBet + ')');
+    ok(firstActor === (sawStr + 1) % 6, 'first to act is left of the straddle (' + firstActor + ')');
+  }
+  { let offered = 0, runs = 0; const gt = new PM.Game({ sb: 1, bb: 2, button: 1, runTwice: true, seats: [{ stack: 100 }, { stack: 100 }], hooks: { act: shove, runTwice: async () => { offered++; return true; }, event: async (t, d) => { if (t === 'street' && d.runout) runs++; } } });
+    const r = await gt.playHand();
+    ok(offered === 1 && r.twice && r.runBoards.length === 2, 'run-it-twice offered and used');
+    ok(new Set(r.runBoards[0].concat(r.runBoards[1])).size === 10, 'two runs deal 10 distinct board cards');
+    ok(r.awards.reduce((a, x) => a + x.amount, 0) === 200 && gt.totalChips() === 200, 'run-it-twice pays out the whole pot (' + r.awards.map(a => a.seat.id + ':' + a.amount + '@' + a.run) + ')');
+    ok(runs === 6, 'six runout street events (3 + 1 + 1 per run → 3 events x2)'); }
+  // Chaos with every option on
+  { const R2 = Math.random; const gz = new PM.Game({ sb: 5, bb: 10, rake: { pct: 0.05, cap: 12 }, straddle: 0.3, runTwice: true, seats: Array.from({ length: 8 }, () => ({ stack: 1000, persona: { loose: 1 } })), hooks: { runTwice: async () => R2() < 0.5, act: async (s, info) => { const r = R2(); if (info.toCall === 0) return r < .6 ? { type: 'check' } : (info.canRaise ? { type: 'raise', to: info.minTo } : { type: 'check' }); return r < .35 ? { type: 'fold' } : r < .85 ? { type: 'call' } : (info.canRaise ? { type: 'raise', to: info.maxTo } : { type: 'call' }); } } });
+    const tot = gz.totalChips(); let bad = 0; for (let i = 0; i < 1500; i++) { gz.seats.forEach(s => { if (s.stack === 0) s.stack = 1000; }); const b4 = gz.totalChips(); await gz.playHand(); if (gz.totalChips() !== b4) { bad++; } }
+    ok(bad === 0 && gz.rakeTotal > 0, 'chaos: 1500 hands with rake+straddle+run-twice conserve chips (bad ' + bad + ', rake taken ' + gz.rakeTotal + ')'); }
   // Chaos test: random legal actions, many hands, chips conserved, no exceptions
   const R = Math.random; let hands = 0;
   const gc = new PM.Game({ sb: 5, bb: 10, seats: Array.from({ length: 9 }, () => ({ stack: 1000 })), hooks: { act: async (s, info) => { const r = R(); if (info.toCall === 0) return r < .6 ? { type: 'check' } : { type: 'raise', to: info.minTo + Math.floor(R() * (info.maxTo - info.minTo + 1)) }; return r < .35 ? { type: 'fold' } : r < .8 ? { type: 'call' } : { type: 'raise', to: info.minTo + Math.floor(R() * (info.maxTo - info.minTo + 1)) }; } } });

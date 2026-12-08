@@ -163,7 +163,7 @@
         clearHand(); game.seats.forEach(refreshSeat); dealerBtn.style.opacity = 1; placeDealerBtn(true); setPot(0);
         { const q = PM.dealers && PM.dealers.quip(game.dealer); say(q || 'New hand · Shuffling', q ? 2600 : 2200); } S.shuffle(); await sleep(650); break;
       }
-      case 'blinds': { game.seats.forEach(refreshSeat); S.chip(2); say(`Blinds ${fmt(game.sb)} / ${fmt(game.bb)}`); await sleep(420); break; }
+      case 'blinds': { game.seats.forEach(refreshSeat); S.chip(2); say(d.straddleIdx >= 0 ? `Blinds ${fmt(game.sb)} / ${fmt(game.bb)} · ${game.seats[d.straddleIdx].name} straddles ${fmt(game.bb * 2)}` : `Blinds ${fmt(game.sb)} / ${fmt(game.bb)}`, d.straddleIdx >= 0 ? 3000 : 2200); await sleep(d.straddleIdx >= 0 ? 700 : 420); break; }
       case 'deal_hole': {
         say('Cards in the air', 1600);
         const from = dealerPoint(); const order = d.order;
@@ -218,8 +218,13 @@
         game.seats.forEach(refreshSeat); setPot(game.pot);
         await sleep(d.runout ? 1500 : 700); break;
       }
+      case 'run_two': {
+        clearHighlights(); game.seats.forEach(s => { setAct(s, s.folded ? '' : (s.allIn ? 'All-in' : ''), s.allIn ? 'raise' : ''); });
+        const kids = Array.from(boardEl.children); for (let i = d.keep; i < kids.length; i++) boardEl.replaceChild(el('div', 'slot'), kids[i]);
+        say('Run it twice · second board', 2200); await sleep(1200); break;
+      }
       case 'showdown': {
-        betEls.forEach(b => b.style.opacity = 0); say('Showdown', 1800);
+        betEls.forEach(b => b.style.opacity = 0); say(d.run ? 'Showdown · run ' + d.run + ' of 2' : 'Showdown', 1800);
         for (const s of d.live) { holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); setTimeout(() => c.classList.add('up'), k * 120); }); S.flip(); setAct(s, s.handName.replace(/^an? /, ''), ''); await sleep(380); }
         await sleep(600); break;
       }
@@ -242,7 +247,9 @@
         const sumBy = {}; d.awards.forEach(a => { sumBy[a.seat.id] = (sumBy[a.seat.id] || 0) + a.amount; });
         const main = Object.keys(sumBy).map(id => game.seats[id]);
         const title = main.map(w => `${w.isHuman ? 'You win' : w.name + ' wins'} ${fmt(sumBy[w.id])}`).join(' · ');
-        const sub = d.showdown ? main.map(w => w.handName ? (w.isHuman ? 'You: ' : w.name + ': ') + w.handName : '').filter(Boolean).join(' | ') : (heroWin ? 'Everyone folded' : 'Uncontested');
+        let sub = d.showdown ? main.map(w => w.handName ? (w.isHuman ? 'You: ' : w.name + ': ') + w.handName : '').filter(Boolean).join(' | ') : (heroWin ? 'Everyone folded' : 'Uncontested');
+        if (d.twice) { const byRun = [0, 1].map(r => [...new Set(d.awards.filter(a => a.run === r).map(a => a.seat.isHuman ? 'You' : a.seat.name))].join(' & ')); sub = `Run 1: ${byRun[0]} · Run 2: ${byRun[1]}`; }
+        if (d.rake > 0) sub += (sub ? ' · ' : '') + `house rake ${fmt(d.rake)}`;
         banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}">${title}<small>${sub}</small></div>`;
         say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);
         if (heroWin) { S.win(); const c = rectCenter($('.plate', seatEls[game.seats.findIndex(s => s.isHuman)])); burst(c.x, c.y, Math.min(120, 30 + (sumBy[game.seats.find(s => s.isHuman).id] || 0) / game.bb)); } else S.lose();
