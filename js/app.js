@@ -12,7 +12,7 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random' };
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
@@ -42,6 +42,7 @@
     ids.forEach(id => { const P = A.byId[id]; seats.push({ name: P.name, persona: P, stack: stackFor(st.bb), face: id }); });
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
     game = new PM.Game({ sb: st.sb, bb: st.bb, seats, button: seats.length - 1, hooks: { event: (t, d) => onEvent(my, t, d), act: (s, info) => onAct(my, s, info) } });
+    game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer];
     game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
     applyLive(); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
     $('#pBlinds').textContent = `${st.n} NLH · ${n + 1}-handed`; updatePills();
@@ -172,6 +173,7 @@
       <div class="fld"><label>Your buy-in</label>${seg('buyin', [[40, '40 bb', 'Short stack'], [100, '100 bb', fmt(st[draft.stakeIdx].bb * 100)], [200, '200 bb', 'Deep stack']], draft.buyin)}</div>
       <div class="fld"><label>Who’s at the table</label>${seg('field', Object.entries(FIELDS).map(([k, f]) => [k, f.n, f.d]), draft.field)}
         ${draft.field === 'custom' ? `<div class="seatpick" style="margin-top:10px">${Array.from({ length: draft.opps }, (_, i) => `<select data-seat="${i}">${A.ROSTER.map(p => `<option value="${p.id}" ${draft.custom[i] === p.id ? 'selected' : ''}>${p.name} — ${p.style} (${p.tier})</option>`).join('')}</select>`).join('')}</div>` : ''}</div>
+      <div class="fld"><label>Your dealer</label><div class="opts" data-seg="dealer">${[['random', 'Surprise me', 'A random dealer personality']].concat(PM.dealers.DEALERS.map(d => [d.id, d.name, d.tag])).map(([v, t, d]) => `<button class="opt ${String(draft.dealer) === v ? 'on' : ''}" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
       <div class="fld"><label>Practice assistance</label>${seg('coach', [['coach', 'Full coach', 'Odds + advice + decision grading'], ['odds', 'Odds only', 'Equity, outs, pot odds — no advice'], ['blind', 'Vegas mode', 'Nothing until you peek']], draft.coach)}</div>
       <div class="fld"><label>Game speed</label>${seg('speed', [['slow', 'Relaxed'], ['normal', 'Casino pace'], ['fast', 'Fast fold']], draft.speed)}</div>
       <div class="fld"><label>Options</label>
@@ -188,7 +190,7 @@
       $$('.seatpick select').forEach(s => s.onchange = () => { draft.custom[+s.dataset.seat] = s.value; });
       if (draft.field === 'custom') { for (let i = 0; i < draft.opps; i++) if (!draft.custom[i]) draft.custom[i] = A.ROSTER[i % A.ROSTER.length].id; $$('.seatpick select').forEach(s => s.value = draft.custom[+s.dataset.seat]); }
       $('#goBtn').onclick = () => {
-        S.unlock(); const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
+        S.unlock(); const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field', 'dealer'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
         draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked;
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { applyLive(); toast('Settings applied'); }
       };

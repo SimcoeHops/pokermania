@@ -21,13 +21,13 @@
 
   function init(g) {
     game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
-    $('.dealerFig').innerHTML = G.dealerSVG();
+    setDealer(game.dealer);
     seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = [];
     if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.dataset.g = 'button'; dealerBtn.style.pointerEvents = 'auto'; dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
     game.seats.forEach((s, i) => {
       const d = el('div', 'seat' + (s.isHuman ? ' hero' : ''));
       d.innerHTML = `<div class="tag"></div><div class="hole"></div><div class="plate"><div class="av"></div><div class="who"><div class="nm"></div><div class="stk"></div><div class="sub"></div></div></div><div class="hud"></div><div class="act"></div><div class="think"><i></i><i></i><i></i></div>`;
-      $('.av', d).innerHTML = s.isHuman ? G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'h' + i) : G.avatar(s.persona.av, i);
+      setAvatar(d, s, i);
       seatsEl.appendChild(d); seatEls.push(d);
       const b = el('div', 'bet'); b.style.opacity = 0; table.appendChild(b); betEls.push(b);
     });
@@ -36,6 +36,15 @@
     if (!ro) { ro = new ResizeObserver(layout); ro.observe(table); }
   }
 
+  function setAvatar(d, s, i) {
+    const av = $('.av', d);
+    if (!s.isHuman && s.persona && s.persona.img) av.innerHTML = `<img src="${s.persona.img}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:50% 18%">`;
+    else av.innerHTML = s.isHuman ? G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'h' + i) : G.avatar(s.persona.av, i);
+  }
+  function setDealer(dl) {
+    const f = $('.dealerFig'); if (!dl) { f.innerHTML = G.dealerSVG(); return; }
+    f.innerHTML = `<img src="${dl.img}" alt="${dl.name}" draggable="false"><span class="dname">${dl.name}<small>Dealer</small></span>`;
+  }
   function angles(N, maxA) {
     maxA = maxA || 152;
     const m = N - 1, out = [0]; if (m <= 0) return out;
@@ -81,7 +90,7 @@
 
   function refreshSeat(s) {
     const d = seatEls[s.id]; if (!d) return;
-    $('.nm', d).textContent = s.isHuman ? 'You' : s.name;
+    $('.nm', d).textContent = s.isHuman ? 'You' : (s.persona && s.persona.short) || s.name;
     $('.stk', d).textContent = s.out && s.stack <= 0 ? 'Sitting out' : fmt(s.stack);
     $('.sub', d).textContent = s.isHuman ? '' : (cfg.profiles && s.persona ? s.persona.style : '');
     d.classList.toggle('folded', !!s.folded && !s.out); d.classList.toggle('out', !!s.sittingOut);
@@ -131,7 +140,7 @@
     switch (type) {
       case 'hand_start': {
         clearHand(); game.seats.forEach(refreshSeat); dealerBtn.style.opacity = 1; placeDealerBtn(true); setPot(0);
-        say('New hand · Shuffling'); S.shuffle(); await sleep(650); break;
+        { const q = PM.dealers && PM.dealers.quip(game.dealer); say(q || 'New hand · Shuffling', q ? 2600 : 2200); } S.shuffle(); await sleep(650); break;
       }
       case 'blinds': { game.seats.forEach(refreshSeat); S.chip(2); say(`Blinds ${fmt(game.sb)} / ${fmt(game.bb)}`); await sleep(420); break; }
       case 'deal_hole': {
