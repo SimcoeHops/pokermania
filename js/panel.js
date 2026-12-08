@@ -6,6 +6,7 @@
   const SUITS = [3, 2, 1, 0]; // ♠ ♥ ♦ ♣ display order
   const CAT = PM.eval.CAT_NAMES;
   const P = { game: null, level: 'coach', token: 0, hist: [], bank: [], seen: new Set(), revealed: new Set(), decisions: [], audit: { rank: new Array(13).fill(0), suit: new Array(4).fill(0), n: 0 }, coach: null, peek: false };
+  const tg = (k, t) => PM.gloss.g(k, t), L = h => PM.gloss.link(h);
   const cardTxt = c => `<span style="color:${G.suitColor(c & 3) === '#15181e' ? '#cfd6d2' : G.suitColor(c & 3)}">${C.RANKS[c >> 2].replace('T', '10')}${C.SUIT_SYM[c & 3]}</span>`;
   const pct = (x, d) => (x * 100).toFixed(d === undefined ? 1 : d) + '%';
   const miniCards = (cs) => { const w = document.createElement('div'); w.className = 'mini'; cs.forEach(c => { const e = G.cardEl(c, true); w.appendChild(e); }); return w; };
@@ -32,12 +33,12 @@
 
   function oddsSkeleton(h, info) {
     const board = P.game.board, cls = O.classKey(h.hole[0], h.hole[1]), pre = PM.PREFLOP[cls];
-    const made = board.length ? PM.eval.describe(PM.eval.evalCards(h.hole.concat(board))) : null;
+    const sc0 = board.length ? PM.eval.evalCards(h.hole.concat(board)) : 0; const made = board.length ? PM.eval.describe(sc0) : null;
     const nOpp = P.game.inHand().length - 1;
-    return `<div class="card-b"><div class="hero-line"><div class="mini-slot"></div><div><div class="big">${made ? made.replace(/^a /, 'A ') : cls}</div>
-      <div class="mut">${cls} · top ${pct(pre.pct, 1)} of starting hands · rank #${pre.rank + 1}/169</div>
+    return `<div class="card-b"><div class="hero-line"><div class="mini-slot"></div><div><div class="big">${made ? tg('cat:' + (sc0 >> 20), made.replace(/^a /, 'A ')) : tg('hand:' + cls, cls)}</div>
+      <div class="mut">${made ? tg('hand:' + cls, cls) + ' · ' : ''}${tg('toppct', 'top ' + pct(pre.pct, 1))} of starting hands · ${tg('rank169', 'rank #' + (pre.rank + 1) + '/169')}</div>
       ${board.length >= 3 ? `<div class="mut" id="strNow"></div>` : ''}</div></div></div>
-      <div class="card-b" id="eqBox"><h4>Equity <em id="eqNote">calculating…</em></h4><div class="skel"></div><div class="skel"></div></div>
+      <div class="card-b" id="eqBox"><h4>${tg('equity', 'Equity')} <em id="eqNote">calculating…</em></h4><div class="skel"></div><div class="skel"></div></div>
       <div class="card-b" id="potBoxO"></div>
       <div id="advBox"></div>
       <div class="card-b" id="outBox"></div>
@@ -62,7 +63,7 @@
     const toCall = info ? Math.max(0, g.currentBet - h.bet) : 0; const potNow = g.pot;
     box.innerHTML = oddsSkeleton(h, info); $('.mini-slot', box).replaceWith(miniCards(hole));
     if (folded) { const n = document.createElement('div'); n.className = 'mut'; n.style.margin = '0 0 8px'; n.textContent = 'You folded this hand — odds shown for study.'; box.prepend(n); }
-    if (board.length >= 3) { const sn = $('#strNow'); if (sn) sn.textContent = 'Currently ahead of ' + pct(strengthNow(hole, board), 0) + ' of possible opposing hands'; }
+    if (board.length >= 3) { const sn = $('#strNow'); if (sn) sn.innerHTML = tg('ahead', 'Currently ahead of') + ' ' + pct(strengthNow(hole, board), 0) + ' of possible opposing hands'; }
     await O.tick(); if (my !== P.token) return;
     // --- equity ---
     let vsRand;
@@ -76,26 +77,26 @@
     else if (!folded) { vsRange = null; }
     const rows = [];
     const row = (lbl, r, sub) => `<div class="eqrow"><span class="lbl">${lbl}</span><span class="val">${pct(r.eq)}</span><div class="bar"><i class="w" style="width:${r.eq * 100}%"></i></div><span class="sm">${sub}</span></div>`;
-    rows.push(row('vs 1 random hand', vsRand, vsRand.note + (vsRand.win != null ? ` · win ${pct(vsRand.win)} · tie ${pct(vsRand.tie)}` : '')));
-    if (vsTable) rows.push(row(`vs ${nOpp} random hands`, vsTable, 'Monte-Carlo, 9,000 runouts (multiway)'));
-    if (vsRange) rows.push(row(`vs likely ${nOpp > 1 ? 'ranges' : 'range'}`, vsRange, 'opponents’ betting narrows their hands (coach estimate)'));
-    $('#eqBox').innerHTML = `<h4>Equity <em>${vsRand.exact ? 'exact' : 'MC'}</em></h4>` + rows.join('');
+    rows.push(row(tg('vsrandom', 'vs 1 random hand'), vsRand, vsRand.note + (vsRand.win != null ? ` · win ${pct(vsRand.win)} · tie ${pct(vsRand.tie)}` : '')));
+    if (vsTable) rows.push(row(tg('vsrandom', `vs ${nOpp} random hands`), vsTable, 'Monte-Carlo, 9,000 runouts (multiway)'));
+    if (vsRange) rows.push(row(`vs likely ${tg('range', nOpp > 1 ? 'ranges' : 'range')}`, vsRange, 'opponents’ betting narrows their hands (coach estimate)'));
+    $('#eqBox').innerHTML = `<h4>${tg('equity', 'Equity')} <em>${vsRand.exact ? tg('exact', 'exact') : tg('montecarlo', 'MC')}</em></h4>` + rows.join('');
     // --- pot odds ---
     const pb = $('#potBoxO'); const ev = (e) => e * (potNow + toCall) - toCall; const eqUse = vsRange ? vsRange.eq : (vsTable || vsRand).eq;
     if (info && toCall > 0) {
       const need = toCall / (potNow + toCall);
-      pb.innerHTML = `<h4>Pot odds</h4><table class="ptable"><tr><td>To call</td><td>${fmt(toCall)}</td></tr><tr><td>Pot (incl. bets)</td><td>${fmt(potNow)}</td></tr><tr><td>Pot odds</td><td>${(potNow / toCall).toFixed(1)} : 1</td></tr><tr><td>Equity needed</td><td><b>${pct(need)}</b></td></tr><tr><td>Your equity (${vsRange ? 'vs range' : 'est.'})</td><td class="${eqUse > need ? 'good' : 'bad'}">${pct(eqUse)}</td></tr><tr><td>EV of calling</td><td class="${ev(eqUse) >= 0 ? 'good' : 'bad'}">${ev(eqUse) >= 0 ? '+' : '−'}${fmt(Math.abs(ev(eqUse)))}</td></tr></table>`;
+      pb.innerHTML = `<h4>${tg('potodds', 'Pot odds')}</h4><table class="ptable"><tr><td>${tg('call', 'To call')}</td><td>${fmt(toCall)}</td></tr><tr><td>${tg('pot', 'Pot')} (incl. bets)</td><td>${fmt(potNow)}</td></tr><tr><td>${tg('potodds', 'Pot odds')}</td><td>${(potNow / toCall).toFixed(1)} : 1</td></tr><tr><td>${tg('needed', 'Equity needed')}</td><td><b>${pct(need)}</b></td></tr><tr><td>Your equity (${vsRange ? 'vs range' : 'est.'})</td><td class="${eqUse > need ? 'good' : 'bad'}">${pct(eqUse)}</td></tr><tr><td>${tg('ev', 'EV')} of calling</td><td class="${ev(eqUse) >= 0 ? 'good' : 'bad'}">${ev(eqUse) >= 0 ? '+' : '−'}${fmt(Math.abs(ev(eqUse)))}</td></tr></table>`;
       P.coach = { need, eq: eqUse, toCall, pot: potNow, street: g.street, ev: ev(eqUse) };
     } else if (info) {
-      pb.innerHTML = `<h4>Pot odds</h4><div class="mut">Nothing to call — you can check for free. Pot is ${fmt(potNow)}.</div>`; P.coach = { need: 0, eq: eqUse, toCall: 0, pot: potNow, street: g.street, ev: 0 };
+      pb.innerHTML = `<h4>${tg('potodds', 'Pot odds')}</h4><div class="mut">Nothing to call — you can check for free. Pot is ${fmt(potNow)}.</div>`; P.coach = { need: 0, eq: eqUse, toCall: 0, pot: potNow, street: g.street, ev: 0 };
     } else pb.style.display = 'none';
     if (PM.panel.onCoach && P.coach) PM.panel.onCoach(P.coach, !!vsRange);
     // --- outs ---
     const ob = $('#outBox'); const outs = O.outs(hole, board);
     if (outs) {
       const left = outs.unseen, n = outs.count, pNext = n / left, pRiver = board.length === 3 ? 1 - ((left - n) / left) * ((left - 1 - n) / (left - 1)) : pNext;
-      const groups = Object.keys(outs.byCat).sort((a, b) => b - a).map(k => `<span class="tag2">${CAT[k]} · ${outs.byCat[k].length}</span>`).join('');
-      ob.innerHTML = `<h4>Outs <em>${board.length === 3 ? 'flop → river' : 'turn → river'}</em></h4><div class="hero-line"><div class="big">${n}</div><div class="mut">cards improve your hand category<br>Next card <b>${pct(pNext)}</b>${board.length === 3 ? ` · by the river <b>${pct(pRiver)}</b> <span class="mut">(rule of 4 ≈ ${Math.min(99, n * 4)}%)</span>` : ` <span class="mut">(rule of 2 ≈ ${Math.min(99, n * 2)}%)</span>`}</div></div>${groups}<div class="outs" id="outCards"></div><div class="mut" style="margin-top:6px">${left} unseen cards. “Outs” upgrade your category using a hole card; they may not all win against a better hand.</div>`;
+      const groups = Object.keys(outs.byCat).sort((a, b) => b - a).map(k => `<span class="tag2">${tg('cat:' + k, CAT[k])} · ${outs.byCat[k].length}</span>`).join('');
+      ob.innerHTML = `<h4>${tg('outs', 'Outs')} <em>${board.length === 3 ? 'flop → river' : 'turn → river'}</em></h4><div class="hero-line"><div class="big">${n}</div><div class="mut">cards improve your hand category<br>Next card <b>${pct(pNext)}</b>${board.length === 3 ? ` · by the river <b>${pct(pRiver)}</b> <span class="mut">(${tg('rule24', 'rule of 4')} ≈ ${Math.min(99, n * 4)}%)</span>` : ` <span class="mut">(${tg('rule24', 'rule of 2')} ≈ ${Math.min(99, n * 2)}%)</span>`}</div></div>${groups}<div class="outs" id="outCards"></div><div class="mut" style="margin-top:6px">${left} unseen cards. “Outs” upgrade your category using a hole card; they may not all win against a better hand.</div>`;
       const oc = $('#outCards', ob); outs.list.slice(0, 24).forEach(c => oc.appendChild(G.cardEl(c, true)));
     } else ob.style.display = 'none';
     // --- advice ---
@@ -105,8 +106,8 @@
     const dist = await O.handTypeDist(hole, board); if (my !== P.token) return;
     const curCat = board.length ? PM.eval.evalCards(hole.concat(board)) >> 20 : -1;
     const hb = $('#htBox');
-    hb.innerHTML = `<h4>Final hand odds by the river <em>${dist.exact ? 'exact' : '40k-run MC'}</em></h4>` +
-      [8, 7, 6, 5, 4, 3, 2, 1, 0].map(k => { const p = dist.p[k]; return `<div class="hbar ${k === curCat ? 'cur' : ''}"><span>${CAT[k]}</span><div class="tr"><i style="width:${Math.max(p * 100, p > 0 ? 0.6 : 0)}%"></i></div><span class="p">${p === 0 ? '—' : p < 0.001 ? '<0.1%' : pct(p, p < 0.1 ? 2 : 1)}</span></div>`; }).join('') +
+    hb.innerHTML = `<h4>${tg('finalodds', 'Final hand odds')} by the river <em>${dist.exact ? tg('exact', 'exact') : tg('montecarlo', '40k-run MC')}</em></h4>` +
+      [8, 7, 6, 5, 4, 3, 2, 1, 0].map(k => { const p = dist.p[k]; return `<div class="hbar ${k === curCat ? 'cur' : ''}"><span>${tg('cat:' + k, CAT[k])}</span><div class="tr"><i style="width:${Math.max(p * 100, p > 0 ? 0.6 : 0)}%"></i></div><span class="p">${p === 0 ? '—' : p < 0.001 ? '<0.1%' : pct(p, p < 0.1 ? 2 : 1)}</span></div>`; }).join('') +
       `<div class="mut" style="margin-top:6px">Probability your best 7-card hand finishes as each category (before any opposing hands are considered).</div>`;
   }
 
@@ -140,7 +141,7 @@
       else if (outs && outs.count >= 8 && board.length < 5) { cls = 'raise'; head = 'Semi-bluff or check'; body = `Weak now (≈${pct(eq, 0)}) but ${outs.count} outs. Betting can win right now or improve later.`; }
       else { cls = 'check'; head = 'Check'; body = `Low equity (≈${pct(eq, 0)}). Take the free card.`; }
     }
-    ab.innerHTML = `<div class="card-b" style="padding:0;background:none;border:0"><div class="advice ${cls}"><b>Coach: ${head}</b>${body}<div class="mut" style="margin-top:6px">Heuristic guidance from simulated equity — a study aid, not a solver.</div></div></div>`;
+    ab.innerHTML = `<div class="card-b" style="padding:0;background:none;border:0"><div class="advice ${cls}"><b>${tg('coach', 'Coach')}: ${head}</b>${L(body)}<div class="mut" style="margin-top:6px">Heuristic guidance from simulated equity — a study aid, not a solver.</div></div></div>`;
     P.coach = Object.assign(P.coach || {}, { advice: head, cls });
   }
 
@@ -221,12 +222,12 @@
       chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#ffffff30" stroke-dasharray="4 4"/><polyline fill="none" stroke="#e6c36a" stroke-width="2" points="${pts}"/></svg>`; }
     const opps = g.seats.filter(s => !s.isHuman).map(s => { const t = s.stats; const hh = Math.max(1, t.hands); return `<tr><td>${s.name}</td><td>${t.hands}</td><td>${Math.round(100 * t.vpip / hh)}</td><td>${Math.round(100 * t.pfr / hh)}</td><td>${(t.bets / Math.max(1, t.calls)).toFixed(1)}</td><td>${fmt(s.stack)}</td></tr>`; }).join('');
     const bad = P.decisions.filter(d => d.bad).length, good = P.decisions.filter(d => !d.bad).length;
-    box.innerHTML = `<div class="card-b"><h4>Session</h4><div class="statg">${stat(hands, 'hands')}${stat((net >= 0 ? '+' : '−') + fmt(Math.abs(net)), 'net')}${stat(hands ? (bbs / hands * 100).toFixed(0) : '0', 'bb/100')}
-      ${stat(hands ? Math.round(100 * st.vpip / hands) + '%' : '–', 'VPIP')}${stat(hands ? Math.round(100 * st.pfr / hands) + '%' : '–', 'PFR')}${stat((st.bets / Math.max(1, st.calls)).toFixed(1), 'aggr. factor')}</div>
+    box.innerHTML = `<div class="card-b"><h4>Session</h4><div class="statg">${stat(hands, 'hands')}${stat((net >= 0 ? '+' : '−') + fmt(Math.abs(net)), 'net')}${stat(hands ? (bbs / hands * 100).toFixed(0) : '0', tg('bb100', 'bb/100'))}
+      ${stat(hands ? Math.round(100 * st.vpip / hands) + '%' : '–', tg('vpip', 'VPIP'))}${stat(hands ? Math.round(100 * st.pfr / hands) + '%' : '–', tg('pfr', 'PFR'))}${stat((st.bets / Math.max(1, st.calls)).toFixed(1), tg('af', 'aggr. factor'))}</div>
       <div style="margin-top:10px">${chart}</div><div class="mut">Your stack after each hand (dashed = buy-in). Target ranges for a solid 6-max player: VPIP 20–27%, PFR 15–21%.</div></div>
       <div class="card-b"><h4>Decision review <em>${good + bad ? Math.round(100 * good / (good + bad)) + '% sound' : ''}</em></h4>${P.decisions.length ? P.decisions.slice(-8).reverse().map(d => `<div class="hline"><span class="${d.bad ? 'bad' : 'good'}">${d.bad ? '✗' : '✓'}</span> #${d.hand} ${d.street}: ${d.text}</div>`).join('') : '<div class="mut">Facing a bet? Your calls and folds are graded against pot odds and the range estimate.</div>'}</div>
-      <div class="card-b"><h4>Table HUD</h4><table class="opptbl"><tr><th>Player</th><th>Hands</th><th>VPIP</th><th>PFR</th><th>AF</th><th>Stack</th></tr>${opps}</table><div class="mut" style="margin-top:6px">What a tracking HUD would show online. Real casinos give you no such numbers — use them to practise reads.</div></div>
-      <div class="card-b"><h4>Shuffle audit <em>${A.n} cards dealt</em></h4><table class="ptable"><tr><td>Rank distribution χ² (12 df)</td><td>${pr === null ? 'collecting…' : 'p = ' + pr.toFixed(3)}</td></tr><tr><td>Suit distribution χ² (3 df)</td><td>${ps === null ? 'collecting…' : 'p = ' + ps.toFixed(3)}</td></tr></table>
+      <div class="card-b"><h4>Table ${tg('hud', 'HUD')}</h4><table class="opptbl"><tr><th>Player</th><th>Hands</th><th>${tg('vpip', 'VPIP')}</th><th>${tg('pfr', 'PFR')}</th><th>${tg('af', 'AF')}</th><th>Stack</th></tr>${opps}</table><div class="mut" style="margin-top:6px">What a tracking HUD would show online. Real casinos give you no such numbers — use them to practise reads.</div></div>
+      <div class="card-b"><h4>Shuffle audit <em>${A.n} cards dealt</em></h4><table class="ptable"><tr><td>Rank distribution ${tg('chi2', 'χ²')} (12 df)</td><td>${pr === null ? 'collecting…' : 'p = ' + pr.toFixed(3)}</td></tr><tr><td>Suit distribution χ² (3 df)</td><td>${ps === null ? 'collecting…' : 'p = ' + ps.toFixed(3)}</td></tr></table>
       <div class="mut" style="margin-top:6px">Every card comes from a Fisher–Yates shuffle of all 52 cards driven by the browser’s cryptographic RNG (rejection-sampled, no modulo bias). A fair deck shows p-values scattered between 0 and 1; persistent values below 0.001 would signal a problem.</div></div>`;
   }
 

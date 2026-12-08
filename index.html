@@ -13,11 +13,12 @@
   <header class="top">
     <div class="brand"><span class="spade">♠</span><b>POKER<em>MANIA</em></b><small>Texas Hold'em Practice Room</small></div>
     <div class="pills">
-      <span class="pill" id="pHand">Hand #0</span>
-      <span class="pill" id="pBlinds">$1/$2 NLH</span>
-      <span class="pill gold" id="pStack">$0</span>
+      <span class="pill" id="pHand" data-g="handno">Hand #0</span>
+      <span class="pill" id="pBlinds" data-g="nlh">$1/$2 NLH</span>
+      <span class="pill gold" id="pStack" data-g="stack">$0</span>
     </div>
     <div class="tools">
+      <button class="ic" id="bGloss" title="Poker glossary" aria-label="Poker glossary">?</button>
       <button class="ic" id="bPanel" title="Odds &amp; tools" aria-label="Open odds panel">◧</button>
       <button class="ic" id="bSound" title="Sound" aria-label="Toggle sound">🔊</button>
       <button class="ic" id="bSettings" title="Table settings" aria-label="Settings">⚙</button>
@@ -30,7 +31,7 @@
         <div class="rail"></div><div class="felt"><div class="feltlogo">POKERMANIA</div><div class="feltline"></div></div>
         <div id="dealerBox"><div class="dealerFig"></div><div class="tray"></div><div id="dealerSay"></div></div>
         <div id="muck"></div>
-        <div id="potBox"><div class="potchips"></div><div class="potamt"></div></div>
+        <div id="potBox"><div class="potchips"></div><div class="potamt" data-g="pot"></div></div>
         <div id="board"></div>
         <div id="banner"></div>
         <div id="seats"></div>
@@ -39,12 +40,12 @@
       <div id="actionBar" class="hidden">
         <div class="info" id="actInfo"></div>
         <div class="row">
-          <button class="act fold" id="aFold"><span>Fold</span><kbd>F</kbd></button>
-          <button class="act call" id="aCall"><span>Check</span><kbd>C</kbd></button>
+          <button class="act fold" id="aFold" data-g="fold"><span>Fold</span><kbd>F</kbd></button>
+          <button class="act call" id="aCall" data-g="call"><span>Check</span><kbd>C</kbd></button>
           <div class="raisebox">
-            <div class="sizes"><button data-s="min">Min</button><button data-s="0.5">½ Pot</button><button data-s="0.75">¾ Pot</button><button data-s="1">Pot</button><button data-s="allin">All-in</button></div>
+            <div class="sizes"><button data-s="min" data-g="minraise">Min</button><button data-s="0.5" data-g="potbet">½ Pot</button><button data-s="0.75" data-g="potbet">¾ Pot</button><button data-s="1" data-g="potbet">Pot</button><button data-s="allin" data-g="allin">All-in</button></div>
             <div class="slider"><input type="range" id="rSlide" min="0" max="100" value="0" aria-label="Raise amount"><input type="number" id="rAmt" inputmode="numeric" aria-label="Raise to"></div>
-            <button class="act raise" id="aRaise"><span>Raise to $0</span><kbd>R</kbd></button>
+            <button class="act raise" id="aRaise" data-g="raise"><span>Raise to $0</span><kbd>R</kbd></button>
           </div>
         </div>
       </div>
@@ -71,6 +72,7 @@
 <script src="js/odds.js"></script>
 <script src="js/holdem.js"></script>
 <script src="js/ai.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/cardsvg.js"></script>
 <script src="js/ui.js"></script>

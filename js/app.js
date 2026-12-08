@@ -134,12 +134,12 @@
       bar.classList.remove('hidden'); UI.setAct(game.seats[0], '');
       const callAll = toCall >= info.stack;
       $('#aFold').style.display = ''; $('#aFold').disabled = toCall === 0;
-      $('#aCall').innerHTML = toCall === 0 ? '<span>Check</span><kbd>C</kbd>' : `<span>${callAll ? 'Call all-in ' : 'Call '}${fmt(toCall)}</span><kbd>C</kbd>`;
+      $('#aCall').dataset.g = toCall === 0 ? 'check' : 'call'; $('#aCall').innerHTML = toCall === 0 ? '<span>Check</span><kbd>C</kbd>' : `<span>${callAll ? 'Call all-in ' : 'Call '}${fmt(toCall)}</span><kbd>C</kbd>`;
       const rb = $('.raisebox'); rb.style.display = canRaise ? '' : 'none';
       const sl = $('#rSlide'), amt = $('#rAmt'), rbtn = $('#aRaise');
       const lo = info.minTo, hi = info.maxTo; let cur = lo;
       const clampAmt = v => Math.max(lo, Math.min(hi, Math.round(v)));
-      const setAmt = v => { cur = clampAmt(v); amt.value = cur; sl.value = hi > lo ? Math.round((cur - lo) / (hi - lo) * 100) : 100; const allin = cur >= hi; rbtn.innerHTML = `<span>${allin ? 'All-in ' + fmt(cur) : (info.currentBet === 0 ? 'Bet ' : 'Raise to ') + fmt(cur)}</span><kbd>R</kbd>`; };
+      const setAmt = v => { cur = clampAmt(v); amt.value = cur; sl.value = hi > lo ? Math.round((cur - lo) / (hi - lo) * 100) : 100; const allin = cur >= hi; rbtn.dataset.g = allin ? 'allin' : (info.currentBet === 0 ? 'bet' : 'raise'); rbtn.innerHTML = `<span>${allin ? 'All-in ' + fmt(cur) : (info.currentBet === 0 ? 'Bet ' : 'Raise to ') + fmt(cur)}</span><kbd>R</kbd>`; };
       const potTo = f => info.currentBet + f * (pot + toCall) ;
       $$('.sizes button', bar).forEach(b => { const s = b.dataset.s; b.onclick = () => setAmt(s === 'min' ? lo : s === 'allin' ? hi : potTo(+s)); });
       sl.oninput = () => setAmt(lo + (hi - lo) * sl.value / 100); amt.oninput = () => { cur = +amt.value || lo; }; amt.onchange = () => setAmt(+amt.value || lo); amt.min = lo; amt.max = hi; amt.step = q;
@@ -197,9 +197,17 @@
     render();
   }
 
+  function openGlossary() {
+    const groups = PM.gloss.listAll();
+    const render = q => { q = (q || '').toLowerCase(); return Object.entries(groups).map(([gname, items]) => { const rows = items.filter(([k, v]) => !q || (v[0] + ' ' + v[1]).toLowerCase().includes(q)); return rows.length ? `<h3 class="gh">${gname}</h3>` + rows.map(([k, v]) => `<div class="gi"><b>${v[0]}</b><p>${v[1]}${v[3] ? ` <i>${v[3]}</i>` : ''}</p></div>`).join('') : ''; }).join('') || '<p class="mut">No matches.</p>'; };
+    openModal(`<h2>Poker glossary <em>♠</em></h2><p class="lead">Tip: hover any dotted-underline term (desktop) or long-press / tap it (mobile) for a plain-English explanation. Try the hand shorthand too: “AQo” = Ace-Queen offsuit.</p><input id="gq" class="gsearch" placeholder="Search terms…" autocomplete="off"><div id="gl">${render('')}</div><button class="small-btn" style="width:100%;margin-top:14px" id="gx">Close</button>`);
+    $('#gq').oninput = e => { $('#gl').innerHTML = render(e.target.value); }; $('#gx').onclick = closeModal;
+  }
+
   /* ---------- boot ---------- */
   document.body.insertAdjacentHTML('afterbegin', G.DEFS);
   Pn.initTabs();
+  $('#bGloss').onclick = openGlossary; PM.gloss.init();
   $('#bSettings').onclick = () => openSetup(false);
   $('#bSound').onclick = () => { cfg.sound = !cfg.sound; save(); applyLive(); S.unlock(); };
   $('#bPanel').onclick = () => { if (matchMedia('(max-width:900px)').matches) $('#panel').classList.toggle('open'); else { document.body.classList.toggle('nopanel'); const p = $('#panel'); p.style.display = document.body.classList.contains('nopanel') ? 'none' : ''; setTimeout(UI.layout, 50); } };

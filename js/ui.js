@@ -23,7 +23,7 @@
     game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
     $('.dealerFig').innerHTML = G.dealerSVG();
     seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = [];
-    if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
+    if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.dataset.g = 'button'; dealerBtn.style.pointerEvents = 'auto'; dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
     game.seats.forEach((s, i) => {
       const d = el('div', 'seat' + (s.isHuman ? ' hero' : ''));
       d.innerHTML = `<div class="tag"></div><div class="hole"></div><div class="plate"><div class="av"></div><div class="who"><div class="nm"></div><div class="stk"></div><div class="sub"></div></div></div><div class="hud"></div><div class="act"></div><div class="think"><i></i><i></i><i></i></div>`;
@@ -85,8 +85,8 @@
     $('.stk', d).textContent = s.out && s.stack <= 0 ? 'Sitting out' : fmt(s.stack);
     $('.sub', d).textContent = s.isHuman ? '' : (cfg.profiles && s.persona ? s.persona.style : '');
     d.classList.toggle('folded', !!s.folded && !s.out); d.classList.toggle('out', !!s.sittingOut);
-    $('.tag', d).textContent = s.position && game.handSeats && game.handSeats.includes(s) ? s.position : '';
-    const st = s.stats; $('.hud', d).textContent = st.hands > 3 ? `${Math.round(100 * st.vpip / st.hands)}/${Math.round(100 * st.pfr / st.hands)}` : '';
+    { const tg = $('.tag', d); tg.textContent = s.position && game.handSeats && game.handSeats.includes(s) ? s.position : ''; if (tg.textContent) tg.dataset.g = 'pos:' + s.position; else delete tg.dataset.g; }
+    const st = s.stats; $('.hud', d).dataset.g = 'vpip'; $('.hud', d).textContent = st.hands > 3 ? `${Math.round(100 * st.vpip / st.hands)}/${Math.round(100 * st.pfr / st.hands)}` : '';
     document.body.classList.toggle('showhud', cfg.hud);
     const b = betEls[s.id], u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8;
     if (s.bet > 0 && !s.out) { b.innerHTML = ''; b.appendChild(G.chipStackEl(s.bet, 1)); b.appendChild(el('div', 'amt', fmt(s.bet))); b.style.opacity = 1; } else { b.style.opacity = 0; }
