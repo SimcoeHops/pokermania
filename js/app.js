@@ -95,7 +95,7 @@
     game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer];
     game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
-    $('#pBlinds').textContent = `${st.n} NLH · ${n + 1}-handed`; updatePills();
+    rememberLast(); $('#pBlinds').textContent = `${st.n} NLH · ${n + 1}-handed`; updatePills();
     $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden');
     loop(my);
   }
@@ -234,6 +234,28 @@
   /* ---------- modal: setup / settings ---------- */
   function openModal(html) { $('#sheet').innerHTML = html; $('#modal').classList.remove('hidden'); }
   function closeModal() { $('#modal').classList.add('hidden'); }
+  /* ---------- welcome screen: resume / fast start / last setup / customize ---------- */
+  const LAST_KEY = 'pokermania.last.v1', LAST_FIELDS = ['opps', 'stakeIdx', 'buyin', 'field', 'custom', 'dealer', 'coach', 'speed', 'rake', 'straddle', 'runTwice', 'reveal', 'profiles'];
+  function readLast() { try { const d = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); return d && typeof d.opps === 'number' ? d : null; } catch (e) { return null; } }
+  function rememberLast() { try { const o = {}; LAST_FIELDS.forEach(k => o[k] = cfg[k]); localStorage.setItem(LAST_KEY, JSON.stringify(o)); } catch (e) { } }
+  function describeLast(d) { const s = STAKES[d.stakeIdx] || STAKES[0]; return `${s.n} · ${d.opps + 1}-handed · ${d.buyin} bb · ${(FIELDS[d.field] || { n: d.field }).n}`; }
+  function openWelcome() {
+    const sv = readSave(), last = readLast();
+    openModal(`<h2>PokerMania <em>♠</em></h2><p class="lead">A practice room for Texas Hold’em: live odds, a coach, and opponents with personalities. Everything runs in your browser.</p>
+      ${sv ? `<button class="go" id="wResume" style="margin:0 0 4px">Resume saved game</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeSave(sv)}</div>` : ''}
+      <button class="${sv ? 'small-btn' : 'go'}" id="wFast" style="width:100%;${sv ? 'padding:13px;margin-bottom:4px' : 'margin:0 0 4px'}">Fast start</button>
+      <div class="mut" style="margin:0 0 12px;font-size:12px">Random stakes, a 6-handed mixed table, a 100 big blind buy-in. Coach on, opponents’ cards hidden.</div>
+      ${last ? `<button class="small-btn" id="wLast" style="width:100%;padding:13px;margin-bottom:4px">Same setup as last time</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeLast(last)}</div>` : ''}
+      <button class="small-btn" id="wCustom" style="width:100%;padding:13px">Customize options…</button>`);
+    S.unlock && $('#sheet').addEventListener('pointerdown', () => S.unlock(), { once: true });
+    const rb = $('#wResume'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
+    $('#wFast').onclick = () => {
+      S.unlock(); Object.assign(cfg, { opps: 5, stakeIdx: R.randInt(3), buyin: 100, field: 'mix', custom: [], dealer: 'random', coach: 'coach', reveal: false, profiles: false, rake: 'off', straddle: 'off', runTwice: 'off' });
+      save(); closeModal(); newSession();
+    };
+    const lb = $('#wLast'); if (lb) lb.onclick = () => { S.unlock(); Object.assign(cfg, last); save(); closeModal(); newSession(); };
+    $('#wCustom').onclick = () => openSetup(true);
+  }
   function openSetup(first) {
     const draft = Object.assign({}, cfg); const st = STAKES;
     const seg = (name, items, cur, fmtFn) => `<div class="opts" data-seg="${name}">${items.map(([v, t, d]) => `<button class="opt ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</button>`).join('')}</div>`;
@@ -262,7 +284,7 @@
         <div class="chk"><input type="checkbox" id="cHud" ${draft.hud ? 'checked' : ''}><label for="cHud">Show opponent VPIP/PFR on seats (online-style HUD)</label></div>
         <div class="chk"><input type="checkbox" id="cProf" ${draft.profiles ? 'checked' : ''}><label for="cProf">Reveal opponent play-styles (study mode)</label></div>
         <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div></div>
-      <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button>${first ? '' : '<button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">Close</button>'}`;
+      <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button><button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">${first ? '← Back' : 'Close'}</button>`;
     const render = () => {
       openModal(html());
       { const rb = $('#resumeBtn'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
@@ -278,7 +300,7 @@
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { applyLive(); toast('Settings applied'); }
       };
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };
-      const c = $('#cancelBtn'); if (c) c.onclick = closeModal;
+      const c = $('#cancelBtn'); if (c) c.onclick = first ? openWelcome : closeModal;
     };
     render();
   }
@@ -316,5 +338,5 @@
   $('#seats').addEventListener('contextmenu', e => { if (e.target.closest('.seat.hero')) { e.preventDefault(); Pn.showCoach(); } });
   ['selectstart', 'dragstart'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#table,#coachPop,#actionBar') && !e.target.closest('input,textarea')) e.preventDefault(); }, true));
   PM.app = { toast, critique, cfg: () => cfg, game: () => game };
-  PM.sfx.preload(); openSetup(true);
+  PM.sfx.preload(); openWelcome();
 })(window);
