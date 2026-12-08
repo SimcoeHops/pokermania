@@ -35,6 +35,35 @@
   }
   const stackFor = (bb) => Math.round(bb * (40 + Math.min(160, Math.abs(R.rand() + R.rand() + R.rand() - 1.5) * 90 + 55)) / 1);
 
+  /* ---------- save / resume (browser storage + file export) ---------- */
+  const SAVE_KEY = 'pokermania.save.v1';
+  function snapshot() {
+    if (!game) return null; const P = PM.panel.state;
+    return { v: 1, t: Date.now(), cfg: Object.assign({}, cfg), dealer: game.dealer && game.dealer.id, handNo: game.handNo, button: game.button, sb: game.sb, bb: game.bb,
+      seats: game.seats.map(s => ({ name: s.name, isHuman: !!s.isHuman, pid: s.persona ? s.persona.id : null, face: s.face || null, stack: s.stack, stack0: s.stack0 || null, stats: s.stats, ai: s.ai || null, handsPlayed: s.handsPlayed || 0 })),
+      panel: { hist: P.hist.slice(0, 40), bank: P.bank.slice(-600), decisions: P.decisions.slice(-60), leakAgg: P.leakAgg || {}, audit: P.audit } };
+  }
+  function saveNow() { try { const s = snapshot(); if (s) localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage full or blocked: ignore */ } }
+  function readSave() { try { const r = localStorage.getItem(SAVE_KEY); const d = r && JSON.parse(r); return d && d.v === 1 && Array.isArray(d.seats) ? d : null; } catch (e) { return null; } }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+  function describeSave(d) { const h = d.seats[0]; return `Hand #${d.handNo} · ${d.seats.length - 1} opponents · stack ${fmt(h.stack)} · ${new Date(d.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`; }
+  function resumeSession(d) {
+    sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
+    Object.assign(cfg, d.cfg); save();
+    const seats = d.seats.map(s => s.isHuman ? { name: 'You', isHuman: true, stack: s.stack } : { name: s.name, persona: A.byId[s.pid] || A.ROSTER[0], stack: s.stack, face: s.face });
+    PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
+    game = new PM.Game({ sb: d.sb, bb: d.bb, seats, button: d.button, hooks: { event: (t, e) => onEvent(my, t, e), act: (s, info) => onAct(my, s, info) } });
+    game.handNo = d.handNo; game.dealer = PM.dealers.byId[d.dealer] || PM.dealers.random();
+    game.seats.forEach((s, i) => { const o = d.seats[i]; s.stats = Object.assign(s.stats, o.stats); s.handsPlayed = o.handsPlayed; if (o.ai) s.ai = o.ai; if (o.stack0) s.stack0 = o.stack0; });
+    PM.game = game; applyLive(); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
+    const P = PM.panel.state, p = d.panel || {}; P.hist = p.hist || []; P.bank = p.bank || []; P.decisions = p.decisions || []; P.leakAgg = p.leakAgg || {}; if (p.audit) P.audit = p.audit;
+    const st = STAKES[cfg.stakeIdx] || STAKES[0]; $('#pBlinds').textContent = `${st.n} NLH · ${game.seats.length}-handed`; updatePills();
+    $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden');
+    Pn.renderLog && Pn.renderLog(); toast('Resumed at hand #' + (d.handNo + 1)); loop(my);
+  }
+  function exportSave() { const s = snapshot() || readSave(); if (!s) { toast('Nothing to save yet — play a hand first'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' })); a.download = 'pokermania-save.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+  function importSave(file) { const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.v !== 1 || !Array.isArray(d.seats)) throw 0; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); closeModal(); resumeSession(d); } catch (e) { toast('That file is not a valid PokerMania save'); } }; r.readAsText(file); }
+
   /* ---------- session ---------- */
   function newSession() {
     sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
@@ -67,6 +96,7 @@
         if (game.seats.filter(s => s.stack > 0).length < 2) { toast('Table is empty — seating new players'); }
         await game.playHand(); if (my !== sid) return;
         await postHand(my); if (my !== sid) return;
+        saveNow();
         await waitNext(my);
       }
     } catch (e) { if (!(e instanceof Abort)) { console.error(e); toast('Error: ' + e.message); } }
@@ -185,6 +215,7 @@
     const draft = Object.assign({}, cfg); const st = STAKES;
     const seg = (name, items, cur, fmtFn) => `<div class="opts" data-seg="${name}">${items.map(([v, t, d]) => `<button class="opt ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</button>`).join('')}</div>`;
     const html = () => `<h2>${first ? 'Take a seat at the table' : 'Table settings'} <em>♠</em></h2><p class="lead">A full no-limit Texas Hold’em cash game against human-like opponents with live odds, outs, equity and a card tracker. Everything runs locally in your browser.</p>
+      ${(() => { const sv = readSave(); return `<div class="fld" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff08">${sv ? `<button class="go" id="resumeBtn" style="margin:0 0 6px">RESUME SAVED GAME</button><div class="mut">${describeSave(sv)}</div>` : '<div class="mut">Your game saves automatically after every hand, in this browser only.</div>'}<div style="display:flex;gap:8px;margin-top:8px"><button class="small-btn" id="dlSave" style="flex:1">Download save</button><button class="small-btn" id="ldSave" style="flex:1">Load save file</button>${sv ? '<button class="small-btn" id="rmSave" style="flex:1">Delete save</button>' : ''}</div><input type="file" id="saveFile" accept="application/json,.json" hidden></div>`; })()}
       <div class="fld"><label>Opponents at the table <b id="oc">${draft.opps}</b></label><input type="range" id="oppN" min="1" max="9" value="${draft.opps}" style="width:100%;accent-color:#e6c36a"><div class="mut" style="font-size:12px">${draft.opps + 1}-handed with you${draft.opps <= 5 ? ' (6-max)' : draft.opps >= 8 ? ' (full ring)' : ''} · a dealer deals every hand</div></div>
       <div class="fld"><label>Stakes</label>${seg('stake', st.map((s, i) => [i, s.n, 'Blinds ' + fmt(s.sb) + '/' + fmt(s.bb)]), draft.stakeIdx)}</div>
       <div class="fld"><label>Your buy-in</label>${seg('buyin', [[40, '40 bb', 'Short stack'], [100, '100 bb', fmt(st[draft.stakeIdx].bb * 100)], [200, '200 bb', 'Deep stack']], draft.buyin)}</div>
@@ -204,6 +235,9 @@
       <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button>${first ? '' : '<button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">Close</button>'}`;
     const render = () => {
       openModal(html());
+      { const rb = $('#resumeBtn'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
+        $('#dlSave').onclick = exportSave; $('#ldSave').onclick = () => $('#saveFile').click(); $('#saveFile').onchange = e => { if (e.target.files[0]) importSave(e.target.files[0]); };
+        const rm = $('#rmSave'); if (rm) rm.onclick = () => { if (confirm('Delete your saved game?')) { clearSave(); render(); } }; }
       $$('[data-seg]').forEach(g => $$('.opt', g).forEach(b => b.onclick = () => { const k = g.dataset.seg, v = b.dataset.v; if (k === 'stake') draft.stakeIdx = +v; else if (k === 'buyin') draft.buyin = +v; else draft[k] = v; render(); }));
       const rng = $('#oppN'); rng.oninput = () => { draft.opps = +rng.value; $('#oc').textContent = rng.value; }; rng.onchange = render;
       $$('.seatpick select').forEach(s => s.onchange = () => { draft.custom[+s.dataset.seat] = s.value; });

@@ -22,6 +22,8 @@ Works on desktop and phones. No dependencies; fonts are bundled.
   - Coach levels: full coach, odds only, or *Vegas mode* (no help; peek if you must).
 - **Review:** hand log, bankroll chart, graded decisions (calls, folds, bets, raises, checks), a **leaks report** (VPIP, PFR, 3-bet, c-bet,
   fold-to-bet…) against solid low-stakes ranges, and a chi-square shuffle audit.
+- **Save & resume:** your game saves automatically after every hand in this browser (each person's browser keeps its own save). Resume from the start screen,
+  or use *Download save* / *Load save file* to back up or move a game between devices.
 - **Learning aids:** tap or hover any underlined term (e.g. "AQo") for a glossary explanation; a searchable glossary lives under **?**.
 - **Atmosphere:** recorded sound effects (with synth fallback), random off-topic table banter (toggle with 💬), four-colour deck option.
 - **Shortcuts:** **F** fold · **C** check/call · **R/Enter** raise · **A** all-in · **↑/↓** bet size · **Space** next hand.
