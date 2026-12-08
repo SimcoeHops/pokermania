@@ -202,7 +202,7 @@
       const sl = $('#rSlide'), amt = $('#rAmt'), rbtn = $('#aRaise');
       const lo = info.minTo, hi = info.maxTo; let cur = lo;
       const clampAmt = v => Math.max(lo, Math.min(hi, Math.round(v)));
-      const setAmt = v => { cur = clampAmt(v); amt.value = cur; sl.value = hi > lo ? Math.round((cur - lo) / (hi - lo) * 100) : 100; const allin = cur >= hi; rbtn.dataset.g = allin ? 'allin' : (info.currentBet === 0 ? 'bet' : 'raise'); rbtn.innerHTML = `<span>${allin ? 'All-in ' + fmt(cur) : (info.currentBet === 0 ? 'Bet ' : 'Raise to ') + fmt(cur)}</span><kbd>R</kbd>`; };
+      const setAmt = v => { cur = clampAmt(v); amt.value = cur; sl.value = hi > lo ? Math.round((cur - lo) / (hi - lo) * 100) : 100; const allin = cur >= hi; rbtn.dataset.g = allin ? 'allin' : (info.currentBet === 0 ? 'bet' : 'raise'); rbtn.innerHTML = `<span>${allin ? 'All-in ' + fmt(cur) : (info.currentBet === 0 ? 'Bet ' : 'Raise <i class="to">to </i>') + fmt(cur)}</span><kbd>R</kbd>`; };
       const potTo = f => info.currentBet + f * (pot + toCall) ;
       $$('.sizes button', bar).forEach(b => { const s = b.dataset.s; b.onclick = () => setAmt(s === 'min' ? lo : s === 'allin' ? hi : potTo(+s)); });
       sl.oninput = () => setAmt(lo + (hi - lo) * sl.value / 100); amt.oninput = () => { cur = +amt.value || lo; }; amt.onchange = () => setAmt(+amt.value || lo); amt.min = lo; amt.max = hi; amt.step = q;

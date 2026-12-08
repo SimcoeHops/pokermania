@@ -193,9 +193,12 @@ input[type=range]{flex:1;accent-color:var(--gold);height:26px}
   #panel.open{transform:none}.tabs .x{display:block}
   .brand small{display:none}.pills .pill:nth-child(2){display:none}
   .top{padding:6px 10px;gap:8px}
+  /* phone: Fold | Call | Raise share one row; size presets and the slider sit below */
   #actionBar .row{flex-wrap:wrap;gap:8px}
-  #actionBar .row .act.fold,#actionBar .row .act.call{flex:1;min-width:0;padding:13px 6px}
-  .raisebox{flex-basis:100%;max-width:none}
+  #actionBar .row .act.fold,#actionBar .row .act.call,#actionBar .row .act.raise{flex:1 1 0;min-width:0;width:auto;padding:13px 4px;order:1;white-space:normal;text-align:center;line-height:1.1}
+  .raisebox{display:contents}
+  .raisebox .sizes{order:2;flex:0 0 100%}.raisebox .slider{order:3;flex:0 0 100%}
+  .act kbd{display:none}.act .to{display:none}
 }
 @media (max-width:560px){
   .top{gap:6px}.tools{gap:4px;flex:none}.ic{width:32px;height:32px}.pills{min-width:0;gap:5px}.brand{letter-spacing:.08em}.brand .spade{font-size:16px}
