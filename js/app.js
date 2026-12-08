@@ -12,7 +12,8 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas' };
+  const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'] };
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
@@ -51,6 +52,7 @@
   }
   function applyLive() {
     UI.cfg.speed = speedMul(); UI.cfg.reveal = cfg.reveal; UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles;
+    { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); }
     setBanterBtn(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     if (G.state.fourColor !== cfg.fourColor) { G.state.fourColor = cfg.fourColor; G.clearCache(); }
     Pn.setLevel && Pn.setLevel(cfg.coach); if (game) { game.seats.forEach(UI.refreshSeat); }
@@ -162,7 +164,8 @@
       const need = toCall > 0 ? toCall / (pot + toCall) : 0;
       $('#actInfo').innerHTML = `Pot <b>${fmt(pot)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(pot / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
       PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; if (c.toCall > 0) $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; else $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
-      const wrap = (a) => { if (!humanResolve) return; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); PM.panel.onCoach = null; Pn.grade(a, info); resolve(a); };
+      const stamp = { handNo: game.handNo, street: game.street };
+      const wrap = (a) => { if (!humanResolve) return; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); PM.panel.onCoach = null; Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); resolve(a); };
       const key = e => {
         if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return; const k = e.key.toLowerCase();
         if (k === 'f' && toCall > 0) wrap({ type: 'fold' }); else if (k === 'c') wrap({ type: toCall ? 'call' : 'check' });
@@ -187,6 +190,7 @@
       <div class="fld"><label>Your buy-in</label>${seg('buyin', [[40, '40 bb', 'Short stack'], [100, '100 bb', fmt(st[draft.stakeIdx].bb * 100)], [200, '200 bb', 'Deep stack']], draft.buyin)}</div>
       <div class="fld"><label>Who’s at the table</label>${seg('field', Object.entries(FIELDS).map(([k, f]) => [k, f.n, f.d]), draft.field)}
         ${draft.field === 'custom' ? `<div class="seatpick" style="margin-top:10px">${Array.from({ length: draft.opps }, (_, i) => `<select data-seat="${i}">${A.ROSTER.map(p => `<option value="${p.id}" ${draft.custom[i] === p.id ? 'selected' : ''}>${p.name} — ${p.style} (${p.tier})</option>`).join('')}</select>`).join('')}</div>` : ''}</div>
+      <div class="fld"><label>Room</label>${seg('theme', Object.entries(THEMES).map(([k, t]) => [k, t[0], t[1]]), draft.theme)}</div>
       <div class="fld"><label>Your dealer</label><div class="opts" data-seg="dealer">${[['random', 'Surprise me', 'A random dealer personality']].concat(PM.dealers.DEALERS.map(d => [d.id, d.name, d.tag])).map(([v, t, d]) => `<button class="opt ${String(draft.dealer) === v ? 'on' : ''}" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
       <div class="fld"><label>Practice assistance</label>${seg('coach', [['coach', 'Full coach', 'Odds + advice + decision grading'], ['odds', 'Odds only', 'Equity, outs, pot odds — no advice'], ['blind', 'Vegas mode', 'Nothing until you peek']], draft.coach)}</div>
       <div class="fld"><label>Game speed</label>${seg('speed', [['slow', 'Relaxed'], ['normal', 'Casino pace'], ['fast', 'Fast fold']], draft.speed)}</div>

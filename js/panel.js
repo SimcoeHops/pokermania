@@ -51,7 +51,9 @@
       else { box.innerHTML = `<div class="card-b"><div class="big">Waiting for cards…</div><div class="mut">Live equity, outs, pot odds and exact hand probabilities appear here as soon as you are dealt in.</div></div>`; return; }
     }
   }
-  async function refreshOdds(opts) {
+  function refreshOdds(opts) { const t = refreshInner(opts); P.refreshTask = t; return t; }
+  function whenCoachReady(fn) { const t = P.refreshTask; if (!t) return fn(); let done = false; const go = () => { if (!done) { done = true; fn(); } }; t.then(go, go); setTimeout(go, 1500); }
+  async function refreshInner(opts) {
     opts = opts || {}; const h = hero(), g = P.game, box = $('#t-odds'); const my = ++P.token;
     if (!h || !h.hole.length || h.out) return;
     if (P.level === 'blind' && !P.peek) {
@@ -87,10 +89,10 @@
     const pb = $('#potBoxO'); const ev = (e) => e * (potNow + toCall) - toCall; const eqUse = vsRange ? vsRange.eq : (vsTable || vsRand).eq;
     if (info && toCall > 0) {
       const need = toCall / (potNow + toCall);
-      pb.innerHTML = `<h4>${tg('potodds', 'Pot odds')}</h4><table class="ptable"><tr><td>${tg('call', 'To call')}</td><td>${fmt(toCall)}</td></tr><tr><td>${tg('pot', 'Pot')} (incl. bets)</td><td>${fmt(potNow)}</td></tr><tr><td>${tg('potodds', 'Pot odds')}</td><td>${(potNow / toCall).toFixed(1)} : 1</td></tr><tr><td>${tg('needed', 'Equity needed')}</td><td><b>${pct(need)}</b></td></tr><tr><td>Your equity (${vsRange ? 'vs range' : 'est.'})</td><td class="${eqUse > need ? 'good' : 'bad'}">${pct(eqUse)}</td></tr><tr><td>${tg('ev', 'EV')} of calling</td><td class="${ev(eqUse) >= 0 ? 'good' : 'bad'}">${ev(eqUse) >= 0 ? '+' : '−'}${fmt(Math.abs(ev(eqUse)))}</td></tr></table>`;
-      P.coach = { need, eq: eqUse, toCall, pot: potNow, street: g.street, ev: ev(eqUse) };
+      pb.innerHTML = `<h4>${tg('potodds', 'Pot odds')}</h4><table class="ptable"><tr><td>${tg('call', 'To call')}</td><td>${fmt(toCall)}</td></tr><tr><td>${tg('pot', 'Pot')} (incl. bets)</td><td>${fmt(potNow)}</td></tr><tr><td>${tg('potodds', 'Pot odds')}</td><td>${(potNow / toCall).toFixed(1)} : 1</td></tr><tr><td>${tg('needed', 'Equity needed')}</td><td><b>${pct(need)}</b></td></tr><tr><td>Your equity (${vsRange ? 'vs range' : 'est.'})</td><td class="${eqUse > need ? 'good' : 'bad'}">${pct(eqUse)}</td></tr><tr><td>${tg('ev', 'EV')} of calling${g.street === 'river' || toCall >= h.stack ? '' : ' <small class="mut">(this street only; later betting not counted)</small>'}</td><td class="${ev(eqUse) >= 0 ? 'good' : 'bad'}">${ev(eqUse) >= 0 ? '+' : '−'}${fmt(Math.abs(ev(eqUse)))}</td></tr></table>`;
+      P.coach = { need, eq: eqUse, toCall, pot: potNow, street: g.street, handNo: g.handNo, ev: ev(eqUse) };
     } else if (info) {
-      pb.innerHTML = `<h4>${tg('potodds', 'Pot odds')}</h4><div class="mut">Nothing to call — you can check for free. Pot is ${fmt(potNow)}.</div>`; P.coach = { need: 0, eq: eqUse, toCall: 0, pot: potNow, street: g.street, ev: 0 };
+      pb.innerHTML = `<h4>${tg('potodds', 'Pot odds')}</h4><div class="mut">Nothing to call — you can check for free. Pot is ${fmt(potNow)}.</div>`; P.coach = { need: 0, eq: eqUse, toCall: 0, pot: potNow, street: g.street, handNo: g.handNo, ev: 0 };
     } else pb.style.display = 'none';
     if (PM.panel.onCoach && P.coach) PM.panel.onCoach(P.coach, !!vsRange);
     // --- outs ---
@@ -177,8 +179,23 @@
   }
 
   /* ---------- decision grading ---------- */
-  function grade(action, info) {
+  function grade(action, info, stamp) {
     const c = P.coach; if (!c || P.game.street === 'idle') return; P.peek = false;
+    if (stamp && (c.handNo !== stamp.handNo || c.street !== stamp.street)) return; // odds belong to a different decision
+    if (c.toCall === 0 && c.eq !== undefined && c.pot > 0 && P.game.board.length) { // bets and checks (postflop)
+      let v = null; const isBet = action.type === 'raise';
+      if (!isBet && c.eq > 0.7) v = { bad: true, text: `Checked with ~${pct(c.eq, 0)} equity — a value bet would have been better` };
+      else if (isBet && c.eq > 0.62) v = { bad: false, text: `Good value bet: ~${pct(c.eq, 0)} equity` };
+      else if (isBet && c.eq < 0.25 && !(P.coach.advice || '').match(/Semi/)) v = { bad: true, text: `Bet with only ~${pct(c.eq, 0)} equity — fine as a bluff, a leak if you thought you were ahead` };
+      else if (!isBet && c.eq < 0.3) v = { bad: false, text: `Good check: weak hand (~${pct(c.eq, 0)}) takes the free card` };
+      if (v) { P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v)); if (v.bad && P.level !== 'blind') PM.app && PM.app.toast('⚠ ' + v.text); }
+      return;
+    }
+    if (c.toCall > 0 && action.type === 'raise' && c.eq !== undefined) {
+      const v = c.eq > 0.7 ? { bad: false, text: `Good raise for value: ~${pct(c.eq, 0)} equity` } : c.eq < c.need - 0.12 ? { bad: true, text: `Raised with ~${pct(c.eq, 0)} equity vs ${pct(c.need, 0)} needed — a pure bluff; only do it on purpose` } : null;
+      if (v) { P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v)); if (v.bad && P.level !== 'blind') PM.app && PM.app.toast('⚠ ' + v.text); }
+      return;
+    }
     if (c.toCall > 0 && c.eq !== undefined) {
       let verdict = null;
       if (action.type === 'fold' && c.eq > c.need + 0.08) verdict = { bad: true, text: `Folded with ~${pct(c.eq, 0)} equity, needing only ${pct(c.need, 0)} (≈ +${fmt(Math.max(0, c.ev))} EV forfeited)` };
@@ -213,12 +230,46 @@
   }
 
   /* ---------- HAND LOG ---------- */
+  /* per-hand leak flags derived from the engine's action log (hero = seat 0) */
+  function leakFlags() {
+    const g = P.game, f = { t3o: 0, t3: 0, cbo: 0, cb: 0, fcbo: 0, fcb: 0, sd: 0, sdw: 0, stabo: 0, stab: 0 }, log = g.log || []; let raises = 0, t3seen = false, flopSeen = false, flopBet = false;
+    for (const r of log) {
+      if (r.street === 'preflop') { if (r.seat === 0 && !t3seen && raises >= 1) { t3seen = true; f.t3o = 1; if (r.type === 'raise') f.t3 = 1; } if (r.type === 'raise') raises++; }
+      else if (r.street === 'flop') {
+        if (r.seat === 0 && !flopSeen) { flopSeen = true;
+          if (g.preflopAggressor === 0 && r.toCall === 0) { f.cbo = 1; if (r.type === 'raise') f.cb = 1; }
+          else if (g.preflopAggressor !== 0 && r.toCall > 0) { f.fcbo = 1; if (r.type === 'fold') f.fcb = 1; }
+          else if (g.preflopAggressor !== 0 && r.toCall === 0) { f.stabo = 1; if (r.type === 'raise') f.stab = 1; } }
+      }
+    }
+    return f;
+  }
+  function leaksCard(hands) {
+    const A = P.leakAgg || {}, rate = (n, d) => d ? n / d : null, pc = v => v === null ? '–' : Math.round(v * 100) + '%';
+    const h = hero(), st = h.stats, vp = hands ? st.vpip / hands : null, pf = hands ? st.pfr / hands : null;
+    const rows = [
+      ['VPIP', vp, hands, 0.2, 0.27, 'You enter too many pots: tighten your starting hands.', 'You fold too much preflop: you’re giving up profitable spots.', 'vpip'],
+      ['PFR', pf, hands, 0.15, 0.21, 'You raise too rarely: when you play a hand, usually raise it.', 'You raise a lot of marginal hands.', 'pfr'],
+      ['3-bet', rate(A.t3, A.t3o), A.t3o || 0, 0.05, 0.11, 'Too passive vs raises: add some value 3-bets.', 'Too many 3-bets: you’ll get 4-bet and punted.', null],
+      ['C-bet', rate(A.cb, A.cbo), A.cbo || 0, 0.45, 0.75, 'You give up too often after raising preflop.', 'You c-bet every flop: good players will raise you.', null],
+      ['Fold to flop bet', rate(A.fcb, A.fcbo), A.fcbo || 0, 0.4, 0.62, 'You call too much: pay-offs add up.', 'You fold too often: opponents can bet any two cards.', null],
+      ['Bet when checked to', rate(A.stab, A.stabo), A.stabo || 0, 0.3, 0.5, 'You never punish weakness: take more free pots.', 'You bet into everything: slow down with weak hands.', null]
+    ];
+    const body = rows.map(([n, v, k, lo, hi, tLo, tHi, g]) => {
+      if (v === null || k < 8) return `<tr><td>${g ? tg(g, n) : n}</td><td>${pc(v)}</td><td class="mut" colspan="2">need more hands (${k}/8)</td></tr>`;
+      const bad = v < lo ? tLo : v > hi ? tHi : '';
+      return `<tr><td>${g ? tg(g, n) : n}</td><td><b class="${bad ? 'bad' : 'good'}">${pc(v)}</b></td><td class="mut">${Math.round(lo * 100)}–${Math.round(hi * 100)}%</td><td style="font-size:12.5px">${bad || '✓ in range'}</td></tr>`;
+    }).join('');
+    const sd = P.hist.filter(x => x.showdown).length, sdw = P.hist.filter(x => x.showdown && x.net > 0).length;
+    return `<div class="card-b"><h4>Leaks report <em>vs. solid low-stakes ranges</em></h4><table class="ptable" style="width:100%"><tr class="mut"><td></td><td>You</td><td>Target</td><td></td></tr>${body}</table><div class="mut" style="margin-top:6px">Showdowns won: ${sd ? sdw + ' of ' + sd : '–'}. Ranges are rough 6-max guidelines; small samples swing wildly, so treat anything under ~30 hands as a hint, not a verdict.</div></div>`;
+  }
   function logHand(result) {
     const h = hero(); if (!h) return; const r = result.results.find(x => x.seat === h);
     const mine = h.hole.slice(); const board = result.board.slice();
     const hw = result.awards.map(a => a.seat.isHuman ? 'You' : a.seat.name).filter((v, i, a) => a.indexOf(v) === i).join(', ');
     const folded = h.folded; const net = r ? r.net : 0;
-    P.hist.unshift({ no: result.handNo, mine, board, net, winners: hw, hand: result.awards[0] && result.awards[0].hand, folded, showdown: result.showdown, pot: result.awards.reduce((a, b) => a + b.amount, 0) });
+    const fl = leakFlags(); P.leakAgg = P.leakAgg || {}; Object.keys(fl).forEach(k => P.leakAgg[k] = (P.leakAgg[k] || 0) + fl[k]);
+    P.hist.unshift({ no: result.handNo, fl, mine, board, net, winners: hw, hand: result.awards[0] && result.awards[0].hand, folded, showdown: result.showdown, pot: result.awards.reduce((a, b) => a + b.amount, 0) });
     if (P.hist.length > 120) P.hist.pop();
     P.bank.push(h.stack); if (P.bank.length > 2000) P.bank.shift();
     // RNG audit
@@ -256,11 +307,12 @@
     box.innerHTML = `<div class="card-b"><h4>Session</h4><div class="statg">${stat(hands, 'hands')}${stat((net >= 0 ? '+' : '−') + fmt(Math.abs(net)), 'net')}${stat(hands ? (bbs / hands * 100).toFixed(0) : '0', tg('bb100', 'bb/100'))}
       ${stat(hands ? Math.round(100 * st.vpip / hands) + '%' : '–', tg('vpip', 'VPIP'))}${stat(hands ? Math.round(100 * st.pfr / hands) + '%' : '–', tg('pfr', 'PFR'))}${stat((st.bets / Math.max(1, st.calls)).toFixed(1), tg('af', 'aggr. factor'))}</div>
       <div style="margin-top:10px">${chart}</div><div class="mut">Your stack after each hand (dashed = buy-in). Target ranges for a solid 6-max player: VPIP 20–27%, PFR 15–21%.</div></div>
+      ${leaksCard(hands)}
       <div class="card-b"><h4>Decision review <em>${good + bad ? Math.round(100 * good / (good + bad)) + '% sound' : ''}</em></h4>${P.decisions.length ? P.decisions.slice(-8).reverse().map(d => `<div class="hline"><span class="${d.bad ? 'bad' : 'good'}">${d.bad ? '✗' : '✓'}</span> #${d.hand} ${d.street}: ${d.text}</div>`).join('') : '<div class="mut">Facing a bet? Your calls and folds are graded against pot odds and the range estimate.</div>'}</div>
       <div class="card-b"><h4>Table ${tg('hud', 'HUD')}</h4><table class="opptbl"><tr><th>Player</th><th>Hands</th><th>${tg('vpip', 'VPIP')}</th><th>${tg('pfr', 'PFR')}</th><th>${tg('af', 'AF')}</th><th>Stack</th></tr>${opps}</table><div class="mut" style="margin-top:6px">What a tracking HUD would show online. Real casinos give you no such numbers — use them to practise reads.</div></div>
       <div class="card-b"><h4>Shuffle audit <em>${A.n} cards dealt</em></h4><table class="ptable"><tr><td>Rank distribution ${tg('chi2', 'χ²')} (12 df)</td><td>${pr === null ? 'collecting…' : 'p = ' + pr.toFixed(3)}</td></tr><tr><td>Suit distribution χ² (3 df)</td><td>${ps === null ? 'collecting…' : 'p = ' + ps.toFixed(3)}</td></tr></table>
       <div class="mut" style="margin-top:6px">Every card comes from a Fisher–Yates shuffle of all 52 cards driven by the browser’s cryptographic RNG (rejection-sampled, no modulo bias). A fair deck shows p-values scattered between 0 and 1; persistent values below 0.001 would signal a problem.</div></div>`;
   }
 
-  PM.panel = { showCoach, hideCoach, clearBadge, init, initTabs, refreshOdds, renderCards, logHand, renderStats, grade, state: P, setLevel(l) { P.level = l; P.peek = false; }, bust: () => { P.token++; } };
+  PM.panel = { whenCoachReady, showCoach, hideCoach, clearBadge, init, initTabs, refreshOdds, renderCards, logHand, renderStats, grade, state: P, setLevel(l) { P.level = l; P.peek = false; }, bust: () => { P.token++; } };
 })(window);
