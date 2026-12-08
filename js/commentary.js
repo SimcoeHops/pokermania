@@ -27,7 +27,7 @@
     else if (t.maxSuit === 4) bits.push('four to a flush; one card of that suit makes it');
     else if (t.maxSuit === 3) bits.push(board.length === 3 ? 'monotone: a flush is possible right now' : 'three of one suit: a flush is possible');
     else if (t.maxSuit === 2 && board.length === 3) bits.push('two of one suit, so flush draws are out there');
-    if (t.paired) bits.push('the board is paired, so trips and full houses are possible and bluffs get cheaper');
+    if (t.paired) bits.push('the board is paired, so trips and full houses are live, and a bet from the raiser looks scarier, not friendlier');
     if (t.conn >= 1.5) bits.push('very connected, so straight draws are everywhere');
     else if (t.conn >= 1 && !t.paired) bits.push('somewhat connected');
     if (!bits.length) bits.push(board.length === 3 ? 'dry and disconnected, which favors whoever raised before the flop' : 'the board barely changed');

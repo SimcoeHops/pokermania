@@ -21,7 +21,6 @@ I just realized I've been wearing my shirt inside out all day. Nobody told me.
 I used to be able to whistle. Then something happened.
 What if the dealer is the only real person here?
 I paid forty dollars for a sandwich in this building and it was a good sandwich.
-Anyone else's phone autocorrect "ducking" on purpose?
 I think my elevator went sideways.
 Sometimes I stare at a ceiling fan and feel like I understand the universe. Then it stops.
 Somebody left a lemon in my car. Nobody knows why.
@@ -42,7 +41,7 @@ I lost my hat in a taxi in 1998 and I still think about it.
 I wonder how many people have been proposed to in this exact chair.
 Did you know a group of flamingos is called a flamboyance? That's the whole fact. I have no more.
 My neighbor got a goat and now I'm weirdly jealous.
-I'm 40% coffee and 60% poor decisions.
+My doctor says I should drink less. My doctor has never dealt a river card to this table.
 I once ate an entire watermelon on a dare. Didn't win anything. Didn't lose anything. Just a watermelon.
 There's a stain on my sleeve shaped like Ohio.
 Who decided oranges and orange are the same word? Which one came first?
@@ -58,7 +57,6 @@ This chair is fine but it has opinions.
 Somebody tell me why I bought a snow globe at the airport.
 My therapist says I need hobbies. Is this a hobby?
 Honestly I just came in here to get out of the sun.
-Ever notice how the person who says "no offense" is always about to offend?
 I'm allergic to Mondays and it's absolutely Saturday so I don't know what's happening.
 If I had a nickel for every time I got lost in this casino I'd have enough for a taxi out.
 I wonder what the carpet thinks about all this.
@@ -128,7 +126,7 @@ I've been told I have a "face for radio." Which, great. What's radio's budget?
 I once won a ham in a raffle and I've been chasing that feeling ever since.
 You ever put on sunglasses at night and feel like the main character?
 I love how everyone here has a story. Mine involves a ferret.
-If I eat this whole bag of pretzels it's basically a meal. Don't @ me.
+If I eat this whole bag of pretzels it's basically a meal. I will not be taking questions.
 I'm learning the accordion. The accordion is learning me.
 Pretty sure the sky was bigger yesterday.
 I don't trust anyone who doesn't like dogs, or anyone who only likes dogs.
@@ -229,7 +227,6 @@ How is it still 2 p.m. when I've been here since breakfast?
 Please let me know if my hair is on fire. It's a thing that happens.
 The second I sit down, I'm hungry. It's a curse.
 I should really learn to juggle. Or at least to stop dropping things.
-I'm getting a vibe that the pigeons run this city.
 I think someone stole my cloud.
 I've got a cousin named Chip. Chip loves chips. It's a whole thing.
 I got lost in my own backyard once. Twice, actually.
@@ -260,7 +257,7 @@ I'm pretty sure this is the same carpet from my dentist's office.
 I've got a rock in my shoe and I've decided we're friends.
 Isn't it weird that we all just agreed on what a Tuesday is?
 I picked out a nice casserole dish for my 40th birthday. It's all I wanted.
-My four-year-old can say "Mississippi" and I can't spell it. Math is hard.
+My four-year-old can spell "Mississippi." I still sing it.
 I stepped on a Lego and it was the first thing I'd felt all week.
 They don't make toasters like they used to. They make them better, but still.
 You know what's underrated? Sitting. Sitting is so underrated.
@@ -273,7 +270,6 @@ I heard there's a restaurant here shaped like a shoe. Is that true? Please say y
 I forgot my password and then forgot my username. Now I just exist.
 If I were a vegetable, I'd be a slightly confused turnip.
 What time does the pool open? Or close? Or exist?
-I woke up this morning and chose violence. Then I chose a nap.
 I think I might be allergic to responsibility.
 I don't have a plan. I have a vibe.
 The best thing about Vegas is you can get lost and still be in the same hallway.
@@ -295,7 +291,6 @@ I put my hat on backwards and I've never felt so smart.
 A cat once looked at me like I owed it money. I paid.
 I think I just saw a ghost. It was my reflection but older.
 Has anyone seen my sense of direction? It was right here.
-I wonder what the pigeons are saying about us.
 Someone's been playing the same jingle for three hours and it lives in my skull now.
 Fun fact: I don't have any fun facts.
 I've decided the best soup is the one someone else makes.
@@ -309,7 +304,6 @@ I'd like to formally request a nap.`.split('\n').map(s => s.trim()).filter(Boole
     dolores: ["I'd like it noted that I returned my library books on time in 1974.", "You people chew too loudly.", "I knit these gloves in 1982 and they're still better than your whole family."],
     vinny: ["I know a guy. He knows a guy. That guy owes me a sandwich.", "This is nothing. You should see my cousin's wedding.", "Fuhgeddaboudit. That's a word, right?"],
     sam: ["Anyone know a good air filter? Asking for the garage.", "My kid asked me what I do for a living and I said \"cards.\" He thinks I'm a magician.", "I'm just here because the Wi-Fi is better than the house."],
-    kaito: ["I once beat a ramen vending machine at its own game.", "In Osaka we have a vending machine for everything. Even regrets.", "Is that a pigeon or a very small lawyer?"],
     gus: ["Back in my day we played with real money and fake smiles. Now it's the other way around.", "Reno had a better buffet in '78. I'm not saying more.", "I can still whistle through my moustache. Watch."],
     priya: ["I just wrote a one-line script to organize my socks. It was a mistake.", "Statistically speaking the carpet here is 100% ugly.", "Somebody asked if I'm 'in tech.' I'm in this chair."],
     chad: ["bro the cat in my phone case just blinked I swear", "I haven't slept since Thursday but I'm vibing", "Was that a bird or a drone? Both are watching me."],
