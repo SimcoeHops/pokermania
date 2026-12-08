@@ -1,0 +1,209 @@
+/* App controller: setup, session loop, human action bar, wiring of engine ↔ UI ↔ panel. */
+(function (root) {
+  'use strict';
+  const PM = root.PM, UI = PM.UI, A = PM.AI, Pn = PM.panel, S = PM.sfx, G = PM.gfx;
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const fmt = UI.fmt, R = PM.rng;
+  const STAKES = [{ sb: 1, bb: 2, n: '$1 / $2' }, { sb: 2, bb: 5, n: '$2 / $5' }, { sb: 5, bb: 10, n: '$5 / $10' }, { sb: 25, bb: 50, n: '$25 / $50' }];
+  const FIELDS = {
+    mix: { n: 'Vegas low-stakes mix', d: 'Tourists, locals and a couple of grinders — the classic $1/$2 table.', w: { Fish: .4, Regular: .45, Nit: .05, Shark: .1 } },
+    weak: { n: 'Soft game', d: 'Mostly recreational players. Practise value-betting and exploiting.', w: { Fish: .7, Regular: .25, Nit: .05, Shark: 0 } },
+    regs: { n: 'Tough regulars', d: 'Solid, position-aware opponents. Few mistakes to exploit.', w: { Fish: .1, Regular: .7, Nit: 0, Shark: .2 } },
+    sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
+    custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
+  };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true };
+  let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
+  function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
+  class Abort extends Error { }
+  const speedMul = () => ({ slow: 1.5, normal: 1, fast: 0.45, turbo: 0.02 }[cfg.speed] || 1);
+
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
+
+  /* ---------- opponent selection ---------- */
+  function pickRoster(n, field, custom, exclude) {
+    const ids = A.ROSTER.map(p => p.id).filter(id => !(exclude || []).includes(id));
+    if (field === 'custom') { const out = []; for (let i = 0; i < n; i++) out.push(custom[i] && A.byId[custom[i]] ? custom[i] : null); return out.map(id => id || ids.splice(R.randInt(ids.length), 1)[0]); }
+    const w = FIELDS[field].w, out = [];
+    for (let i = 0; i < n; i++) {
+      const pool = ids.filter(id => !out.includes(id)); const weights = pool.map(id => { const t = A.byId[id].tier; const tier = t === 'Nit' ? 'Nit' : t; return (w[tier] || 0.02) + 0.01; });
+      let r = R.rand() * weights.reduce((a, b) => a + b, 0), k = 0; while (k < pool.length - 1 && (r -= weights[k]) > 0) k++; out.push(pool[k]);
+    }
+    return out;
+  }
+  const stackFor = (bb) => Math.round(bb * (40 + Math.min(160, Math.abs(R.rand() + R.rand() + R.rand() - 1.5) * 90 + 55)) / 1);
+
+  /* ---------- session ---------- */
+  function newSession() {
+    sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
+    const st = STAKES[cfg.stakeIdx], n = cfg.opps;
+    const ids = pickRoster(n, cfg.field, cfg.custom); const seats = [{ name: 'You', isHuman: true, stack: st.bb * cfg.buyin }];
+    ids.forEach(id => { const P = A.byId[id]; seats.push({ name: P.name, persona: P, stack: stackFor(st.bb), face: id }); });
+    PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
+    game = new PM.Game({ sb: st.sb, bb: st.bb, seats, button: seats.length - 1, hooks: { event: (t, d) => onEvent(my, t, d), act: (s, info) => onAct(my, s, info) } });
+    game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
+    applyLive(); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
+    $('#pBlinds').textContent = `${st.n} NLH · ${n + 1}-handed`; updatePills();
+    $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden');
+    loop(my);
+  }
+  function applyLive() {
+    UI.cfg.speed = speedMul(); UI.cfg.reveal = cfg.reveal; UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles;
+    PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
+    if (G.state.fourColor !== cfg.fourColor) { G.state.fourColor = cfg.fourColor; G.clearCache(); }
+    Pn.setLevel && Pn.setLevel(cfg.coach); if (game) { game.seats.forEach(UI.refreshSeat); }
+  }
+  function updatePills() { if (!game) return; const h = game.seats[0]; $('#pHand').textContent = 'Hand #' + game.handNo; $('#pStack').textContent = fmt(h.stack + (game.pot && !h.out ? 0 : 0)); }
+
+  async function loop(my) {
+    try {
+      while (my === sid) {
+        const h = game.seats[0];
+        if (h.stack <= 0) { await heroBust(my); if (my !== sid) return; }
+        if (game.seats.filter(s => s.stack > 0).length < 2) { toast('Table is empty — seating new players'); }
+        await game.playHand(); if (my !== sid) return;
+        await postHand(my); if (my !== sid) return;
+        await waitNext(my);
+      }
+    } catch (e) { if (!(e instanceof Abort)) { console.error(e); toast('Error: ' + e.message); } }
+  }
+  function cancelWaits() { clearTimeout(autoTimer); if (humanResolve) { const r = humanResolve; humanResolve = null; r({ type: 'fold' }); } if (nextResolve) { const r = nextResolve; nextResolve = null; r(); } }
+
+  async function postHand(my) {
+    // rebuys / replacements for broke bots
+    const st = STAKES[cfg.stakeIdx]; let changed = false;
+    for (const s of game.seats) {
+      if (s.isHuman || s.stack >= st.bb) continue; changed = true;
+      if (R.rand() < 0.5) { s.stack = stackFor(st.bb); toast(`${s.name} rebuys for ${fmt(s.stack)}`); }
+      else { const taken = game.seats.map(x => x.face); const id = pickRoster(1, cfg.field === 'custom' ? 'mix' : cfg.field, [], taken)[0]; const P = A.byId[id]; toast(`${s.name} busted — ${P.name} sits down`); Object.assign(s, { name: P.name, persona: P, face: id, stack: stackFor(st.bb), ai: null, stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 } }); }
+    }
+    if (changed) { UI.init(game); }
+    updatePills(); Pn.renderStats();
+  }
+  function waitNext(my) {
+    return new Promise(res => {
+      nextResolve = res; const bar = $('#nextBar'), h = game.seats[0]; bar.classList.remove('hidden');
+      const hf = h.folded; const wait = cfg.auto ? (hf ? 1800 : 5200) : 0;
+      const b = $('#aNext'); b.innerHTML = 'Deal next hand <kbd>Space</kbd>';
+      const done = () => { clearTimeout(autoTimer); nextResolve = null; bar.classList.add('hidden'); res(); };
+      b.onclick = done; if (wait) autoTimer = setTimeout(done, wait);
+      nextResolve = done;
+    });
+  }
+  async function heroBust(my) {
+    return new Promise(res => {
+      const st = STAKES[cfg.stakeIdx];
+      openModal(`<h2>Busted <em>♠</em></h2><p class="lead">You're out of chips. A fresh buy-in is ${fmt(st.bb * cfg.buyin)} (${cfg.buyin} big blinds).</p>
+        <button class="go" id="rebuy">Rebuy ${fmt(st.bb * cfg.buyin)}</button><button class="small-btn" style="margin-top:10px;width:100%" id="leave">Change table…</button>`);
+      $('#rebuy').onclick = () => { const h = game.seats[0]; h.stack = st.bb * cfg.buyin; h.stack0 = h.stack0 || h.stack; closeModal(); updatePills(); res(); };
+      $('#leave').onclick = () => { closeModal(); openSetup(false); res(); };
+    });
+  }
+
+  /* ---------- engine events ---------- */
+  async function onEvent(my, type, d) {
+    if (my !== sid) throw new Abort();
+    const h = game.seats[0];
+    if (type === 'hand_start') { Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
+    await UI.onEvent(type, d);
+    if (my !== sid) throw new Abort();
+    switch (type) {
+      case 'deal_hole': Pn.renderCards(); if (!h.out) Pn.refreshOdds(); break;
+      case 'turn': if (d.seat.isHuman) Pn.refreshOdds(); break;
+      case 'street': Pn.renderCards(); if (!h.folded && !h.out) Pn.refreshOdds(); break;
+      case 'showdown': Pn.renderCards(); break;
+      case 'action': updatePills(); break;
+      case 'hand_end': A.onHandEnd(game, d); Pn.logHand(d); Pn.renderCards(); updatePills(); if (h.folded || h.out) { /* keep odds for study */ } break;
+    }
+  }
+
+  /* ---------- decisions ---------- */
+  async function onAct(my, seat, info) {
+    if (my !== sid) throw new Abort();
+    if (seat.isHuman) return humanAct(my, info);
+    const a = A.decide(info); const h = game.seats[0];
+    let ms = A.thinkTime(info, a, speedMul() * (h.folded ? 0.45 : 1)); await UI.sleep(ms);
+    if (my !== sid) throw new Abort(); return a;
+  }
+
+  function humanAct(my, info) {
+    return new Promise(resolve => {
+      const bar = $('#actionBar'), bb = game.bb, q = A.chipQ(bb);
+      const toCall = info.toCall, pot = info.pot, canRaise = info.canRaise;
+      bar.classList.remove('hidden'); UI.setAct(game.seats[0], '');
+      const callAll = toCall >= info.stack;
+      $('#aFold').style.display = ''; $('#aFold').disabled = toCall === 0;
+      $('#aCall').innerHTML = toCall === 0 ? '<span>Check</span><kbd>C</kbd>' : `<span>${callAll ? 'Call all-in ' : 'Call '}${fmt(toCall)}</span><kbd>C</kbd>`;
+      const rb = $('.raisebox'); rb.style.display = canRaise ? '' : 'none';
+      const sl = $('#rSlide'), amt = $('#rAmt'), rbtn = $('#aRaise');
+      const lo = info.minTo, hi = info.maxTo; let cur = lo;
+      const clampAmt = v => Math.max(lo, Math.min(hi, Math.round(v)));
+      const setAmt = v => { cur = clampAmt(v); amt.value = cur; sl.value = hi > lo ? Math.round((cur - lo) / (hi - lo) * 100) : 100; const allin = cur >= hi; rbtn.innerHTML = `<span>${allin ? 'All-in ' + fmt(cur) : (info.currentBet === 0 ? 'Bet ' : 'Raise to ') + fmt(cur)}</span><kbd>R</kbd>`; };
+      const potTo = f => info.currentBet + f * (pot + toCall) ;
+      $$('.sizes button', bar).forEach(b => { const s = b.dataset.s; b.onclick = () => setAmt(s === 'min' ? lo : s === 'allin' ? hi : potTo(+s)); });
+      sl.oninput = () => setAmt(lo + (hi - lo) * sl.value / 100); amt.oninput = () => { cur = +amt.value || lo; }; amt.onchange = () => setAmt(+amt.value || lo); amt.min = lo; amt.max = hi; amt.step = q;
+      setAmt(Math.min(hi, Math.max(lo, info.currentBet === 0 ? pot * 0.6 : potTo(0.6))));
+      const need = toCall > 0 ? toCall / (pot + toCall) : 0;
+      $('#actInfo').innerHTML = `Pot <b>${fmt(pot)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(pot / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
+      PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; if (c.toCall > 0) $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; else $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
+      const wrap = (a) => { if (!humanResolve) return; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); PM.panel.onCoach = null; Pn.grade(a, info); resolve(a); };
+      const key = e => {
+        if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return; const k = e.key.toLowerCase();
+        if (k === 'f' && toCall > 0) wrap({ type: 'fold' }); else if (k === 'c') wrap({ type: toCall ? 'call' : 'check' });
+        else if ((k === 'r' || k === 'enter') && canRaise) wrap({ type: 'raise', to: cur }); else if (k === 'a' && canRaise) wrap({ type: 'raise', to: hi });
+        else if (k === 'arrowup' && canRaise) { setAmt(cur + bb); e.preventDefault(); } else if (k === 'arrowdown' && canRaise) { setAmt(cur - bb); e.preventDefault(); }
+      };
+      $('#aFold').onclick = () => wrap({ type: 'fold' }); $('#aCall').onclick = () => wrap({ type: toCall ? 'call' : 'check' }); rbtn.onclick = () => wrap({ type: 'raise', to: cur });
+      humanResolve = wrap; document.addEventListener('keydown', key);
+    });
+  }
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && nextResolve && e.target.tagName !== 'INPUT') { e.preventDefault(); nextResolve(); } });
+
+  /* ---------- modal: setup / settings ---------- */
+  function openModal(html) { $('#sheet').innerHTML = html; $('#modal').classList.remove('hidden'); }
+  function closeModal() { $('#modal').classList.add('hidden'); }
+  function openSetup(first) {
+    const draft = Object.assign({}, cfg); const st = STAKES;
+    const seg = (name, items, cur, fmtFn) => `<div class="opts" data-seg="${name}">${items.map(([v, t, d]) => `<button class="opt ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</button>`).join('')}</div>`;
+    const html = () => `<h2>${first ? 'Take a seat at the table' : 'Table settings'} <em>♠</em></h2><p class="lead">A full no-limit Texas Hold’em cash game against human-like opponents with live odds, outs, equity and a card tracker. Everything runs locally in your browser.</p>
+      <div class="fld"><label>Opponents at the table <b id="oc">${draft.opps}</b></label><input type="range" id="oppN" min="1" max="9" value="${draft.opps}" style="width:100%;accent-color:#e6c36a"><div class="mut" style="font-size:12px">${draft.opps + 1}-handed with you${draft.opps <= 5 ? ' (6-max)' : draft.opps >= 8 ? ' (full ring)' : ''} · a dealer deals every hand</div></div>
+      <div class="fld"><label>Stakes</label>${seg('stake', st.map((s, i) => [i, s.n, 'Blinds ' + fmt(s.sb) + '/' + fmt(s.bb)]), draft.stakeIdx)}</div>
+      <div class="fld"><label>Your buy-in</label>${seg('buyin', [[40, '40 bb', 'Short stack'], [100, '100 bb', fmt(st[draft.stakeIdx].bb * 100)], [200, '200 bb', 'Deep stack']], draft.buyin)}</div>
+      <div class="fld"><label>Who’s at the table</label>${seg('field', Object.entries(FIELDS).map(([k, f]) => [k, f.n, f.d]), draft.field)}
+        ${draft.field === 'custom' ? `<div class="seatpick" style="margin-top:10px">${Array.from({ length: draft.opps }, (_, i) => `<select data-seat="${i}">${A.ROSTER.map(p => `<option value="${p.id}" ${draft.custom[i] === p.id ? 'selected' : ''}>${p.name} — ${p.style} (${p.tier})</option>`).join('')}</select>`).join('')}</div>` : ''}</div>
+      <div class="fld"><label>Practice assistance</label>${seg('coach', [['coach', 'Full coach', 'Odds + advice + decision grading'], ['odds', 'Odds only', 'Equity, outs, pot odds — no advice'], ['blind', 'Vegas mode', 'Nothing until you peek']], draft.coach)}</div>
+      <div class="fld"><label>Game speed</label>${seg('speed', [['slow', 'Relaxed'], ['normal', 'Casino pace'], ['fast', 'Fast fold']], draft.speed)}</div>
+      <div class="fld"><label>Options</label>
+        <div class="chk"><input type="checkbox" id="cFour" ${draft.fourColor ? 'checked' : ''}><label for="cFour">Four-color deck (clubs green, diamonds blue)</label></div>
+        <div class="chk"><input type="checkbox" id="cAuto" ${draft.auto ? 'checked' : ''}><label for="cAuto">Auto-deal the next hand</label></div>
+        <div class="chk"><input type="checkbox" id="cHud" ${draft.hud ? 'checked' : ''}><label for="cHud">Show opponent VPIP/PFR on seats (online-style HUD)</label></div>
+        <div class="chk"><input type="checkbox" id="cProf" ${draft.profiles ? 'checked' : ''}><label for="cProf">Reveal opponent play-styles (study mode)</label></div>
+        <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div></div>
+      <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button>${first ? '' : '<button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">Close</button>'}`;
+    const render = () => {
+      openModal(html());
+      $$('[data-seg]').forEach(g => $$('.opt', g).forEach(b => b.onclick = () => { const k = g.dataset.seg, v = b.dataset.v; if (k === 'stake') draft.stakeIdx = +v; else if (k === 'buyin') draft.buyin = +v; else draft[k] = v; render(); }));
+      const rng = $('#oppN'); rng.oninput = () => { draft.opps = +rng.value; $('#oc').textContent = rng.value; }; rng.onchange = render;
+      $$('.seatpick select').forEach(s => s.onchange = () => { draft.custom[+s.dataset.seat] = s.value; });
+      if (draft.field === 'custom') { for (let i = 0; i < draft.opps; i++) if (!draft.custom[i]) draft.custom[i] = A.ROSTER[i % A.ROSTER.length].id; $$('.seatpick select').forEach(s => s.value = draft.custom[+s.dataset.seat]); }
+      $('#goBtn').onclick = () => {
+        S.unlock(); const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
+        draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked;
+        Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { applyLive(); toast('Settings applied'); }
+      };
+      const c = $('#cancelBtn'); if (c) c.onclick = closeModal;
+    };
+    render();
+  }
+
+  /* ---------- boot ---------- */
+  document.body.insertAdjacentHTML('afterbegin', G.DEFS);
+  Pn.initTabs();
+  $('#bSettings').onclick = () => openSetup(false);
+  $('#bSound').onclick = () => { cfg.sound = !cfg.sound; save(); applyLive(); S.unlock(); };
+  $('#bPanel').onclick = () => { if (matchMedia('(max-width:900px)').matches) $('#panel').classList.toggle('open'); else { document.body.classList.toggle('nopanel'); const p = $('#panel'); p.style.display = document.body.classList.contains('nopanel') ? 'none' : ''; setTimeout(UI.layout, 50); } };
+  $('#pClose').onclick = () => $('#panel').classList.remove('open');
+  PM.app = { toast, cfg: () => cfg, game: () => game };
+  openSetup(true);
+})(window);

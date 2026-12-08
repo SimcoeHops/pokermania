@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#06120d">
+<title>PokerMania — Texas Hold'em Practice Room</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="spade">♠</span><b>POKER<em>MANIA</em></b><small>Texas Hold'em Practice Room</small></div>
+    <div class="pills">
+      <span class="pill" id="pHand">Hand #0</span>
+      <span class="pill" id="pBlinds">$1/$2 NLH</span>
+      <span class="pill gold" id="pStack">$0</span>
+    </div>
+    <div class="tools">
+      <button class="ic" id="bPanel" title="Odds &amp; tools" aria-label="Open odds panel">◧</button>
+      <button class="ic" id="bSound" title="Sound" aria-label="Toggle sound">🔊</button>
+      <button class="ic" id="bSettings" title="Table settings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tableWrap">
+      <div id="table">
+        <div class="rail"></div><div class="felt"><div class="feltlogo">POKERMANIA</div><div class="feltline"></div></div>
+        <div id="dealerBox"><div class="dealerFig"></div><div class="tray"></div><div id="dealerSay"></div></div>
+        <div id="muck"></div>
+        <div id="potBox"><div class="potchips"></div><div class="potamt"></div></div>
+        <div id="board"></div>
+        <div id="banner"></div>
+        <div id="seats"></div>
+        <canvas id="fx"></canvas>
+      </div>
+      <div id="actionBar" class="hidden">
+        <div class="info" id="actInfo"></div>
+        <div class="row">
+          <button class="act fold" id="aFold"><span>Fold</span><kbd>F</kbd></button>
+          <button class="act call" id="aCall"><span>Check</span><kbd>C</kbd></button>
+          <div class="raisebox">
+            <div class="sizes"><button data-s="min">Min</button><button data-s="0.5">½ Pot</button><button data-s="0.75">¾ Pot</button><button data-s="1">Pot</button><button data-s="allin">All-in</button></div>
+            <div class="slider"><input type="range" id="rSlide" min="0" max="100" value="0" aria-label="Raise amount"><input type="number" id="rAmt" inputmode="numeric" aria-label="Raise to"></div>
+            <button class="act raise" id="aRaise"><span>Raise to $0</span><kbd>R</kbd></button>
+          </div>
+        </div>
+      </div>
+      <div id="nextBar" class="hidden"><button class="act call" id="aNext">Deal next hand <kbd>Space</kbd></button></div>
+    </section>
+
+    <aside id="panel">
+      <nav class="tabs"><button data-t="odds" class="on">Odds</button><button data-t="cards">Cards</button><button data-t="log">Hands</button><button data-t="stats">Stats</button><button class="x" id="pClose" aria-label="Close">✕</button></nav>
+      <div class="pbody">
+        <div class="tab on" id="t-odds"></div>
+        <div class="tab" id="t-cards"></div>
+        <div class="tab" id="t-log"></div>
+        <div class="tab" id="t-stats"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script src="js/core.js"></script>
+<script src="js/preflop.js"></script>
+<script src="js/odds.js"></script>
+<script src="js/holdem.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/cardsvg.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+/* Odds engine: exact + Monte-Carlo equity, outs, hand-type probabilities, starting-hand ranks. */
+(function (root) {
+  'use strict';
+  const PM = root.PM, { evalCards } = PM.eval, C = PM.cards;
+  let seed = PM.rng.u32() | 1;
+  const xr = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed; };
+  const tick = () => new Promise(r => setTimeout(r, 0));
+
+  /* ---------- starting hands ---------- */
+  const RC = 'AKQJT98765432';
+  function classKey(a, b) {
+    let ra = a >> 2, rb = b >> 2; if (ra < rb) { const t = ra; ra = rb; rb = t; }
+    if (ra === rb) return RC[12 - ra] + RC[12 - rb];
+    return RC[12 - ra] + RC[12 - rb] + ((a & 3) === (b & 3) ? 's' : 'o');
+  }
+  const PCT = new Float32Array(52 * 52);
+  for (let a = 0; a < 52; a++) for (let b = 0; b < 52; b++) if (a !== b) PCT[a * 52 + b] = PM.PREFLOP[classKey(a, b)].pct;
+  const prePct = (a, b) => PCT[a * 52 + b];
+  const preEq = (a, b) => PM.PREFLOP[classKey(a, b)].eq;
+
+  /* ---------- Monte Carlo equity (hero vs n opponents, optional range limits) ---------- */
+  /** limits: array of percentile caps (0..1) per opponent (1 = any two cards) */
+  function equityMC(hole, board, nOpp, sims, limits) {
+    const dead = new Uint8Array(52); hole.forEach(c => dead[c] = 1); board.forEach(c => dead[c] = 1);
+    const pool = []; for (let c = 0; c < 52; c++) if (!dead[c]) pool.push(c);
+    const need = 5 - board.length, hs = [0, 0, 0, 0, 0, 0, 0], os = [0, 0, 0, 0, 0, 0, 0], N = pool.length;
+    let win = 0, tie = 0; const used = new Uint8Array(52);
+    const opp = []; for (let i = 0; i < nOpp; i++) opp.push([0, 0]);
+    for (let s = 0; s < sims; s++) {
+      used.fill(0);
+      const take = () => { let c; do { c = pool[xr() % N]; } while (used[c]); used[c] = 1; return c; };
+      for (let i = 0; i < nOpp; i++) {
+        const lim = limits ? limits[i] : 1; let a, b, t = 0;
+        do { a = take(); b = take(); if (lim >= 1) break; if (prePct(a, b) <= lim) break; used[a] = used[b] = 0; t++; } while (t < 40);
+        if (t >= 40) { a = take(); b = take(); }
+        opp[i][0] = a; opp[i][1] = b;
+      }
+      for (let k = 0; k < need; k++) hs[2 + board.length + k] = take();
+      hs[0] = hole[0]; hs[1] = hole[1]; for (let k = 0; k < board.length; k++) hs[2 + k] = board[k];
+      const full = hs.slice(2);
+      for (let k = 0; k < need; k++) full[board.length + k] = hs[2 + board.length + k];
+      const h = evalCards(hs, 7); let best = h, beaten = false, tiedN = 1;
+      for (let i = 0; i < nOpp; i++) {
+        os[0] = opp[i][0]; os[1] = opp[i][1]; for (let k = 0; k < 5; k++) os[2 + k] = hs[2 + k];
+        const o = evalCards(os, 7);
+        if (o > h) { beaten = true; break; } else if (o === h) tiedN++;
+      }
+      if (!beaten) { if (tiedN > 1) tie += 1 / tiedN; else win++; }
+    }
+    return { eq: (win + tie) / sims, win: win / sims, tie: tie / sims, sims };
+  }
+
+  /* ---------- Exact enumeration vs ONE random hand (post-flop) ---------- */
+  async function exactHU(hole, board, onProgress) {
+    const dead = new Uint8Array(52); hole.forEach(c => dead[c] = 1); board.forEach(c => dead[c] = 1);
+    const pool = []; for (let c = 0; c < 52; c++) if (!dead[c]) pool.push(c);
+    const need = 5 - board.length, n = pool.length;
+    let win = 0, tie = 0, lose = 0, total = 0, budget = 0;
+    const hs = [hole[0], hole[1], 0, 0, 0, 0, 0], os = [0, 0, 0, 0, 0, 0, 0];
+    for (let k = 0; k < board.length; k++) { hs[2 + k] = board[k]; os[2 + k] = board[k]; }
+    const runs = (cb) => {
+      if (need === 0) cb(); else if (need === 1) { for (let i = 0; i < n; i++) { if (pool[i] === os[0] || pool[i] === os[1]) continue; hs[6] = os[6] = pool[i]; cb(); } }
+      else for (let i = 0; i < n; i++) { const a = pool[i]; if (a === os[0] || a === os[1]) continue; for (let j = i + 1; j < n; j++) { const b = pool[j]; if (b === os[0] || b === os[1]) continue; hs[5] = os[5] = a; hs[6] = os[6] = b; cb(); } }
+    };
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      os[0] = pool[i]; os[1] = pool[j];
+      runs(() => { const h = evalCards(hs, 7), o = evalCards(os, 7); total++; if (h > o) win++; else if (h === o) tie++; else lose++; });
+      budget++; if (budget % 12 === 0) { if (onProgress) onProgress(i / n); await tick(); }
+    }
+    return { eq: (win + tie / 2) / total, win: win / total, tie: tie / total, lose: lose / total, total, exact: true };
+  }
+
+  /* ---------- Final-hand category distribution by the river ---------- */
+  async function handTypeDist(hole, board) {
+    const dead = new Uint8Array(52); hole.forEach(c => dead[c] = 1); board.forEach(c => dead[c] = 1);
+    const pool = []; for (let c = 0; c < 52; c++) if (!dead[c]) pool.push(c);
+    const need = 5 - board.length, n = pool.length, cnt = new Float64Array(9), hs = [hole[0], hole[1], 0, 0, 0, 0, 0];
+    for (let k = 0; k < board.length; k++) hs[2 + k] = board[k];
+    let total = 0, exact = true;
+    if (need === 0) { cnt[evalCards(hs, 7) >> 20]++; total = 1; }
+    else if (need === 1) { for (let i = 0; i < n; i++) { hs[6] = pool[i]; cnt[evalCards(hs, 7) >> 20]++; total++; } }
+    else if (need === 2) { for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { hs[5] = pool[i]; hs[6] = pool[j]; cnt[evalCards(hs, 7) >> 20]++; total++; } }
+    else { // preflop: Monte Carlo
+      exact = false; const SIMS = 40000;
+      for (let s = 0; s < SIMS; s++) {
+        const pick = new Set(); while (pick.size < 5) pick.add(pool[xr() % n]);
+        let k = 2; pick.forEach(c => hs[k++] = c); cnt[evalCards(hs, 7) >> 20]++; total++;
+        if (s % 5000 === 4999) await tick();
+      }
+    }
+    return { p: Array.from(cnt, v => v / total), exact, total };
+  }
+
+  /* ---------- Outs (cards that improve hero's made-hand category using a hole card) ---------- */
+  function outs(hole, board) {
+    if (board.length < 3 || board.length > 4) return null;
+    const dead = new Uint8Array(52); hole.forEach(c => dead[c] = 1); board.forEach(c => dead[c] = 1);
+    const cur = evalCards(hole.concat(board)), curCat = cur >> 20, byCat = {}; const list = [];
+    for (let c = 0; c < 52; c++) {
+      if (dead[c]) continue;
+      const nb = board.concat([c]), sc = evalCards(hole.concat(nb)), bsc = evalCards(nb, nb.length);
+      const cat = sc >> 20;
+      if (cat > curCat && sc > bsc) { (byCat[cat] = byCat[cat] || []).push(c); list.push(c); }
+      else if (cat === curCat && cat <= 1 && sc > cur && sc > bsc && (cat === 1 ? true : false)) { /* kicker/overpair improvements ignored */ }
+    }
+    const unseen = 52 - 2 - board.length;
+    return { list, byCat, count: list.length, unseen, pNext: list.length / unseen };
+  }
+
+  /* board texture summary used by bots and advisor */
+  function texture(board) {
+    if (board.length < 3) return { wet: 0 };
+    const suits = [0, 0, 0, 0], ranks = []; board.forEach(c => { suits[c & 3]++; ranks.push(c >> 2); }); ranks.sort((a, b) => a - b);
+    const maxSuit = Math.max(...suits); let conn = 0;
+    for (let i = 0; i < ranks.length - 1; i++) { const d = ranks[i + 1] - ranks[i]; if (d === 1) conn += 1; else if (d === 2) conn += 0.5; }
+    const paired = new Set(ranks).size < ranks.length;
+    const high = ranks[ranks.length - 1];
+    let wet = (maxSuit >= 3 ? 0.4 : maxSuit === 2 ? 0.15 : 0) + conn * 0.18 - (paired ? 0.1 : 0);
+    return { wet: Math.max(0, Math.min(1, wet)), flushy: maxSuit >= 3, paired, high, conn, maxSuit };
+  }
+
+  PM.odds = { classKey, prePct, preEq, equityMC, exactHU, handTypeDist, outs, texture, tick };
+})(typeof window !== 'undefined' ? window : globalThis);

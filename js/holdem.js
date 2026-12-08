@@ -1,0 +1,240 @@
+/* No-limit Texas Hold'em engine: dealing, betting rounds (incl. short all-in rules), side pots, showdown.
+   UI/AI plug in through hooks:  event(type, data) -> Promise|void,  act(seat, info) -> Promise<action>. */
+(function (root) {
+  'use strict';
+  const PM = root.PM, { evalCards, describe } = PM.eval;
+
+  const POS6 = { 2: ['BTN', 'BB'], 3: ['BTN', 'SB', 'BB'], 4: ['BTN', 'SB', 'BB', 'CO'], 5: ['BTN', 'SB', 'BB', 'UTG', 'CO'], 6: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'],
+    7: ['BTN', 'SB', 'BB', 'UTG', 'MP', 'HJ', 'CO'], 8: ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'LJ', 'HJ', 'CO'], 9: ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO'],
+    10: ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'UTG+2', 'MP', 'LJ', 'HJ', 'CO'] };
+
+  class Game {
+    constructor(opts) {
+      this.sb = opts.sb || 10; this.bb = opts.bb || 20;
+      this.seats = opts.seats.map((s, i) => Object.assign({
+        id: i, name: 'Seat ' + i, stack: 2000, hole: [], bet: 0, total: 0, folded: false, allIn: false, out: false,
+        acted: false, seenCount: -1, isHuman: false, persona: null, lastAction: null, handsPlayed: 0,
+        stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 }
+      }, s));
+      this.hooks = opts.hooks || {};
+      this.button = opts.button !== undefined ? opts.button : this.seats.length - 1;
+      this.handNo = 0; this.board = []; this.deck = []; this.burned = []; this.street = 'idle';
+      this.log = []; this.pot = 0; this.dealtThisHand = [];
+    }
+    async emit(type, data) { if (this.hooks.event) return this.hooks.event(type, data || {}, this); }
+
+    get n() { return this.seats.length; }
+    nextIdx(i, pred) { for (let k = 1; k <= this.n; k++) { const j = (i + k) % this.n; if (pred(this.seats[j])) return j; } return -1; }
+    inHand() { return this.seats.filter(s => !s.out && !s.folded); }
+    canAct(s) { return !s.out && !s.folded && !s.allIn; }
+    totalChips() { return this.seats.reduce((a, s) => a + s.stack + s.total, 0); }
+
+    positionOf(seat) {
+      const live = this.handSeats; const order = []; let i = this.button;
+      for (let k = 0; k < this.n; k++) { const j = (this.button + k) % this.n; if (live.includes(this.seats[j])) order.push(this.seats[j]); }
+      const names = POS6[Math.min(10, Math.max(2, order.length))];
+      return names[order.indexOf(seat)] || '';
+    }
+
+    draw() { const c = this.deck.pop(); this.dealtThisHand.push(c); return c; }
+
+    async playHand() {
+      const alive = this.seats.filter(s => s.stack > 0 && !s.sittingOut);
+      if (alive.length < 2) return null;
+      this.handNo++; this.street = 'preflop'; this.board = []; this.burned = []; this.dealtThisHand = []; this.log = [];
+      this.seats.forEach(s => { s.hole = []; s.bet = 0; s.total = 0; s.folded = s.stack <= 0 || !!s.sittingOut; s.out = s.folded; s.allIn = false; s.acted = false; s.seenCount = -1; s.lastAction = null; s.startStack = s.stack; s.vpipd = false; s.pfrd = false; s.shown = false; s.sawFlop = false; });
+      this.handSeats = this.seats.filter(s => !s.out);
+      this.button = this.nextIdx(this.button, s => !s.out);
+      this.deck = PM.rng.shuffle(PM.cards.newDeck());
+      this.pot = 0; this.currentBet = 0; this.minRaise = this.bb; this.fullRaiseCount = 0; this.raisesPreflop = 0; this.preflopAggressor = -1;
+      const hs = this.handSeats, heads = hs.length === 2;
+      const sbIdx = heads ? this.button : this.nextIdx(this.button, s => !s.out);
+      const bbIdx = this.nextIdx(sbIdx, s => !s.out);
+      this.sbIdx = sbIdx; this.bbIdx = bbIdx;
+      this.handSeats.forEach(s => { s.stats.hands++; s.position = this.positionOf(s); });
+      await this.emit('hand_start', { handNo: this.handNo, button: this.button, sbIdx, bbIdx });
+      this.post(this.seats[sbIdx], this.sb); this.post(this.seats[bbIdx], this.bb);
+      this.currentBet = Math.max(this.seats[sbIdx].bet, this.seats[bbIdx].bet);
+      await this.emit('blinds', { sbIdx, bbIdx });
+      // deal two cards each, starting left of button
+      const dealOrder = []; let di = this.button; for (let k = 0; k < hs.length; k++) { di = this.nextIdx(di, s => !s.out); dealOrder.push(di); }
+      for (let r = 0; r < 2; r++) for (const i of dealOrder) { this.seats[i].hole.push(this.draw()); }
+      await this.emit('deal_hole', { order: dealOrder });
+
+      let first = this.nextIdx(bbIdx, s => this.canAct(s));
+      let done = await this.bettingRound(first);
+      const streets = ['flop', 'turn', 'river'];
+      for (let si = 0; si < 3 && !done; si++) {
+        this.collectBets();
+        this.burned.push(this.draw());
+        const cards = []; const n = si === 0 ? 3 : 1; for (let k = 0; k < n; k++) { const c = this.draw(); this.board.push(c); cards.push(c); }
+        this.street = streets[si];
+        this.currentBet = 0; this.minRaise = this.bb; this.fullRaiseCount = 0;
+        this.seats.forEach(s => { s.acted = false; s.seenCount = -1; s.bet = 0; if (!s.folded && !s.out && si === 0) s.sawFlop = true; });
+        await this.emit('street', { street: this.street, cards });
+        const actors = this.seats.filter(s => this.canAct(s));
+        if (this.inHand().length > 1 && actors.length > 1) {
+          done = await this.bettingRound(this.nextIdx(this.button, s => this.canAct(s)));
+        } else if (this.inHand().length <= 1) done = true;
+      }
+      this.collectBets();
+      const result = await this.finish();
+      return result;
+    }
+
+    post(s, amt) { const a = Math.min(amt, s.stack); s.stack -= a; s.bet += a; s.total += a; if (s.stack === 0) s.allIn = true; this.pot += a; }
+    collectBets() { this.seats.forEach(s => { s.bet = 0; }); this.currentBet = 0; }
+
+    legal(s) {
+      const toCall = Math.min(this.currentBet - s.bet, s.stack);
+      const maxTo = s.stack + s.bet;
+      const canRaise = maxTo > this.currentBet && !(s.acted && s.seenCount === this.fullRaiseCount) &&
+        // someone must be able to call a raise
+        this.seats.some(o => o !== s && this.canAct(o));
+      const minTo = Math.min(maxTo, this.currentBet + this.minRaise);
+      return { toCall, canCheck: toCall === 0, canRaise, minTo, maxTo };
+    }
+
+    info(s) {
+      const L = this.legal(s);
+      const live = this.inHand();
+      return Object.assign({
+        seat: s, seatIdx: s.id, hole: s.hole.slice(), board: this.board.slice(), street: this.street, pot: this.pot, bb: this.bb,
+        currentBet: this.currentBet, bet: s.bet, stack: s.stack, position: s.position, button: this.button,
+        opponents: live.filter(o => o !== s), numLive: live.length, numCanAct: this.seats.filter(o => this.canAct(o) && o !== s).length,
+        log: this.log, handNo: this.handNo, raisesPreflop: this.raisesPreflop, preflopAggressor: this.preflopAggressor, game: this,
+        limpers: this.log.filter(a => a.street === 'preflop' && a.type === 'call' && a.to <= this.bb).length
+      }, L);
+    }
+
+    async bettingRound(startIdx) {
+      let i = startIdx;
+      for (let guard = 0; guard < 500; guard++) {
+        if (this.inHand().length <= 1) return true;
+        const pending = this.seats.filter(s => this.canAct(s) && (!s.acted || s.bet < this.currentBet));
+        if (pending.length === 0) break;
+        // lone player who is already matched with everyone else all-in needs no action
+        const canActN = this.seats.filter(s => this.canAct(s));
+        if (canActN.length === 1 && canActN[0].bet >= this.currentBet) break;
+        const s = this.seats[i];
+        if (this.canAct(s) && (!s.acted || s.bet < this.currentBet)) {
+          const info = this.info(s);
+          await this.emit('turn', { seat: s, info });
+          let act = await this.hooks.act(s, info);
+          act = this.sanitize(s, act, info);
+          await this.apply(s, act, info);
+          if (this.inHand().length <= 1) return true;
+        }
+        i = (i + 1) % this.n;
+      }
+      return false;
+    }
+
+    sanitize(s, a, info) {
+      a = a || { type: 'fold' };
+      if (a.type === 'fold' && info.toCall === 0) return { type: 'check' };
+      if (a.type === 'check' && info.toCall > 0) return { type: 'fold' };
+      if (a.type === 'call' && info.toCall === 0) return { type: 'check' };
+      if (a.type === 'raise' || a.type === 'bet') {
+        if (!info.canRaise) return info.toCall > 0 ? { type: 'call' } : { type: 'check' };
+        let to = Math.round(a.to); if (!isFinite(to)) to = info.minTo;
+        to = Math.max(info.minTo, Math.min(info.maxTo, to));
+        // a "raise" that's really just calling all-in
+        if (to <= this.currentBet) return { type: 'call' };
+        return { type: 'raise', to };
+      }
+      return a;
+    }
+
+    async apply(s, a, info) {
+      const street = this.street, rec = { seat: s.id, street, type: a.type, pot: this.pot, toCall: info.toCall };
+      const pre = street === 'preflop';
+      if (a.type === 'fold') { s.folded = true; s.stats.folds++; if (info.toCall > 0) { s.stats.foldedToBet++; } }
+      else if (a.type === 'check') { /* nothing */ }
+      else if (a.type === 'call') {
+        const amt = info.toCall; s.stack -= amt; s.bet += amt; s.total += amt; this.pot += amt; if (s.stack === 0) s.allIn = true; rec.amount = amt; rec.to = s.bet; s.stats.calls++;
+        if (pre && !s.vpipd && !(s === this.seats[this.bbIdx] && false)) { if (s.bet > (s.id === this.bbIdx ? this.bb : 0) || s.id !== this.bbIdx) { s.vpipd = true; } }
+      } else if (a.type === 'raise') {
+        const amt = a.to - s.bet; s.stack -= amt; s.bet = a.to; s.total += amt; this.pot += amt; if (s.stack === 0) s.allIn = true;
+        const inc = a.to - this.currentBet; const wasBet = this.currentBet === 0;
+        rec.amount = amt; rec.to = a.to; rec.isBet = wasBet; rec.allIn = s.allIn;
+        if (inc >= this.minRaise) { this.minRaise = inc; this.fullRaiseCount++; }
+        this.currentBet = a.to;
+        this.seats.forEach(o => { if (o !== s) o.acted = false; });
+        s.stats.bets++;
+        if (pre) { this.raisesPreflop++; this.preflopAggressor = s.id; s.vpipd = true; s.pfrd = true; }
+      }
+      if (info.toCall > 0 && a.type !== 'fold') { /* faced bet & continued */ }
+      if (info.toCall > 0) s.stats.facedBet++;
+      s.acted = true; s.seenCount = this.fullRaiseCount; s.lastAction = a.type === 'raise' ? (rec.isBet ? 'bet' : 'raise') : a.type;
+      rec.label = s.lastAction; this.log.push(rec);
+      await this.emit('action', { seat: s, action: rec, info });
+    }
+
+    /** Build main/side pots from contributions. */
+    buildPots() {
+      const contrib = this.seats.filter(s => s.total > 0);
+      const levels = [...new Set(contrib.filter(s => !s.folded).map(s => s.total))].sort((a, b) => a - b);
+      const pots = []; let prev = 0;
+      for (const lvl of levels) {
+        let amount = 0; const elig = [];
+        for (const s of contrib) { amount += Math.max(0, Math.min(s.total, lvl) - Math.min(s.total, prev)); }
+        for (const s of contrib) if (!s.folded && s.total >= lvl) elig.push(s);
+        if (amount > 0) pots.push({ amount, eligible: elig });
+        prev = lvl;
+      }
+      // contributions above the highest live level come from folded players only → belong to top pot
+      const maxLive = levels.length ? levels[levels.length - 1] : 0;
+      let extra = 0; for (const s of contrib) if (s.total > maxLive) extra += s.total - Math.max(maxLive, 0);
+      if (extra > 0 && pots.length) pots[pots.length - 1].amount += extra;
+      return pots;
+    }
+
+    async finish() {
+      const live = this.inHand();
+      const awards = []; let showdown = false;
+      const pots = this.buildPots();
+      if (live.length === 1) {
+        const w = live[0]; const amt = pots.reduce((a, p) => a + p.amount, 0);
+        awards.push({ seat: w, amount: amt, pot: 0, hand: null });
+        await this.emit('uncontested', { winner: w, amount: amt });
+      } else {
+        showdown = true;
+        // run out the board if needed (all-in)
+        if (this.board.length < 5) {
+          const missing = 5 - this.board.length; const stNames = { 0: 'flop', 3: 'flop', 4: 'turn' };
+          await this.emit('runout_start', {});
+          while (this.board.length < 5) {
+            this.burned.push(this.draw());
+            const n = this.board.length === 0 ? 3 : 1; const cards = []; for (let k = 0; k < n; k++) { const c = this.draw(); this.board.push(c); cards.push(c); }
+            this.street = this.board.length === 3 ? 'flop' : this.board.length === 4 ? 'turn' : 'river';
+            await this.emit('street', { street: this.street, cards, runout: true });
+          }
+        }
+        this.street = 'showdown';
+        live.forEach(s => { s.score = evalCards(s.hole.concat(this.board), 7); s.handName = describe(s.score); s.shown = true; s.stats.wtsd++; });
+        await this.emit('showdown', { live });
+        pots.forEach((p, idx) => {
+          let best = -1; p.eligible.forEach(s => { if (s.score > best) best = s.score; });
+          const winners = p.eligible.filter(s => s.score === best);
+          const share = Math.floor(p.amount / winners.length); let rem = p.amount - share * winners.length;
+          // odd chips: first winner left of the button
+          const ordered = []; for (let k = 1; k <= this.n; k++) { const s = this.seats[(this.button + k) % this.n]; if (winners.includes(s)) ordered.push(s); }
+          ordered.forEach(s => { let amt = share; if (rem > 0) { amt++; rem--; } awards.push({ seat: s, amount: amt, pot: idx, hand: s.handName, main: idx === 0 && pots.length > 0, contested: p.eligible.length > 1 }); });
+        });
+      }
+      // pay
+      const net = {};
+      awards.forEach(a => { a.seat.stack += a.amount; net[a.seat.id] = (net[a.seat.id] || 0) + a.amount; });
+      this.seats.forEach(s => { if (!s.out) { s.stats.net += (net[s.id] || 0) - s.total; } if (s.vpipd) s.stats.vpip++; if (s.pfrd) s.stats.pfr++; if (s.sawFlop) s.stats.saw_flop++; });
+      const winners = [...new Set(awards.map(a => a.seat))]; winners.forEach(w => w.stats.won++);
+      this.pot = 0;
+      const result = { handNo: this.handNo, awards, showdown, board: this.board.slice(), pots, results: this.seats.filter(s => !s.out).map(s => ({ seat: s, net: (net[s.id] || 0) - s.total, start: s.startStack, end: s.stack })) };
+      this.seats.forEach(s => { s.invested = s.total; s.total = 0; });
+      await this.emit('award', result);
+      await this.emit('hand_end', result);
+      return result;
+    }
+  }
+  PM.Game = Game;
+})(typeof window !== 'undefined' ? window : globalThis);
