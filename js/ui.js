@@ -53,9 +53,10 @@
     u *= N > 6 ? Math.pow(6 / N, portrait ? 0.45 : 0.3) : 1;
     u = Math.max(4.2, Math.min(15, u));
     table.style.setProperty('--u', u + 'px');
-    const cw = Math.max(32, Math.min(portrait ? W / 9.6 : W / 13, u * 6.4)); table.style.setProperty('--cw', cw + 'px');
+    const cw = Math.max(32, Math.min(portrait ? W / 7 : W / 13, u * (portrait ? 6.9 : 6.4))); table.style.setProperty('--cw', cw + 'px');
     const cx = W / 2, cy = portrait ? H * 0.5 : H * 0.5, rx = W * (portrait ? 0.43 : 0.425), ry = H * (portrait ? 0.35 : 0.36);
-    const ang = angles(N, portrait ? 136 : 152);
+    let ang = angles(N, portrait ? 136 : 152);
+    if (portrait && N <= 7) ang = ang.map(a => { const b = a > 180 ? 360 - a : a; let nb = b; if (b > 78 && b < 112) nb = 118; else if (b >= 112) nb = Math.min(152, b + 14); return a > 180 ? 360 - nb : nb; });
     const half = u * (portrait ? 5.8 : 5.9);
     pos = ang.map(a => { const t = a * Math.PI / 180; return { x: Math.max(half, Math.min(W - half, cx - rx * Math.sin(t))), y: cy + ry * Math.cos(t) }; });
     const cxc = cx, cyc = H * 0.46;
