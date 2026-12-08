@@ -63,7 +63,7 @@
     u *= N > 6 ? Math.pow(6 / N, portrait ? 0.45 : 0.3) : 1;
     u = Math.max(4.2, Math.min(15, u));
     table.style.setProperty('--u', u + 'px');
-    const cw = Math.max(32, Math.min(portrait ? W / 7 : W / 13, u * (portrait ? 6.9 : 6.4))); table.style.setProperty('--cw', cw + 'px');
+    const cw = Math.max(32, Math.min(portrait ? W / 5.7 : W / 12, u * (portrait ? 8.4 : 6.8))); table.style.setProperty('--cw', cw + 'px');
     const cx = W / 2, cy = portrait ? H * 0.5 : H * 0.5, rx = W * (portrait ? 0.43 : 0.425), ry = H * (portrait ? 0.35 : 0.36);
     let ang = angles(N, portrait ? 136 : 152);
     if (portrait && N <= 7) ang = ang.map(a => { const b = a > 180 ? 360 - a : a; let nb = b; if (b > 78 && b < 112) nb = 118; else if (b >= 112) nb = Math.min(152, b + 14); return a > 180 ? 360 - nb : nb; });
@@ -110,7 +110,7 @@
     dealerSay.textContent = text; dealerSay.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
   }
   function chat(s, text) {
-    const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble', d).forEach(b => b.remove());
+    const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove());
     const b = el('div', 'bubble', text.replace(/</g, '&lt;')); d.appendChild(b); setTimeout(() => b.remove(), 2600);
   }
   function blurt(s, text) {
@@ -122,7 +122,7 @@
     if (br.left < tr.left + 6) shift = tr.left + 6 - br.left; else if (br.right > tr.right - 6) shift = tr.right - 6 - br.right;
     if (shift) { b.style.marginLeft = shift + 'px'; b.style.setProperty('--ax', (-shift) + 'px'); }
     b.style.animation = '';
-    setTimeout(() => { b.remove(); d.style.zIndex = ''; }, 5200);
+    setTimeout(() => { b.remove(); d.style.zIndex = ''; }, 8400);
   }
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 

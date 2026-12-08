@@ -70,11 +70,13 @@
     if (!board.length) { const e = PM.PREFLOP[O.classKey(hole[0], hole[1])].eq; vsRand = { eq: e, win: null, exact: true, note: 'all-in equity vs one random hand (250k-run table)' }; }
     else vsRand = Object.assign(await O.exactHU(hole, board, null), { note: 'exact enumeration of every opposing hand & runout' });
     if (my !== P.token) return;
+    setBadge(vsRand.eq, hole, board, folded);
     let vsTable = null; if (nOpp > 1) { vsTable = O.equityMC(hole, board, nOpp, 9000, null); }
     await O.tick(); if (my !== P.token) return;
     let limits = null, vsRange = null;
     if (info) { limits = PM.AI.coachLimits(info); vsRange = O.equityMC(hole, board, nOpp, 6000, limits); }
     else if (!folded) { vsRange = null; }
+    setBadge((vsRange || vsTable || vsRand).eq, hole, board, folded);
     const rows = [];
     const row = (lbl, r, sub) => `<div class="eqrow"><span class="lbl">${lbl}</span><span class="val">${pct(r.eq)}</span><div class="bar"><i class="w" style="width:${r.eq * 100}%"></i></div><span class="sm">${sub}</span></div>`;
     rows.push(row(tg('vsrandom', 'vs 1 random hand'), vsRand, vsRand.note + (vsRand.win != null ? ` · win ${pct(vsRand.win)} · tie ${pct(vsRand.tie)}` : '')));
@@ -111,38 +113,67 @@
       `<div class="mut" style="margin-top:6px">Probability your best 7-card hand finishes as each category (before any opposing hands are considered).</div>`;
   }
 
+  /* ---------- on-table equity badge + coach pop-up ---------- */
+  function setBadge(eq, hole, board, folded) {
+    const seat = PM.UI && PM.UI.seatEl(0); if (!seat) return;
+    let b = seat.querySelector('.hbadge'); const show = !folded && P.level !== 'blind' || P.peek;
+    if (!show) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.className = 'hbadge'; b.title = 'Tap (or long-press your cards) for coach advice'; seat.appendChild(b); }
+    const cls = O.classKey(hole[0], hole[1]), made = board.length ? PM.eval.describe(PM.eval.evalCards(hole.concat(board))).replace(/^a /, '') : cls;
+    b.className = 'hbadge ' + (eq >= 0.6 ? 'hi' : eq >= 0.4 ? 'mid' : 'lo');
+    b.innerHTML = `<span class="hn">${made}</span><b>${Math.round(eq * 100)}%</b>`;
+  }
+  function clearBadge() { const seat = PM.UI && PM.UI.seatEl(0); const b = seat && seat.querySelector('.hbadge'); if (b) b.remove(); }
+  let popT = null;
+  function hideCoach() { const e = document.getElementById('coachPop'); if (e) e.remove(); clearTimeout(popT); }
+  function showCoach() {
+    hideCoach(); const a = P.lastAdvice, g = P.game;
+    const pop = document.createElement('div'); pop.id = 'coachPop';
+    if (P.level === 'blind' && !P.peek) pop.innerHTML = `<div class="cp-h">Vegas mode</div><p>No coaching while you play, like a real table. Switch coach level in Settings to get advice.</p>`;
+    else if (!a || !g || a.handNo !== g.handNo || g.street === 'idle') pop.innerHTML = `<div class="cp-h">Coach</div><p>No decision to coach right now. Advice appears when it’s your turn.</p>`;
+    else pop.innerHTML = `<div class="cp-h ${a.cls}">Coach: ${a.head}</div><p class="cp-main">${a.plain || a.body}</p>${a.plain ? `<p class="cp-sub">${L(a.body)}</p>` : ''}<div class="cp-x">tap anywhere to close</div>`;
+    document.body.appendChild(pop); requestAnimationFrame(() => pop.classList.add('on'));
+    setTimeout(() => document.addEventListener('pointerdown', hideCoach, { once: true }), 250); popT = setTimeout(hideCoach, 20000);
+  }
+
   function renderAdvice(info, hole, board, vsRand, eqObj, outs, nOpp) {
     const ab = $('#advBox'); if (!ab) return; if (P.level !== 'coach' && !(P.level === 'blind' && P.peek)) { ab.innerHTML = ''; return; }
     if (!info) { ab.innerHTML = ''; return; }
     const g = P.game, h = hero(), toCall = Math.max(0, g.currentBet - h.bet), pot = g.pot, eq = eqObj.eq, bb = g.bb, pos = h.position || '';
-    let cls = 'check', head = '', body = '';
+    let cls = 'check', head = '', body = '', plain = '';
     if (!board.length) {
       const c = O.classKey(hole[0], hole[1]), pc = PM.PREFLOP[c].pct;
       const open = { UTG: .13, 'UTG+1': .15, 'UTG+2': .16, MP: .17, LJ: .19, HJ: .22, CO: .29, BTN: .46, SB: .38, BB: .3 }[pos] || .2;
       if (g.raisesPreflop === 0) {
-        if (pc < open) { cls = 'raise'; head = 'Raise (open)'; body = `${c} is in a standard ${pos} opening range (top ~${Math.round(open * 100)}%). Raise to about ${(2.5 + info.limpers) * 1}x–3x the big blind (${fmt(Math.round((2.5 + info.limpers) * bb))}); limping is generally a leak.`; }
-        else if (pos === 'BB' && toCall === 0) { cls = 'check'; head = 'Check'; body = 'Free option in the big blind.'; }
-        else { cls = 'fold'; head = 'Fold'; body = `${c} (top ${pct(pc, 0)}) is outside a typical ${pos} opening range of ~${Math.round(open * 100)}%. Folding is correct.`; }
+        if (pc < open) { cls = 'raise'; head = 'Raise (open)'; { const to = Math.round((2.5 + info.limpers) * bb), late = ['CO', 'BTN', 'SB', 'HJ'].includes(pos), prem = pc < 0.06;
+          plain = prem ? `${c} is a premium hand, so build the pot now: raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) and let weaker hands pay to chase you.`
+            : info.limpers > 0 ? `Someone limped, which is weak, so punish it: raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) to isolate the limper and play the hand with the initiative.`
+            : late ? `Everyone folded to you in ${pos}, which makes ${c} strong enough to take a shot at the blinds. Raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) not because you have a monster, but to put pressure on the remaining players so they fold instead of calling cheaply and outdrawing you.`
+            : `${c} is good enough to open from ${pos}. Raise to ${fmt(to)} (${(to / bb).toFixed(1)}x): raising wins the blinds outright or builds a pot with the best hand, while limping just invites cheap callers.`; }
+        body = `${c} is in a standard ${pos} opening range (top ~${Math.round(open * 100)}%). Raise to about ${(2.5 + info.limpers) * 1}x–3x the big blind (${fmt(Math.round((2.5 + info.limpers) * bb))}); limping is generally a leak.`; }
+        else if (pos === 'BB' && toCall === 0) { cls = 'check'; head = 'Check'; plain = 'Nobody raised, so you get to see the flop for free. Take it and don’t spend a chip you don’t need to.'; body = 'Free option in the big blind.'; }
+        else { cls = 'fold'; head = 'Fold'; plain = `${c} is too weak to play from ${pos}: you’d often be dominated or out of position, and the chips you’d lose over time outweigh the few you’d win. Folding costs you nothing.`; body = `${c} (top ${pct(pc, 0)}) is outside a typical ${pos} opening range of ~${Math.round(open * 100)}%. Folding is correct.`; }
       } else {
         const need = toCall / (pot + toCall);
-        if (pc < 0.04) { cls = 'raise'; head = '3-bet / 4-bet for value'; body = `${c} is a premium hand (top ${pct(pc, 1)}). Re-raise; against a short stack, getting it in is fine.`; }
-        else if (eq > need + 0.04 && pc < 0.2) { cls = 'call'; head = 'Call'; body = `You need ${pct(need, 0)} equity and have about ${pct(eq, 0)} against a raising range. ${pos === 'BB' || pos === 'BTN' || pos === 'CO' ? 'Position/pot odds make this a reasonable continue.' : 'Prefer 3-betting or folding from out of position when possible.'}`; }
-        else { cls = 'fold'; head = 'Fold'; body = `Needing ${pct(need, 0)} equity against a raise range, ${c} (top ${pct(pc, 0)}) is usually a fold.`; }
+        if (pc < 0.04) { cls = 'raise'; head = '3-bet / 4-bet for value'; plain = `${c} is among the very best starting hands, so re-raise: you want more money in the pot while you’re a big favorite, and a bigger pot is exactly how premium hands pay off.`; body = `${c} is a premium hand (top ${pct(pc, 1)}). Re-raise; against a short stack, getting it in is fine.`; }
+        else if (eq > need + 0.04 && pc < 0.2) { cls = 'call'; head = 'Call'; plain = `The raise isn’t scary enough to fold ${c} to: you need ${pct(need, 0)} and have about ${pct(eq, 0)}, so call ${fmt(toCall)} and see a flop. Don’t get fancy; just don’t bleed chips out of position.`; body = `You need ${pct(need, 0)} equity and have about ${pct(eq, 0)} against a raising range. ${pos === 'BB' || pos === 'BTN' || pos === 'CO' ? 'Position/pot odds make this a reasonable continue.' : 'Prefer 3-betting or folding from out of position when possible.'}`; }
+        else { cls = 'fold'; head = 'Fold'; plain = `Someone raised, which usually means a real hand, and ${c} only wins about ${pct(eq, 0)} against that range when you need ${pct(need, 0)}. Let this one go and wait for a better spot.`; body = `Needing ${pct(need, 0)} equity against a raise range, ${c} (top ${pct(pc, 0)}) is usually a fold.`; }
       }
     } else if (toCall > 0) {
       const need = toCall / (pot + toCall), ev = eq * (pot + toCall) - toCall;
-      if (eq > 0.7) { cls = 'raise'; head = 'Raise for value'; body = `About ${pct(eq, 0)} equity vs. the range that bets like this — you are well ahead. Raise to build the pot (don’t let draws get a cheap card).`; }
-      else if (eq > need + 0.03) { cls = 'call'; head = 'Call'; body = `You need ${pct(need, 0)} and have ≈${pct(eq, 0)}: calling is profitable (+${fmt(ev)} on average).${outs && outs.count >= 8 && board.length < 5 ? ' With ' + outs.count + ' outs a semi-bluff raise is also an option.' : ''}`; }
-      else if (eq > need - 0.04) { cls = 'check'; head = 'Close decision'; body = `Needs ${pct(need, 0)}, you have ≈${pct(eq, 0)}. Position, implied odds and opponent type decide it. Against a tight player, lean fold; against a loose one, call.`; }
-      else { cls = 'fold'; head = 'Fold'; body = `You need ${pct(need, 0)} equity but have ≈${pct(eq, 0)} vs. the range this bet represents. Calling loses about ${fmt(-ev)} on average.`; }
+      if (eq > 0.7) { cls = 'raise'; head = 'Raise for value'; plain = `You’re probably well ahead here (≈${pct(eq, 0)}), so raise to ${fmt(Math.round(Math.min(h.stack + h.bet, g.currentBet * 3)))} to get paid by worse hands and charge any draws for the next card.`; body = `About ${pct(eq, 0)} equity vs. the range that bets like this — you are well ahead. Raise to build the pot (don’t let draws get a cheap card).`; }
+      else if (eq > need + 0.03) { cls = 'call'; head = 'Call'; plain = `Pay ${fmt(toCall)} to win a pot of ${fmt(pot + toCall)}: you need ${pct(need, 0)} and have ≈${pct(eq, 0)}, so calling is the profitable play${outs && outs.count >= 8 && board.length < 5 ? ', and your draw gives you extra ways to win' : ''}.`; body = `You need ${pct(need, 0)} and have ≈${pct(eq, 0)}: calling is profitable (+${fmt(ev)} on average).${outs && outs.count >= 8 && board.length < 5 ? ' With ' + outs.count + ' outs a semi-bluff raise is also an option.' : ''}`; }
+      else if (eq > need - 0.04) { cls = 'check'; head = 'Close decision'; plain = `This one is a coin flip on the math (${pct(eq, 0)} vs ${pct(need, 0)} needed): ${['BTN', 'CO'].includes(pos) ? 'you have position, so a call is fine' : 'out of position, leaning toward a fold is safer'}, especially against a player who rarely bluffs.`; body = `Needs ${pct(need, 0)}, you have ≈${pct(eq, 0)}. Position, implied odds and opponent type decide it. Against a tight player, lean fold; against a loose one, call.`; }
+      else { cls = 'fold'; head = 'Fold'; plain = `The bet is asking ${fmt(toCall)} to win ${fmt(pot + toCall)}, which needs ${pct(need, 0)} equity, and you only have ≈${pct(eq, 0)}. Folding saves chips you’d be donating.`; body = `You need ${pct(need, 0)} equity but have ≈${pct(eq, 0)} vs. the range this bet represents. Calling loses about ${fmt(-ev)} on average.`; }
     } else {
-      if (eq > 0.62) { cls = 'raise'; head = 'Bet for value'; body = `≈${pct(eq, 0)} equity${nOpp > 1 ? ' even multiway' : ''}. Bet roughly ½–¾ pot so worse hands can call.`; }
-      else if (eq > 0.42) { cls = 'check'; head = 'Check / small bet'; body = `Medium-strength (≈${pct(eq, 0)}). Checking controls the pot; a small probe bet is fine heads-up in position.`; }
-      else if (outs && outs.count >= 8 && board.length < 5) { cls = 'raise'; head = 'Semi-bluff or check'; body = `Weak now (≈${pct(eq, 0)}) but ${outs.count} outs. Betting can win right now or improve later.`; }
-      else { cls = 'check'; head = 'Check'; body = `Low equity (≈${pct(eq, 0)}). Take the free card.`; }
+      if (eq > 0.62) { cls = 'raise'; head = 'Bet for value'; plain = `You’re likely ahead (≈${pct(eq, 0)}) and nobody has bet, so bet about ${fmt(Math.max(bb, Math.round(pot * 0.66)))} (two-thirds of the pot): worse hands can still call and draws have to pay to chase.`; body = `≈${pct(eq, 0)} equity${nOpp > 1 ? ' even multiway' : ''}. Bet roughly ½–¾ pot so worse hands can call.`; }
+      else if (eq > 0.42) { cls = 'check'; head = 'Check / small bet'; plain = `You have a decent but not great hand (≈${pct(eq, 0)}), so keep the pot small: check, or toss in a small bet if you’re in position heads-up and want to find out where you stand.`; body = `Medium-strength (≈${pct(eq, 0)}). Checking controls the pot; a small probe bet is fine heads-up in position.`; }
+      else if (outs && outs.count >= 8 && board.length < 5) { cls = 'raise'; head = 'Semi-bluff or check'; plain = `You’re behind now but have ${outs.count} cards that help, so a bet of about ${fmt(Math.max(bb, Math.round(pot * 0.6)))} can win the pot outright or still get lucky when it hits.`; body = `Weak now (≈${pct(eq, 0)}) but ${outs.count} outs. Betting can win right now or improve later.`; }
+      else { cls = 'check'; head = 'Check'; plain = `You’re unlikely to be ahead (≈${pct(eq, 0)}), so take the free card and see what comes instead of betting into trouble.`; body = `Low equity (≈${pct(eq, 0)}). Take the free card.`; }
     }
-    ab.innerHTML = `<div class="card-b" style="padding:0;background:none;border:0"><div class="advice ${cls}"><b>${tg('coach', 'Coach')}: ${head}</b>${L(body)}<div class="mut" style="margin-top:6px">Heuristic guidance from simulated equity — a study aid, not a solver.</div></div></div>`;
-    P.coach = Object.assign(P.coach || {}, { advice: head, cls });
+    ab.innerHTML = `<div class="card-b" style="padding:0;background:none;border:0"><div class="advice ${cls}"><b>${tg('coach', 'Coach')}: ${head}</b>${plain ? `<p class="plainsay">${L(plain)}</p>` : ''}${L(body)}<div class="mut" style="margin-top:6px">Heuristic guidance from simulated equity — a study aid, not a solver.</div></div></div>`;
+    P.coach = Object.assign(P.coach || {}, { advice: head, cls }); P.lastAdvice = { cls, head, plain, body, handNo: g.handNo, street: g.street };
+    if (PM.panel.onAdvice) PM.panel.onAdvice(P.lastAdvice);
   }
 
   /* ---------- decision grading ---------- */
@@ -231,5 +262,5 @@
       <div class="mut" style="margin-top:6px">Every card comes from a Fisher–Yates shuffle of all 52 cards driven by the browser’s cryptographic RNG (rejection-sampled, no modulo bias). A fair deck shows p-values scattered between 0 and 1; persistent values below 0.001 would signal a problem.</div></div>`;
   }
 
-  PM.panel = { init, initTabs, refreshOdds, renderCards, logHand, renderStats, grade, state: P, setLevel(l) { P.level = l; P.peek = false; }, bust: () => { P.token++; } };
+  PM.panel = { showCoach, hideCoach, clearBadge, init, initTabs, refreshOdds, renderCards, logHand, renderStats, grade, state: P, setLevel(l) { P.level = l; P.peek = false; }, bust: () => { P.token++; } };
 })(window);

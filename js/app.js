@@ -118,7 +118,8 @@
     if (my !== sid) throw new Abort();
     const h = game.seats[0];
     if (type === 'hand_start') { Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
-    if (type === 'hand_start') planBlurts();
+    if (type === 'hand_start') { planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
+    if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); }
     await UI.onEvent(type, d);
     if (my !== sid) throw new Abort();
     if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
@@ -229,6 +230,21 @@
   $('#bSound').onclick = () => { cfg.sound = !cfg.sound; save(); applyLive(); S.unlock(); };
   $('#bPanel').onclick = () => { if (matchMedia('(max-width:900px)').matches) $('#panel').classList.toggle('open'); else { document.body.classList.toggle('nopanel'); const p = $('#panel'); p.style.display = document.body.classList.contains('nopanel') ? 'none' : ''; setTimeout(UI.layout, 50); } };
   $('#pClose').onclick = () => $('#panel').classList.remove('open');
+  /* tap an opponent -> profile card; long-press (or tap the % badge) on your own hand -> coach pop-up */
+  $('#seats').addEventListener('click', e => {
+    const d = e.target.closest('.seat'); if (!d || e.target.closest('[data-g]')) return;
+    if (d.classList.contains('hero')) { if (e.target.closest('.hbadge') && !lpFired) Pn.showCoach(); return; }
+    const i = Array.from(d.parentNode.children).indexOf(d), s = game && game.seats[i]; if (!s || !s.persona) return;
+    openModal(PM.profiles.html(s.persona, cfg.profiles) + '<button class="small-btn" style="width:100%;margin-top:12px" id="pfClose">Close</button>');
+    $('#pfClose').onclick = closeModal;
+  });
+  let lpT = null, lpFired = false;
+  $('#seats').addEventListener('pointerdown', e => {
+    const d = e.target.closest('.seat.hero'); if (!d || !(e.target.closest('.hole') || e.target.closest('.hbadge') || e.target.closest('.plate'))) return;
+    lpFired = false; clearTimeout(lpT); lpT = setTimeout(() => { lpFired = true; if (navigator.vibrate) navigator.vibrate(15); Pn.showCoach(); }, 450);
+  });
+  ['pointerup', 'pointercancel', 'pointermove', 'pointerleave'].forEach(t => $('#seats').addEventListener(t, e => { if (t === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; clearTimeout(lpT); }));
+  $('#seats').addEventListener('contextmenu', e => { if (e.target.closest('.seat.hero')) { e.preventDefault(); Pn.showCoach(); } });
   PM.app = { toast, cfg: () => cfg, game: () => game };
   PM.sfx.preload(); openSetup(true);
 })(window);
