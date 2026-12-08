@@ -12,7 +12,7 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random' };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true };
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
@@ -51,7 +51,7 @@
   }
   function applyLive() {
     UI.cfg.speed = speedMul(); UI.cfg.reveal = cfg.reveal; UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles;
-    PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
+    setBanterBtn(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     if (G.state.fourColor !== cfg.fourColor) { G.state.fourColor = cfg.fourColor; G.clearCache(); }
     Pn.setLevel && Pn.setLevel(cfg.coach); if (game) { game.seats.forEach(UI.refreshSeat); }
   }
@@ -102,13 +102,26 @@
     });
   }
 
+  /* ---------- random off-topic table banter ---------- */
+  const TRIG = ['deal_hole', 'flop', 'turn', 'river', 'showdown', 'award'];
+  let plan = [], lastSpeaker = -1;
+  function planBlurts() { plan = []; if (!cfg.banter) return; if (R.rand() < 0.38) { plan.push(TRIG[R.randInt(TRIG.length)]); if (R.rand() < 0.12) plan.push(TRIG[R.randInt(TRIG.length)]); } }
+  function maybeBlurt(key) {
+    const i = plan.indexOf(key); if (i < 0 || !cfg.banter) return; plan.splice(i, 1);
+    const pool = game.seats.filter(s => !s.isHuman && !s.out && s.persona && s.id !== lastSpeaker); if (!pool.length) return;
+    const sp = pool[R.randInt(pool.length)]; lastSpeaker = sp.id; setTimeout(() => { if (cfg.banter) UI.blurt(sp, PM.blurts.lineFor(sp.persona.id)); }, 350 + R.randInt(900));
+  }
+  function setBanterBtn() { const b = $('#bChat'); b.classList.toggle('off', !cfg.banter); b.title = 'Random table banter: ' + (cfg.banter ? 'on' : 'off'); }
+
   /* ---------- engine events ---------- */
   async function onEvent(my, type, d) {
     if (my !== sid) throw new Abort();
     const h = game.seats[0];
     if (type === 'hand_start') { Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
+    if (type === 'hand_start') planBlurts();
     await UI.onEvent(type, d);
     if (my !== sid) throw new Abort();
+    if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
     switch (type) {
       case 'deal_hole': Pn.renderCards(); if (!h.out) Pn.refreshOdds(); break;
       case 'turn': if (d.seat.isHuman) Pn.refreshOdds(); break;
@@ -178,6 +191,7 @@
       <div class="fld"><label>Game speed</label>${seg('speed', [['slow', 'Relaxed'], ['normal', 'Casino pace'], ['fast', 'Fast fold']], draft.speed)}</div>
       <div class="fld"><label>Options</label>
         <div class="chk"><input type="checkbox" id="cFour" ${draft.fourColor ? 'checked' : ''}><label for="cFour">Four-color deck (clubs green, diamonds blue)</label></div>
+        <div class="chk"><input type="checkbox" id="cBanter" ${draft.banter ? 'checked' : ''}><label for="cBanter">Random off-topic table banter (players blurt odd thoughts now and then)</label></div>
         <div class="chk"><input type="checkbox" id="cAuto" ${draft.auto ? 'checked' : ''}><label for="cAuto">Auto-deal the next hand</label></div>
         <div class="chk"><input type="checkbox" id="cHud" ${draft.hud ? 'checked' : ''}><label for="cHud">Show opponent VPIP/PFR on seats (online-style HUD)</label></div>
         <div class="chk"><input type="checkbox" id="cProf" ${draft.profiles ? 'checked' : ''}><label for="cProf">Reveal opponent play-styles (study mode)</label></div>
@@ -191,7 +205,7 @@
       if (draft.field === 'custom') { for (let i = 0; i < draft.opps; i++) if (!draft.custom[i]) draft.custom[i] = A.ROSTER[i % A.ROSTER.length].id; $$('.seatpick select').forEach(s => s.value = draft.custom[+s.dataset.seat]); }
       $('#goBtn').onclick = () => {
         S.unlock(); const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field', 'dealer'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
-        draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked;
+        draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.banter = $('#cBanter').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked;
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { applyLive(); toast('Settings applied'); }
       };
       const c = $('#cancelBtn'); if (c) c.onclick = closeModal;
@@ -210,6 +224,7 @@
   document.body.insertAdjacentHTML('afterbegin', G.DEFS);
   Pn.initTabs();
   $('#bGloss').onclick = openGlossary; PM.gloss.init();
+  $('#bChat').onclick = () => { cfg.banter = !cfg.banter; save(); setBanterBtn(); toast(cfg.banter ? 'Table banter on' : 'Table banter off'); };
   $('#bSettings').onclick = () => openSetup(false);
   $('#bSound').onclick = () => { cfg.sound = !cfg.sound; save(); applyLive(); S.unlock(); };
   $('#bPanel').onclick = () => { if (matchMedia('(max-width:900px)').matches) $('#panel').classList.toggle('open'); else { document.body.classList.toggle('nopanel'); const p = $('#panel'); p.style.display = document.body.classList.contains('nopanel') ? 'none' : ''; setTimeout(UI.layout, 50); } };

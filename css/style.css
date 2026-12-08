@@ -242,3 +242,11 @@ button[data-g],.tag[data-g],.dbtn[data-g],.pill[data-g],.potamt[data-g],.hud[dat
 .dealerFig .dname small{display:block;font:600 calc(var(--u)*.7) Inter;color:#cbbd91;letter-spacing:.12em;text-transform:uppercase}
 #dealerSay{top:calc(var(--u)*8.7)}
 .av img{filter:saturate(1.05)}
+
+/* ---- random table banter ---- */
+.bubble.blurt{top:auto;bottom:calc(100% + var(--u)*.4);white-space:normal;width:max-content;max-width:calc(var(--u)*21);text-align:center;line-height:1.3;font-size:calc(var(--u)*1.2);padding:calc(var(--u)*.6) calc(var(--u)*1);border-radius:calc(var(--u)*1.2);animation:pop .25s cubic-bezier(.2,1.6,.4,1),bfade .45s ease 4.65s forwards}
+.bubble.blurt.below{bottom:auto;top:calc(100% + var(--u)*.4)}
+.bubble.blurt.below::after{bottom:auto;top:-5px}
+.bubble.blurt::after{left:calc(50% + var(--ax,0px))}
+@keyframes bfade{to{opacity:0;transform:translateX(-50%) translateY(-6px)}}
+#bChat.off{opacity:.45;filter:grayscale(1)}

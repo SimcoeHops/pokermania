@@ -112,6 +112,17 @@
     const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble', d).forEach(b => b.remove());
     const b = el('div', 'bubble', text.replace(/</g, '&lt;')); d.appendChild(b); setTimeout(() => b.remove(), 2600);
   }
+  function blurt(s, text) {
+    const d = seatEls[s.id]; if (!d || !text) return;
+    $$('.bubble.blurt', d).forEach(b => b.remove());
+    const b = el('div', 'bubble blurt', text.replace(/</g, '&lt;')); const top = pos[s.id] && pos[s.id].y < H * 0.34; if (top) b.classList.add('below');
+    b.style.animation = 'none'; d.appendChild(b); d.style.zIndex = 40;
+    const tr = table.getBoundingClientRect(), br = b.getBoundingClientRect(); let shift = 0;
+    if (br.left < tr.left + 6) shift = tr.left + 6 - br.left; else if (br.right > tr.right - 6) shift = tr.right - 6 - br.right;
+    if (shift) { b.style.marginLeft = shift + 'px'; b.style.setProperty('--ax', (-shift) + 'px'); }
+    b.style.animation = '';
+    setTimeout(() => { b.remove(); d.style.zIndex = ''; }, 5200);
+  }
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
   function rectCenter(e) { const r = e.getBoundingClientRect(), t = table.getBoundingClientRect(); return { x: r.left + r.width / 2 - t.left, y: r.top + r.height / 2 - t.top }; }
@@ -244,5 +255,5 @@
     }; raf = requestAnimationFrame(loop);
   }
 
-  PM.UI = { init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  PM.UI = { blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);
