@@ -19,7 +19,7 @@
     document.querySelectorAll('.tabs button[data-t]').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tabs button[data-t]').forEach(x => x.classList.toggle('on', x === b));
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 't-' + b.dataset.t));
-      if (b.dataset.t === 'stats') renderStats(); if (b.dataset.t === 'cards') renderCards();
+      if (b.dataset.t === 'drills') PM.drills.render(document.getElementById('t-drills')); if (b.dataset.t === 'stats') renderStats(); if (b.dataset.t === 'cards') renderCards();
     });
   }
 

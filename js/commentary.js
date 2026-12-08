@@ -17,7 +17,7 @@
   let curDealer = null;
   const dealerQuip = () => (curDealer && curDealer.quips && R.rand() < 0.22 ? curDealer.quips[R.randInt(curDealer.quips.length)] : null);
   const maybe = (p, fn) => (R.rand() < p ? (dealerQuip() || fn()) : null);
-  const join = (a, b) => (b ? a + ' ' + b : a);
+  const join = (a, b) => (b ? a + '\u2016' + b : a);
 
   /* ------- board reading (the "helpful" half) ------- */
   function textureLine(board) {
@@ -87,7 +87,7 @@
     if (!root.speechSynthesis || !text) return;
     try {
       root.speechSynthesis.cancel();
-      const clean = text.replace(/♠/g, ' spades').replace(/♥/g, ' hearts').replace(/♦/g, ' diamonds').replace(/♣/g, ' clubs').replace(/\$(\d[\d,]*)/g, '$1 dollars').replace(/\b10\b/g, 'ten');
+      const clean = text.replace(/\u2016/g, ' ... ').replace(/♠/g, ' spades').replace(/♥/g, ' hearts').replace(/♦/g, ' diamonds').replace(/♣/g, ' clubs').replace(/\$(\d[\d,]*)/g, '$1 dollars').replace(/\b10\b/g, 'ten');
       const u = new root.SpeechSynthesisUtterance(clean); u.pitch = dealer ? dealer.pitch : 1; u.rate = dealer ? dealer.rate : 1; u.volume = 0.9;
       const en = voices.filter(v => /^en/i.test(v.lang)); if (en.length) u.voice = en[(dealer ? dealer.id.length : 0) % en.length];
       root.speechSynthesis.speak(u);

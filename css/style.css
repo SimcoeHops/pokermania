@@ -286,3 +286,15 @@ button[data-g],.tag[data-g],.dbtn[data-g],.pill[data-g],.potamt[data-g],.hud[dat
 
 #table > #dealerSay{left:50%;top:36%;z-index:28;max-width:min(86vw,calc(var(--u)*44));background:#000d}
 @media (min-width:901px){#table > #dealerSay{top:31%}}
+
+/* commentary lives in the empty lane between the top seats and the board */
+#table > #dealerSay{top:35.5%;max-width:min(50vw,calc(var(--u)*27));font-size:calc(var(--u)*1.2);padding:calc(var(--u)*.5) calc(var(--u)*1);background:#050d09ee;border:1px solid #e6c36a77;box-shadow:0 8px 22px #000a}
+@media (min-width:901px){#table > #dealerSay{top:31%;max-width:calc(var(--u)*34)}}
+
+/* drills tab */
+.dr-modes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.dr-mode{padding:5px 10px;border-radius:99px;border:1px solid #e6c36a44;background:#0006;color:#d9e6dd;font-size:12px}.dr-mode.on{background:#e6c36a;color:#1a1204}
+.dr-stats{display:flex;gap:14px;font-size:13px}.dr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dr-chip{font-size:11px;padding:2px 8px;border-radius:99px;background:#ffffff12}
+.dr-prompt{font-size:14px;margin:4px 0 8px}.dr-cards{display:flex;gap:4px;margin:6px 0}.dr-cards>*{width:42px;height:auto;flex:none}
+.dr-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.dr-opt{padding:12px 6px;border-radius:10px;border:1px solid #e6c36a55;background:#0008;color:#f1f5f2;font-size:15px}
+.dr-opt.right{background:#1c6b3a;border-color:#58d68d}.dr-opt.wrong{background:#6b1c1c;border-color:#e57373}
+.dr-fb{margin-top:10px;padding:10px;border-radius:10px;background:#ffffff0d;font-size:13px}.dr-fb.ok>b{color:#58d68d}.dr-fb.bad>b{color:#e57373}.dr-fb p{margin:6px 0 10px;line-height:1.4}

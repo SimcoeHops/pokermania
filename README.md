@@ -24,6 +24,9 @@ Works on desktop and phones. No dependencies; fonts are bundled.
   fold-to-bet…) against solid low-stakes ranges, and a chi-square shuffle audit.
 - **Save & resume:** your game saves automatically after every hand in this browser (each person's browser keeps its own save). Resume from the start screen,
   or use *Download save* / *Load save file* to back up or move a game between devices.
+- **Casino rules (optional):** rake ("no flop, no drop"), bot straddles, and run-it-twice when you're all-in. All off by default.
+- **Dealer commentary:** a dealer with 200+ lines of useful-but-snobby asides (pot odds, board texture, rules). Text, text + voice, or off.
+- **Drills (optional):** turn on the Drills tab in Settings for quick preflop, pot-odds, outs and equity questions. Progress stays in your browser.
 - **Learning aids:** tap or hover any underlined term (e.g. "AQo") for a glossary explanation; a searchable glossary lives under **?**.
 - **Atmosphere:** recorded sound effects (with synth fallback), random off-topic table banter (toggle with 💬), four-colour deck option.
 - **Shortcuts:** **F** fold · **C** check/call · **R/Enter** raise · **A** all-in · **↑/↓** bet size · **Space** next hand.

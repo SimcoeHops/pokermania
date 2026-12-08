@@ -118,10 +118,14 @@
   /* dealer commentary (helpful + funny); returns true if it spoke */
   function dsay(text, ms) {
     if (!text || !cfg.commentary || cfg.commentary === 'off') return false;
-    say(text, ms || 4200); if (cfg.commentary === 'voice') PM.commentary.speak(text, game.dealer); return true;
+    clearTimeout(beatTimer); const parts = text.split('\u2016'), dur = t => Math.max(2400, Math.min(5200, 1400 + t.length * 52));
+    say(parts[0], dur(parts[0]));
+    if (parts[1]) beatTimer = setTimeout(() => say(parts[1], dur(parts[1])), dur(parts[0]) + 150);
+    if (cfg.commentary === 'voice') PM.commentary.speak(parts.join(' '), game.dealer); return true;
   }
+  let beatTimer = null;
   function say(text, ms) {
-    dealerSay.textContent = text; dealerSay.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
+    clearTimeout(beatTimer); dealerSay.textContent = text; dealerSay.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
   }
   function chat(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove());
