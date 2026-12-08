@@ -25,7 +25,7 @@
   }
 
   function init(g) {
-    epoch++; clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
+    epoch++; if (PM.voice) PM.voice.stop(); clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
     setDealer(game.dealer);
     seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = [];
     if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.dataset.g = 'button'; dealerBtn.style.pointerEvents = 'auto'; dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
@@ -122,17 +122,23 @@
   }
   /* dealer commentary (helpful + funny); returns true if it spoke */
   function dsay(text, ms) {
+    const cue = PM.commentary.takeCue ? PM.commentary.takeCue() : null;
     if (!text || !cfg.commentary || cfg.commentary === 'off') return false;
-    clearTimeout(beatTimer); const parts = text.split('\u2016'), dur = (t, first) => first ? (t.length > 70 ? 6500 : 5000) : (t.length > 70 ? 12000 : 10000); // the fact gives way to the joke quickly; the joke stays long. tap to advance
+    clearTimeout(beatTimer); const parts = text.split('\u2016'), V = PM.voice, vid = game.dealer && game.dealer.id, voice = cfg.commentary === 'voice';
+    const pack = voice && V && V.status(vid) === 'ok';
+    /* with a recorded voice, each beat is spoken by whole clips: the fact's cue (if any) or the aside/quip matched by its text; numbers stay on screen only */
+    const refs = parts.map((t, i) => { if (!pack) return []; if (i === 0 && cue && cue.fact.length) return cue.fact.filter(r => V.has(vid, r)); const r = V.lookup(vid, t); return r ? [r] : []; });
+    const dur = (t, first, i) => Math.max(first ? (t.length > 70 ? 6500 : 5000) : (t.length > 70 ? 12000 : 10000), pack ? V.dur(vid, refs[i]) + 800 : 0); // the fact gives way to the joke quickly; the joke stays long. tap to advance
     const shown = t => { const r = game.board.length >= 3 ? t.replace(/^(Flop|Turn|River): [^.]*\.\s*/, '') : t; return r || t; }; // the cards are already on the felt, so the bubble skips reading them out
-    say(shown(parts[0]), dur(parts[0], !!parts[1]));
-    pendingBeat = parts[1] ? () => { pendingBeat = null; say(parts[1], dur(parts[1])); } : null;
-    if (pendingBeat) beatTimer = later(pendingBeat, dur(parts[0], true) + 150);
-    if (cfg.commentary === 'voice') PM.commentary.speak(parts.join(' '), game.dealer); return true;
+    say(shown(parts[0]), dur(parts[0], !!parts[1], 0));
+    if (pack) { if (refs[0].length) V.play(vid, refs[0]); else V.stop(); }
+    pendingBeat = parts[1] ? () => { pendingBeat = null; say(parts[1], dur(parts[1], false, 1)); if (pack) V.play(vid, refs[1]); } : null;
+    if (pendingBeat) beatTimer = later(pendingBeat, dur(parts[0], true, 0) + 150);
+    if (voice && !pack && (!V || V.status(vid) !== 'loading')) PM.commentary.speak(parts.join(' '), game.dealer); return true;
   }
   let beatTimer = null, pendingBeat = null;
   document.addEventListener('click', e => { if (!e.target.closest('#dealerSay') || !dealerSay) return; e.stopPropagation(); if (pendingBeat) { clearTimeout(beatTimer); pendingBeat(); } else dismissSay(); });
-  function dismissSay() { clearTimeout(sayTimer); dealerSay.classList.remove('on'); }
+  function dismissSay() { if (PM.voice) PM.voice.stop(); clearTimeout(sayTimer); dealerSay.classList.remove('on'); }
   /* Once cards are on the board the bubble drops into the felt band just below them (never over the cards), and shrinks to fit that band. */
   function placeSay() {
     const low = game && game.board.length >= 3, tr = table.getBoundingClientRect();

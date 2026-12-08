@@ -4,7 +4,7 @@
   "description": "Offline Texas Hold'em practice room: human-like AI opponents, exact odds, card tracker",
   "private": true,
   "scripts": {
-    "test": "node tests/load.test.js && node tests/critique.test.js && node tests/eval.test.js && node tests/odds.test.js && node tests/holdem.test.js",
+    "test": "node tests/load.test.js && node tests/critique.test.js && node tests/voice.test.js && node tests/eval.test.js && node tests/odds.test.js && node tests/holdem.test.js",
     "bust": "sh tools/bust.sh",
     "serve": "python3 -m http.server 8080",
     "simulate": "node tools/simulate.js 6000",

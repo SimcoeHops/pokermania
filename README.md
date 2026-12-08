@@ -29,6 +29,7 @@ Works on desktop and phones. No dependencies; fonts are bundled.
 - **Drills (optional):** turn on the Drills tab in Settings for quick preflop, pot-odds, outs and equity questions. Progress stays in your browser.
 - **Bluff ideas:** when a bluff is the right idea, the coach card offers a short, funny, real-life suggestion for how to sell it.
 - **Session critique:** when you bust (or any time from the Stats tab) you get a rule-based read of your style, your biggest leaks and your best moment. It is plain maths on your own hands, no AI, with thousands of phrasing combinations that avoid repeating.
+- **Recorded dealer voices (optional):** drop a voice pack in `assets/voice/<dealer>/` (with its `manifest.json`) and the Voice commentary mode plays whole recorded clips: asides, quips, street words, board-texture lines, card names and "X wins the pot". Numbers and amounts stay on screen. Dealers without a pack use the browser voice.
 - **Learning aids:** tap or hover any underlined term (e.g. "AQo") for a glossary explanation; a searchable glossary lives under **?**.
 - **Atmosphere:** recorded sound effects (with synth fallback), random off-topic table banter (toggle with 💬), four-colour deck option.
 - **Shortcuts:** **F** fold · **C** check/call · **R/Enter** raise · **A** all-in · **↑/↓** bet size · **Space** next hand.

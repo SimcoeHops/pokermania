@@ -18,45 +18,57 @@
   const dealerQuip = () => (curDealer && curDealer.quips && R.rand() < 0.22 ? curDealer.quips[R.randInt(curDealer.quips.length)] : null);
   const maybe = (p, fn) => (R.rand() < p ? (dealerQuip() || fn()) : null);
   const join = (a, b) => (b ? a + '\u2016' + b : a);
+  /* voice cue: which whole recorded clips (if any) say the factual half of the line just built; the UI collects it with takeCue() */
+  let cue = null;
+  const setCue = refs => { cue = { fact: refs.filter(Boolean) }; };
+  const takeCue = () => { const c = cue; cue = null; return c; };
 
   /* ------- board reading (the "helpful" half) ------- */
-  function textureLine(board) {
-    const t = PM.odds.texture(board); if (board.length < 3) return '';
+  const T = { f5: ['Five to a flush on board; anyone with that suit has it.', 'p_texture_01'], f4: ['Four to a flush; one card of that suit makes it.', 'p_texture_02'], mono: ['Monotone: a flush is possible right now.', 'p_texture_03'],
+    f3: ['Three of one suit: a flush is possible.', 'p_texture_04'], f2: ['Two of one suit, so flush draws are out there.', 'p_texture_05'], pair: ['The board is paired, so trips and full houses are possible and bluffs get cheaper.', 'p_texture_06'],
+    c2: ['Very connected, so straight draws are everywhere.', 'p_texture_07'], c1: ['Somewhat connected.', 'p_texture_08'], dry: ['Dry and disconnected, which favors whoever raised before the flop.', 'p_texture_09'], same: ['The board barely changed.', 'p_texture_10'] };
+  function textureBits(board) { // up to two fixed sentences; each has a recorded clip of exactly the same wording
+    const t = PM.odds.texture(board); if (board.length < 3) return [];
     const bits = [];
-    if (t.maxSuit >= 5) bits.push('five to a flush on board; anyone with that suit has it');
-    else if (t.maxSuit === 4) bits.push('four to a flush; one card of that suit makes it');
-    else if (t.maxSuit === 3) bits.push(board.length === 3 ? 'monotone: a flush is possible right now' : 'three of one suit: a flush is possible');
-    else if (t.maxSuit === 2 && board.length === 3) bits.push('two of one suit, so flush draws are out there');
-    if (t.paired) bits.push('the board is paired, so trips and full houses are live, and a bet from the raiser looks scarier, not friendlier');
-    if (t.conn >= 1.5) bits.push('very connected, so straight draws are everywhere');
-    else if (t.conn >= 1 && !t.paired) bits.push('somewhat connected');
-    if (!bits.length) bits.push(board.length === 3 ? 'dry and disconnected, which favors whoever raised before the flop' : 'the board barely changed');
-    return bits[0].charAt(0).toUpperCase() + bits[0].slice(1) + (bits[1] ? '; ' + bits[1] : '') + '.';
+    if (t.maxSuit >= 5) bits.push(T.f5); else if (t.maxSuit === 4) bits.push(T.f4);
+    else if (t.maxSuit === 3) bits.push(board.length === 3 ? T.mono : T.f3);
+    else if (t.maxSuit === 2 && board.length === 3) bits.push(T.f2);
+    if (t.paired) bits.push(T.pair);
+    if (t.conn >= 1.5) bits.push(T.c2); else if (t.conn >= 1 && !t.paired) bits.push(T.c1);
+    if (!bits.length) bits.push(board.length === 3 ? T.dry : T.same);
+    return bits.slice(0, 2);
   }
+  const textureLine = board => textureBits(board).map(b => b[0]).join(' ');
 
   /* ------- events ------- */
   function handStart(g) {
+    cue = null;
     const btn = g.seats[g.button], name = btn.isHuman ? 'You have' : btn.name + ' has', nm2 = btn.isHuman ? 'You are' : btn.name + ' is';
     const t = pickT([`Hand ${g.handNo}. ${name} the button; blinds ${fmt(g.sb)}/${fmt(g.bb)}.`, `New hand, number ${g.handNo}. ${nm2} on the button, and the blinds are ${fmt(g.sb)} and ${fmt(g.bb)}.`,
       `Blinds are ${fmt(g.sb)}/${fmt(g.bb)} this hand, with the button on ${btn.isHuman ? 'you' : btn.name}.`, `Hand ${g.handNo}: ${fmt(g.sb)} small blind, ${fmt(g.bb)} big blind, button ${btn.isHuman ? 'with you' : 'at ' + btn.name}.`]);
     return join(t, maybe(0.45, J.start));
   }
   function street(g, d) {
+    cue = null;
     const board = g.board, cards = d.cards.map(cardTxt).join(' ');
-    if (d.street === 'flop') return join(`Flop: ${cards}. ${textureLine(board)}`, maybe(0.45, J.flop));
+    if (d.street === 'flop') { const tb = textureBits(board); setCue(['frag/p_street_01'].concat(tb.map(b => 'frag/' + b[1]))); return join(`Flop: ${cards}. ${textureLine(board)}`, maybe(0.45, J.flop)); }
     const prev = board.slice(0, -1), t = PM.odds.texture(board), tp = PM.odds.texture(prev);
-    const bits = []; if (t.maxSuit > tp.maxSuit && t.maxSuit >= 3) bits.push('that card adds to the flush possibilities'); if (t.paired && !tp.paired) bits.push('it paired the board');
+    const bits = [], refs = []; if (t.maxSuit > tp.maxSuit && t.maxSuit >= 3) { bits.push('that card adds to the flush possibilities'); refs.push('frag/p_street_06'); } if (t.paired && !tp.paired) { bits.push('it paired the board'); refs.push('frag/p_street_07'); }
+    if (!bits.length) refs.push(d.street === 'river' ? 'frag/p_street_04' : 'frag/p_street_05');
+    setCue([d.street === 'turn' ? 'frag/p_street_02' : 'frag/p_street_03', d.cards.length === 1 ? PM.voice && PM.voice.cardRef(d.cards[0]) : null].concat(refs));
     const head = (d.street === 'turn' ? 'Turn' : 'River') + `: ${cards}.`;
     const body = bits.length ? bits.join('; ') + '.' : d.street === 'river' ? 'Last card: no more draws, only decisions.' : 'The picture is mostly unchanged.';
     return join(head + ' ' + body.charAt(0).toUpperCase() + body.slice(1), maybe(0.4, d.street === 'turn' ? J.turn : J.river));
   }
   function allIn(seat, a, g) {
+    cue = null;
     const who = seat.isHuman ? 'You are' : seat.name + ' is', live = g.inHand().length;
     const facing = a.to > g.bb * 25 ? ' That is a lot of chips; the other players now need real equity to continue.' : '';
     const t = pickT([`${who} all-in for ${fmt(a.to)}, with ${live} still in the hand.`, `All-in: ${seat.isHuman ? 'you push' : seat.name + ' pushes'} ${fmt(a.to)}. ${live} players remain.`, `${fmt(a.to)} goes in from ${seat.isHuman ? 'you' : seat.name}, all-in, with ${live} left to act or already in.`]);
     return join(t + facing, maybe(0.55, J.allin));
   }
   function heroTurn(info, g) {
+    cue = null;
     if (!info) return null;
     if (info.toCall > 0) {
       const need = info.toCall / (g.pot + info.toCall);
@@ -65,19 +77,24 @@
     }
     return null;
   }
-  function heroFold(info) { return info && info.toCall === 0 ? join('Note: checking was free there.', J.freefold()) : null; }
+  function heroFold(info) { cue = null; if (info && info.toCall === 0) { setCue(['frag/p_award_14']); return join('Note: checking was free there.', J.freefold()); } return null; }
   function award(d, g) {
+    cue = null;
     const sum = {}; d.awards.forEach(a => { sum[a.seat.id] = (sum[a.seat.id] || 0) + a.amount; });
     const ids = Object.keys(sum), mainA = d.awards.find(a => a.pot === 0) || d.awards[0], chop = d.awards.some(a => d.awards.some(b => b !== a && b.pot === a.pot && b.run === a.run)), w = chop ? g.seats[ids[0]] : mainA.seat, tot = d.awards.reduce((a, x) => a + x.amount, 0), who = w.isHuman ? 'You win' : w.name + ' wins';
     let head;
     if (!d.showdown) head = pickT([`${who} ${fmt(sum[w.id])} uncontested.`, `Everyone else folded; ${w.isHuman ? 'you take' : w.name + ' takes'} ${fmt(sum[w.id])}.`, `${w.isHuman ? 'You scoop' : w.name + ' scoops'} ${fmt(sum[w.id])} without a showdown.`]);
     else if (chop) head = `Split pot: ${ids.map(i => (g.seats[i].isHuman ? 'You' : g.seats[i].name)).join(' and ')} chop it.`;
     else { const a = d.awards.find(x => x.seat === w); head = pickT([`${who} ${fmt(sum[w.id])}${a && a.hand ? ' with ' + a.hand : ''}.`, `${w.isHuman ? 'You take' : w.name + ' takes'} it: ${fmt(sum[w.id])}${a && a.hand ? ', ' + a.hand : ''}.`, `${a && a.hand ? a.hand.charAt(0).toUpperCase() + a.hand.slice(1) + ' wins ' : 'Pot goes to '}${w.isHuman ? 'you' : w.name} for ${fmt(sum[w.id])}.`]); }
+    if (!chop && !w.isHuman && w.persona) { // 'Marty wins the pot.' is one clip; at showdown the hand's name follows it as another
+      const cat = d.showdown ? PM.eval.catOf(w.score) : -1, HN = { 0: 'high_card', 1: 'pair', 2: 'two_pair', 4: 'straight', 5: 'flush', 6: 'full_house', 8: ((w.score >> 16) & 15) === 12 ? 'royal_flush' : 'straight_flush' };
+      setCue(['namewin/win_' + w.persona.id, HN[cat] ? 'frag/h_' + HN[cat] : null]);
+    }
     const big = tot > g.bb * 40;
     const tail = d.twice ? maybe(0.5, J.twice) : d.rake > 0 && R.rand() < 0.3 ? J.rake() : big ? maybe(0.5, J.bigpot) : !d.showdown ? maybe(0.3, () => (tot > g.bb * 8 ? J.fold() : J.smallpot())) : (w.isHuman ? maybe(0.3, J.win) : maybe(0.3, J.lose));
     return join(head, tail);
   }
-  function rules(kind) { return kind === 'straddle' ? J.straddle() : null; }
+  function rules(kind) { cue = null; return kind === 'straddle' ? J.straddle() : null; }
 
   /* ------- optional speech ------- */
   let voices = [];
@@ -96,5 +113,5 @@
   function stop() { try { root.speechSynthesis && root.speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
 
   const setDealer = d => { curDealer = d; };
-  PM.commentary = { setDealer, handStart, street, allIn, heroTurn, heroFold, award, rules, textureLine, speak, stop };
+  PM.commentary = { setDealer, handStart, street, allIn, heroTurn, heroFold, award, rules, textureLine, speak, stop, takeCue };
 })(typeof window !== 'undefined' ? window : globalThis);
