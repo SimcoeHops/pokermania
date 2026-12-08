@@ -145,9 +145,9 @@
     let cls = 'check', head = '', body = '', plain = '';
     if (!board.length) {
       const c = O.classKey(hole[0], hole[1]), pc = PM.PREFLOP[c].pct;
-      const open = { UTG: .13, 'UTG+1': .15, 'UTG+2': .16, MP: .17, LJ: .19, HJ: .22, CO: .29, BTN: .46, SB: .38, BB: .3 }[pos] || .2;
+      const nPl = g.seats.filter(s => !s.out).length, open = PM.ranges.width(pos, nPl);
       if (g.raisesPreflop === 0) {
-        if (pc < open) { cls = 'raise'; head = 'Raise (open)'; { const to = Math.round((2.5 + info.limpers) * bb), late = ['CO', 'BTN', 'SB', 'HJ'].includes(pos), prem = pc < 0.06;
+        if (PM.ranges.open(pos, c, nPl)) { cls = 'raise'; head = 'Raise (open)'; { const to = Math.round((2.5 + info.limpers) * bb), late = ['CO', 'BTN', 'SB', 'HJ'].includes(pos), prem = pc < 0.06;
           plain = prem ? `${c} is a premium hand, so build the pot now: raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) and let weaker hands pay to chase you.`
             : info.limpers > 0 ? `Someone limped, which is weak, so punish it: raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) to isolate the limper and play the hand with the initiative.`
             : late ? `Everyone folded to you in ${pos}, which makes ${c} strong enough to take a shot at the blinds. Raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) not because you have a monster, but to put pressure on the remaining players so they fold instead of calling cheaply and outdrawing you.`
@@ -185,25 +185,38 @@
     if (!v) return; P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v));
     if (v.bad && P.level !== 'blind' && PM.app && PM.app.critique) PM.app.critique(v.head, v.why);
   }
+  /* preflop grading: compare with the shared opening chart, and only call out clear mistakes */
+  function gradePre(action, info, stamp) {
+    const g = P.game, h = hero(), c = { street: 'preflop', toCall: info ? info.toCall || 0 : 0 }; if (stamp && stamp.handNo !== g.handNo) return; if (!h || !h.hole || g.raisesPreflop !== 0) return;       // facing a raise: no verdict (too situational)
+    const cls = O.classKey(h.hole[0], h.hole[1]), n = g.seats.filter(s => !s.out).length, pos = h.position || '', R = PM.ranges;
+    const inR = R.open(pos, cls, n), edge = R.borderline(pos, cls, n), toCall = c.toCall || 0; let v = null;
+    if (toCall > 0 && action.type === 'fold' && inR && !edge) v = verdict(true, 'That hand was worth playing.', `${cls} is in a standard opening range from ${pos || 'here'}, so raise it when nobody has entered the pot. Folding it gives up easy profit.`);
+    else if (toCall > 0 && action.type === 'call' && n > 2) v = verdict(true, 'That was a limp.', `Calling the big blind (limping) is usually a leak: it invites cheap callers and gives up the initiative. With ${cls} from ${pos || 'here'}, ${inR ? 'raise it' : 'fold it'} instead.`);
+    else if (toCall > 0 && action.type === 'fold' && !inR && !edge) v = verdict(false, 'Good fold.', `${cls} is too weak to open from ${pos || 'here'}; folding costs nothing.`);
+    else if (action.type === 'raise' && inR) v = verdict(false, 'Good open.', `${cls} is a standard raise from ${pos || 'here'}.`);
+    record(c, v);
+  }
   function grade(action, info, stamp) {
-    const c = P.coach; if (!c || P.game.street === 'idle') return; P.peek = false;
+    if (P.game.street === 'idle') return; P.peek = false;
+    if (!P.game.board.length) { gradePre(action, info, stamp); return; }  // preflop is a range decision, not a price decision
+    const c = P.coach; if (!c) return;
     if (stamp && (c.handNo !== stamp.handNo || c.street !== stamp.street)) return; // odds belong to a different decision
+    if (info && c.toCall !== undefined && Math.round(c.toCall) !== Math.round(info.toCall || 0)) return; // odds snapshot is from a different price: don't grade against it
     const e = c.eq !== undefined ? pct(c.eq, 0) : '', need = c.need !== undefined ? pct(c.need, 0) : '';
     if (c.toCall === 0 && c.eq !== undefined && c.pot > 0 && P.game.board.length) { // bets and checks (postflop)
       let v = null; const isBet = action.type === 'raise';
       if (!isBet && c.eq > 0.7) v = verdict(true, 'You checked a strong hand.', `You win about ${e} of the time here. When you're likely ahead, betting gets paid by worse hands; checking lets them see cards for free.`);
       else if (isBet && c.eq > 0.62) v = verdict(false, 'Nice bet.', `You win about ${e} of the time, so betting for value makes money.`);
-      else if (isBet && c.eq < 0.25 && !(P.coach.advice || '').match(/Semi/)) v = verdict(true, 'That bet was a bluff.', `You win only about ${e} of the time. Bluffing can work, but only when you mean to. Betting a weak hand hoping it's good is a leak.`);
       else if (!isBet && c.eq < 0.3) v = verdict(false, 'Good check.', `Your hand is weak (about ${e}), so seeing the next card for free is the cheap, sensible play.`);
       record(c, v); return;
     }
     if (c.toCall > 0 && action.type === 'raise' && c.eq !== undefined) {
-      const v = c.eq > 0.7 ? verdict(false, 'Good raise.', `You win about ${e} of the time, so building the pot is right.`) : c.eq < c.need - 0.12 ? verdict(true, 'That raise was a bluff.', `You win only about ${e}, and calling would need ${need}. Bluff raises can work, but do it on purpose, not by accident.`) : null;
+      const v = c.eq > 0.7 ? verdict(false, 'Good raise.', `You win about ${e} of the time, so building the pot is right.`) : null; // a raise with a weak hand may be a deliberate bluff, so it is never marked as a mistake
       record(c, v); return;
     }
     if (c.toCall > 0 && c.eq !== undefined) {
       let v = null; const ev = Math.max(0, Math.abs(c.ev || 0));
-      if (action.type === 'fold' && c.eq > c.need + 0.08) v = verdict(true, 'You folded a hand worth calling.', `You win about ${e} of the time and only needed ${need} to break even, so calling would have made about ${fmt(ev)} on average. Folding gave that up.`);
+      if (action.type === 'fold' && c.eq > c.need + (P.game.board.length < 5 ? 0.15 : 0.08)) v = verdict(true, 'You folded a hand worth calling.', `You win about ${e} of the time and only needed ${need} to break even, so calling would have made about ${fmt(ev)} on average. Folding gave that up.`);
       else if (action.type === 'call' && c.eq < c.need - 0.08) v = verdict(true, 'That call was too expensive.', `You win about ${e} of the time but needed ${need} to break even, so this call loses about ${fmt(ev)} on average. Folding saves money here.`);
       else if (action.type === 'call' && c.eq > c.need + 0.03) v = verdict(false, 'Good call.', `You win about ${e} and only needed ${need}, so the price was right.`);
       else if (action.type === 'fold' && c.eq < c.need - 0.04) v = verdict(false, 'Good fold.', `You win about ${e} but would need ${need} to break even. Folding was the cheap, correct play.`);

@@ -23,7 +23,7 @@
   /* beginner-friendly decision feedback: a readable card that stays 12s; tap it to dismiss */
   function critique(head, why) {
     let c = $('#critique'); if (!c) { c = document.createElement('div'); c.id = 'critique'; c.onclick = () => c.classList.remove('on'); document.body.appendChild(c); }
-    c.innerHTML = `<b>${head}</b><span>${why}</span><i>tap to dismiss</i>`; c.classList.add('on'); clearTimeout(critique.t); critique.t = setTimeout(() => c.classList.remove('on'), 12000);
+    c.innerHTML = `<b>${head}</b><span>${why}</span><i>tap to dismiss</i>`; c.classList.add('on'); clearTimeout(critique.t); critique.t = setTimeout(() => c.classList.remove('on'), 9000);
   }
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
 
@@ -173,7 +173,7 @@
   async function onEvent(my, type, d) {
     if (my !== sid) throw new Abort();
     const h = game.seats[0];
-    if (type === 'hand_start') { Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
+    if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
     if (type === 'hand_start') { planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
     if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); }
     await UI.onEvent(type, d);
@@ -194,7 +194,7 @@
     if (my !== sid) throw new Abort();
     if (seat.isHuman) return humanAct(my, info);
     const a = A.decide(info); const h = game.seats[0];
-    let ms = A.thinkTime(info, a, speedMul() * (h.folded ? 0.45 : 1)); await UI.sleep(ms);
+    let ms = Math.min(6500, A.thinkTime(info, a, speedMul() * (h.folded ? 0.45 : 1))); await UI.sleep(ms); // capped: a slow persona on Relaxed could otherwise take 20s+
     if (my !== sid) throw new Abort(); return a;
   }
 

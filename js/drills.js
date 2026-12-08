@@ -4,7 +4,7 @@
   'use strict';
   const PM = root.PM, R = PM.rng, C = PM.cards, O = PM.odds, G = PM.gfx;
   const KEY = 'pokermania.drills.v1';
-  const OPEN = { UTG: .13, HJ: .22, CO: .29, BTN: .46, SB: .38 };
+  const OPEN = { UTG: 1, HJ: 1, CO: 1, BTN: 1, SB: 1 }; // seat names only; the ranges live in PM.ranges
   const POS_NAME = { UTG: 'under the gun (first to act)', HJ: 'the hijack', CO: 'the cutoff', BTN: 'the button', SB: 'the small blind' };
   const pctS = x => Math.round(x * 100) + '%';
   const fmt = n => '$' + n;
@@ -22,11 +22,11 @@
 
   /* ---------- question generators ---------- */
   function qPre() {
-    const [a, b] = deal(2), cls = O.classKey(a, b), p = PM.PREFLOP[cls].pct, pos = pick(Object.keys(OPEN)), open = OPEN[pos];
-    const close = Math.abs(p - open) < 0.025, raise = p < open;
-    return { type: 'pre', prompt: `Folded to you in ${POS_NAME[pos]}. No one has raised.`, hole: [a, b], opts: [['raise', 'Raise'], ['fold', 'Fold']],
+    const [a, b] = deal(2), cls = O.classKey(a, b), p = PM.PREFLOP[cls].pct, pos = pick(Object.keys(OPEN)), open = PM.ranges.width(pos, 6);
+    const close = PM.ranges.borderline(pos, cls, 6), raise = PM.ranges.open(pos, cls, 6);
+    return { type: 'pre', correct: raise ? 'raise' : 'fold', prompt: `Folded to you in ${POS_NAME[pos]}. No one has raised.`, hole: [a, b], opts: [['raise', 'Raise'], ['fold', 'Fold']],
       grade: ans => close ? { ok: true, note: 'Borderline spot, so either is acceptable.' } : { ok: ans === (raise ? 'raise' : 'fold') },
-      why: `${cls} is in the top ${pctS(p)} of starting hands. A typical ${pos} opens about the top ${pctS(open)}, so ${close ? 'this is a close call' : raise ? 'raising is standard' : 'folding is standard'}. ${raise ? 'Raise to about 3x the big blind rather than limping.' : 'Hands outside that range lose money over time from this seat.'}` };
+      why: `${cls} ${raise ? 'is' : 'is not'} in a standard ${pos} opening range (roughly the best ${pctS(open)} of hands), so ${close ? 'this is a close call' : raise ? 'raising is standard' : 'folding is standard'}. ${raise ? 'Raise to about 3x the big blind rather than limping.' : 'Hands outside that range lose money over time from this seat.'}` };
   }
   function qOdds() {
     const pot = pick([20, 30, 40, 60, 80, 100, 150, 200]), frac = pick([[1, 3], [1, 2], [2, 3], [3, 4], [1, 1], [3, 2]]);

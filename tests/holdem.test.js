@@ -21,8 +21,8 @@ const shove = async (s, info) => info.canRaise ? { type: 'raise', to: 1e9 } : { 
   { const gu = new PM.Game({ sb: 1, bb: 2, button: 1, seats: [{ stack: 500 }, { stack: 100 }], hooks: { act: shove } });
     const ru = await gu.playHand(); const tot = gu.seats[0].stack + gu.seats[1].stack;
     ok(ru.uncalled && ru.uncalled.amount === 400 && ru.uncalled.seat.id === 0, 'uncalled 400 returned to the big stack (' + (ru.uncalled && ru.uncalled.amount) + ')');
-    ok(ru.pots.every(p => p.eligible.length >= 2) && ru.awards.length === 1, 'no single-eligible pot is awarded (' + ru.awards.length + ' award)');
-    ok(tot === 600 && (gu.seats[0].stack === 600 || gu.seats[1].stack === 200), 'stacks are 600/0 or 400/200, never a 300 chop (' + gu.seats.map(x => x.stack) + ')');
+    ok(ru.pots.length === 1 && ru.pots[0].eligible.length === 2 && ru.awards.every(a => a.pot === 0), 'only the contested 200 is a pot (' + ru.pots.length + ' pot)');
+    ok(tot === 600 && [[600, 0], [500, 100], [400, 200]].some(x => x[0] === gu.seats[0].stack && x[1] === gu.seats[1].stack), 'stacks are win/chop/lose of the 200 pot plus the 400 back (' + gu.seats.map(x => x.stack) + ')');
     let flop = false; const gr = new PM.Game({ sb: 1, bb: 2, button: 1, rake: { pct: 0.5, cap: 100 }, seats: [{ stack: 100 }, { stack: 100 }], hooks: { act: async (s, info) => {
       if (info.toCall) return { type: gr.street === 'preflop' && s.id === 0 ? 'call' : gr.street === 'preflop' ? 'fold' : 'fold' };
       if (gr.street === 'preflop') return { type: 'check' };

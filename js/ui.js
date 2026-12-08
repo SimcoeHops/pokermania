@@ -123,17 +123,28 @@
   /* dealer commentary (helpful + funny); returns true if it spoke */
   function dsay(text, ms) {
     if (!text || !cfg.commentary || cfg.commentary === 'off') return false;
-    clearTimeout(beatTimer); const parts = text.split('\u2016'), dur = t => t.length > 70 ? 12000 : 10000;
-    say(parts[0], dur(parts[0]));
+    clearTimeout(beatTimer); const parts = text.split('\u2016'), dur = (t, first) => first ? (t.length > 70 ? 6500 : 5000) : (t.length > 70 ? 12000 : 10000); // the fact gives way to the joke quickly; the joke stays long. tap to advance
+    const shown = t => { const r = game.board.length >= 3 ? t.replace(/^(Flop|Turn|River): [^.]*\.\s*/, '') : t; return r || t; }; // the cards are already on the felt, so the bubble skips reading them out
+    say(shown(parts[0]), dur(parts[0], !!parts[1]));
     pendingBeat = parts[1] ? () => { pendingBeat = null; say(parts[1], dur(parts[1])); } : null;
-    if (pendingBeat) beatTimer = later(pendingBeat, dur(parts[0]) + 150);
+    if (pendingBeat) beatTimer = later(pendingBeat, dur(parts[0], true) + 150);
     if (cfg.commentary === 'voice') PM.commentary.speak(parts.join(' '), game.dealer); return true;
   }
   let beatTimer = null, pendingBeat = null;
   document.addEventListener('click', e => { if (!e.target.closest('#dealerSay') || !dealerSay) return; e.stopPropagation(); if (pendingBeat) { clearTimeout(beatTimer); pendingBeat(); } else dismissSay(); });
   function dismissSay() { clearTimeout(sayTimer); dealerSay.classList.remove('on'); }
+  /* Once cards are on the board the bubble drops into the felt band just below them (never over the cards), and shrinks to fit that band. */
+  function placeSay() {
+    const low = game && game.board.length >= 3, tr = table.getBoundingClientRect();
+    dealerSay.style.fontSize = ''; dealerSay.style.top = ''; dealerSay.classList.toggle('low', !!low);
+    if (!low) return;
+    const br = boardEl.getBoundingClientRect(), hb = $('.seat.hero .hbadge') || $('.seat.hero .plate'), hr = hb ? hb.getBoundingClientRect() : null;
+    const top = br.bottom - tr.top + 4, room = Math.max(34, Math.min(64, hr ? hr.top - br.bottom - 8 : 48));
+    dealerSay.style.top = top + 'px'; let fs = parseFloat(getComputedStyle(dealerSay).fontSize);
+    while (dealerSay.getBoundingClientRect().height > room && fs > 9) { fs -= 0.5; dealerSay.style.fontSize = fs + 'px'; }
+  }
   function say(text, ms) {
-    clearTimeout(beatTimer); pendingBeat = null; dealerSay.textContent = text; dealerSay.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
+    clearTimeout(beatTimer); pendingBeat = null; dealerSay.textContent = text; dealerSay.classList.add('on'); placeSay(); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
   }
   function chat(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove());
