@@ -1,0 +1,9 @@
+/* every shipped script must at least parse and load (catches typos in the big text files, which no gameplay test touches) */
+global.window = global; global.document = { addEventListener() {}, querySelector() {}, getElementById() {}, body: { appendChild() {} } };
+const fs = require('fs'), order = ['core', 'preflop', 'odds', 'holdem', 'ai', 'ranges', 'profiles', 'dealers', 'commentary_lines', 'commentary', 'blurts', 'glossary'];
+let bad = 0;
+for (const f of order) { try { require('../js/' + f + '.js'); } catch (e) { bad++; console.log('FAIL load', f, e.message.split('\n')[0]); } }
+for (const f of fs.readdirSync(__dirname + '/../js')) { try { new Function(fs.readFileSync(__dirname + '/../js/' + f, 'utf8')); } catch (e) { bad++; console.log('FAIL syntax', f, e.message); } }
+let asides = 0; for (const k in (PM.commentaryLines || {})) asides += PM.commentaryLines[k].length;
+if (asides < 150) { bad++; console.log('FAIL asides', asides); }
+console.log(bad ? 'LOAD FAILED' : 'load OK (' + asides + ' asides)'); process.exit(bad ? 1 : 0);

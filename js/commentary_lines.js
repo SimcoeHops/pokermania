@@ -5,9 +5,9 @@
   PM.commentaryLines = {
     start: [
       'I deal for a living. Nobody asked how I feel about that.', 'Fresh cards. Same old crowd, sadly.', 'Another hand. My therapist says I should stop counting them.',
-      'Shuffled with love, which is more than this table gets.', 'Place your bets. Or don't. I am paid the same either way, which is to say barely.', 'I have a degree in this. Not in poker. In disappointment.',
+      'Shuffled with love, which is more than this table gets.', 'Place your bets. Or don\'t. I am paid the same either way, which is to say barely.', 'I have a degree in this. Not in poker. In disappointment.',
       'Be kind to the cards; they have to live with you after.', 'Somewhere, a better table is having a better night.', 'Let the mediocrity commence.',
-      'Cards in the air. Try to look like you've been here before.', 'I have dealt to worse. I cannot name when.', 'Another orbit, another chance to disappoint a deck of cards.',
+      'Cards in the air. Try to look like you\'ve been here before.', 'I have dealt to worse. I cannot name when.', 'Another orbit, another chance to disappoint a deck of cards.',
       'Please keep your hopes in your pocket and your elbows off the felt.', 'New hand. Same me. Same you. Different regrets.', 'I would wish you luck, but I have met you.',
       'Dealing now. Please contain your excitement; the felt is delicate.', 'In a previous life I dealt at a nicer table. Don\'t look so hurt.', 'The cards are shuffled. Your judgment is, as ever, loose.',
       'Chips in front of you, please, and dignity somewhere behind them.', 'I am required to remain neutral. I am failing quietly.', 'And so the cycle of hope and arithmetic begins again.',
@@ -36,7 +36,7 @@
       'Now the real money starts. Please place it carefully, like a sleeping infant.', 'Your decisions are about to age badly.', 'Turn card down. Panic, up.',
       'One card left after this. Plenty of time to regret everything.', 'Aha. The card that ruins friendships.', 'The turn. Last chance to pretend you know what you are doing.',
       'Fourth card out. Mine is the only steady hand at this table, and I am shaking.', 'Slow down, champions; it is only the turn.', 'A turn like that changes nothing, which has never once stopped anyone.',
-      'The pot grows. So does my concern.', 'Bets after this get serious. As do the expressions.', 'Turn card. It fixed somebody's hand. Statistically not yours, but do check.'
+      'The pot grows. So does my concern.', 'Bets after this get serious. As do the expressions.', 'Turn card. It fixed somebody\'s hand. Statistically not yours, but do check.'
     ],
     river: [
       'The river. Where hope goes to be audited.', 'Last card. Whatever you were hoping for, it is now in the past tense.', 'No more cards. Only consequences.',
@@ -62,7 +62,7 @@
     bigpot: [
       'A lovely pot. I assume none of it is mine.', 'Nice pot. I will be receiving a modest, humiliating tip.', 'Good heavens, real money. I almost looked up from my own regrets.',
       'That is a pot of some consequence. Alert the groundskeeper.', 'A big one. Do try not to spend it on the tragic hobby that got you here.', 'A pot like that could fund my retirement, if I had a pension that wasn\'t fiction.',
-      'Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.', 'Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.', 'Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.',
+      'Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.', 'Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn\'t moved all night.', 'Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.',
       'Hefty. I\'d say it was a nice pot, but I\'m not paid enough to endorse it.', 'The pile is respectable. The people who built it are, regrettably, less so.', 'That pot has a gravity. As do the regrets that follow.',
       'Big pot, bigger egos. I will be here all night, as usual.', 'I will remember this pot fondly in my cold, solitary retirement.'
     ],
