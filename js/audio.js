@@ -16,22 +16,39 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain * vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
   }
-  /* Optional recorded samples: assets/sfx/<name>.mp3 (+ <name>_2.mp3, _3 … variants). Missing files silently fall back to synth. */
-  const samples = {}, tried = {};
+  /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
+     unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
+  const buffers = {}, elems = {}; let started = false;
+  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn'];
+  const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name) {
     if (!on) return true;
-    const list = samples[name];
-    if (list && list.length) { const a = list[Math.floor(Math.random() * list.length)].cloneNode(); a.volume = Math.min(1, vol * 1.6); a.play().catch(() => { }); return true; }
+    const a = ac(), bl = buffers[name];
+    if (a && bl && bl.length) { const src = a.createBufferSource(); src.buffer = bl[Math.floor(Math.random() * bl.length)]; const g = a.createGain(); g.gain.value = Math.min(1.5, vol * 2.2); src.connect(g); g.connect(a.destination); src.start(0); return true; }
+    const el = elems[name];
+    if (el && el.length) { const x = el[Math.floor(Math.random() * el.length)].cloneNode(); x.volume = Math.min(1, vol * 1.6); x.play().catch(() => { }); return true; }
     return false;
   }
-  function preload() {
-    const names = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn'];
-    names.forEach(n => { [1, 2, 3, 4].forEach(i => { const f = 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3'; const a = new Audio(); a.preload = 'auto'; a.addEventListener('canplaythrough', () => { (samples[n] = samples[n] || []).push(a); }, { once: true }); a.addEventListener('error', () => { }, { once: true }); a.src = f; }); });
+  function loadOne(n, i) {
+    const f = url(n, i), a = ac();
+    const viaElem = () => { const e = new Audio(); e.preload = 'auto'; e.addEventListener('canplaythrough', () => { (elems[n] = elems[n] || []).push(e); }, { once: true }); e.addEventListener('error', () => { }, { once: true }); e.src = f; try { e.load(); } catch (_) { } };
+    if (!a || typeof fetch !== 'function' || root.location.protocol === 'file:') return viaElem();
+    fetch(f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(ab => new Promise((res, rej) => a.decodeAudioData(ab, res, rej)))
+      .then(buf => { (buffers[n] = buffers[n] || []).push(buf); })
+      .catch(() => { /* 404 for absent variants is expected */ });
   }
+  function preload() { // must run from a user gesture on mobile; safe to call repeatedly
+    if (started) return; started = true;
+    NAMES.forEach(n => [1, 2, 3, 4].forEach(i => loadOne(n, i)));
+  }
+  ['touchend', 'pointerdown', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, function once() {
+    ac(); preload(); if (ctx && ctx.state === 'running') root.removeEventListener(ev, once, true);
+  }, true));
   PM.sfx = {
-    preload,
+    preload, loaded() { const o = {}; NAMES.forEach(n => o[n] = (buffers[n] || []).length + '/' + (elems[n] || []).length); return o; },
     set(v) { on = v; }, get on() { return on; }, setVol(v) { vol = v; },
-    unlock() { ac(); },
+    unlock() { ac(); preload(); },
     deal() { if (sample('deal')) return; noise(0.1, 1900, 700, 0.7, 0.55); },
     flip() { if (sample('flip')) return; noise(0.08, 1400, 2200, 0.8, 0.4); noise(0.05, 700, 300, 1.5, 0.35, 0.04); },
     chip(n) { n = Math.min(5, n || 2); if (sample(n > 2 ? 'chips' : 'chip')) return; for (let i = 0; i < n; i++) { const w = i * 0.06 + Math.random() * 0.02; noise(0.06, 1500 + Math.random() * 400, 800, 2.5, 0.5, w); tone(900 + Math.random() * 200, 0.05, 'triangle', 0.05, w); } },
