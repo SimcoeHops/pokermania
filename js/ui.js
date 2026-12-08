@@ -32,8 +32,8 @@
       const b = el('div', 'bet'); b.style.opacity = 0; table.appendChild(b); betEls.push(b);
     });
     boardEl.innerHTML = ''; for (let i = 0; i < 5; i++) boardEl.appendChild(el('div', 'slot'));
-    layout(); game.seats.forEach(refreshSeat); setPot(0);
-    if (!ro) { ro = new ResizeObserver(layout); ro.observe(table); }
+    layout(); game.seats.forEach(refreshSeat); fitAll(); setPot(0);
+    if (!ro) { ro = new ResizeObserver(() => { layout(); fitAll(); }); ro.observe(table); }
   }
 
   function setAvatar(d, s, i) {
@@ -55,6 +55,14 @@
     lin(nl, t0, maxA).forEach(a => out.push(a)); lin(nr, t0, maxA).reverse().forEach(a => out.push(360 - a));
     return out;
   }
+  /* shrink text to fit its box (down to a floor), then wrap as a last resort; never an ellipsis */
+  function fit(e, floor) {
+    e.style.fontSize = ''; e.style.whiteSpace = 'nowrap'; e.style.lineHeight = ''; if (!e.clientWidth || !e.textContent) return;
+    const base = parseFloat(getComputedStyle(e).fontSize); let s = 1;
+    while (e.scrollWidth > e.clientWidth + 0.5 && s > floor) { s -= 0.04; e.style.fontSize = (base * s) + 'px'; }
+    if (e.scrollWidth > e.clientWidth + 0.5) { e.style.whiteSpace = 'normal'; e.style.lineHeight = '1.05'; }
+  }
+  function fitAll() { $$('.seat .nm').forEach(e => fit(e, 0.74)); $$('.seat .sub').forEach(e => fit(e, 0.8)); }
   function layout() {
     if (!table) return;
     W = table.clientWidth; H = table.clientHeight; if (!W || !H) return;
@@ -91,15 +99,16 @@
 
   function refreshSeat(s) {
     const d = seatEls[s.id]; if (!d) return;
-    $('.nm', d).textContent = s.isHuman ? 'You' : (s.persona && s.persona.short) || s.name;
+    $('.nm', d).textContent = s.isHuman ? 'You' : (s.persona && s.persona.name) || s.name;
     $('.stk', d).textContent = s.out && s.stack <= 0 ? 'Sitting out' : fmt(s.stack);
-    $('.sub', d).textContent = s.isHuman ? '' : (cfg.profiles && s.persona ? s.persona.style : '');
+    $('.sub', d).textContent = s.isHuman ? '' : (cfg.profiles && s.persona ? s.persona.style.replace(/-/g, '\u2011') : '');
     d.classList.toggle('folded', !!s.folded && !s.out); d.classList.toggle('out', !!s.sittingOut);
     { const tg = $('.tag', d); tg.textContent = s.position && game.handSeats && game.handSeats.includes(s) ? s.position : ''; if (tg.textContent) tg.dataset.g = 'pos:' + s.position; else delete tg.dataset.g; }
     const st = s.stats; $('.hud', d).dataset.g = 'vpip'; $('.hud', d).textContent = st.hands > 3 ? `${Math.round(100 * st.vpip / st.hands)}/${Math.round(100 * st.pfr / st.hands)}` : '';
     document.body.classList.toggle('showhud', cfg.hud);
     const b = betEls[s.id], u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8;
     if (s.bet > 0 && !s.out) { b.innerHTML = ''; b.appendChild(G.chipStackEl(s.bet, 1)); b.appendChild(el('div', 'amt', fmt(s.bet))); b.style.opacity = 1; } else { b.style.opacity = 0; }
+    fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }
   function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); }
   function setPot(n, extra) {
