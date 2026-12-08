@@ -16,7 +16,7 @@
         acted: false, seenCount: -1, isHuman: false, persona: null, lastAction: null, handsPlayed: 0,
         stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 }
       }, s));
-      this.hooks = opts.hooks || {};
+      this.hooks = opts.hooks || {}; this.makeDeck = opts.makeDeck || (() => PM.rng.shuffle(PM.cards.newDeck()));
       this.button = opts.button !== undefined ? opts.button : this.seats.length - 1;
       this.handNo = 0; this.board = []; this.deck = []; this.burned = []; this.street = 'idle';
       this.log = []; this.pot = 0; this.dealtThisHand = [];
@@ -45,7 +45,7 @@
       this.seats.forEach(s => { s.hole = []; s.bet = 0; s.total = 0; s.folded = s.stack <= 0 || !!s.sittingOut; s.out = s.folded; s.allIn = false; s.acted = false; s.seenCount = -1; s.lastAction = null; s.startStack = s.stack; s.vpipd = false; s.pfrd = false; s.shown = false; s.sawFlop = false; });
       this.handSeats = this.seats.filter(s => !s.out);
       this.button = this.nextIdx(this.button, s => !s.out);
-      this.deck = PM.rng.shuffle(PM.cards.newDeck());
+      this.deck = this.makeDeck();
       this.pot = 0; this.currentBet = 0; this.minRaise = this.bb; this.fullRaiseCount = 0; this.raisesPreflop = 0; this.preflopAggressor = -1;
       const hs = this.handSeats, heads = hs.length === 2;
       const sbIdx = heads ? this.button : this.nextIdx(this.button, s => !s.out);

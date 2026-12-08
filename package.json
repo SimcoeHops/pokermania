@@ -1,0 +1,12 @@
+{
+  "name": "pokermania",
+  "version": "1.0.0",
+  "description": "Offline Texas Hold'em practice room: human-like AI opponents, exact odds, card tracker",
+  "private": true,
+  "scripts": {
+    "test": "node tests/eval.test.js && node tests/odds.test.js && node tests/holdem.test.js",
+    "serve": "python3 -m http.server 8080",
+    "simulate": "node tools/simulate.js 6000",
+    "gen:preflop": "node tools/gen_preflop.js 250000"
+  }
+}
