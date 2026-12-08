@@ -15,6 +15,7 @@
   const hero = () => P.game.seats.find(s => s.isHuman);
 
   /* ---------- tabs ---------- */
+  document.addEventListener('click', e => { if (e.target && e.target.id === 'critBtn' && PM.app && PM.app.showCritique) PM.app.showCritique(); });
   function initTabs() {
     document.querySelectorAll('.tabs button[data-t]').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tabs button[data-t]').forEach(x => x.classList.toggle('on', x === b));
@@ -299,12 +300,30 @@
     const hw = result.awards.map(a => a.seat.isHuman ? 'You' : a.seat.name).filter((v, i, a) => a.indexOf(v) === i).join(', ');
     const folded = h.folded; const net = r ? r.net : 0;
     const fl = leakFlags(); P.leakAgg = P.leakAgg || {}; Object.keys(fl).forEach(k => P.leakAgg[k] = (P.leakAgg[k] || 0) + fl[k]);
-    P.hist.unshift({ no: result.handNo, fl, mine, board, net, winners: hw, hand: result.awards[0] && result.awards[0].hand, folded, showdown: result.showdown, pot: result.awards.reduce((a, b) => a + b.amount, 0) });
+    P.hist.unshift({ vp: !!h.vpipd, allIn: !!h.allIn, eq: P.coach && P.coach.handNo === result.handNo && P.coach.eq !== undefined ? P.coach.eq : null, no: result.handNo, fl, mine, board, net, winners: hw, hand: result.awards[0] && result.awards[0].hand, folded, showdown: result.showdown, pot: result.awards.reduce((a, b) => a + b.amount, 0) });
     if (P.hist.length > 120) P.hist.pop();
     P.bank.push(h.stack); if (P.bank.length > 2000) P.bank.shift();
     // RNG audit
     (P.game.dealtThisHand || []).forEach(c => { P.audit.rank[c >> 2]++; P.audit.suit[c & 3]++; P.audit.n++; });
     renderLog();
+  }
+  /* numbers for the session critique (js/critique.js), gathered from everything the panel already records */
+  function critiqueData() {
+    const g = P.game, h = hero(); if (!h) return null; const st = h.stats, hands = st.hands || 0, A = P.leakAgg || {}, D = P.decisions, hist = P.hist.slice().reverse();
+    const cnt = (...heads) => D.filter(d => heads.includes(d.head)).length;
+    const good = D.filter(d => !d.bad).length, graded = D.length;
+    let tilt = null;
+    if (hist.length >= 14) {
+      let bi = 0; hist.forEach((x, i) => { if (x.net < hist[bi].net) bi = i; });
+      const before = hist.slice(0, bi).filter(x => x.vp !== undefined), after = hist.slice(bi + 1, bi + 11).filter(x => x.vp !== undefined);
+      if (before.length >= 6 && after.length >= 6 && hist[bi].net < -g.bb * 15) { const b = before.filter(x => x.vp).length / before.length, a = after.filter(x => x.vp).length / after.length; if (a - b >= 0.2) tilt = { before: b, after: a }; }
+    }
+    const sd = hist.filter(x => x.showdown).length, sdw = hist.filter(x => x.showdown && x.net > 0).length;
+    const best = hist.reduce((a, x) => (!a || x.net > a.net ? x : a), null);
+    return { hands, vpip: hands ? st.vpip / hands : 0, pfr: hands ? st.pfr / hands : 0, limps: cnt('That was a limp.'), foldGood: cnt('That hand was worth playing.', 'You folded a hand worth calling.'),
+      costlyCall: cnt('That call was too expensive.'), goodFold: cnt('Good fold.'), goodOpen: cnt('Good open.'), sound: graded ? good / graded : 0, graded,
+      cb: A.cb || 0, cbo: A.cbo || 0, fcb: A.fcb || 0, fcbo: A.fcbo || 0, stab: A.stab || 0, stabo: A.stabo || 0, t3: A.t3 || 0, t3o: A.t3o || 0, sd, sdw, tilt, best,
+      last: P.hist[0] || null, bb: g.bb, net: st.net };
   }
   function renderLog() {
     const box = $('#t-log'); if (!P.hist.length) { box.innerHTML = '<div class="card-b mut">Hands you play appear here.</div>'; return; }
@@ -334,7 +353,7 @@
       chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#ffffff30" stroke-dasharray="4 4"/><polyline fill="none" stroke="#e6c36a" stroke-width="2" points="${pts}"/></svg>`; }
     const opps = g.seats.filter(s => !s.isHuman).map(s => { const t = s.stats; const hh = Math.max(1, t.hands); return `<tr><td>${s.name}</td><td>${t.hands}</td><td>${Math.round(100 * t.vpip / hh)}</td><td>${Math.round(100 * t.pfr / hh)}</td><td>${(t.bets / Math.max(1, t.calls)).toFixed(1)}</td><td>${fmt(s.stack)}</td></tr>`; }).join('');
     const bad = P.decisions.filter(d => d.bad).length, good = P.decisions.filter(d => !d.bad).length;
-    box.innerHTML = `<div class="card-b"><h4>Session</h4><div class="statg">${stat(hands, 'hands')}${stat((net >= 0 ? '+' : '−') + fmt(Math.abs(net)), 'net')}${stat(hands ? (bbs / hands * 100).toFixed(0) : '0', tg('bb100', 'bb/100'))}
+    box.innerHTML = `<button type="button" class="small-btn" id="critBtn" style="width:100%;margin-bottom:10px">Session critique: what kind of player are you?</button><div class="card-b"><h4>Session</h4><div class="statg">${stat(hands, 'hands')}${stat((net >= 0 ? '+' : '−') + fmt(Math.abs(net)), 'net')}${stat(hands ? (bbs / hands * 100).toFixed(0) : '0', tg('bb100', 'bb/100'))}
       ${stat(hands ? Math.round(100 * st.vpip / hands) + '%' : '–', tg('vpip', 'VPIP'))}${stat(hands ? Math.round(100 * st.pfr / hands) + '%' : '–', tg('pfr', 'PFR'))}${stat((st.bets / Math.max(1, st.calls)).toFixed(1), tg('af', 'aggr. factor'))}</div>
       <div style="margin-top:10px">${chart}</div><div class="mut">Your stack after each hand (dashed = buy-in). Target ranges for a solid 6-max player: VPIP 20–27%, PFR 15–21%.</div></div>
       ${leaksCard(hands)}
@@ -344,5 +363,5 @@
       <div class="mut" style="margin-top:6px">Every card comes from a Fisher–Yates shuffle of all 52 cards driven by the browser’s cryptographic RNG (rejection-sampled, no modulo bias). A fair deck shows p-values scattered between 0 and 1; persistent values below 0.001 would signal a problem.</div></div>`;
   }
 
-  PM.panel = { renderLog, whenCoachReady, showCoach, hideCoach, clearBadge, init, initTabs, refreshOdds, renderCards, logHand, renderStats, grade, state: P, setLevel(l) { P.level = l; P.peek = false; }, bust: () => { P.token++; } };
+  PM.panel = { critiqueData, renderLog, whenCoachReady, showCoach, hideCoach, clearBadge, init, initTabs, refreshOdds, renderCards, logHand, renderStats, grade, state: P, setLevel(l) { P.level = l; P.peek = false; }, bust: () => { P.token++; } };
 })(window);

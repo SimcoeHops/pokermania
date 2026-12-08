@@ -318,3 +318,8 @@ button[data-g],.tag[data-g],.dbtn[data-g],.pill[data-g],.potamt[data-g],.hud[dat
 /* bluff ideas link inside the coach card */
 .bluffbox{margin-top:8px}.bluff-link{background:none;border:1px dashed #e6c36a77;color:#ffd77a;border-radius:99px;padding:5px 12px;font:600 12.5px Inter;cursor:pointer}
 .bluff-body{margin-top:8px;padding:10px 12px;border-radius:12px;background:#ffffff0d;font-size:13px;line-height:1.45}.bluff-body.hidden{display:none}.bluff-body b{color:#ffd77a}.bluff-body p{margin:4px 0 6px}.bluff-body small{color:#9db3a5}
+
+/* session critique */
+.crit{margin:6px 0 12px;padding:12px 14px;border:1px solid #e6c36a55;border-radius:14px;background:#ffffff08;font-size:13.5px;line-height:1.45}
+.crit-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.crit-h b{color:#ffd77a;font:700 16px Inter}.crit-h span{color:#9db3a5;font-size:12px}
+.crit-q{font-weight:600;color:#fff;margin:6px 0}.crit-s{padding:8px 10px;border-left:3px solid #e6c36a;background:#0004;border-radius:6px}.crit ul{margin:8px 0 8px 18px;padding:0}.crit li{margin:6px 0}.crit-p{color:#8fe3b0}

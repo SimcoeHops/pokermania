@@ -150,7 +150,8 @@
   async function heroBust(my) {
     return new Promise(res => {
       const st = STAKES[cfg.stakeIdx];
-      openModal(`<h2>Busted <em>♠</em></h2><p class="lead">You're out of chips. A fresh buy-in is ${fmt(st.bb * cfg.buyin)} (${cfg.buyin} big blinds).</p>
+      let rep = ''; try { const m = Pn.critiqueData(); if (m && m.hands >= 3) rep = PM.critique.html(PM.critique.build(m)); } catch (e) { console.error(e); }
+      openModal(`<h2>Busted <em>♠</em></h2>${rep}<p class="lead">You're out of chips. A fresh buy-in is ${fmt(st.bb * cfg.buyin)} (${cfg.buyin} big blinds).</p>
         <button class="go" id="rebuy">Rebuy ${fmt(st.bb * cfg.buyin)}</button><button class="small-btn" style="margin-top:10px;width:100%" id="leave">Change table…</button><button class="small-btn" style="margin-top:8px;width:100%" id="restart">Start over</button>`);
       $('#restart').onclick = () => startOver();
       $('#rebuy').onclick = () => { const h = game.seats[0]; h.stack = st.bb * cfg.buyin; h.stack0 = h.stack0 || h.stack; closeModal(); updatePills(); res(); };
@@ -340,6 +341,11 @@
   ['pointerup', 'pointercancel', 'pointermove', 'pointerleave'].forEach(t => $('#seats').addEventListener(t, e => { if (t === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; clearTimeout(lpT); }));
   $('#seats').addEventListener('contextmenu', e => { if (e.target.closest('.seat.hero')) { e.preventDefault(); Pn.showCoach(); } });
   ['selectstart', 'dragstart'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#table,#coachPop,#actionBar') && !e.target.closest('input,textarea')) e.preventDefault(); }, true));
-  PM.app = { toast, critique, cfg: () => cfg, game: () => game };
+  function showCritique() {
+    let m = null; try { m = Pn.critiqueData(); } catch (e) { console.error(e); }
+    openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`);
+    $('#critClose').onclick = closeModal;
+  }
+  PM.app = { toast, critique, showCritique, cfg: () => cfg, game: () => game };
   PM.sfx.preload(); openWelcome();
 })(window);
