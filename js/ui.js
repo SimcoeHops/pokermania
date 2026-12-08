@@ -115,6 +115,11 @@
     const pb = $('.potamt'), pc = $('.potchips'); pc.innerHTML = '';
     if (n > 0) { pc.appendChild(G.chipStackEl(n, 1)); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); } else pb.classList.remove('on');
   }
+  /* dealer commentary (helpful + funny); returns true if it spoke */
+  function dsay(text, ms) {
+    if (!text || !cfg.commentary || cfg.commentary === 'off') return false;
+    say(text, ms || 4200); if (cfg.commentary === 'voice') PM.commentary.speak(text, game.dealer); return true;
+  }
   function say(text, ms) {
     dealerSay.textContent = text; dealerSay.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
   }
@@ -161,7 +166,7 @@
     switch (type) {
       case 'hand_start': {
         clearHand(); game.seats.forEach(refreshSeat); dealerBtn.style.opacity = 1; placeDealerBtn(true); setPot(0);
-        { const q = PM.dealers && PM.dealers.quip(game.dealer); say(q || 'New hand · Shuffling', q ? 2600 : 2200); } S.shuffle(); await sleep(650); break;
+        { if (!dsay(PM.commentary.handStart(game), 4600)) { const q = PM.dealers && PM.dealers.quip(game.dealer); say(q || 'New hand · Shuffling', q ? 2600 : 2200); } } S.shuffle(); await sleep(650); break;
       }
       case 'blinds': { game.seats.forEach(refreshSeat); S.chip(2); say(d.straddleIdx >= 0 ? `Blinds ${fmt(game.sb)} / ${fmt(game.bb)} · ${game.seats[d.straddleIdx].name} straddles ${fmt(game.bb * 2)}` : `Blinds ${fmt(game.sb)} / ${fmt(game.bb)}`, d.straddleIdx >= 0 ? 3000 : 2200); await sleep(d.straddleIdx >= 0 ? 700 : 420); break; }
       case 'deal_hole': {
@@ -181,7 +186,7 @@
       }
       case 'turn': {
         const s = d.seat; seatEls.forEach((x, i) => x.classList.toggle('turn', i === s.id)); setAct(s, '');
-        if (!s.isHuman) {} else { S.turn(); }
+        if (!s.isHuman) {} else { S.turn(); dsay(PM.commentary.heroTurn(d.info, game), 4200); }
         break;
       }
       case 'action': {
@@ -192,6 +197,7 @@
         else if (a.type === 'call') { txt = 'Call ' + fmt(a.amount); S.chip(3); }
         else { txt = (a.isBet ? 'Bet ' : 'Raise to ') + fmt(a.to); cls = 'raise'; if (a.allIn) { txt = 'ALL-IN ' + fmt(a.to); S.allin(); } else S.chip(4); }
         setAct(s, txt, cls); refreshSeat(s); setPot(game.pot);
+        if (a.allIn) dsay(PM.commentary.allIn(s, a, game), 4600); else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
         const line = PM.AI.chat(s, a.allIn ? 'allin' : a.type === 'fold' && game.street !== 'preflop' ? 'fold' : ''); if (line) chat(s, line);
         await sleep(a.type === 'fold' ? 300 : 520); break;
       }
@@ -214,7 +220,7 @@
           setTimeout(() => { c.classList.add('up'); S.flip(); }, 380 + k * 40);
         }
         const names = d.cards.map(c => PM.cards.RANKS[c >> 2].replace('T', '10') + PM.cards.SUIT_SYM[c & 3]).join(' ');
-        say((d.street === 'flop' ? 'Flop' : d.street === 'turn' ? 'Turn' : 'River') + ': ' + names, 2600);
+        if (!dsay(PM.commentary.street(game, d), 5200)) say((d.street === 'flop' ? 'Flop' : d.street === 'turn' ? 'Turn' : 'River') + ': ' + names, 2600);
         game.seats.forEach(refreshSeat); setPot(game.pot);
         await sleep(d.runout ? 1500 : 700); break;
       }
@@ -251,7 +257,7 @@
         if (d.twice) { const byRun = [0, 1].map(r => [...new Set(d.awards.filter(a => a.run === r).map(a => a.seat.isHuman ? 'You' : a.seat.name))].join(' & ')); sub = `Run 1: ${byRun[0]} · Run 2: ${byRun[1]}`; }
         if (d.rake > 0) sub += (sub ? ' · ' : '') + `house rake ${fmt(d.rake)}`;
         banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}">${title}<small>${sub}</small></div>`;
-        say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);
+        if (!dsay(PM.commentary.award(d, game), 5200)) say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);
         if (heroWin) { S.win(); const c = rectCenter($('.plate', seatEls[game.seats.findIndex(s => s.isHuman)])); burst(c.x, c.y, Math.min(120, 30 + (sumBy[game.seats.find(s => s.isHuman).id] || 0) / game.bb)); } else S.lose();
         // table talk
         d.results.forEach(r => { if (!r.seat.isHuman) { const k = r.net > 0 ? 'win' : 'lose'; if (d.showdown || r.net > 0) { const ln = PM.AI.chat(r.seat, k); if (ln) chat(r.seat, ln); } } });
@@ -272,5 +278,5 @@
     }; raf = requestAnimationFrame(loop);
   }
 
-  PM.UI = { blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  PM.UI = { dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);

@@ -277,3 +277,9 @@ button[data-g],.tag[data-g],.dbtn[data-g],.pill[data-g],.potamt[data-g],.hud[dat
 .pf-play{margin-top:10px;padding:12px 14px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line)}.pf-play h4{margin:0 0 4px;font:800 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}.pf-play p{margin:0 0 8px;font-size:14.5px;line-height:1.45}.pf-play.off p{color:var(--mut);margin:0}
 .pf-bar{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px;font-size:12.5px;color:#a9bdb1;margin:3px 0}.pf-bar i{display:block;height:7px;border-radius:9px;background:#ffffff12;overflow:hidden}.pf-bar b{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
 .seat:not(.hero) .plate{cursor:pointer}
+
+/* dealer commentary can be a sentence or two: wrap instead of one long pill */
+#dealerSay{white-space:normal;width:max-content;max-width:min(86vw,calc(var(--u)*44));text-align:center;line-height:1.28;border-radius:calc(var(--u)*1.5);pointer-events:none;z-index:6;background:#000c}
+
+#table > #dealerSay{left:50%;top:36%;z-index:28;max-width:min(86vw,calc(var(--u)*44));background:#000d}
+@media (min-width:901px){#table > #dealerSay{top:31%}}
