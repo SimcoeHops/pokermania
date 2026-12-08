@@ -302,3 +302,6 @@ button[data-g],.tag[data-g],.dbtn[data-g],.pill[data-g],.potamt[data-g],.hud[dat
 /* iOS: long-pressing the table or coach pop-up must not start text selection / the callout menu */
 #table,#coachPop,#actionBar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #table img,#table svg{-webkit-user-drag:none;pointer-events:auto}
+
+/* commentary: tap the bubble to advance/dismiss */
+#table > #dealerSay{pointer-events:auto;cursor:pointer}

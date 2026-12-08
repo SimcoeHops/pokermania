@@ -118,14 +118,17 @@
   /* dealer commentary (helpful + funny); returns true if it spoke */
   function dsay(text, ms) {
     if (!text || !cfg.commentary || cfg.commentary === 'off') return false;
-    clearTimeout(beatTimer); const parts = text.split('\u2016'), dur = t => Math.max(2400, Math.min(5200, 1400 + t.length * 52));
+    clearTimeout(beatTimer); const parts = text.split('\u2016'), dur = t => t.length > 70 ? 12000 : 10000;
     say(parts[0], dur(parts[0]));
-    if (parts[1]) beatTimer = setTimeout(() => say(parts[1], dur(parts[1])), dur(parts[0]) + 150);
+    pendingBeat = parts[1] ? () => { pendingBeat = null; say(parts[1], dur(parts[1])); } : null;
+    if (pendingBeat) beatTimer = setTimeout(pendingBeat, dur(parts[0]) + 150);
     if (cfg.commentary === 'voice') PM.commentary.speak(parts.join(' '), game.dealer); return true;
   }
-  let beatTimer = null;
+  let beatTimer = null, pendingBeat = null;
+  document.addEventListener('click', e => { if (!e.target.closest('#dealerSay') || !dealerSay) return; e.stopPropagation(); if (pendingBeat) { clearTimeout(beatTimer); pendingBeat(); } else dismissSay(); });
+  function dismissSay() { clearTimeout(sayTimer); dealerSay.classList.remove('on'); }
   function say(text, ms) {
-    clearTimeout(beatTimer); dealerSay.textContent = text; dealerSay.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
+    clearTimeout(beatTimer); pendingBeat = null; dealerSay.textContent = text; dealerSay.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
   }
   function chat(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove());
