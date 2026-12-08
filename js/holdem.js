@@ -101,13 +101,15 @@
       return Object.assign({
         seat: s, seatIdx: s.id, hole: s.hole.slice(), board: this.board.slice(), street: this.street, pot: this.pot, bb: this.bb,
         currentBet: this.currentBet, bet: s.bet, stack: s.stack, position: s.position, button: this.button,
-        opponents: live.filter(o => o !== s), numLive: live.length, numCanAct: this.seats.filter(o => this.canAct(o) && o !== s).length,
+        opponents: live.filter(o => o !== s).map(o => Object.assign({}, o, { hole: undefined })), // never expose hidden cards to decision code
+         numLive: live.length, numCanAct: this.seats.filter(o => this.canAct(o) && o !== s).length,
         log: this.log, handNo: this.handNo, raisesPreflop: this.raisesPreflop, preflopAggressor: this.preflopAggressor, game: this,
         limpers: this.log.filter(a => a.street === 'preflop' && a.type === 'call' && a.to <= this.bb).length
       }, L);
     }
 
     async bettingRound(startIdx) {
+      if (startIdx < 0) return this.inHand().length <= 1;
       let i = startIdx;
       for (let guard = 0; guard < 500; guard++) {
         if (this.inHand().length <= 1) return true;
@@ -158,9 +160,9 @@
         const amt = a.to - s.bet; s.stack -= amt; s.bet = a.to; s.total += amt; this.pot += amt; if (s.stack === 0) s.allIn = true;
         const inc = a.to - this.currentBet; const wasBet = this.currentBet === 0;
         rec.amount = amt; rec.to = a.to; rec.isBet = wasBet; rec.allIn = s.allIn;
-        if (inc >= this.minRaise) { this.minRaise = inc; this.fullRaiseCount++; }
+        // Only a FULL raise re-opens the betting; a short all-in raises the price but earlier actors may just call or fold.
+        if (inc >= this.minRaise) { this.minRaise = inc; this.fullRaiseCount++; this.seats.forEach(o => { if (o !== s) o.acted = false; }); }
         this.currentBet = a.to;
-        this.seats.forEach(o => { if (o !== s) o.acted = false; });
         s.stats.bets++;
         if (pre) { this.raisesPreflop++; this.preflopAggressor = s.id; s.vpipd = true; s.pfrd = true; }
       }

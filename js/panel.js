@@ -189,7 +189,7 @@
     const folded = h.folded; const net = r ? r.net : 0;
     P.hist.unshift({ no: result.handNo, mine, board, net, winners: hw, hand: result.awards[0] && result.awards[0].hand, folded, showdown: result.showdown, pot: result.awards.reduce((a, b) => a + b.amount, 0) });
     if (P.hist.length > 120) P.hist.pop();
-    P.bank.push(h.stack);
+    P.bank.push(h.stack); if (P.bank.length > 2000) P.bank.shift();
     // RNG audit
     (P.game.dealtThisHand || []).forEach(c => { P.audit.rank[c >> 2]++; P.audit.suit[c & 3]++; P.audit.n++; });
     renderLog();

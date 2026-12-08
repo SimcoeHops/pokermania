@@ -17,6 +17,16 @@ const shove = async (s, info) => info.canRaise ? { type: 'raise', to: 1e9 } : { 
   await gb.playHand();
   ok(gb.seats.reduce((a, s) => a + s.stack, 0) === 303, 'chop conserves chips');
   ok(gb.seats.every(s => s.stack === 101), 'three-way chop returns each stack (got ' + gb.seats.map(s => s.stack) + ')');
+  // Scenario C: a SHORT all-in must not re-open raising for a player who already acted (call/fold only)
+  { let aSecond = null, aCount = 0;
+    const gs = new PM.Game({ sb: 5, bb: 10, button: 1, seats: [{ stack: 150 }, { stack: 1000 }, { stack: 1000 }], hooks: { act: async (s, info) => {
+      if (s.id === 2) { aCount++; if (aCount === 1) return { type: 'raise', to: 100 }; if (aCount === 2) aSecond = info; return { type: info.toCall ? "call" : "check" }; }
+      if (s.id === 0) return info.canRaise ? { type: 'raise', to: 150 } : { type: 'call' };
+      return { type: info.toCall ? 'call' : 'check' };
+    } } });
+    await gs.playHand();
+    ok(aSecond && aSecond.toCall === 50 && aSecond.canRaise === false, 'short all-in does not re-open raising (toCall ' + (aSecond && aSecond.toCall) + ', canRaise ' + (aSecond && aSecond.canRaise) + ')');
+  }
   // Chaos test: random legal actions, many hands, chips conserved, no exceptions
   const R = Math.random; let hands = 0;
   const gc = new PM.Game({ sb: 5, bb: 10, seats: Array.from({ length: 9 }, () => ({ stack: 1000 })), hooks: { act: async (s, info) => { const r = R(); if (info.toCall === 0) return r < .6 ? { type: 'check' } : { type: 'raise', to: info.minTo + Math.floor(R() * (info.maxTo - info.minTo + 1)) }; return r < .35 ? { type: 'fold' } : r < .8 ? { type: 'call' } : { type: 'raise', to: info.minTo + Math.floor(R() * (info.maxTo - info.minTo + 1)) }; } } });

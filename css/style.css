@@ -12,7 +12,7 @@
 html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 50% -10%,#0f2a1d 0,#05100b 60%);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .hidden{display:none!important}
-#app{display:flex;flex-direction:column;height:100dvh}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 .top{display:flex;align-items:center;gap:14px;padding:8px 14px;background:linear-gradient(#0c1d15,#07140e);border-bottom:1px solid var(--line);z-index:5}
 .brand{display:flex;align-items:baseline;gap:8px;font-family:Cinzel,serif;letter-spacing:.14em;white-space:nowrap}
 .brand b{font-weight:800;font-size:18px}.brand em{font-style:normal;color:var(--gold)}.brand .spade{color:var(--gold);font-size:20px}

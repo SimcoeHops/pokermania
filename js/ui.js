@@ -38,12 +38,13 @@
 
   function setAvatar(d, s, i) {
     const av = $('.av', d);
-    if (!s.isHuman && s.persona && s.persona.img) av.innerHTML = `<img src="${s.persona.img}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:50% 18%">`;
+    if (!s.isHuman && s.persona && s.persona.img) { av.innerHTML = `<img src="${s.persona.img}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:50% 18%">`; const im = av.firstChild; im.addEventListener('error', () => { av.innerHTML = G.avatar(s.persona.av, i); }); }
     else av.innerHTML = s.isHuman ? G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'h' + i) : G.avatar(s.persona.av, i);
   }
   function setDealer(dl) {
     const f = $('.dealerFig'); if (!dl) { f.innerHTML = G.dealerSVG(); return; }
     f.innerHTML = `<img src="${dl.img}" alt="${dl.name}" draggable="false"><span class="dname">${dl.name}<small>Dealer</small></span>`;
+    f.firstChild.addEventListener('error', () => { f.innerHTML = G.dealerSVG(); });
   }
   function angles(N, maxA) {
     maxA = maxA || 152;
