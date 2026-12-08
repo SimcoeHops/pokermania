@@ -174,6 +174,18 @@
       else { cls = 'check'; head = 'Check'; plain = `You’re unlikely to be ahead (≈${pct(eq, 0)}), so take the free card and see what comes instead of betting into trouble.`; body = `Low equity (≈${pct(eq, 0)}). Take the free card.`; }
     }
     ab.innerHTML = `<div class="card-b" style="padding:0;background:none;border:0"><div class="advice ${cls}"><b>${tg('coach', 'Coach')}: ${head}</b>${plain ? `<p class="plainsay">${L(plain)}</p>` : ''}${L(body)}<div class="mut" style="margin-top:6px">Heuristic guidance from simulated equity — a study aid, not a solver.</div></div></div>`;
+    // "Bluff ideas": only in spots where a bluff is reasonable; opponent-specific warnings use hidden play styles only when you have revealed them
+    try {
+      const live = g.seats.filter(s => !s.out && !s.folded && !s.isHuman), cls0 = hole.length === 2 ? O.classKey(hole[0], hole[1]) : '';
+      const bl = PM.bluff && PM.bluff.suggest({ street: g.street, pos, board, toCall, pot, eq, outsCount: outs ? outs.count : 0, nOpp: live.length, hasInitiative: g.preflopAggressor === 0,
+        unopened: !board.length && g.raisesPreflop === 0, inRange: !board.length ? PM.ranges.open(pos, cls0, g.seats.filter(s => !s.out).length) : false, bb, opps: UI.cfg.profiles ? live.map(s => s.persona).filter(Boolean) : [] });
+      if (bl) {
+        const adv = ab.querySelector('.advice'), box = document.createElement('div'); box.className = 'bluffbox';
+        box.innerHTML = `<button type="button" class="bluff-link">${bl.kind === 'dont' ? '🙅 Bluff ideas: maybe not' : '🎭 Bluff ideas'} ▸</button><div class="bluff-body hidden"><b>${bl.title}</b><p>${bl.text}</p>${bl.sign ? `<small>${bl.sign}</small>` : ''}</div>`;
+        box.querySelector('.bluff-link').onclick = () => { const bd = box.querySelector('.bluff-body'); bd.classList.toggle('hidden'); box.querySelector('.bluff-link').textContent = (bd.classList.contains('hidden') ? (bl.kind === 'dont' ? '🙅 Bluff ideas: maybe not' : '🎭 Bluff ideas') : 'Hide bluff ideas') + (bd.classList.contains('hidden') ? ' ▸' : ' ▾'); };
+        if (adv) adv.appendChild(box);
+      }
+    } catch (e) { /* the bluff helper must never break the coach */ }
     P.coach = Object.assign(P.coach || {}, { advice: head, cls }); P.lastAdvice = { cls, head, plain, body, handNo: g.handNo, street: g.street };
     if (PM.panel.onAdvice) PM.panel.onAdvice(P.lastAdvice);
   }
