@@ -79,6 +79,7 @@
   function importSave(file) { const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.v !== 1 || !Array.isArray(d.seats)) throw 0; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); closeModal(); resumeSession(d); } catch (e) { toast('That file is not a valid PokerMania save'); } }; r.readAsText(file); }
 
   /* ---------- session ---------- */
+  function startOver(d) { if (d) { d.fourColor = ($('#cFour') || {}).checked || false; Object.assign(cfg, d); } save(); clearSave(); closeModal(); newSession(); }
   function newSession() {
     sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
     const st = STAKES[cfg.stakeIdx], n = cfg.opps;
@@ -144,7 +145,8 @@
     return new Promise(res => {
       const st = STAKES[cfg.stakeIdx];
       openModal(`<h2>Busted <em>♠</em></h2><p class="lead">You're out of chips. A fresh buy-in is ${fmt(st.bb * cfg.buyin)} (${cfg.buyin} big blinds).</p>
-        <button class="go" id="rebuy">Rebuy ${fmt(st.bb * cfg.buyin)}</button><button class="small-btn" style="margin-top:10px;width:100%" id="leave">Change table…</button>`);
+        <button class="go" id="rebuy">Rebuy ${fmt(st.bb * cfg.buyin)}</button><button class="small-btn" style="margin-top:10px;width:100%" id="leave">Change table…</button><button class="small-btn" style="margin-top:8px;width:100%" id="restart">Start over</button>`);
+      $('#restart').onclick = () => startOver();
       $('#rebuy').onclick = () => { const h = game.seats[0]; h.stack = st.bb * cfg.buyin; h.stack0 = h.stack0 || h.stack; closeModal(); updatePills(); res(); };
       $('#leave').onclick = () => { closeModal(); openSetup(false); res(); };
     });
@@ -232,6 +234,7 @@
     const seg = (name, items, cur, fmtFn) => `<div class="opts" data-seg="${name}">${items.map(([v, t, d]) => `<button class="opt ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</button>`).join('')}</div>`;
     const html = () => `<h2>${first ? 'Take a seat at the table' : 'Table settings'} <em>♠</em></h2><p class="lead">A full no-limit Texas Hold’em cash game against human-like opponents with live odds, outs, equity and a card tracker. Everything runs locally in your browser.</p>
       ${(() => { const sv = readSave(); return `<div class="fld" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff08">${sv ? `<button class="go" id="resumeBtn" style="margin:0 0 6px">RESUME SAVED GAME</button><div class="mut">${describeSave(sv)}</div>` : '<div class="mut">Your game saves automatically after every hand, in this browser only.</div>'}<div style="display:flex;gap:8px;margin-top:8px"><button class="small-btn" id="dlSave" style="flex:1">Download save</button><button class="small-btn" id="ldSave" style="flex:1">Load save file</button>${sv ? '<button class="small-btn" id="rmSave" style="flex:1">Delete save</button>' : ''}</div><input type="file" id="saveFile" accept="application/json,.json" hidden></div>`; })()}
+      ${first ? '' : '<button class="small-btn" id="startOver" style="width:100%;margin:-4px 0 12px">Start over (fresh bankroll, stats and history)</button>'}
       <div class="fld"><label>Opponents at the table <b id="oc">${draft.opps}</b></label><input type="range" id="oppN" min="1" max="9" value="${draft.opps}" style="width:100%;accent-color:#e6c36a"><div class="mut" style="font-size:12px">${draft.opps + 1}-handed with you${draft.opps <= 5 ? ' (6-max)' : draft.opps >= 8 ? ' (full ring)' : ''} · a dealer deals every hand</div></div>
       <div class="fld"><label>Stakes</label>${seg('stake', st.map((s, i) => [i, s.n, 'Blinds ' + fmt(s.sb) + '/' + fmt(s.bb)]), draft.stakeIdx)}</div>
       <div class="fld"><label>Your buy-in</label>${seg('buyin', [[40, '40 bb', 'Short stack'], [100, '100 bb', fmt(st[draft.stakeIdx].bb * 100)], [200, '200 bb', 'Deep stack']], draft.buyin)}</div>
@@ -269,6 +272,7 @@
         draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.banter = $('#cBanter').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked;
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { applyLive(); toast('Settings applied'); }
       };
+      const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };
       const c = $('#cancelBtn'); if (c) c.onclick = closeModal;
     };
     render();
