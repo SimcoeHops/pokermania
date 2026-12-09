@@ -443,3 +443,9 @@ body[data-table=hs]{--rail:transparent;--carpet:transparent}
 @keyframes hushf{0%,100%{opacity:0}35%,70%{opacity:1}}
 body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{visibility:hidden}
 #build{position:fixed;left:6px;top:46px;z-index:3;font:500 9px/1 Inter,sans-serif;letter-spacing:.04em;color:#d8cfae;opacity:.32;pointer-events:none;user-select:none}
+/* spoken lines: a compact parchment bubble that wraps, stays inside the table and keeps off the dealer */
+.bubble.chatb{top:auto;bottom:calc(100% + var(--u)*.35);white-space:normal;width:max-content;max-width:calc(var(--u)*19);text-align:center;font:500 calc(var(--u)*1.2)/1.28 Inter;letter-spacing:.005em;padding:calc(var(--u)*.5) calc(var(--u)*.95);border-radius:calc(var(--u)*1.1);box-shadow:0 5px 16px #0009;animation:pop .25s cubic-bezier(.2,1.6,.4,1),bfade .5s ease 6.6s forwards}
+.bubble.chatb.below{bottom:auto;top:calc(100% + var(--u)*.35)}
+.bubble.chatb::after{left:calc(50% + var(--ax,0px))}
+.bubble.chatb.below::after{bottom:auto;top:-5px;border:0;border-left:1px solid #c9a95a;border-top:1px solid #c9a95a}
+#seats:has(.bubble){z-index:30}

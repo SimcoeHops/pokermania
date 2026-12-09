@@ -254,19 +254,27 @@
   function say(text, ms) {
     clearTimeout(beatTimer); pendingBeat = null; dealerSay.textContent = text; dealerSay.classList.add('on'); placeSay(); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
   }
+  /** keep a speech bubble inside the table and off the dealer's face: above the seat by default, below it for seats near the top, nudged sideways at the edges */
+  function placeBubble(b, d, s) {
+    const top = pos[s.id] && pos[s.id].y < H * 0.34; b.classList.toggle('below', !!top); b.style.animation = 'none'; b.style.marginLeft = ''; b.style.setProperty('--ax', '0px');
+    const tr = table.getBoundingClientRect(), df = $('.dealerFig'), clamp = () => {
+      const br = b.getBoundingClientRect(); let shift = 0;
+      if (br.left < tr.left + 6) shift = tr.left + 6 - br.left; else if (br.right > tr.right - 6) shift = tr.right - 6 - br.right;
+      if (shift) { b.style.marginLeft = shift + 'px'; b.style.setProperty('--ax', (-shift) + 'px'); }
+    };
+    clamp();
+    if (df) { const hit = () => { const a = b.getBoundingClientRect(), f = df.getBoundingClientRect(); return a.left < f.right && a.right > f.left && a.top < f.bottom && a.bottom > f.top; }; if (hit()) { b.classList.toggle('below'); b.style.marginLeft = ''; clamp(); } }
+    b.style.animation = '';
+  }
   function chat(s, text) {
-    const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove()); PM.talk && PM.talk.noteSpoke();
-    const b = el('div', 'bubble', text.replace(/</g, '&lt;')); d.appendChild(b); later(() => b.remove(), Math.min(7500, Math.max(4500, 2400 + text.length * 80))); // real time, whatever the game speed: long enough to read
+    const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(x => x.remove()); PM.talk && PM.talk.noteSpoke();
+    const b = el('div', 'bubble chatb', text.replace(/</g, '&lt;')); d.appendChild(b); d.style.zIndex = 40; placeBubble(b, d, s);
+    later(() => { b.remove(); if (!$$('.bubble', d).length) d.style.zIndex = ''; }, Math.min(8000, Math.max(4500, 2600 + text.length * 70))); // real time, whatever the game speed: long enough to read
   }
   function blurt(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return;
     $$('.bubble.blurt', d).forEach(b => b.remove()); PM.talk && PM.talk.noteSpoke();
-    const b = el('div', 'bubble blurt', text.replace(/</g, '&lt;')); const top = pos[s.id] && pos[s.id].y < H * 0.34; if (top) b.classList.add('below');
-    b.style.animation = 'none'; d.appendChild(b); d.style.zIndex = 40;
-    const tr = table.getBoundingClientRect(), br = b.getBoundingClientRect(); let shift = 0;
-    if (br.left < tr.left + 6) shift = tr.left + 6 - br.left; else if (br.right > tr.right - 6) shift = tr.right - 6 - br.right;
-    if (shift) { b.style.marginLeft = shift + 'px'; b.style.setProperty('--ax', (-shift) + 'px'); }
-    b.style.animation = '';
+    const b = el('div', 'bubble blurt', text.replace(/</g, '&lt;')); d.appendChild(b); d.style.zIndex = 40; placeBubble(b, d, s);
     later(() => { b.remove(); d.style.zIndex = ''; }, 8400);
   }
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
