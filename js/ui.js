@@ -255,12 +255,12 @@
     clearTimeout(beatTimer); pendingBeat = null; dealerSay.textContent = text; dealerSay.classList.add('on'); placeSay(); clearTimeout(sayTimer); sayTimer = setTimeout(() => dealerSay.classList.remove('on'), ms || 2200);
   }
   function chat(s, text) {
-    const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove());
+    const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove()); PM.talk && PM.talk.noteSpoke();
     const b = el('div', 'bubble', text.replace(/</g, '&lt;')); d.appendChild(b); later(() => b.remove(), Math.min(7500, Math.max(4500, 2400 + text.length * 80))); // real time, whatever the game speed: long enough to read
   }
   function blurt(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return;
-    $$('.bubble.blurt', d).forEach(b => b.remove());
+    $$('.bubble.blurt', d).forEach(b => b.remove()); PM.talk && PM.talk.noteSpoke();
     const b = el('div', 'bubble blurt', text.replace(/</g, '&lt;')); const top = pos[s.id] && pos[s.id].y < H * 0.34; if (top) b.classList.add('below');
     b.style.animation = 'none'; d.appendChild(b); d.style.zIndex = 40;
     const tr = table.getBoundingClientRect(), br = b.getBoundingClientRect(); let shift = 0;
@@ -350,7 +350,7 @@
         betEls.forEach((b, i) => { if (+b.style.opacity > 0) { const c = rectCenter(b); b.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${pc.x - c.x}px),calc(-50% + ${pc.y - c.y}px)) scale(.6)`, opacity: 0.2 }], { duration: 420, easing: 'ease-in' }); } });
         S.chip(3); await sleep(380);
         game.seats.forEach(s => { betEls[s.id].style.opacity = 0; setAct(s, s.folded ? '' : (s.allIn ? 'All-in' : ''), s.allIn ? 'raise' : ''); });
-        if (d.runout) { say('All-in · Running the board', 1800); await sleep(1100); }
+        if (d.runout) { say('All-in · Running the board', 1800); await sleep(1100); if (d.street === 'river') { table.classList.add('hush'); await sleep(1000); table.classList.remove('hush'); } }
         const burn = el('div', 'card'); burn.style.cssText = 'position:absolute;left:' + (W * 0.5) + 'px;top:' + (W * 0.02) + 'px;--cw:' + (parseFloat(getComputedStyle(table).getPropertyValue('--cw')) * 0.8) + 'px;z-index:9';
         burn.innerHTML = '<div class="inner"><div class="front"></div><div class="back"></div></div>'; table.appendChild(burn);
         burn.animate([{ transform: 'translate(-50%,0) scale(1)', opacity: 1 }, { transform: 'translate(' + W * 0.12 + 'px,' + W * 0.03 + 'px) scale(.8) rotate(40deg)', opacity: 0 }], { duration: 520, easing: 'ease-in' }).onfinish = () => burn.remove();
@@ -411,7 +411,10 @@
         if (d.twice) { const byRun = [0, 1].map(r => [...new Set(d.awards.filter(a => a.run === r).map(a => a.seat.isHuman ? 'You' : a.seat.name))].join(' & ')); sub = `Run 1: ${byRun[0]} · Run 2: ${byRun[1]}`; }
         if (d.uncalled) sub += (sub ? ' · ' : '') + `uncalled ${fmt(d.uncalled.amount)} returned`;
         if (d.rake > 0) sub += (sub ? ' · ' : '') + `house rake ${fmt(d.rake)}`;
-        banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}">${title}<small>${sub}</small></div>`;
+        const DR = PM.talk && PM.talk.drama ? PM.talk.drama() : null;
+        const TAG = { bad_beat: 'BAD BEAT', cooler: 'COOLER', caught_bluff: 'CAUGHT BLUFFING', hero_call: 'HERO CALL', bluff_worked: 'BLUFF WORKED' };
+        const tag = DR && TAG[DR.primary] ? `<em class="tag ${DR.primary}">${TAG[DR.primary]}</em>` : '';
+        banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}${tag ? ' drama' : ''}">${tag}${title}<small>${sub}</small></div>`;
         if (!dsay(PM.commentary.award(d, game), 5200)) say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);
         for (const w of winners) { const c = rectCenter($('.plate', seatEls[w.id])), amt = sumBy[w.id] || 0; burst(c.x, c.y, Math.min(130, (w.isHuman ? 34 : 14) + amt / game.bb * 1.2)); }
         if (heroWin) { S.win(); buzz([24, 50, 36]); } else if (!game.seats[0].folded) { S.lose(); if (d.awards.length) buzz(46); }   // no sad sound for a hand you correctly folded

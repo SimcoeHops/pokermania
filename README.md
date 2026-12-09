@@ -25,6 +25,10 @@ Works on desktop and phones. No dependencies; fonts are bundled.
 - **Save & resume:** your game saves automatically after every hand in this browser (each person's browser keeps its own save). Resume from the start screen,
   or use *Download save* / *Load save file* to back up or move a game between devices.
 - **Casino rules (optional):** rake ("no flop, no drop"), bot straddles, and run-it-twice when you're all-in. All off by default.
+- **12-hand sessions:** the start screen's main button plays a short session with three goals (one about results, one about habits, one about the table), a progress bar under the header, and an end summary (grade, goals, how it went, the dramatic moments, a little career history kept on this device). Free play is one tap away.
+- **Table talk without an AI service:** every bot and dealer speaks from pre-written banks in `assets/lines/` (about 24,000 lines in each character's voice, generated offline by `tools/gen_lines.js`, loaded lazily per seated character) and from a generative grammar (`js/grammar.js`, `js/grammar_data.js`, plus about 19,000 per-character fragments from `tools/gen_frags.js`) that assembles new sentences on the fly from nested wildcards, live game facts (pot, board, street, time of day, nicknames) and callbacks to things that happened earlier in the session. A director (`js/talk.js`) decides who speaks, how often and who answers whom. Nothing calls a model at play time, so it scales as static files.
+- **Bots with signature habits:** floaters, draw-chasers, sticky top-pair callers, bullies, barrelers, overbet merchants, grudge-holders and bots with tells (`HOOKS` in `js/ai.js`).
+- **Big-moment staging:** bad beats, coolers, caught bluffs and hero calls are detected (`js/drama.js`), tagged on the winner banner, remembered by the table and given a suspense beat before an all-in river.
 - **Dealer commentary:** a dealer with 200+ lines of useful-but-snobby asides (pot odds, board texture, rules). Text, text + voice, or off.
 - **Drills (optional):** turn on the Drills tab in Settings for quick preflop, pot-odds, outs and equity questions. Progress stays in your browser.
 - **Winner shows when everyone folds (setting, on by default):** the winner flips their two cards when the rest of the table folds, so you can see what they had.
@@ -65,6 +69,9 @@ Run `npm run bust` before pushing: it stamps asset URLs and `version.json` so ph
 npm test                           # evaluator, odds and engine tests
 npm run simulate                   # bot-vs-bot run: chip conservation + stats per persona
 node tools/gen_preflop.js 250000   # regenerate js/preflop.js (starting-hand equity table)
+node tools/gen_lines.js --speakers all [--premium]   # (offline) write dialog banks to tools/lines_src + assets/lines via OpenRouter; resumable, budgeted
+node tools/gen_frags.js --speakers all               # (offline) per-character grammar fragments
+node tools/build_lines.js                            # rebuild assets/lines/*.js from tools/lines_src (no network)
 ELEVENLABS_API_KEY=… node tools/gen_sfx.js   # regenerate sound effects (see tools/sfx_prompts.json)
 ```
 Code is plain scripts under a global `PM` namespace: `core` (RNG, cards, evaluator) · `odds` · `holdem` (engine) · `ai` · `profiles` ·

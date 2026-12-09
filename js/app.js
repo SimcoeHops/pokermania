@@ -12,8 +12,9 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'text', drills: false };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'text', drills: false, session: 'free' };
   const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'], royal: ['Royal salon', 'Deep amethyst', '#5d3392', '#3b1c63', '#1a0b31'], jade: ['Jade lounge', 'Teal jade', '#14796d', '#0b4d46', '#04262a'] };
+  let sess = null;   // the current 12-hand session, if any
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
@@ -62,7 +63,7 @@
     if (!game) return null; const P = PM.panel.state;
     return { v: 1, t: Date.now(), cfg: Object.assign({}, cfg), dealer: game.dealer && game.dealer.id, handNo: game.handNo, button: game.button, sb: game.sb, bb: game.bb,
       seats: game.seats.map(s => ({ name: s.name, isHuman: !!s.isHuman, pid: s.persona ? s.persona.id : null, face: s.face || null, stack: s.stack, stack0: s.stack0 || null, stats: s.stats, ai: s.ai || null, handsPlayed: s.handsPlayed || 0 })),
-      panel: { hist: P.hist.slice(0, 40), bank: P.bank.slice(-600), decisions: P.decisions.slice(-60), leakAgg: P.leakAgg || {}, audit: P.audit } };
+      sess: sess && !sess.over ? sess : null, panel: { hist: P.hist.slice(0, 40), bank: P.bank.slice(-600), decisions: P.decisions.slice(-60), leakAgg: P.leakAgg || {}, audit: P.audit } };
   }
   function saveNow() { try { const s = snapshot(); if (s) localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage full or blocked: ignore */ } }
   /* a save must be well-formed before it touches the game: right shapes, sane numbers, plain-text history (it is rendered into the page) */
@@ -75,7 +76,7 @@
     const p = d.panel = d.panel && typeof d.panel === 'object' ? d.panel : {}, arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), S = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 120), N = v => (typeof v === 'number' && isFinite(v) ? v : 0), C = a => arr(a, 7).map(N);
     p.hist = arr(p.hist, 60).filter(x => x && typeof x === 'object').map(x => ({ vp: !!x.vp, allIn: !!x.allIn, eq: typeof x.eq === 'number' && isFinite(x.eq) ? x.eq : null, no: N(x.no), fl: x.fl && typeof x.fl === 'object' ? x.fl : {}, mine: C(x.mine), board: C(x.board), net: N(x.net), winners: S(x.winners), hand: x.hand ? S(x.hand) : '', folded: !!x.folded, showdown: !!x.showdown, pot: N(x.pot) }));
     p.bank = arr(p.bank, 600); p.decisions = arr(p.decisions, 60).filter(x => x && typeof x === 'object').map(x => ({ hand: N(x.hand), street: ['preflop', 'flop', 'turn', 'river'].includes(x.street) ? x.street : 'preflop', bad: !!x.bad, head: S(x.head), why: S(x.why), text: S(x.text) }));
-    if (!p.leakAgg || typeof p.leakAgg !== 'object') p.leakAgg = {}; return d;
+    if (!p.leakAgg || typeof p.leakAgg !== 'object') p.leakAgg = {}; d.sess = PM.session.clean(d.sess); return d;
   }
   function readSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? cleanSave(JSON.parse(r)) : null; } catch (e) { return null; } }
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
@@ -89,6 +90,7 @@
     game.handNo = d.handNo; game.dealer = PM.dealers.byId[d.dealer] || PM.dealers.random();
     game.seats.forEach((s, i) => { const o = d.seats[i]; s.stats = Object.assign(s.stats, o.stats); s.handsPlayed = o.handsPlayed; if (o.ai) s.ai = o.ai; if (o.stack0) s.stack0 = o.stack0; });
     PM.game = game; applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
+    sess = d.sess ? Object.assign(d.sess, { intro: true }) : null; setSessBar(); startTalk(false);
     const P = PM.panel.state, p = d.panel || {}; P.hist = p.hist || []; P.bank = p.bank || []; P.decisions = p.decisions || []; P.leakAgg = p.leakAgg || {}; if (p.audit) P.audit = p.audit;
     const st = STAKES[cfg.stakeIdx] || STAKES[0]; $('#pBlinds').textContent = `${st.n} NLH · ${game.seats.length}-handed`; updatePills();
     $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden');
@@ -111,6 +113,7 @@
     game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer];
     game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
+    sess = cfg.session === '12' ? PM.session.start(game, { coach: cfg.coach === 'coach', soundBase: 0 }) : null; setSessBar(); startTalk(true);
     rememberLast(); $('#pBlinds').textContent = `${st.n} NLH · ${n + 1}-handed`; updatePills();
     $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden');
     loop(my);
@@ -132,13 +135,51 @@
         const h = game.seats[0];
         if (h.stack <= 0) { await heroBust(my); if (my !== sid) return; }
         if (game.seats.filter(s => s.stack > 0).length < 2) { toast('Table is empty — seating new players'); }
-        await game.playHand(); if (my !== sid) return;
+        if (sess && !sess.intro) { sess.intro = true; await goalsSheet(my, true); if (my !== sid) return; }
+        const res = await game.playHand(); if (my !== sid) return;
+        if (sess && res && !sess.over) { PM.session.onHandEnd(sess, game, res, { D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length }); setSessBar(); }
         updatePills(); Pn.renderStats();
         saveNow();
         await waitNext(my); if (my !== sid) return;
         if (reseat()) { UI.init(game); saveNow(); }   // broke bots rebuy or get replaced only after you've had time to read the result
+        if (sess && !sess.over && sess.played >= sess.total) { await endSession(my); if (my !== sid) return; }
       }
     } catch (e) { if (!(e instanceof Abort)) { console.error(e); toast('Error: ' + e.message); } }
+  }
+  /* ---------- 12-hand sessions ---------- */
+  function setSessBar() {
+    const b = $('#sessBar'); if (!b) return; if (!sess || sess.over) { b.classList.add('hidden'); document.body.classList.remove('sess'); return; }
+    const done = PM.session.goalsDone(sess); b.classList.remove('hidden'); document.body.classList.add('sess');
+    b.innerHTML = `<b>Session</b> <span>${sess.played}/${sess.total}</span><i class="sdots">${sess.goals.map(g => `<u class="${g.done ? 'on' : ''}"></u>`).join('')}</i><span class="sg">Goals ${done}/3 ▸</span>`;
+    b.onclick = () => goalsSheet(sid, false);
+  }
+  function goalsSheet(my, first) {
+    return new Promise(res => {
+      if (!sess) return res();
+      const li = sess.goals.map(g => `<li class="${g.done ? 'ok' : ''}"><span>${g.done ? '✓' : '○'}</span> ${PM.session.goalText(sess, g).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('');
+      openModal(`<h2>${first ? 'Your 12 hands' : 'Session goals'} <em>♠</em></h2><p class="lead">${first ? `Twelve hands, three goals, then a summary of how it went. Play your own game${sess.rivalName ? ` and keep an eye on <b>${sess.rivalName.replace(/</g, '&lt;')}</b>, who looks like trouble` : ''}.` : `Hand ${sess.played} of ${sess.total} · ${fmt(Math.abs(sess.net))} ${sess.net >= 0 ? 'up' : 'down'}`}</p><ul class="ss-goals big">${li}</ul>
+        <button class="go" id="gsGo">${first ? 'DEAL ME IN' : 'Back to the table'}</button>`, !first);
+      $('#gsGo').onclick = () => { closeModal(); res(); };
+      if (!first) { const mo = new MutationObserver(() => { if ($('#modal').classList.contains('hidden')) { mo.disconnect(); res(); } }); mo.observe($('#modal'), { attributes: true, attributeFilter: ['class'] }); }
+      else if (PM.talk) PM.talk.sessionStart('12');
+    });
+  }
+  function endSession(my) {
+    return new Promise(res => {
+      PM.session.finish(sess); const car = PM.session.record(sess); sess.over = true; setSessBar(); saveNow();
+      const rv = A.nemesis(game); if (PM.talk) PM.talk.sessionEnd(sess.net > 0, PM.session.goalsDone(sess));
+      const dl = PM.talk && PM.talk.dealer(sess.net > 0 ? 'session_end_win' : 'session_end_lose', { streak: String(PM.session.goalsDone(sess)) });
+      openModal(PM.session.summaryHtml(sess, { rival: rv && (rv.persona && rv.persona.short || rv.name), career: car }) + (dl ? `<p class="ss-dealer">“${dl.replace(/</g, '&lt;')}” <i>— ${game.dealer.name}</i></p>` : '') +
+        (String(cfg.drills) === 'true' ? '' : `<p class="mut ss-hint">Want a quick no-pressure warm-up between sessions? <a href="#" id="ssDrills">Turn on the Drills tab</a> (it stays off until you do).</p>`) + `<button class="go" id="ssAgain">Play another 12</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssKeep">Keep playing here</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssLeave">Change table…</button>`);
+      const dr = $('#ssDrills'); if (dr) dr.onclick = e => { e.preventDefault(); cfg.drills = true; save(); applyLive(); dr.parentNode.textContent = 'Drills tab is on — find it in the Coach panel.'; };
+      $('#ssAgain').onclick = () => { cfg.session = '12'; save(); closeModal(); newSession(); };
+      $('#ssKeep').onclick = () => { sess = null; setSessBar(); closeModal(); res(); };
+      $('#ssLeave').onclick = () => { closeModal(); openSetup(false); const mo = new MutationObserver(() => { if ($('#modal').classList.contains('hidden')) { mo.disconnect(); sess = null; setSessBar(); if (my === sid) res(); } }); mo.observe($('#modal'), { attributes: true, attributeFilter: ['class'] }); };
+    });
+  }
+  function startTalk(announce) {
+    const my = sid; if (!PM.talk) return;
+    PM.talk.init(game, { bot: (s, t) => { if (cfg.banter && my === sid) UI.chat(s, t); }, dealer: t => { if (cfg.commentary && cfg.commentary !== 'off' && my === sid) UI.dsay(t, 6500); } }).then(() => { if (my === sid && announce && !sess) PM.talk.sessionStart('free'); });
   }
   function cancelWaits() { clearTimeout(autoTimer); if (rtCancel) rtCancel(); if (humanResolve) humanResolve({ type: 'fold' }); /* wrap() tears down its own key handler */ if (nextResolve) { const r = nextResolve; nextResolve = null; r(); } }
 
@@ -184,7 +225,7 @@
   function planBlurts() { plan = []; if (!cfg.banter) return; if (R.rand() < 0.55) { plan.push(TRIG[R.randInt(TRIG.length)]); if (R.rand() < 0.12) plan.push(TRIG[R.randInt(TRIG.length)]); } }
   function maybeBlurt(key) {
     const i = plan.indexOf(key); if (i < 0 || !cfg.banter) return; plan.splice(i, 1);
-    const pool = game.seats.filter(s => !s.isHuman && !s.out && s.persona && s.id !== lastSpeaker); if (!pool.length) return;
+    const pool = game.seats.filter(s => !s.isHuman && !s.out && s.persona && s.id !== lastSpeaker && !(PM.talk && PM.talk.has(s.persona.id))); if (!pool.length) return;
     const sp = pool[R.randInt(pool.length)]; lastSpeaker = sp.id; const mySid = sid; setTimeout(() => { if (cfg.banter && mySid === sid) UI.blurt(sp, PM.blurts.lineFor(sp.persona.id)); }, 350 + R.randInt(900));
   }
   function setBanterBtn() { const b = $('#bChat'); b.classList.toggle('off', !cfg.banter); b.title = 'Random table banter: ' + (cfg.banter ? 'on' : 'off'); }
@@ -198,8 +239,11 @@
     if (type === 'action' && d.seat && d.seat.isHuman && d.action && d.action.type === 'fold' && !skipping) showSkip(my);
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
     if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); $('#skipBar').classList.add('hidden'); }
+    if (PM.talk) PM.talk.prepare(type, d);
     await UI.onEvent(type, d);
     if (my !== sid) throw new Abort();
+    if (PM.talk) PM.talk.onEvent(type, d);
+    if (type === 'hand_start' && sess && !sess.over && (sess.played === 5 || sess.played === 11)) { const t = PM.talk && PM.talk.dealer(sess.played === 5 ? 'session_halfway' : 'session_last_hand', { n: String(sess.played + 1) }); if (t && cfg.commentary !== 'off') setTimeout(() => { if (my === sid) UI.dsay(t, 5500); }, 2400); }
     if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
     switch (type) {
       case 'deal_hole': Pn.renderCards(); if (!h.out) Pn.refreshOdds(); break;
@@ -283,14 +327,20 @@
     const sv = readSave(), last = readLast();
     openModal(`<h2>PokerMania <em>♠</em></h2><p class="lead">A practice room for Texas Hold’em: live odds, a coach, and opponents with personalities. Everything runs in your browser.</p>
       ${sv ? `<button class="go" id="wResume" style="margin:0 0 4px">Resume saved game</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeSave(sv)}</div>` : ''}
-      <button class="${sv ? 'small-btn' : 'go'}" id="wFast" style="width:100%;${sv ? 'padding:13px;margin-bottom:4px' : 'margin:0 0 4px'}">Fast start</button>
-      <div class="mut" style="margin:0 0 12px;font-size:12px">Random stakes, a 6-handed mixed table, a 100 big blind buy-in. Coach on, opponents’ cards hidden.</div>
+      <button class="${sv ? 'small-btn' : 'go'}" id="w12" style="width:100%;${sv ? 'padding:13px;margin-bottom:4px' : 'margin:0 0 4px'}">Play a 12-hand session</button>
+      <div class="mut" style="margin:0 0 12px;font-size:12px">Three goals, a scoreboard and a summary at the end. About ten minutes. ${(() => { const c = PM.session.career(); return c.sessions ? `You’ve played ${c.sessions} · best ${c.bestBB > 0 ? '+' : ''}${c.bestBB} bb.` : 'Coach on, a 6-handed mixed table.'; })()}</div>
+      <button class="small-btn" id="wFast" style="width:100%;padding:13px;margin-bottom:4px">Free play</button>
+      <div class="mut" style="margin:0 0 12px;font-size:12px">Open-ended: random stakes, a 6-handed mixed table, a 100 big blind buy-in. Coach on, opponents’ cards hidden.</div>
       ${last ? `<button class="small-btn" id="wLast" style="width:100%;padding:13px;margin-bottom:4px">Same setup as last time</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeLast(last)}</div>` : ''}
       <button class="small-btn" id="wCustom" style="width:100%;padding:13px">Customize options…</button>`);
     S.unlock && $('#sheet').addEventListener('pointerdown', () => S.unlock(), { once: true });
     const rb = $('#wResume'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
+    $('#w12').onclick = () => {
+      S.unlock(); Object.assign(cfg, { opps: 5, stakeIdx: R.randInt(3), buyin: 100, field: 'mix', custom: [], dealer: 'random', coach: 'coach', reveal: false, profiles: false, rake: 'off', straddle: 'off', runTwice: 'off', session: '12' });
+      save(); closeModal(); newSession();
+    };
     $('#wFast').onclick = () => {
-      S.unlock(); Object.assign(cfg, { opps: 5, stakeIdx: R.randInt(3), buyin: 100, field: 'mix', custom: [], dealer: 'random', coach: 'coach', reveal: false, profiles: false, rake: 'off', straddle: 'off', runTwice: 'off' });
+      S.unlock(); Object.assign(cfg, { session: 'free', opps: 5, stakeIdx: R.randInt(3), buyin: 100, field: 'mix', custom: [], dealer: 'random', coach: 'coach', reveal: false, profiles: false, rake: 'off', straddle: 'off', runTwice: 'off' });
       save(); closeModal(); newSession();
     };
     const lb = $('#wLast'); if (lb) lb.onclick = () => { S.unlock(); Object.assign(cfg, last); save(); closeModal(); newSession(); };
@@ -302,6 +352,7 @@
     const html = () => `<h2>${first ? 'Take a seat at the table' : 'Table settings'} <em>♠</em></h2><p class="lead">A full no-limit Texas Hold’em cash game against human-like opponents with live odds, outs, equity and a card tracker. Everything runs locally in your browser.</p>
       ${(() => { const sv = readSave(); return `<div class="fld" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff08">${sv ? `<button class="go" id="resumeBtn" style="margin:0 0 6px">RESUME SAVED GAME</button><div class="mut">${describeSave(sv)}</div>` : '<div class="mut">Your game saves automatically after every hand, in this browser only.</div>'}<div style="display:flex;gap:8px;margin-top:8px"><button class="small-btn" id="dlSave" style="flex:1">Download save</button><button class="small-btn" id="ldSave" style="flex:1">Load save file</button>${sv ? '<button class="small-btn" id="rmSave" style="flex:1">Delete save</button>' : ''}</div><input type="file" id="saveFile" accept="application/json,.json" hidden></div>`; })()}
       ${first ? '' : '<button class="small-btn" id="startOver" style="width:100%;margin:-4px 0 12px">Start over (fresh bankroll, stats and history)</button>'}
+      <div class="fld"><label>Session</label>${seg('session', [['free', 'Open-ended', 'Play as long as you like'], ['12', '12-hand session', 'Three goals, a scoreboard and a summary']], draft.session || 'free')}</div>
       <div class="fld"><label>Opponents at the table <b id="oc">${draft.opps}</b></label><input type="range" id="oppN" min="1" max="9" value="${draft.opps}" style="width:100%;accent-color:#e6c36a"><div class="mut" style="font-size:12px">${draft.opps + 1}-handed with you${draft.opps <= 5 ? ' (6-max)' : draft.opps >= 8 ? ' (full ring)' : ''} · a dealer deals every hand</div></div>
       <div class="fld"><label>Stakes</label>${seg('stake', st.map((s, i) => [i, s.n, 'Blinds ' + fmt(s.sb) + '/' + fmt(s.bb)]), draft.stakeIdx)}</div>
       <div class="fld"><label>Your buy-in</label>${seg('buyin', [[40, '40 bb', 'Short stack'], [100, '100 bb', fmt(st[draft.stakeIdx].bb * 100)], [200, '200 bb', 'Deep stack']], draft.buyin)}</div>
@@ -328,7 +379,7 @@
         <div class="chk"><input type="checkbox" id="cShowWin" ${String(draft.showWin) !== 'false' ? 'checked' : ''}><label for="cShowWin">Show the winner’s cards when everyone else folds</label></div>
         <div class="fld"><label>Chip stacks (sized to each stack)</label>${seg('stackMode', [['auto', 'Auto', 'Tidy on phones'], ['full', 'Full', 'Big piles'], ['tidy', 'Tidy', 'Small towers'], ['off', 'Off', 'Numbers only']], draft.stackMode || (String(draft.stacks) === 'false' ? 'off' : 'auto'))}</div>
         <div class="chk"><input type="checkbox" id="cHaptic" ${String(draft.haptics) !== 'false' ? 'checked' : ''}><label for="cHaptic">Vibrate on your turn and on wins/losses (Android phones)</label></div></div>
-      <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button><button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">${first ? '← Back' : 'Close'}</button>`;
+      <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button><button class="small-btn" style="width:100%;margin-top:10px" id="glossBtn">Poker glossary</button><button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">${first ? '← Back' : 'Close'}</button>`;
     const render = () => {
       openModal(html(), !first);
       { const rb = $('#resumeBtn'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
@@ -339,11 +390,12 @@
       $$('.seatpick select').forEach(s => s.onchange = () => { draft.custom[+s.dataset.seat] = s.value; });
       if (draft.field === 'custom') { for (let i = 0; i < draft.opps; i++) if (!draft.custom[i]) draft.custom[i] = A.ROSTER[i % A.ROSTER.length].id; $$('.seatpick select').forEach(s => s.value = draft.custom[+s.dataset.seat]); }
       $('#goBtn').onclick = () => {
-        S.unlock(); const dealerChanged = !first && game && draft.dealer !== cfg.dealer; const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
+        S.unlock(); const dealerChanged = !first && game && draft.dealer !== cfg.dealer; const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field', 'session'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
         readChecks(draft);
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { if (dealerChanged) { game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer]; PM.commentary.setDealer(game.dealer); UI.setDealer && UI.setDealer(game.dealer); } applyLive(); toast('Settings applied'); }
       };
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };
+      const gb = $('#glossBtn'); if (gb) gb.onclick = () => { closeModal(); openGlossary(); };
       const c = $('#cancelBtn'); if (c) c.onclick = first ? openWelcome : closeModal;
     };
     render();

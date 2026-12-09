@@ -423,3 +423,22 @@ body[data-table=hs]{--rail:transparent;--carpet:transparent}
 /* narrow phones: keep the header on one line (brand, balance, six buttons) */
 @media (max-width:430px){.top{gap:5px;padding:6px 8px}.brand{letter-spacing:.03em;gap:4px}.brand b{font-size:12.5px}.tools{gap:3px}.ic{width:30px;height:30px;font-size:15px;border-radius:9px}.pill{font-size:10.5px;padding:4px 7px}.pills{flex:none}}
 @media (max-width:370px){.brand b{display:none}}
+
+/* 12-hand session bar + summary, wide Coach button */
+#sessBar{display:flex;align-items:center;gap:8px;justify-content:center;padding:5px 12px;font:600 12px Inter;background:linear-gradient(#10261b,#0a1a12);border-bottom:1px solid var(--line);cursor:pointer;z-index:4;color:#cfe3d8}
+#sessBar b{color:#e6c36a;letter-spacing:.04em;text-transform:uppercase;font-size:10.5px}#sessBar .sdots{display:inline-flex;gap:4px}#sessBar .sdots u{width:8px;height:8px;border-radius:50%;border:1.5px solid #e6c36a88;background:transparent;text-decoration:none}#sessBar .sdots u.on{background:#e6c36a;border-color:#e6c36a}#sessBar .sg{opacity:.8}
+#sessBar.hidden{display:none}
+.ic.wide{width:auto;padding:0 10px;font:700 11.5px Inter;letter-spacing:.03em;color:#e6c36a}
+@media (max-width:430px){.ic.wide{padding:0 8px;font-size:11px}#bGloss{display:none}}
+.ss-goals{list-style:none;margin:6px 0 12px;padding:0}.ss-goals li{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;margin:4px 0;border-radius:10px;background:#ffffff0a;border:1px solid var(--line);font-size:13.5px}.ss-goals li span{width:18px;flex:none;text-align:center;color:#e6c36a}.ss-goals li.ok{border-color:#58c18a66;background:#58c18a14}.ss-goals li.ok span{color:#7ee0a6}.ss-goals li.no span{color:#e07070}.ss-goals.big li{font-size:15px;padding:10px 12px}
+.sess-sum h4{margin:14px 0 4px;font:700 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:#e6c36a}.ss-net{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px}.ss-net b{font:800 30px Inter}.ss-net.up b{color:#7ee0a6}.ss-net.dn b{color:#e88}.ss-net span{opacity:.75;font-size:13px}
+.ss-stats,.ss-mom{margin:4px 0;padding-left:18px;font-size:13.5px;line-height:1.5}.ss-car{margin-top:10px;font-size:12px}.ss-dealer{font-style:italic;opacity:.85;margin:12px 0}
+#banner .b.drama{padding-top:calc(var(--u)*.35)}
+#banner .tag{display:block;font:800 calc(var(--u)*.95) Inter;font-style:normal;letter-spacing:.2em;color:#ff9b7a;margin-bottom:1px}
+#banner .tag.hero_call,#banner .tag.bluff_worked{color:#9be3a8}
+#banner .tag.caught_bluff{color:#ffd27a}
+#table.hush #board{animation:hushp 1s ease-in-out}
+#table.hush::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 30%,#000a 100%);pointer-events:none;z-index:4;animation:hushf 1s ease-in-out}
+@keyframes hushp{50%{filter:brightness(1.25)}}
+@keyframes hushf{0%,100%{opacity:0}35%,70%{opacity:1}}
+body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{visibility:hidden}

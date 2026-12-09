@@ -42,6 +42,27 @@
   ROSTER.forEach(p => { p.short = SHORT[p.id] || p.name; p.img = 'assets/avatars/' + p.id + '.jpg'; });
   const byId = Object.fromEntries(ROSTER.map(p => [p.id, p]));
 
+  /* Signature moves: what makes each bio true at the table (everything else is the shared style sliders above). */
+  const HOOKS = {
+    ana: { floater: true },                    // calls a flop bet in position with almost anything, then bets the turn when checked to
+    hank: { stickyTopPair: true },             // will not lay down top pair or better to a bet he can afford
+    linda: { drawChaser: 1 }, skeet: { drawChaser: 1.1 }, lou: { drawChaser: 0.8 }, zora: { drawChaser: 0.6 },   // overvalue draws: call and bet them
+    mei: { pattern: true },                    // notices what you do after two repeats and punishes it
+    rex: { bully: true },                      // leans on every player he covers
+    vinny: { barrel: true },                   // fires the next street after betting the last one
+    xander: { overbet: true },                 // size is a personality trait
+    feelgood: { tell: 'apologize' },           // apologizes before a bluff
+    brenda: { tell: 'giggle' },
+  };
+  const TELLS = {
+    apologize: ['Sorry about this.', 'I\'m so sorry in advance.', 'Please don\'t hate me.', 'This is going to hurt me more than you.'],
+    giggle: ['hehe, oops', 'whoopsie!', 'is this a good one? it feels like a good one'],
+  };
+  const GRUDGE_LINES = ['Not this time.', 'I remember that last pot.', 'You owe me one.', 'Round two.', 'Let\'s see how brave you are now.'];
+  const topPairPlus = info => { const b = info.board; if (b.length < 3) return false; const br = Math.max(...b.map(c => c >> 2)), x = info.hole[0] >> 2, y = info.hole[1] >> 2; return x === br || y === br || (x === y && x > br); };
+  const hooksOf = P => (P && HOOKS[P.id]) || {};
+  const mem = game => (game.aiMem = game.aiMem || { heroPat: [] });
+
   const BASE_WIDTH = { 'UTG': .13, 'UTG+1': .15, 'UTG+2': .16, 'MP': .17, 'LJ': .19, 'HJ': .22, 'CO': .29, 'BTN': .46, 'SB': .38, 'BB': .0 };
   const roundTo = (x, q) => Math.max(q, Math.round(x / q) * q);
   const chipQ = bb => bb <= 5 ? 1 : bb <= 25 ? 5 : 10;
@@ -149,26 +170,33 @@
   /* ================= postflop ================= */
   function postflop(info, P, st, hero) {
     const nOpp = info.opponents.length, bb = info.bb, tilt = st.tilt, pot = info.callPot;   // a bet bigger than your stack is partly returned: don't count it
+    const H = hooksOf(P), me = info.seatIdx, memo = mem(info.game), grudge = st.grudge || 0;
     const limits = oppLimits(info, P, hero);
     const sims = Math.round(160 + P.skill * 340);
     const m = O.equityMC(info.hole, info.board, nOpp, sims, limits);
     let peq = m.eq + P.optimism + gauss() * (1 - P.skill) * 0.09 + gauss() * tilt * 0.05;
-    peq = clamp(peq, 0, 1);
+    if (H.drawChaser && info.board.length < 5) peq += Math.min(0.25, O.outs(info.hole, info.board).count * 0.022 * H.drawChaser);   // sees every draw as a likely hit
+    peq = clamp(peq, 0, 1); st.lastPeq = peq;
     const tex = O.texture(info.board), toCall = info.toCall, street = info.street;
-    const aggr = clamp(P.aggr + tilt * 0.2, 0, 1), bluff = clamp(P.bluff * (1 + tilt * 0.6), 0, 1);
+    let aggr = clamp(P.aggr + tilt * 0.2, 0, 1), bluff = clamp(P.bluff * (1 + tilt * 0.6), 0, 1);
+    const covers = nOpp > 0 && info.opponents.every(o => o.stack + o.bet < info.stack + info.bet);
+    if (H.bully && covers) { aggr = clamp(aggr + 0.15, 0, 1); bluff = clamp(bluff * 1.4, 0, 1); }   // the big stack bullies everyone it covers
     const stackAfter = info.stack - toCall;
     const heroOpp = info.opponents.some(o => o.isHuman);
-    const bluffBoost = heroOpp && hero.fold2bet > 0.58 && P.skill > 0.5 ? 1.5 : 1;
+    let bluffBoost = heroOpp && hero.fold2bet > 0.58 && P.skill > 0.5 ? 1.5 : 1;
+    const hp = memo.heroPat.slice(-2), heroFoldsLots = hp.length === 2 && hp.every(x => x === 'F'), heroCallsLots = hp.length === 2 && hp.every(x => x === 'C');
+    if (H.pattern && heroOpp) { if (heroFoldsLots) bluffBoost = 2.2; else if (heroCallsLots) bluff *= 0.3; }   // two folds in a row: attack; two calls: stop bluffing
     const multi = Math.max(0, nOpp - 1);
     const lastToAct = info.numPending === 0;   // nobody left to act behind me this round
     const spr = info.stack / Math.max(1, pot);
     const jam = () => ({ type: 'raise', to: info.maxTo });
-    const sizeBet = (frac) => { const t = roundTo(pot * frac, chipQ(bb)); return sizeTo(info, info.currentBet + t); };
+    const sizeBet = (frac) => { if (H.overbet && frac >= 0.5 && R.rand() < 0.45) frac = 1.3 + R.rand() * 0.4; const t = roundTo(pot * frac, chipQ(bb)); return sizeTo(info, info.currentBet + t); };
 
     if (toCall > 0) {
       const betFrac = toCall / Math.max(1, pot - toCall);
       let need = toCall / (pot + toCall);
       need = need * 1.12 + 0.03; need *= 1 + P.fold2 * 0.25 * clamp(betFrac, 0, 1.5);
+      if (heroOpp && grudge) need -= 0.025 * grudge;   // a player who beat them last time gets looked up
       const valueThr = 0.66 - aggr * 0.1 + multi * 0.06;
       if (peq > valueThr && info.canRaise) {
         const monster = peq > 0.88;
@@ -183,6 +211,8 @@
         return { type: 'raise', to: sizeTo(info, target) };
       }
       if (street === 'river' && info.canRaise && peq < 0.12 && R.rand() < bluff * 0.07 * bluffBoost) return { type: 'raise', to: sizeTo(info, info.currentBet + (pot + toCall) * 0.9) };
+      if (H.floater && street === 'flop' && info.info !== 0 && nOpp <= 2 && peq > 0.18 && toCall <= pot * 0.7 && info.preflopAggressor !== me && ['BTN', 'CO', 'HJ', 'SB'].includes(info.position)) { st.floated = info.handNo; return { type: 'call' }; }   // the float: call now, take it away on the turn
+      if (H.stickyTopPair && topPairPlus(info) && toCall < info.stack * 0.9) return { type: 'call' };
       if (peq >= need + 0.025 - P.station * 0.06) return { type: 'call' };
       if (peq > need * 0.78 && R.rand() < P.station * 0.55) return { type: 'call' }; // "I gotta see it"
       if (toCall <= pot * 0.1 && peq > 0.18) return { type: 'call' };
@@ -190,6 +220,8 @@
     }
     // ---- no bet to me ----
     const iAmAggr = info.preflopAggressor === info.seatIdx;
+    if (H.floater && street === 'turn' && st.floated === info.handNo && info.canRaise && nOpp <= 2 && R.rand() < 0.72) return { type: 'raise', to: sizeBet(0.55 + R.rand() * 0.15) };   // she called the flop; now she bets
+    if (H.barrel && street !== 'flop' && info.canRaise && nOpp <= 2 && info.log.some(a => a.seat === me && a.street !== street && a.street !== 'preflop' && a.type === 'raise') && R.rand() < 0.72) return { type: 'raise', to: sizeBet(pick([0.5, 0.66, 0.75])) };   // second and third barrels
     const valueThr = 0.52 + multi * 0.07 - aggr * 0.07;
     if (!info.canRaise) return { type: 'check' };
     if (peq > valueThr) {
@@ -221,6 +253,9 @@
     if (action.type === 'call' && info.toCall === 0) action = { type: 'check' };
     // human-ish noise: tiny chance of a wild click for low-skill/tilted players
     if (R.rand() < (1 - P.skill) * 0.012 * (1 + st.tilt * 2) && info.toCall > 0 && action.type === 'fold' && info.toCall < info.pot * 0.35) action = { type: 'call' };
+    const H = hooksOf(P);
+    if (H.tell && action.type === 'raise' && info.street !== 'preflop' && (st.lastPeq || 1) < 0.3 && R.rand() < 0.8) st.pendingTell = pick(TELLS[H.tell]);   // said out loud when the bluff goes in
+    else if (st.grudge && action.type !== 'fold' && action.type !== 'check' && info.opponents.some(o => o.isHuman) && st.grudgeHand !== info.handNo && R.rand() < 0.4) { st.grudgeHand = info.handNo; st.pendingTell = pick(GRUDGE_LINES); }
     return action;
   }
 
@@ -240,6 +275,9 @@
   }
 
   function onHandEnd(game, result) {
+    const memo = mem(game), hf = game.log.find(a => a.seat === 0 && a.street !== 'preflop' && a.toCall > 0);   // how you answered the first postflop bet you faced
+    if (hf) { memo.heroPat.push(hf.type === 'fold' ? 'F' : 'C'); if (memo.heroPat.length > 8) memo.heroPat.shift(); }
+    const heroNet = (result.results.find(r => r.seat.isHuman) || {}).net || 0;
     for (const r of result.results) {
       const s = r.seat; if (s.isHuman) continue; const st = state(s), P = s.persona; if (!P) continue;
       st.tilt *= 0.82;
@@ -247,6 +285,7 @@
       const badBeat = result.showdown && r.net < 0 && s.score && (s.score >> 20) >= 3 && !s.folded;
       if (lostBig) st.tilt += 0.18 * P.tilt; if (badBeat) st.tilt += 0.32 * P.tilt;
       if (r.net > 8 * game.bb) st.tilt -= 0.2;
+      if (-r.net >= 8 * game.bb && heroNet > 0) st.grudge = Math.min(3, (st.grudge || 0) + 1);   // you took a real pot off them: they remember
       st.tilt = clamp(st.tilt, 0, 1);
     }
   }
@@ -260,7 +299,10 @@
     fold: ['fine, fold', 'not today', 'I\'ll let you have it'],
   };
   function chat(seat, kind) {
-    const P = seat.persona; if (!P || !kind || !LINES[kind]) return null; const st = state(seat);
+    const P = seat.persona; if (!P) return null; const st = state(seat);
+    if (st.pendingTell) { const l = st.pendingTell; st.pendingTell = null; return l; }
+    if (PM.talk && PM.talk.has(P.id)) return null;   // the generated bank (js/talk.js) speaks for this character; the old canned lines are only the fallback
+    if (!kind || !LINES[kind]) return null;
     const base = { win: 0.12, lose: 0.1, bluffed: 0.05, allin: 0.12, tilt: 0.3, fold: 0.03 }[kind] || 0.05;
     const mult = P.tilt > 0.5 ? 1.5 : 1;
     const useKind = (kind === 'lose' && st.tilt > 0.5) ? 'tilt' : kind;
@@ -269,5 +311,7 @@
   }
 
   const coachLimits = info => oppLimits(info, { skill: 0.9 }, readHero(info.game));
-  PM.AI = { coachLimits, chipQ, ROSTER, byId, decide, thinkTime, onHandEnd, chat, state, readHero };
+  /** the bot who currently holds the biggest grudge against you (their name), or null */
+  const nemesis = game => { let best = null; game.seats.forEach(s => { const g = s.ai && s.ai.grudge || 0; if (g > 0 && (!best || g > (best.ai.grudge || 0))) best = s; }); return best; };
+  PM.AI = { nemesis, HOOKS, coachLimits, chipQ, ROSTER, byId, decide, thinkTime, onHandEnd, chat, state, readHero };
 })(typeof window !== 'undefined' ? window : globalThis);
