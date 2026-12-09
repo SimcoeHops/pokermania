@@ -131,13 +131,15 @@
     const dur = (t, first, i) => Math.max(first ? (t.length > 70 ? 6500 : 5000) : (t.length > 70 ? 12000 : 10000), pack ? V.dur(vid, refs[i]) + 800 : 0); // the fact gives way to the joke quickly; the joke stays long. tap to advance
     const shown = t => { const r = game.board.length >= 3 ? t.replace(/^(Flop|Turn|River): [^.]*\.\s*/, '') : t; return r || t; }; // the cards are already on the felt, so the bubble skips reading them out
     say(shown(parts[0]), dur(parts[0], !!parts[1], 0));
-    if (pack) { if (refs[0].length) V.play(vid, refs[0]); else V.stop(); }
-    pendingBeat = parts[1] ? () => { pendingBeat = null; say(parts[1], dur(parts[1], false, 1)); if (pack) V.play(vid, refs[1]); } : null;
+    if (pack && refs[0].length) V.play(vid, refs[0]);
+    pendingBeat = parts[1] ? cut => { pendingBeat = null; say(parts[1], dur(parts[1], false, 1)); if (pack) V.play(vid, refs[1], { cut: cut === true }); } : null;
     if (pendingBeat) beatTimer = later(pendingBeat, dur(parts[0], true, 0) + 150);
     if (voice && !pack && (!V || V.status(vid) !== 'loading')) PM.commentary.speak(parts.join(' '), game.dealer); return true;
   }
+  /* a recorded voice is slower than a fast game: before the next street or award line, let the current clip finish (capped) rather than cut it off */
+  async function voiceGate() { const V = PM.voice; if (!V || cfg.commentary !== 'voice' || !V.busy()) return; for (let t = 0; t < 4500 && V.busy(); t += 100) await sleepRaw(100); }
   let beatTimer = null, pendingBeat = null;
-  document.addEventListener('click', e => { if (!e.target.closest('#dealerSay') || !dealerSay) return; e.stopPropagation(); if (pendingBeat) { clearTimeout(beatTimer); pendingBeat(); } else dismissSay(); });
+  document.addEventListener('click', e => { if (!e.target.closest('#dealerSay') || !dealerSay) return; e.stopPropagation(); if (pendingBeat) { clearTimeout(beatTimer); pendingBeat(true); } else dismissSay(); });
   function dismissSay() { if (PM.voice) PM.voice.stop(); clearTimeout(sayTimer); dealerSay.classList.remove('on'); }
   /* Once cards are on the board the bubble drops into the felt band just below them (never over the cards), and shrinks to fit that band. */
   function placeSay() {
@@ -232,6 +234,7 @@
         await sleep(a.type === 'fold' ? 300 : 520); break;
       }
       case 'street': {
+        await voiceGate();
         // sweep bets into the pot
         const pc = rectCenter(potBox);
         betEls.forEach((b, i) => { if (+b.style.opacity > 0) { const c = rectCenter(b); b.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${pc.x - c.x}px),calc(-50% + ${pc.y - c.y}px)) scale(.6)`, opacity: 0.2 }], { duration: 420, easing: 'ease-in' }); } });
@@ -267,6 +270,7 @@
       case 'uncontested': { betEls.forEach(b => b.style.opacity = 0); break; }
       case 'uncalled': { S.chip(2); say(`${fmt(d.amount)} uncalled, returned to ${d.seat.isHuman ? 'you' : d.seat.name}`, 2200); break; }
       case 'award': {
+        await voiceGate();
         betEls.forEach(b => b.style.opacity = 0);
         const heroWin = d.awards.some(a => a.seat.isHuman && a.amount > 0);
         const winners = [...new Set(d.awards.map(a => a.seat))];
