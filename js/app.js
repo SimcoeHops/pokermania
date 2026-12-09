@@ -18,6 +18,7 @@
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
   const Abort = PM.Abort;
+  let skipping = false;   // 'Skip to next hand' after you fold: the rest of the hand plays out instantly
   const speedMul = () => ({ slow: 1.5, normal: 1, fast: 0.45, turbo: 0.02 }[cfg.speed] || 1);
 
   /* beginner-friendly decision feedback: a readable card that stays 12s; tap it to dismiss */
@@ -70,10 +71,10 @@
     if (!d || d.v !== 1 || !Array.isArray(d.seats) || d.seats.length < 2 || d.seats.length > 10) return null;
     if (!num(d.sb, 1, 1e9) || !num(d.bb, 1, 1e9) || !num(d.handNo, 0, 1e9) || !Number.isInteger(d.button) || d.button < 0 || d.button >= d.seats.length) return null;
     if (!d.seats[0] || !d.seats[0].isHuman) return null;
-    for (const s of d.seats) { if (!s || !num(s.stack, 0, 1e12) || (!s.isHuman && !(s.pid && A.byId[s.pid]))) return null; if (typeof s.name !== 'string') s.name = String(s.name || 'Player'); }
-    const p = d.panel = d.panel && typeof d.panel === 'object' ? d.panel : {}, arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), S = v => String(v == null ? '' : v).slice(0, 120), N = v => (typeof v === 'number' && isFinite(v) ? v : 0), C = a => arr(a, 7).map(N);
+    for (const s of d.seats) { if (!s || !num(s.stack, 0, 1e12) || (!s.isHuman && !(s.pid && A.byId[s.pid]))) return null; s.name = s.isHuman ? 'You' : A.byId[s.pid].name; }   // names always come from the roster, never from the file
+    const p = d.panel = d.panel && typeof d.panel === 'object' ? d.panel : {}, arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), S = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 120), N = v => (typeof v === 'number' && isFinite(v) ? v : 0), C = a => arr(a, 7).map(N);
     p.hist = arr(p.hist, 60).filter(x => x && typeof x === 'object').map(x => ({ vp: !!x.vp, allIn: !!x.allIn, eq: typeof x.eq === 'number' && isFinite(x.eq) ? x.eq : null, no: N(x.no), fl: x.fl && typeof x.fl === 'object' ? x.fl : {}, mine: C(x.mine), board: C(x.board), net: N(x.net), winners: S(x.winners), hand: x.hand ? S(x.hand) : '', folded: !!x.folded, showdown: !!x.showdown, pot: N(x.pot) }));
-    p.bank = arr(p.bank, 600); p.decisions = arr(p.decisions, 60).filter(x => x && typeof x === 'object');
+    p.bank = arr(p.bank, 600); p.decisions = arr(p.decisions, 60).filter(x => x && typeof x === 'object').map(x => ({ hand: N(x.hand), street: ['preflop', 'flop', 'turn', 'river'].includes(x.street) ? x.street : 'preflop', bad: !!x.bad, head: S(x.head), why: S(x.why), text: S(x.text) }));
     if (!p.leakAgg || typeof p.leakAgg !== 'object') p.leakAgg = {}; return d;
   }
   function readSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? cleanSave(JSON.parse(r)) : null; } catch (e) { return null; } }
@@ -82,7 +83,7 @@
   function resumeSession(d) {
     sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
     Object.assign(cfg, d.cfg); save();
-    const seats = d.seats.map(s => s.isHuman ? { name: 'You', isHuman: true, stack: s.stack } : { name: s.name, persona: A.byId[s.pid] || A.ROSTER[0], stack: s.stack, face: s.face });
+    const seats = d.seats.map(s => s.isHuman ? { name: 'You', isHuman: true, stack: s.stack } : { name: (A.byId[s.pid] || A.ROSTER[0]).name, persona: A.byId[s.pid] || A.ROSTER[0], stack: s.stack, face: A.byId[s.face] ? s.face : s.pid });
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
     game = new PM.Game({ sb: d.sb, bb: d.bb, seats, button: d.button, hooks: { event: (t, e) => onEvent(my, t, e), act: (s, info) => onAct(my, s, info), runTwice: (live) => askRunTwice(my, live) } });
     game.handNo = d.handNo; game.dealer = PM.dealers.byId[d.dealer] || PM.dealers.random();
@@ -120,7 +121,7 @@
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
     { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); document.body.dataset.room = THEMES[cfg.theme] ? cfg.theme : 'vegas'; }
     setBanterBtn(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
-    if (G.state.fourColor !== cfg.fourColor) { G.state.fourColor = cfg.fourColor; G.clearCache(); }
+    if (G.state.fourColor !== cfg.fourColor) { G.state.fourColor = cfg.fourColor; G.clearCache(); document.querySelectorAll('#table .card[data-c]').forEach(c => { if (c.dataset.c !== '' && +c.dataset.c >= 0 && c.querySelector('.front').innerHTML) G.setCard(c, +c.dataset.c); }); }   // cards already on the felt switch too
     Pn.setLevel && Pn.setLevel(cfg.coach); if (game) { game.seats.forEach(UI.refreshSeat); }
   }
   function updatePills() { if (!game) return; const h = game.seats[0]; $('#pHand').textContent = 'Hand #' + game.handNo; $('#pStack').textContent = fmt(h.stack + (game.pot && !h.out ? 0 : 0)); }
@@ -132,29 +133,29 @@
         if (h.stack <= 0) { await heroBust(my); if (my !== sid) return; }
         if (game.seats.filter(s => s.stack > 0).length < 2) { toast('Table is empty — seating new players'); }
         await game.playHand(); if (my !== sid) return;
-        await postHand(my); if (my !== sid) return;
+        updatePills(); Pn.renderStats();
         saveNow();
-        await waitNext(my);
+        await waitNext(my); if (my !== sid) return;
+        if (reseat()) { UI.init(game); saveNow(); }   // broke bots rebuy or get replaced only after you've had time to read the result
       }
     } catch (e) { if (!(e instanceof Abort)) { console.error(e); toast('Error: ' + e.message); } }
   }
   function cancelWaits() { clearTimeout(autoTimer); if (rtCancel) rtCancel(); if (humanResolve) humanResolve({ type: 'fold' }); /* wrap() tears down its own key handler */ if (nextResolve) { const r = nextResolve; nextResolve = null; r(); } }
 
-  async function postHand(my) {
-    // rebuys / replacements for broke bots
+  function reseat() {
+    // rebuys / replacements for broke bots (returns true when something changed on the table)
     const st = STAKES[cfg.stakeIdx]; let changed = false;
     for (const s of game.seats) {
       if (s.isHuman || s.stack >= st.bb) continue; changed = true;
       if (R.rand() < 0.5) { s.stack = stackFor(st.bb); toast(`${s.name} rebuys for ${fmt(s.stack)}`); }
       else { const taken = game.seats.map(x => x.face); const id = pickRoster(1, cfg.field === 'custom' ? 'mix' : cfg.field, [], taken)[0]; const P = A.byId[id]; toast(`${s.name} busted — ${P.name} sits down`); Object.assign(s, { name: P.name, persona: P, face: id, stack: stackFor(st.bb), ai: null, stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 } }); }
     }
-    if (changed) { UI.init(game); }
-    updatePills(); Pn.renderStats();
+    return changed;
   }
   function waitNext(my) {
     return new Promise(res => {
       nextResolve = res; const bar = $('#nextBar'), h = game.seats[0]; bar.classList.remove('hidden');
-      const hf = h.folded; const wait = cfg.auto ? (hf ? 1800 : 5200) : 0;
+      const hf = h.folded; const wait = skipping ? 250 : cfg.auto ? (hf ? 1800 : 5200) : 0;
       const b = $('#aNext'); b.innerHTML = 'Deal next hand <kbd>Space</kbd>';
       const done = () => { clearTimeout(autoTimer); nextResolve = null; bar.classList.add('hidden'); res(); };
       b.onclick = done; if (wait) autoTimer = setTimeout(done, wait);
@@ -169,7 +170,11 @@
         <button class="go" id="rebuy">Rebuy ${fmt(st.bb * cfg.buyin)}</button><button class="small-btn" style="margin-top:10px;width:100%" id="leave">Change table…</button><button class="small-btn" style="margin-top:8px;width:100%" id="restart">Start over</button>`);
       $('#restart').onclick = () => startOver();
       $('#rebuy').onclick = () => { const h = game.seats[0]; h.stack = st.bb * cfg.buyin; h.stack0 = h.stack0 || h.stack; closeModal(); updatePills(); res(); };
-      $('#leave').onclick = () => { closeModal(); openSetup(false); res(); };
+      $('#leave').onclick = () => {   // stay paused: either Settings starts a new session, or it closes and the bust sheet comes back
+        closeModal(); openSetup(false);
+        const mo = new MutationObserver(() => { if ($('#modal').classList.contains('hidden')) { mo.disconnect(); if (my === sid && game.seats[0].stack <= 0) heroBust(my).then(res); } });
+        mo.observe($('#modal'), { attributes: true, attributeFilter: ['class'] });
+      };
     });
   }
 
@@ -189,8 +194,10 @@
     if (my !== sid) throw new Abort();
     const h = game.seats[0];
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
+    if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
+    if (type === 'action' && d.seat && d.seat.isHuman && d.action && d.action.type === 'fold' && !skipping) showSkip(my);
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
-    if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); }
+    if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); $('#skipBar').classList.add('hidden'); }
     await UI.onEvent(type, d);
     if (my !== sid) throw new Abort();
     if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
@@ -204,12 +211,17 @@
     }
   }
 
+  function showSkip(my) {
+    const bar = $('#skipBar'), b = $('#aSkip'); bar.classList.remove('hidden');
+    b.onclick = () => { if (my !== sid) return; skipping = true; UI.cfg.speed = 0.02; bar.classList.add('hidden'); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } };
+  }
+
   /* ---------- decisions ---------- */
   async function onAct(my, seat, info) {
     if (my !== sid) throw new Abort();
     if (seat.isHuman) return humanAct(my, info);
     const a = A.decide(info); const h = game.seats[0];
-    let ms = Math.min(6500, A.thinkTime(info, a, speedMul() * (h.folded ? 0.45 : 1))); await UI.sleep(ms); // capped: a slow persona on Relaxed could otherwise take 20s+
+    let ms = Math.min(6500, A.thinkTime(info, a, speedMul() * (skipping ? 0.05 : h.folded ? 0.45 : 1))); await UI.sleep(ms); // capped: a slow persona on Relaxed could otherwise take 20s+
     if (my !== sid) throw new Abort(); return a;
   }
 
@@ -233,7 +245,8 @@
       const potEff = info.callPot;   // a bet bigger than your stack is partly returned
       const need = toCall > 0 ? toCall / (potEff + toCall) : 0;
       $('#actInfo').innerHTML = `Pot <b>${fmt(potEff)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(potEff / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
-      PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; if (c.toCall > 0) $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; else $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
+      const baseInfo = $('#actInfo').innerHTML;
+      PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; $('#actInfo').innerHTML = baseInfo + ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
       const stamp = { handNo: game.handNo, street: game.street, rp: game.raisesPreflop };
       let settled = false;
       const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); PM.panel.onCoach = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
@@ -251,11 +264,16 @@
       humanResolve = wrap; document.addEventListener('keydown', key);
     });
   }
-  document.addEventListener('keydown', e => { if (e.code === 'Space' && nextResolve && e.target.tagName !== 'INPUT') { e.preventDefault(); nextResolve(); } });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modalEsc && !$('#modal').classList.contains('hidden')) { e.preventDefault(); closeModal(); return; }
+    if (e.code === 'Space' && nextResolve && !/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) && $('#modal').classList.contains('hidden')) { e.preventDefault(); nextResolve(); }
+  });
+  $('#modal').addEventListener('pointerdown', e => { if (e.target === $('#modal') && modalEsc) closeModal(); });
 
   /* ---------- modal: setup / settings ---------- */
-  function openModal(html) { $('#sheet').innerHTML = html; $('#modal').classList.remove('hidden'); }
-  function closeModal() { $('#modal').classList.add('hidden'); }
+  let modalEsc = false;   // Escape / tapping outside closes only the dialogs that are safe to dismiss (not the welcome, bust or run-twice sheets)
+  function openModal(html, dismissable) { $('#sheet').innerHTML = html; modalEsc = !!dismissable; $('#modal').classList.remove('hidden'); }
+  function closeModal() { modalEsc = false; $('#modal').classList.add('hidden'); }
   /* ---------- welcome screen: resume / fast start / last setup / customize ---------- */
   const LAST_KEY = 'pokermania.last.v1', LAST_FIELDS = ['opps', 'stakeIdx', 'buyin', 'field', 'custom', 'dealer', 'coach', 'speed', 'rake', 'straddle', 'runTwice', 'reveal', 'profiles'];
   function readLast() { try { const d = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); return d && typeof d.opps === 'number' ? d : null; } catch (e) { return null; } }
@@ -312,7 +330,7 @@
         <div class="chk"><input type="checkbox" id="cHaptic" ${String(draft.haptics) !== 'false' ? 'checked' : ''}><label for="cHaptic">Vibrate on your turn and on wins/losses (Android phones)</label></div></div>
       <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button><button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">${first ? '← Back' : 'Close'}</button>`;
     const render = () => {
-      openModal(html());
+      openModal(html(), !first);
       { const rb = $('#resumeBtn'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
         $('#dlSave').onclick = exportSave; $('#ldSave').onclick = () => $('#saveFile').click(); $('#saveFile').onchange = e => { if (e.target.files[0]) importSave(e.target.files[0]); };
         const rm = $('#rmSave'); if (rm) rm.onclick = () => { if (confirm('Delete your saved game?')) { clearSave(); render(); } }; }
@@ -334,7 +352,7 @@
   function openGlossary() {
     const groups = PM.gloss.listAll();
     const render = q => { q = (q || '').toLowerCase(); return Object.entries(groups).map(([gname, items]) => { const rows = items.filter(([k, v]) => !q || (v[0] + ' ' + v[1]).toLowerCase().includes(q)); return rows.length ? `<h3 class="gh">${gname}</h3>` + rows.map(([k, v]) => `<div class="gi"><b>${v[0]}</b><p>${v[1]}${v[3] ? ` <i>${v[3]}</i>` : ''}</p></div>`).join('') : ''; }).join('') || '<p class="mut">No matches.</p>'; };
-    openModal(`<h2>Poker glossary <em>♠</em></h2><p class="lead">Tip: hover any dotted-underline term (desktop) or long-press / tap it (mobile) for a plain-English explanation. Try the hand shorthand too: “AQo” = Ace-Queen offsuit.</p><input id="gq" class="gsearch" placeholder="Search terms…" autocomplete="off"><div id="gl">${render('')}</div><button class="small-btn" style="width:100%;margin-top:14px" id="gx">Close</button>`);
+    openModal(`<h2>Poker glossary <em>♠</em></h2><p class="lead">Tip: hover any dotted-underline term (desktop) or long-press / tap it (mobile) for a plain-English explanation. Try the hand shorthand too: “AQo” = Ace-Queen offsuit.</p><input id="gq" class="gsearch" placeholder="Search terms…" autocomplete="off"><div id="gl">${render('')}</div><button class="small-btn" style="width:100%;margin-top:14px" id="gx">Close</button>`, true);
     $('#gq').oninput = e => { $('#gl').innerHTML = render(e.target.value); }; $('#gx').onclick = closeModal;
   }
 
@@ -353,7 +371,7 @@
     const d = e.target.closest('.seat'); if (!d || e.target.closest('[data-g]')) return;
     if (d.classList.contains('hero')) { if (e.target.closest('.hbadge') && !lpFired) Pn.showCoach(); return; }
     const i = Array.from(d.parentNode.children).indexOf(d), s = game && game.seats[i]; if (!s || !s.persona) return;
-    openModal(PM.profiles.html(s.persona, cfg.profiles) + '<button class="small-btn" style="width:100%;margin-top:12px" id="pfClose">Close</button>');
+    openModal(PM.profiles.html(s.persona, cfg.profiles) + '<button class="small-btn" style="width:100%;margin-top:12px" id="pfClose">Close</button>', true);
     $('#pfClose').onclick = closeModal;
   });
   let lpT = null, lpFired = false;
@@ -366,7 +384,7 @@
   ['selectstart', 'dragstart'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#table,#coachPop,#actionBar') && !e.target.closest('input,textarea')) e.preventDefault(); }, true));
   function showCritique() {
     let m = null; try { m = Pn.critiqueData(); } catch (e) { console.error(e); }
-    openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`);
+    openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`, true);
     $('#critClose').onclick = closeModal;
   }
   PM.app = { toast, critique, showCritique, cfg: () => cfg, game: () => game };

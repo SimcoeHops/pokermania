@@ -61,7 +61,8 @@
         const loose = us.persona ? Math.max(0.4, Math.min(1.8, us.persona.loose || 1)) : 1;
         if (!us.isHuman && us.stack > this.bb * 4 && PM.rng.rand() < this.opts.straddle * loose) { this.post(us, this.bb * 2); us.straddled = true; this.straddleIdx = u; }
       }
-      this.currentBet = Math.max(this.seats[sbIdx].bet, this.seats[bbIdx].bet, this.straddleIdx >= 0 ? this.seats[this.straddleIdx].bet : 0);
+      // the price to enter is always the full big blind (or straddle), even when a short stack could only post part of it
+      this.currentBet = Math.max(this.bb, this.seats[sbIdx].bet, this.seats[bbIdx].bet, this.straddleIdx >= 0 ? this.seats[this.straddleIdx].bet : 0);
       if (this.straddleIdx >= 0) this.minRaise = this.bb * 2;   // the straddle is the opening bet: a raise must at least double it (to 4bb)
       await this.emit('blinds', { sbIdx, bbIdx, straddleIdx: this.straddleIdx });
       // deal two cards each, starting left of button
@@ -97,7 +98,8 @@
     legal(s) {
       const toCall = Math.min(this.currentBet - s.bet, s.stack);
       const maxTo = s.stack + s.bet;
-      const canRaise = maxTo > this.currentBet && !(s.acted && s.seenCount === this.fullRaiseCount) &&
+      // someone who already acted may raise again only if what they now face (cumulative, so two short all-ins can add up) is at least a full raise
+      const canRaise = maxTo > this.currentBet && !(s.acted && this.currentBet - s.bet < this.minRaise) &&
         // someone must be able to call a raise
         this.seats.some(o => o !== s && this.canAct(o));
       const minTo = Math.min(maxTo, this.currentBet + this.minRaise);
@@ -131,7 +133,7 @@
         if (pending.length === 0) break;
         // lone player who is already matched with everyone else all-in needs no action
         const canActN = this.seats.filter(s => this.canAct(s));
-        if (canActN.length === 1 && canActN[0].bet >= this.currentBet) break;
+        if (canActN.length === 1 && canActN[0].bet >= Math.max(0, ...this.seats.filter(o => o !== canActN[0]).map(o => o.bet))) break;
         const s = this.seats[i];
         if (this.canAct(s) && (!s.acted || s.bet < this.currentBet)) {
           const info = this.info(s);
@@ -225,7 +227,7 @@
         const winners = p.eligible.filter(s => s.score === best);
         const share = Math.floor(amount / winners.length); let rem = amount - share * winners.length;
         const ordered = []; for (let k = 1; k <= this.n; k++) { const s = this.seats[(this.button + k) % this.n]; if (winners.includes(s)) ordered.push(s); }
-        ordered.forEach(s => { let amt = share; if (rem > 0) { amt++; rem--; } awards.push({ seat: s, amount: amt, pot: idx, hand: s.handName, run: runIdx, main: idx === 0 && pots.length > 0, contested: p.eligible.length > 1 }); });
+        ordered.forEach(s => { let amt = share; if (rem > 0) { amt++; rem--; } if (amt <= 0) return; awards.push({ seat: s, amount: amt, pot: idx, hand: s.handName, run: runIdx, main: idx === 0 && pots.length > 0, contested: p.eligible.length > 1 }); });
       });
     }
 
@@ -233,6 +235,7 @@
       while (this.board.length < 5) {
         this.burned.push(this.draw());
         const n = this.board.length === 0 ? 3 : 1; const cards = []; for (let k = 0; k < n; k++) { const c = this.draw(); this.board.push(c); cards.push(c); }
+        if (n === 3) { this.sawFlopHand = true; this.seats.forEach(x => { if (!x.folded && !x.out) x.sawFlop = true; }); }   // an all-in runout still means everyone left saw the flop
         this.street = this.board.length === 3 ? 'flop' : this.board.length === 4 ? 'turn' : 'river';
         await this.emit('street', { street: this.street, cards, runout: true, run: label });
       }

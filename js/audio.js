@@ -41,7 +41,11 @@
   }
   function preload() { // must run from a user gesture on mobile; safe to call repeatedly
     if (started) return; started = true;
-    NAMES.forEach(n => { for (let i = 1; i <= (COUNT[n] || 4); i++) loadOne(n, i); });
+    // one take of every sound right away (so the first hand is never silent); the extra variants trickle in afterwards, a few at a time
+    NAMES.forEach(n => loadOne(n, 1));
+    const rest = []; NAMES.forEach(n => { for (let i = 2; i <= (COUNT[n] || 4); i++) rest.push([n, i]); });
+    const pump = () => { rest.splice(0, 3).forEach(x => loadOne(x[0], x[1])); if (rest.length) setTimeout(pump, 700); };
+    setTimeout(pump, 2500);
   }
   ['touchend', 'pointerdown', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, function once() {
     ac(); preload(); if (ctx && ctx.state === 'running') root.removeEventListener(ev, once, true);

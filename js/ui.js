@@ -60,6 +60,7 @@
     clearInterval(dTick); dTick = setInterval(dealerTick, 110);
   }
   function dealerTick() {
+    if (document.hidden) return;   // nothing to animate in a background tab
     const f = $('.dealerFig'); if (!f || !table || !table.isConnected) return; const b = $('.d1', f), m = $('.d2', f), now = performance.now();
     if (now > dBlinkAt) { dShutUntil = now + 130; dBlinkAt = now + (Math.random() < 0.16 ? 260 : 2600 + Math.random() * 3800); }
     const talking = now < dTalkUntil || !!(PM.voice && PM.voice.busy && PM.voice.busy() && cfg.commentary === 'voice' && !cfg.voiceMute);

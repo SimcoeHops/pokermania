@@ -41,7 +41,7 @@ const [,, MODE = 'fast', GAMES = '3', DEC = '60'] = process.argv;
       const res = await p.evaluate(() => {
         const g = PM.game, h = g.seats[0], pop = document.getElementById('coachPop'), a = PM.panel.state.lastAdvice;
         return { pop: pop ? pop.innerText : null, adv: a, cb: g.currentBet, hb: h.bet, rp: g.raisesPreflop, street: g.street, hand: g.handNo, pos: h.position, pot: g.pot, stack: h.stack,
-          advBox: (document.getElementById('advBox') || {}).innerText || '' };
+          advBox: (document.getElementById('advBox') || {}).innerText || '', legal: (() => { try { const i = g.info(h); return { can: i.canRaise, min: i.minTo, max: i.maxTo }; } catch (e) { return null; } })() };
       });
       const tc = Math.max(0, res.cb - res.hb), a = res.adv;
       const ctx = JSON.stringify({ mode: MODE, tc, rp: res.rp, street: res.street, pos: res.pos, delay, stack: res.stack, head: a && a.head, plain: a && (a.plain || '').slice(0, 110) });
@@ -56,6 +56,11 @@ const [,, MODE = 'fast', GAMES = '3', DEC = '60'] = process.argv;
         } else {
           if (tc === 0 && /^(call|fold|raise for value)/i.test(a.head)) note('postflop: Call/Fold/Raise advice with nothing to call', ctx);
           if (tc > 0 && /^(bet for value|check|semi)/i.test(a.head)) note('postflop: Bet/Check advice while facing a bet', ctx);
+        }
+        // every size the coach quotes must be one the table accepts, and it must never suggest raising when raising is closed
+        if (res.legal) {
+          if (!res.legal.can && /raise|bet for value|semi|3-bet|open/i.test(a.head)) note('coach suggests raising/betting although raising is closed', ctx);
+          const q = /(?:raise|bet|re-raise) (?:to|about) \$?([\d,]+)/i.exec(a.plain || ''); if (q && res.legal.can) { const v = +q[1].replace(/,/g, ''); if (v < res.legal.min - 1 || v > res.legal.max + 1) note('quoted size outside the legal raise range', ctx + ' said ' + v + ' legal ' + res.legal.min + '-' + res.legal.max); }
         }
         // amounts in the text must match the real price
         const m = /(?:call|Pay)\s+\$?([\d,]+)/i.exec(a.plain || ''); if (m && tc > 0) { const v = +m[1].replace(/,/g, ''); if (Math.abs(v - Math.min(tc, res.stack)) > 1) note('call amount in advice != actual to-call', ctx + ' said ' + v); }

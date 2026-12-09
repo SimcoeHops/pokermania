@@ -37,8 +37,6 @@
       }
       for (let k = 0; k < need; k++) hs[2 + board.length + k] = take();
       hs[0] = hole[0]; hs[1] = hole[1]; for (let k = 0; k < board.length; k++) hs[2 + k] = board[k];
-      const full = hs.slice(2);
-      for (let k = 0; k < need; k++) full[board.length + k] = hs[2 + board.length + k];
       const h = evalCards(hs, 7); let best = h, beaten = false, tiedN = 1;
       for (let i = 0; i < nOpp; i++) {
         os[0] = opp[i][0]; os[1] = opp[i][1]; for (let k = 0; k < 5; k++) os[2 + k] = hs[2 + k];

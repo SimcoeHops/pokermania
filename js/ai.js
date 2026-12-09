@@ -96,7 +96,7 @@
     };
     // ---- unopened ----
     if (info.raisesPreflop === 0) {
-      if (pos === 'BB' && info.toCall === 0) { // BB option
+      if (info.toCall === 0) { // a free option: the big blind, or a straddler nobody raised
         if (pct < width0(P, 'BTN') * 0.35 * L && R.rand() < 0.7 + P.aggr * 0.25) return openRaise();
         return { type: 'check' };
       }
@@ -114,7 +114,7 @@
     }
     // ---- facing a raise / 3-bet ----
     const raiseSize = info.currentBet / bb;
-    const potOdds = info.toCall / (info.pot + info.toCall);
+    const potOdds = info.toCall / (info.callPot + info.toCall);   // the pot you can actually win, not chips above your stack
     const inPos = (pos === 'BTN' || pos === 'CO') ? 1.25 : (pos === 'BB' ? 1.3 : (pos === 'SB' ? 0.75 : 1));
     const allIn = info.toCall >= info.stack;
     if (info.raisesPreflop === 1) {
@@ -126,8 +126,8 @@
       }
       let cont = 0.2 * L * inPos * clamp(Math.pow(3 / Math.max(2, raiseSize), 0.9), 0.35, 1.25);
       if (pos === 'BB') cont *= 1 + clamp(1 - potOdds * 2.2, 0, 0.5); // pot odds in BB
-      if (allIn) cont = Math.min(cont, 0.06 * L);
       cont += P.station * 0.22; cont *= (1 - P.fold2 * 0.25 * clamp(raiseSize / 8, 0, 1));
+      if (allIn) cont = Math.min(cont, 0.06 * L + P.station * 0.06);   // even a station thinks twice about a whole stack
       if (pct < cont) return { type: 'call' };
       return { type: 'fold' };
     }

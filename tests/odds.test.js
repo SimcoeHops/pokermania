@@ -8,7 +8,7 @@ const near = (a, b, t, m) => { if (Math.abs(a - b) > t) { fail++; console.log('F
   console.log('AhKh on QhJh2c vs random exact', r.eq.toFixed(4), r.total);
   const r2 = await O.exactHU(parseHand('Ah Ad'), parseHand('Kc 7d 2s 9h 4c'), null); near(r2.eq, 0.9, 0.12, 'river AA'); 
   const o = O.outs(parseHand('Ah Kh'), parseHand('Qh Jh 2c')); console.log('outs', o.count);
-  { const chk = (h, b, n, m) => { const r = O.outs(parseHand(h), parseHand(b)); if (r.count !== n) { console.log('FAIL outs', m, 'got', r.count, 'want', n); process.exitCode = 1; } };
+  { const chk = (h, b, n, m) => { const r = O.outs(parseHand(h), parseHand(b)); if (r.count !== n) { console.log('FAIL outs', m, 'got', r.count, 'want', n); fail++; } };
     chk('Ah Kd', 'Qc 7s 2d', 6, 'AK on Q72 rainbow = 3 aces + 3 kings');
     chk('Ah Kh', 'Qh Jh 2c', 18, 'AhKh on QhJh2c = 9 flush + 3 tens + 3 aces + 3 kings (heart A/K counted in flush)');
     chk('9h 9d', '2c 7s Kd', 2, 'underpair: only the 2 nines (a set) are outs; a card that merely pairs the board is not');
