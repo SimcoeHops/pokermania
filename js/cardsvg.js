@@ -140,13 +140,14 @@
     for (const [d] of DENOMS) { const n = Math.floor(rem / d + 1e-9); if (n > 0) { out.push({ d, n: Math.min(n, 12), real: n }); rem -= n * d; } }
     return out;
   }
+  const IMG_CHIPS = { 1: 1, 5: 1, 25: 1, 100: 1, 500: 1 }; // illustrated chip faces in assets/gfx; other denominations keep the drawn chip
   function chipStackEl(amount, unit) {
     const wrap = document.createElement('div'); wrap.className = 'chipstack';
     const parts = breakdown(amount, unit); if (!parts.length) return wrap;
     parts.slice(0, 4).forEach((p, i) => {
       const col = document.createElement('div'); col.className = 'chipcol';
       const def = DENOMS.find(d => d[0] === p.d);
-      for (let k = 0; k < p.n; k++) { const ch = document.createElement('i'); ch.className = 'chip'; ch.style.setProperty('--c1', def[1]); ch.style.setProperty('--c2', def[2]); ch.style.setProperty('--k', k); col.appendChild(ch); }
+      for (let k = 0; k < p.n; k++) { const ch = document.createElement('i'); ch.className = 'chip' + (IMG_CHIPS[p.d] ? ' img d' + p.d : ''); ch.style.setProperty('--c1', def[1]); ch.style.setProperty('--c2', def[2]); ch.style.setProperty('--k', k); col.appendChild(ch); }
       wrap.appendChild(col);
     });
     return wrap;
