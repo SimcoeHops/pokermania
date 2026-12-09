@@ -141,7 +141,8 @@
     return out;
   }
   const IMG_CHIPS = { 1: 1, 5: 1, 25: 1, 100: 1, 500: 1, 1000: 1 }; // illustrated chip faces in assets/gfx; other denominations keep the drawn chip
-  function chipStackEl(amount, unit) {
+  function chipStackEl(amount, unit, opt) {
+    if (PM.stacks) { opt = opt || {}; const S = PM.stacks, w = document.createElement('div'); w.className = 'chipstack' + (opt.pot ? ' potstack' : ''); const parts = opt.bb ? S.plan(amount, opt.bb) : S.betPlan(amount / (unit || 1)); w.appendChild(S.rackEl(parts, { style: opt.style || 'neat', seed: opt.seed || 'b' + amount, scale: opt.scale, maxCols: opt.pot ? 6 : 4 })); return w; }
     const wrap = document.createElement('div'); wrap.className = 'chipstack';
     const parts = breakdown(amount, unit); if (!parts.length) return wrap;
     parts.slice(0, 4).forEach((p, i) => {

@@ -5,9 +5,9 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true };
+  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, stacks: true };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
-  let seatEls = [], betEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
+  let compact = false, seatEls = [], betEls = [], rackEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
   /* every timer belongs to an "epoch" (one table session). init() starts a new epoch, so animations, sleeps and bubbles left over
      from the previous session can never draw onto the new table: sleeps reject with Abort, later() callbacks are dropped. */
   let epoch = 0;
@@ -27,13 +27,14 @@
   function init(g) {
     epoch++; if (PM.voice) PM.voice.stop(); clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
     setDealer(game.dealer);
-    seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = [];
+    seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = []; rackEls.forEach(r => r.remove()); rackEls = [];
     if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.dataset.g = 'button'; dealerBtn.style.pointerEvents = 'auto'; dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
     game.seats.forEach((s, i) => {
       const d = el('div', 'seat' + (s.isHuman ? ' hero' : ''));
       d.innerHTML = `<div class="tag"></div><div class="hole"></div><div class="plate"><div class="av"></div><div class="who"><div class="nm"></div><div class="stk"></div><div class="sub"></div></div></div><div class="hud"></div><div class="act"></div><div class="think"><i></i><i></i><i></i></div>`;
       setAvatar(d, s, i);
       seatsEl.appendChild(d); seatEls.push(d);
+      const rk = el('div', 'rackwrap'); table.appendChild(rk); rackEls.push(rk);
       const b = el('div', 'bet'); b.style.opacity = 0; table.appendChild(b); betEls.push(b);
     });
     boardEl.innerHTML = ''; for (let i = 0; i < 5; i++) boardEl.appendChild(el('div', 'slot'));
@@ -71,7 +72,7 @@
   function layout() {
     if (!table) return;
     W = table.clientWidth; H = table.clientHeight; if (!W || !H) return;
-    const N = game.seats.length, portrait = H > W * 0.9;
+    const N = game.seats.length, portrait = H > W * 0.9; if (compact !== portrait) { compact = portrait; rackEls.forEach(r => r._sig = ''); game.seats.forEach(refreshSeat); }
     let u = portrait ? Math.min(W / 46, H / 60) : Math.min(W / 88, H / 54);
     u *= N > 6 ? Math.pow(6 / N, portrait ? 0.45 : 0.3) : 1;
     u = Math.max(4.2, Math.min(15, u));
@@ -85,10 +86,21 @@
     const cxc = cx, cyc = H * 0.46;
     seatEls.forEach((d, i) => {
       d.style.left = pos[i].x + 'px'; d.style.top = pos[i].y + 'px';
-      const b = betEls[i], k = i === 0 ? 0.42 : 0.4;
+      const b = betEls[i], k = i === 0 ? 0.42 : (cfg.stacks ? 0.52 : 0.4);
       b.style.left = (pos[i].x + (cxc - pos[i].x) * k) + 'px'; b.style.top = (pos[i].y + (cyc - pos[i].y) * k - (i === 0 ? u * 5 : 0)) + 'px'; b.style.transform = 'translate(-50%,-50%)';
     });
-    placeDealerBtn(false);
+    placeRacks(); placeDealerBtn(false);
+  }
+  function placeRacks() {
+    if (!table || !rackEls.length || !seatEls.length) return;
+    const tr = table.getBoundingClientRect(), u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8, cxc = W / 2, cyc = H * 0.46;
+    seatEls.forEach((d, i) => {
+      const pl = $('.plate', d).getBoundingClientRect(), p = pos[i]; if (!pl.width || !p) return;
+      const pcx = pl.left + pl.width / 2 - tr.left, pb = pl.bottom - tr.top, vx = cxc - p.x, vy = cyc - p.y, L = Math.hypot(vx, vy) || 1;
+      const below = i !== 0 && vy / L > 0.62, low = compact && i !== 0 && !below && p.y > cyc + u * 3; let x, y;
+      if (below) { x = pcx; y = pb + u * (compact ? 4.6 : 5.6); } else if (low) { const sd = vx >= 0 ? 1 : -1; x = pcx + sd * (pl.width / 2 + u * 3.6); y = pl.top - tr.top + u * 0.8; } else { const sd = i === 0 ? -1 : (vx >= 0 ? 1 : -1); x = pcx + sd * (pl.width / 2 + u * (i === 0 ? 5.4 : 4.4)); y = pb - u * 0.1; }
+      rackEls[i].style.left = x + 'px'; rackEls[i].style.top = y + 'px'; rackEls[i]._away = below ? 0 : (x < pcx ? -1 : 1); rackEls[i]._x = x; rackEls[i]._y = y;
+    });
   }
   function placeDealerBtn(anim) {
     if (!dealerBtn || game.button === undefined || !game.handSeats) return;
@@ -112,13 +124,20 @@
     const st = s.stats; $('.hud', d).dataset.g = 'vpip'; $('.hud', d).textContent = st.hands > 3 ? `${Math.round(100 * st.vpip / st.hands)}/${Math.round(100 * st.pfr / st.hands)}` : '';
     document.body.classList.toggle('showhud', cfg.hud);
     const b = betEls[s.id], u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8;
-    if (s.bet > 0 && !s.out) { b.innerHTML = ''; b.appendChild(G.chipStackEl(s.bet, 1)); b.appendChild(el('div', 'amt', fmt(s.bet))); b.style.opacity = 1; } else { b.style.opacity = 0; }
+    if (s.bet > 0 && !s.out) {
+      const grew = s.bet > (b._v || 0); b._v = s.bet; b.innerHTML = ''; b.appendChild(G.chipStackEl(s.bet, 1, { seed: 'bet' + s.id })); b.appendChild(el('div', 'amt', fmt(s.bet))); b.style.opacity = 1;
+      const rk = rackEls[s.id]; if (grew && rk && rk._x != null && b.animate && cfg.speed < 8) { const dx = rk._x - parseFloat(b.style.left), dy = rk._y - parseFloat(b.style.top); b.animate([{ transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.8)`, opacity: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
+    } else { b.style.opacity = 0; b._v = 0; }
+    { const rw = rackEls[s.id], S = PM.stacks; if (rw && S) {
+      const style = s.isHuman ? 'neat' : S.styleFor(s.persona), sig = s.stack + '|' + style + '|' + game.bb + '|' + (cfg.stacks ? 1 : 0) + '|' + (compact ? 1 : 0) + '|' + game.seats.length;
+      if (rw._sig !== sig) { rw._sig = sig; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: compact ? 4 : 6, away: rw._away })); }
+      rw.classList.toggle('out', !!s.sittingOut); rw.classList.toggle('folded', !!s.folded && !s.out); } }
     fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }
   function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); }
   function setPot(n, extra) {
     const pb = $('.potamt'), pc = $('.potchips'); pc.innerHTML = '';
-    if (n > 0) { pc.appendChild(G.chipStackEl(n, 1)); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); } else pb.classList.remove('on');
+    if (n > 0) { pc.appendChild(G.chipStackEl(n, 1, { bb: n / game.bb, style: 'heap', pot: true, seed: 'pot', scale: 1.1 })); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); } else pb.classList.remove('on');
   }
   /* dealer commentary (helpful + funny); returns true if it spoke */
   function dsay(text, ms) {
@@ -280,7 +299,7 @@
         const pc = rectCenter(potBox);
         for (const w of winners) {
           seatEls[w.id].classList.add('winner'); const tot = d.awards.filter(a => a.seat === w).reduce((x, a) => x + a.amount, 0);
-          const t = rectCenter($('.plate', seatEls[w.id])); const fl = el('div', 'flyer'); fl.appendChild(G.chipStackEl(tot, 1)); fl.style.left = pc.x + 'px'; fl.style.top = pc.y + 'px'; table.appendChild(fl);
+          const t = rectCenter($('.plate', seatEls[w.id])); const fl = el('div', 'flyer'); fl.appendChild(G.chipStackEl(tot, 1, { bb: tot / game.bb, style: 'heap', pot: true, seed: 'win' })); fl.style.left = pc.x + 'px'; fl.style.top = pc.y + 'px'; table.appendChild(fl);
           fl.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${t.x - pc.x}px),calc(-50% + ${t.y - pc.y}px)) scale(.7)`, opacity: .3 }], { duration: 650, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => fl.remove();
         }
         S.chip(5); setPot(0); game.seats.forEach(refreshSeat);

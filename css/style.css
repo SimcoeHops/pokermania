@@ -333,3 +333,38 @@ body[data-table=hs] .rail::after{background:linear-gradient(#0b0906,#17110a);box
 body[data-table=hs] .felt::before{background:url(../assets/gfx/hs_felt.jpg) 0 0/300px;opacity:.9;mix-blend-mode:soft-light}
 body[data-table=hs] .felt::after{border:2px solid #d9b45a8c;box-shadow:inset 0 0 0 1px #0006,0 0 10px #d9b45a22}
 body[data-table=hs] .feltlogo{color:#d9b45a26}
+
+/* ---- chip stacks: side-view columns with a real top face, spots and a cast shadow ---- */
+.rack{--cd:calc(var(--u)*2*var(--sc,1));--t:calc(var(--cd)*.15);position:absolute;left:0;bottom:0;width:0;height:0;pointer-events:none}
+.rackwrap{position:absolute;width:0;height:0;z-index:1;pointer-events:none;transition:opacity .3s}
+.rackwrap.out{opacity:.35}.rackwrap.folded{opacity:.8}
+body.nostacks .rackwrap{display:none}
+.col{--b:#c8312c;--sp:#f4ead2;position:absolute;display:block;left:calc(var(--cd)*(var(--x) - .5));bottom:calc(var(--cd)*var(--y));width:var(--cd);height:calc(var(--n)*var(--t) + var(--cd)*.5);transform:rotate(var(--r,0deg));transform-origin:50% 100%}
+.col::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--n)*var(--t) + var(--cd)*.25);border-radius:0 0 50% 50%/0 0 calc(var(--cd)*.25) calc(var(--cd)*.25);
+  background:linear-gradient(90deg,#000b 0,#0003 14%,#fff0 30%,#ffffff55 42%,#fff0 58%,#0004 82%,#000c 100%),repeating-linear-gradient(0deg,#0007 0 1px,transparent 1px var(--t)),repeating-linear-gradient(90deg,var(--sp) 0 calc(var(--cd)*.115),transparent calc(var(--cd)*.115) calc(var(--cd)*.3333)) calc(var(--cd)*.07) 0/100% 100% no-repeat,var(--b);
+  box-shadow:calc(var(--cd)*.06 + var(--n)*var(--t)*.28) calc(var(--cd)*.07) calc(var(--cd)*.11) #000a,0 calc(var(--cd)*.03) calc(var(--cd)*.05) #000c}
+.col::after{content:"";position:absolute;left:0;top:0;width:100%;height:calc(var(--cd)*.5);background:center/100% 100% no-repeat;filter:drop-shadow(0 1px 0 #0007)}
+.col.d1{--b:#ece9e1;--sp:#2d4a9a}.col.d5{--b:#c8312c;--sp:#f4ead2}.col.d25{--b:#1f8f4d;--sp:#f1e6c0}.col.d100{--b:#23262c;--sp:#e9e9e4}.col.d500{--b:#7b3fb0;--sp:#efe6f7}.col.d1000{--b:#e7b92c;--sp:#7a1d36}
+.col.d1::after{background-image:url(../assets/gfx/chip_1.png)}.col.d5::after{background-image:url(../assets/gfx/chip_5.png)}.col.d25::after{background-image:url(../assets/gfx/chip_25.png)}.col.d100::after{background-image:url(../assets/gfx/chip_100.png)}.col.d500::after{background-image:url(../assets/gfx/chip_500.png)}.col.d1000::after{background-image:url(../assets/gfx/chip_1000.png)}
+.chipstack{position:relative;width:calc(var(--u)*5.6);height:calc(var(--u)*2.3);display:block}
+.chipstack.potstack{width:calc(var(--u)*8);height:calc(var(--u)*3.2)}
+.chipstack .rack{left:50%}
+.bet{gap:calc(var(--u)*.25)}
+.bet .amt{box-shadow:0 2px 6px #000a}
+.flyer .chipstack{height:calc(var(--u)*2.3)}
+
+/* ---- lighting + shadows: overhead lamp, contact shadows, rim light ---- */
+#table::before{background:radial-gradient(ellipse 62% 58% at 50% 44%,#fff7d414 0,#ffffff08 38%,transparent 64%),radial-gradient(ellipse at 50% 50%,transparent 52%,#000000b0 100%)}
+.felt{box-shadow:inset 0 calc(var(--u)*1.1) calc(var(--u)*2.6) #000c,inset 0 calc(var(--u)*-.6) calc(var(--u)*1.6) #0008,inset 0 0 70px #0009,inset 0 0 0 2px #00000066,0 1px 0 #ffffff10}
+.rail{box-shadow:0 38px 70px #000d,0 12px 18px #000a,0 0 0 2px #1a0d04,inset 0 2px 3px #ffffff55,inset 0 -7px 14px #000a,inset 0 0 0 1px #ffffff12}
+.rail::after{box-shadow:inset 0 4px 10px #000d,inset 0 -2px 4px #0008,0 1px 0 #ffffff30}
+/* player plates and cards sit on the felt instead of floating */
+.plate{box-shadow:0 calc(var(--u)*.9) calc(var(--u)*1.2) calc(var(--u)*-.3) #000d,0 2px 3px #000b,inset 0 1px 0 #ffffff26,inset 0 -2px 4px #0006}
+.seat::before{content:"";position:absolute;left:4%;right:4%;bottom:calc(var(--u)*-1.15);height:calc(var(--u)*2.2);border-radius:50%;background:radial-gradient(ellipse,#000b 0,#0005 45%,transparent 72%);filter:blur(calc(var(--u)*.35));z-index:0;pointer-events:none}
+.seat.folded::before,.seat.out::before{opacity:.4}
+.seat .hole .card{filter:drop-shadow(calc(var(--cw)*.03) calc(var(--cw)*.07) calc(var(--cw)*.06) #000c) drop-shadow(0 calc(var(--cw)*.015) calc(var(--cw)*.015) #0009)}
+#board .card{filter:drop-shadow(calc(var(--cw)*.045) calc(var(--cw)*.09) calc(var(--cw)*.075) #000c) drop-shadow(0 1px 1px #000a)}
+.slot{box-shadow:inset 0 2px 7px #000a,inset 0 -1px 0 #ffffff10}
+.dbtn{box-shadow:0 calc(var(--u)*.35) calc(var(--u)*.5) #000c,inset 0 -2px 3px #0005,inset 0 2px 2px #fff9}
+.potamt,.bet .amt{box-shadow:0 3px 8px #000b}
+.dealerFig{box-shadow:0 12px 26px #000d,0 0 0 4px #000a,0 0 24px #e6c36a33}
