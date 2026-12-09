@@ -1,0 +1,44 @@
+[
+ {
+  "id": "dealer_sal",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "out": "assets/source/dealer_sal_raw.png",
+  "prompt": "Las Vegas casino poker dealer portrait. The old-school downtown Vegas lifer: man in his 60s, deeply lined weathered face, heavy-lidded unimpressed eyes, thin gray moustache, slicked-back thinning gray hair, a cigarette hanging from the corner of his mouth with a thin wisp of smoke. Uniform: crisp but well-worn white dress shirt, black vest with the top button undone, slim black clip-on bow tie, a blank brass name tag, black sleeve garters on his upper arms. Style: bold hand-inked comic-book illustration with confident black outlines, rich flat colors with fine cross-hatch shading, slightly exaggerated but realistic proportions (a warm character portrait, not a cartoon caricature). Square head-and-shoulders portrait, character centered and facing the viewer, head in the upper middle, shoulders and chest of the uniform visible at the bottom, plain near-black charcoal background (#111). No readable text or letters anywhere (name tags are blank brass plates), no logos, no border."
+ },
+ {
+  "id": "dealer_bubbles",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "out": "assets/source/dealer_bubbles_raw.png",
+  "prompt": "Las Vegas casino poker dealer portrait. The sunny modern Strip-resort dealer: young woman in her late 20s, big warm genuine smile, bright eyes, a high bouncy ponytail of chestnut hair with a few loose strands, light freckles. Uniform: a fitted hot-coral casino polo-style top with a black vest over it and a small blank brass name tag, tiny gold stud earrings. Style: bold hand-inked comic-book illustration with confident black outlines, rich flat colors with fine cross-hatch shading, slightly exaggerated but realistic proportions (a warm character portrait, not a cartoon caricature). Square head-and-shoulders portrait, character centered and facing the viewer, head in the upper middle, shoulders and chest of the uniform visible at the bottom, plain near-black charcoal background (#111). No readable text or letters anywhere (name tags are blank brass plates), no logos, no border."
+ },
+ {
+  "id": "dealer_chief",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "out": "assets/source/dealer_chief_raw.png",
+  "prompt": "Las Vegas casino poker dealer portrait. The gentle giant: enormous broad man in his 50s, shaved bald head, thick neck, a cauliflower ear, kind soft eyes and a faint reassuring smile, a short graying beard. Uniform: a standard black dealer vest stretched over a big white dress shirt, a tiny black bow tie that looks comically small on his neck, a blank brass name tag. Style: bold hand-inked comic-book illustration with confident black outlines, rich flat colors with fine cross-hatch shading, slightly exaggerated but realistic proportions (a warm character portrait, not a cartoon caricature). Square head-and-shoulders portrait, character centered and facing the viewer, head in the upper middle, shoulders and chest of the uniform visible at the bottom, plain near-black charcoal background (#111). No readable text or letters anywhere (name tags are blank brass plates), no logos, no border."
+ },
+ {
+  "id": "dealer_vex",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "out": "assets/source/dealer_vex_raw.png",
+  "prompt": "Las Vegas casino poker dealer portrait. The glamorous lounge-act dealer: elegant woman in her 40s with dramatic arched eyebrows, deep red lipstick, a knowing half-smile, dark hair in a sleek vintage up-do with a single curl, long drop earrings. Uniform: a tailored black velvet dealer vest with gold piping over a white ruffled-collar blouse, a gold bow tie, a sparkling blank name pin. Style: bold hand-inked comic-book illustration with confident black outlines, rich flat colors with fine cross-hatch shading, slightly exaggerated but realistic proportions (a warm character portrait, not a cartoon caricature). Square head-and-shoulders portrait, character centered and facing the viewer, head in the upper middle, shoulders and chest of the uniform visible at the bottom, plain near-black charcoal background (#111). No readable text or letters anywhere (name tags are blank brass plates), no logos, no border."
+ },
+ {
+  "id": "dealer_dale",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "out": "assets/source/dealer_dale_raw.png",
+  "prompt": "Las Vegas casino poker dealer portrait. The uncannily perfect corporate dealer: man in his 30s with flawless symmetrical features, immaculate side-parted hair, a polished perfectly even smile and slightly too-wide unblinking eyes, a faint synthetic sheen to his skin. Uniform: a razor-sharp tuxedo-style dealer uniform in silver-gray with a pressed white shirt, a black bow tie, gold cufflinks, and a spotless blank brass name tag. Style: bold hand-inked comic-book illustration with confident black outlines, rich flat colors with fine cross-hatch shading, slightly exaggerated but realistic proportions (a warm character portrait, not a cartoon caricature). Square head-and-shoulders portrait, character centered and facing the viewer, head in the upper middle, shoulders and chest of the uniform visible at the bottom, plain near-black charcoal background (#111). No readable text or letters anywhere (name tags are blank brass plates), no logos, no border."
+ },
+ {
+  "id": "dealer_pearl",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "out": "assets/source/dealer_pearl_raw.png",
+  "prompt": "Las Vegas casino poker dealer portrait. The sweet grandmother with a razor-sharp edge: woman in her 70s with silver-white curled hair, cat-eye glasses on a beaded chain, a string of pearls, a warm smile with sharp knowing eyes. Uniform: a classic casino dealer vest in burgundy over a floral cardigan and a white blouse, a blank brass name tag, holding a fan of playing cards near her chin. Style: bold hand-inked comic-book illustration with confident black outlines, rich flat colors with fine cross-hatch shading, slightly exaggerated but realistic proportions (a warm character portrait, not a cartoon caricature). Square head-and-shoulders portrait, character centered and facing the viewer, head in the upper middle, shoulders and chest of the uniform visible at the bottom, plain near-black charcoal background (#111). No readable text or letters anywhere (name tags are blank brass plates), no logos, no border."
+ }
+]

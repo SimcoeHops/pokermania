@@ -11,7 +11,7 @@ Works on desktop and phones. No dependencies; fonts are bundled.
 
 ## Features
 - **Table:** 2–10 handed, $1/$2 up to $25/$50, side pots, short all-ins, min-raise rules, uncalled-bet refunds, burn cards, a dealer who deals.
-  Room themes (green, neon blue, noir, burgundy) and 6 caricature dealers.
+  Room themes (green, neon blue, noir, burgundy) and 6 dealers drawn as Las Vegas dealer archetypes in uniform (veteran, sunny Strip dealer, gentle giant, lounge glamour, too-perfect concierge, grandma). Portraits come from `tools/dealer_jobs.json`.
 - **Opponents:** 24 illustrated personas (fish, nits, maniacs, tilt-prone kids, trappers, solver-trained sharks…). Pick a mix or hand-pick every seat.
   Tap any opponent for a bio; turn on *Reveal opponent play-styles* in Settings to see how they actually play.
 - **Odds & coach:**
