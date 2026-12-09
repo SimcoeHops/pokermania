@@ -216,8 +216,9 @@
       $$('.sizes button', bar).forEach(b => { const s = b.dataset.s; b.onclick = () => setAmt(s === 'min' ? lo : s === 'allin' ? hi : potTo(+s)); });
       sl.oninput = () => setAmt(lo + (hi - lo) * sl.value / 100); amt.oninput = () => { cur = +amt.value || lo; }; amt.onchange = () => setAmt(+amt.value || lo); amt.min = lo; amt.max = hi; amt.step = q;
       setAmt(Math.min(hi, Math.max(lo, info.currentBet === 0 ? pot * 0.6 : potTo(0.6))));
-      const need = toCall > 0 ? toCall / (pot + toCall) : 0;
-      $('#actInfo').innerHTML = `Pot <b>${fmt(pot)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(pot / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
+      const potEff = pot - Math.max(0, info.currentBet - game.seats[0].bet - toCall);   // a bet bigger than your stack is partly returned
+      const need = toCall > 0 ? toCall / (potEff + toCall) : 0;
+      $('#actInfo').innerHTML = `Pot <b>${fmt(potEff)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(potEff / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
       PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; if (c.toCall > 0) $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; else $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
       const stamp = { handNo: game.handNo, street: game.street };
       let settled = false;

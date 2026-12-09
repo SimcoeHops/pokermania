@@ -63,7 +63,7 @@
     }
     const hole = h.hole.slice(), board = g.board.slice(), live = g.inHand(), nOpp = Math.max(1, live.length - 1);
     const folded = h.folded; const info = (!folded && g.handSeats && g.handSeats.includes(h)) ? g.info(h) : null;
-    const toCall = info ? Math.max(0, g.currentBet - h.bet) : 0; const potNow = g.pot;
+    const toCall = info ? info.toCall : 0; const potNow = g.pot - (info ? Math.max(0, g.currentBet - h.bet - info.toCall) : 0);   // short stack: the part of the bet you can't match comes back, so it isn't in the pot you're playing for
     box.innerHTML = oddsSkeleton(h, info); $('.mini-slot', box).replaceWith(miniCards(hole));
     if (folded) { const n = document.createElement('div'); n.className = 'mut'; n.style.margin = '0 0 8px'; n.textContent = 'You folded this hand — odds shown for study.'; box.prepend(n); }
     if (board.length >= 3) { const sn = $('#strNow'); if (sn) sn.innerHTML = tg('ahead', 'Currently ahead of') + ' ' + pct(strengthNow(hole, board), 0) + ' of possible opposing hands'; }
@@ -143,7 +143,7 @@
   function renderAdvice(info, hole, board, vsRand, eqObj, outs, nOpp) {
     const ab = $('#advBox'); if (!ab) return; if (P.level !== 'coach' && !(P.level === 'blind' && P.peek)) { ab.innerHTML = ''; return; }
     if (!info) { ab.innerHTML = ''; return; }
-    const g = P.game, h = hero(), toCall = Math.max(0, g.currentBet - h.bet), pot = g.pot, eq = eqObj.eq, bb = g.bb, pos = h.position || '';
+    const g = P.game, h = hero(), toCall = info.toCall, pot = g.pot - Math.max(0, g.currentBet - h.bet - info.toCall), eq = eqObj.eq, bb = g.bb, pos = h.position || '';
     let cls = 'check', head = '', body = '', plain = '';
     if (!board.length) {
       const c = O.classKey(hole[0], hole[1]), pc = PM.PREFLOP[c].pct;
