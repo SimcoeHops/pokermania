@@ -140,7 +140,7 @@
     for (const [d] of DENOMS) { const n = Math.floor(rem / d + 1e-9); if (n > 0) { out.push({ d, n: Math.min(n, 12), real: n }); rem -= n * d; } }
     return out;
   }
-  const IMG_CHIPS = { 1: 1, 5: 1, 25: 1, 100: 1, 500: 1 }; // illustrated chip faces in assets/gfx; other denominations keep the drawn chip
+  const IMG_CHIPS = { 1: 1, 5: 1, 25: 1, 100: 1, 500: 1, 1000: 1 }; // illustrated chip faces in assets/gfx; other denominations keep the drawn chip
   function chipStackEl(amount, unit) {
     const wrap = document.createElement('div'); wrap.className = 'chipstack';
     const parts = breakdown(amount, unit); if (!parts.length) return wrap;

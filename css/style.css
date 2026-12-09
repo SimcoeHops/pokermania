@@ -118,7 +118,7 @@ main{flex:1;display:flex;min-height:0}
   background:repeating-conic-gradient(#fff 0 12deg,transparent 12deg 45deg) ,radial-gradient(circle,var(--c1) 0 52%,color-mix(in srgb,var(--c1) 80%,#fff) 53% 56%,var(--c1) 57%);
   background-blend-mode:normal;border:2px solid var(--c2);box-shadow:0 2px 0 var(--c2),0 3px 3px #0008;display:block}
 .chip.img{background:center/100% 100% no-repeat;border:0}.chip.img::after{display:none}
-.chip.d1{background-image:url(../assets/gfx/chip_1.png)}.chip.d5{background-image:url(../assets/gfx/chip_5.png)}.chip.d25{background-image:url(../assets/gfx/chip_25.png)}.chip.d100{background-image:url(../assets/gfx/chip_100.png)}.chip.d500{background-image:url(../assets/gfx/chip_500.png)}
+.chip.d1{background-image:url(../assets/gfx/chip_1.png)}.chip.d5{background-image:url(../assets/gfx/chip_5.png)}.chip.d25{background-image:url(../assets/gfx/chip_25.png)}.chip.d100{background-image:url(../assets/gfx/chip_100.png)}.chip.d500{background-image:url(../assets/gfx/chip_500.png)}.chip.d1000{background-image:url(../assets/gfx/chip_1000.png)}
 .chip::after{content:"";position:absolute;inset:22%;border-radius:50%;border:1.5px dashed #ffffffaa;background:radial-gradient(circle at 35% 30%,#fff3,transparent 60%)}
 /* ---- action bar ---- */
 #actionBar,#nextBar{background:linear-gradient(#0a1a12f5,#050d09);border-top:1px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:8}

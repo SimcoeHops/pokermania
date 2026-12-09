@@ -1,0 +1,10 @@
+[
+  {
+    "id": "chip_1000",
+    "model": "google/gemini-nano-banana-3",
+    "aspect_ratio": "1:1",
+    "refs": ["assets/source/ref_chips.png"],
+    "out": "assets/source/chip_1000_raw.png",
+    "prompt": "Using the attached chips as the exact style reference (same illustration style, bevel, edge-spot layout and font), make ONE new casino poker chip, top-down, perfectly circular, centered, on a plain solid flat magenta background (#FF00FF). This chip is the 1000 denomination: a rich gold body with a deep burgundy edge-spot accent, same six edge spots, inner ring, and the number 1000 in bold dark burgundy in the center, large and legible. Crisp vector-like illustration, subtle shading, slight 3D bevel, no cast shadow, no other text."
+  }
+]
