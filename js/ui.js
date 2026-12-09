@@ -93,6 +93,8 @@
     if (e.scrollWidth > e.clientWidth + 0.5) { e.style.whiteSpace = 'normal'; e.style.lineHeight = '1.05'; }
   }
   function fitAll() { $$('.seat .nm').forEach(e => fit(e, 0.74)); $$('.seat .sub').forEach(e => fit(e, 0.8)); }
+  /* Tidy chips: opponents get one small tower hugging their nameplate (folded players show none); you keep your full rack. Default on phones. */
+  const tidy = () => !!cfg.stacks && (cfg.stackMode === 'tidy' || (cfg.stackMode !== 'full' && compact));
   function layout() {
     if (!table) return;
     W = table.clientWidth; H = table.clientHeight; if (!W || !H) return;
@@ -121,8 +123,8 @@
     seatEls.forEach((d, i) => {
       const pl = $('.plate', d).getBoundingClientRect(), p = pos[i]; if (!pl.width || !p) return;
       const pcx = pl.left + pl.width / 2 - tr.left, pb = pl.bottom - tr.top, vx = cxc - p.x, vy = cyc - p.y, L = Math.hypot(vx, vy) || 1;
-      const below = i !== 0 && vy / L > 0.62, low = compact && i !== 0 && !below && p.y > cyc + u * 3; let x, y;
-      if (below) { x = pcx; y = pb + u * (compact ? 4.6 : 5.6); } else if (low) { const sd = vx >= 0 ? 1 : -1; x = pcx + sd * (pl.width / 2 + u * 3.6); y = pl.top - tr.top + u * 0.8; } else { const sd = i === 0 ? -1 : (vx >= 0 ? 1 : -1); x = pcx + sd * (pl.width / 2 + u * (i === 0 ? 5.4 : 4.4)); y = pb - u * 0.1; }
+      const T = tidy() && i !== 0, below = !T && i !== 0 && vy / L > 0.62, low = !T && compact && i !== 0 && !below && p.y > cyc + u * 3; let x, y;
+      if (T) { const sd = vx >= 0 ? 1 : -1; x = pcx + sd * (pl.width / 2 + u * 1.5); y = pb + u * 0.4; } else if (below) { x = pcx; y = pb + u * (compact ? 4.6 : 5.6); } else if (low) { const sd = vx >= 0 ? 1 : -1; x = pcx + sd * (pl.width / 2 + u * 3.6); y = pl.top - tr.top + u * 0.8; } else { const sd = i === 0 ? -1 : (vx >= 0 ? 1 : -1); x = pcx + sd * (pl.width / 2 + u * (i === 0 ? 5.4 : 4.4)); y = pb - u * 0.1; }
       rackEls[i].style.left = x + 'px'; rackEls[i].style.top = y + 'px'; rackEls[i]._away = below ? 0 : (x < pcx ? -1 : 1); rackEls[i]._x = x; rackEls[i]._y = y;
     });
   }
@@ -153,9 +155,9 @@
       const rk = rackEls[s.id]; if (grew && rk && rk._x != null && b.animate && cfg.speed < 8) { const dx = rk._x - parseFloat(b.style.left), dy = rk._y - parseFloat(b.style.top); b.animate([{ transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.8)`, opacity: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.18)' }); settle(b); }
     } else { b.style.opacity = 0; b._v = 0; }
     { const rw = rackEls[s.id], S = PM.stacks; if (rw && S) {
-      const style = s.isHuman ? 'neat' : S.styleFor(s.persona), sig = s.stack + '|' + style + '|' + game.bb + '|' + (cfg.stacks ? 1 : 0) + '|' + (compact ? 1 : 0) + '|' + game.seats.length;
-      if (rw._sig !== sig) { const grew = rw._sig && s.stack > (rw._stk || 0); rw._sig = sig; rw._stk = s.stack; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: compact ? 4 : 6, away: rw._away })); if (grew) settle(rw); }
-      rw.classList.toggle('out', !!s.sittingOut); rw.classList.toggle('folded', !!s.folded && !s.out); } }
+      const style = s.isHuman || tidy() ? 'neat' : S.styleFor(s.persona), sig = s.stack + '|' + style + '|' + game.bb + '|' + (cfg.stacks ? 1 : 0) + '|' + (compact ? 1 : 0) + '|' + (tidy() ? 1 : 0) + '|' + game.seats.length;
+      if (rw._sig !== sig) { const grew = rw._sig && s.stack > (rw._stk || 0); rw._sig = sig; rw._stk = s.stack; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : tidy() ? (game.seats.length > 7 ? 0.56 : 0.64) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: s.isHuman ? (compact ? 4 : 6) : tidy() ? 3 : compact ? 4 : 6, away: rw._away })); if (grew) settle(rw); }
+      rw.classList.toggle('out', !!s.sittingOut); rw.classList.toggle('folded', !!s.folded && !s.out); rw.classList.toggle('tidy', tidy() && !s.isHuman); } }
     fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }
   function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); }
@@ -387,5 +389,5 @@
     }; raf = requestAnimationFrame(loop);
   }
 
-  PM.UI = { dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  PM.UI = { tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);

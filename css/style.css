@@ -351,6 +351,8 @@ body[data-table=hs] .feltlogo{color:#d9b45a26}
 .rack{--cd:calc(var(--u)*2*var(--sc,1));--t:calc(var(--cd)*.15);position:absolute;left:0;bottom:0;width:0;height:0;pointer-events:none}
 .rackwrap{position:absolute;width:0;height:0;z-index:1;pointer-events:none;transition:opacity .3s}
 .rackwrap.out{opacity:.35}.rackwrap.folded{opacity:.8}
+.rackwrap.tidy.folded,.rackwrap.tidy.out{opacity:0}
+.rackwrap.tidy{z-index:6}
 body.nostacks .rackwrap{display:none}
 .col{--b:#c8312c;--sp:#f4ead2;position:absolute;display:block;left:calc(var(--cd)*(var(--x) - .5));bottom:calc(var(--cd)*var(--y));width:var(--cd);height:calc(var(--n)*var(--t) + var(--cd)*.5);transform:rotate(var(--r,0deg));transform-origin:50% 100%}
 .col::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--n)*var(--t) + var(--cd)*.25);border-radius:0 0 50% 50%/0 0 calc(var(--cd)*.25) calc(var(--cd)*.25);
