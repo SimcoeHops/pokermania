@@ -28,6 +28,7 @@ Works on desktop and phones. No dependencies; fonts are bundled.
 - **Dealer commentary:** a dealer with 200+ lines of useful-but-snobby asides (pot odds, board texture, rules). Text, text + voice, or off.
 - **Drills (optional):** turn on the Drills tab in Settings for quick preflop, pot-odds, outs and equity questions. Progress stays in your browser.
 - **Winner shows when everyone folds (setting, on by default):** the winner flips their two cards when the rest of the table folds, so you can see what they had.
+- **Sound effects:** each action sound has up to 8 takes (never the same one twice in a row) with a slight random pitch and volume change; the lose sound is about 30% quieter. `tools/make_sfx_variants.py` rebuilds the variations from the originals in `tools/sfx_orig/`.
 - **Illustrated table art:** leather rail, woven felt, carpet background, card backs and chips (1, 5, 25, 100, 500) come from `assets/gfx/`; the drawn versions remain as fallbacks.
 - **High-stakes table style (Settings > Table style):** tufted cognac leather rail, deep velvet felt, gold inlay and an art-deco gold-thread carpet.
 - **Art pipeline (optional):** `tools/gen_image.js` generates art through OpenRouter from `tools/asset_jobs.json`, and `tools/process_art.py` keys and sizes it. The API key is never stored in the repo: set `OPENROUTER_API_KEY` in your shell or an untracked `.env`. Run with `NODE_USE_ENV_PROXY=1` behind a proxy. `npm test` fails if a key-like string is committed.

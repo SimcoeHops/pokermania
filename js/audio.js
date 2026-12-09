@@ -19,12 +19,13 @@
   /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
      unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
   const buffers = {}, elems = {}; let started = false;
+  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 2, turn: 4 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
   const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn'];
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name) {
     if (!on) return true;
     const a = ac(), bl = buffers[name];
-    if (a && bl && bl.length) { const src = a.createBufferSource(); src.buffer = bl[Math.floor(Math.random() * bl.length)]; const g = a.createGain(); g.gain.value = Math.min(1.5, vol * 2.2); src.connect(g); g.connect(a.destination); src.start(0); return true; }
+    if (a && bl && bl.length) { const src = a.createBufferSource(); let k = Math.floor(Math.random() * bl.length); if (bl.length > 1 && k === lastPick[name]) k = (k + 1 + Math.floor(Math.random() * (bl.length - 1))) % bl.length; lastPick[name] = k; src.buffer = bl[k]; if (src.playbackRate) src.playbackRate.value = 0.96 + Math.random() * 0.08; /* never the same take twice in a row, and every play is a touch different */ const g = a.createGain(); g.gain.value = Math.min(1.5, vol * 2.2 * (0.9 + Math.random() * 0.2)); src.connect(g); g.connect(a.destination); src.start(0); return true; }
     const el = elems[name];
     if (el && el.length) { const x = el[Math.floor(Math.random() * el.length)].cloneNode(); x.volume = Math.min(1, vol * 1.6); x.play().catch(() => { }); return true; }
     return false;
@@ -40,7 +41,7 @@
   }
   function preload() { // must run from a user gesture on mobile; safe to call repeatedly
     if (started) return; started = true;
-    NAMES.forEach(n => [1, 2, 3, 4].forEach(i => loadOne(n, i)));
+    NAMES.forEach(n => { for (let i = 1; i <= (COUNT[n] || 4); i++) loadOne(n, i); });
   }
   ['touchend', 'pointerdown', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, function once() {
     ac(); preload(); if (ctx && ctx.state === 'running') root.removeEventListener(ev, once, true);
