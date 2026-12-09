@@ -31,8 +31,8 @@
       const take = () => { let c; do { c = pool[xr() % N]; } while (used[c]); used[c] = 1; return c; };
       for (let i = 0; i < nOpp; i++) {
         const lim = limits ? limits[i] : 1; let a, b, t = 0;
-        do { a = take(); b = take(); if (lim >= 1) break; if (prePct(a, b) <= lim) break; used[a] = used[b] = 0; t++; } while (t < 40);
-        if (t >= 40) { a = take(); b = take(); }
+        do { a = take(); b = take(); if (lim >= 1) break; if (prePct(a, b) <= lim) break; used[a] = used[b] = 0; t++; } while (t < 200);
+        if (t >= 200) { a = take(); b = take(); }
         opp[i][0] = a; opp[i][1] = b;
       }
       for (let k = 0; k < need; k++) hs[2 + board.length + k] = take();
@@ -107,6 +107,7 @@
       const nb = board.concat([c]), sc = evalCards(hole.concat(nb));
       const cat = sc >> 20;
       // an out must lift YOUR hand above what the board alone makes (a card that only pairs the board is not an out)
+      if (cat === 2 && board.some(b => (b >> 2) === (c >> 2)) && !hole.some(h => (h >> 2) === (c >> 2))) continue; // pairs the board without using your cards: the second pair is shared, not yours
       if (cat > curCat && cat > boardCat(nb)) { (byCat[cat] = byCat[cat] || []).push(c); list.push(c); }
     }
     const unseen = 52 - 2 - board.length;

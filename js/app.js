@@ -220,7 +220,7 @@
       const need = toCall > 0 ? toCall / (potEff + toCall) : 0;
       $('#actInfo').innerHTML = `Pot <b>${fmt(potEff)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(potEff / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
       PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; if (c.toCall > 0) $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; else $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
-      const stamp = { handNo: game.handNo, street: game.street };
+      const stamp = { handNo: game.handNo, street: game.street, rp: game.raisesPreflop };
       let settled = false;
       const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); PM.panel.onCoach = null; if (my === sid) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); resolve(a); };
       const key = e => {

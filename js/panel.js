@@ -11,7 +11,7 @@
   const pct = (x, d) => (x * 100).toFixed(d === undefined ? 1 : d) + '%';
   const miniCards = (cs) => { const w = document.createElement('div'); w.className = 'mini'; cs.forEach(c => { const e = G.cardEl(c, true); w.appendChild(e); }); return w; };
 
-  function init(game) { P.token++; P.game = game; P.hist = []; P.bank = []; P.seen = new Set(); P.revealed = new Set(); P.decisions = []; P.audit = { rank: new Array(13).fill(0), suit: new Array(4).fill(0), n: 0 }; renderCards(); renderLog(); renderStats(); renderOdds(null); }
+  function init(game) { P.token++; P.game = game; P.leakAgg = {}; P.myTurn = false; P._wait = false; P.lastAdvice = null; P.hist = []; P.bank = []; P.seen = new Set(); P.revealed = new Set(); P.decisions = []; P.audit = { rank: new Array(13).fill(0), suit: new Array(4).fill(0), n: 0 }; renderCards(); renderLog(); renderStats(); renderOdds(null); }
   const hero = () => P.game.seats.find(s => s.isHuman);
 
   /* ---------- tabs ---------- */
@@ -130,7 +130,7 @@
   let popT = null;
   function hideCoach() { const e = document.getElementById('coachPop'); if (e) e.remove(); clearTimeout(popT); }
   function showCoach() {
-    hideCoach(); if (P.refreshing && !P._wait) { P._wait = true; whenCoachReady(() => { P._wait = false; showCoach(); }); return; }
+    hideCoach(); if (P.refreshing && !P._wait) { P._wait = true; const tk = P.token; whenCoachReady(() => { P._wait = false; if (tk === P.token || P.myTurn) showCoach(); }); return; }
     const a = P.lastAdvice, g = P.game;
     const pop = document.createElement('div'); pop.id = 'coachPop';
     if (P.level === 'blind' && !P.peek) pop.innerHTML = `<div class="cp-h">Vegas mode</div><p>No coaching while you play, like a real table. Switch coach level in Settings to get advice.</p>`;
@@ -161,9 +161,10 @@
         else { cls = 'fold'; head = 'Fold'; plain = `${c} is too weak to play from ${pos}: you’d often be dominated or out of position, and the chips you’d lose over time outweigh the few you’d win. Folding costs you nothing.`; body = `${c} (top ${pct(pc, 0)}) is outside a typical ${pos} opening range of ~${Math.round(open * 100)}%. Folding is correct.`; }
       } else {
         const need = toCall / (pot + toCall);
-        if (pc < 0.04) { cls = 'raise'; head = '3-bet / 4-bet for value'; plain = `${c} is among the very best starting hands, so re-raise: you want more money in the pot while you’re a big favorite, and a bigger pot is exactly how premium hands pay off.`; body = `${c} is a premium hand (top ${pct(pc, 1)}). Re-raise; against a short stack, getting it in is fine.`; }
-        else if (eq > need + 0.04 && pc < 0.2) { cls = 'call'; head = 'Call'; plain = `The raise isn’t scary enough to fold ${c} to: you need ${pct(need, 0)} and have about ${pct(eq, 0)}, so call ${fmt(toCall)} and see a flop. Don’t get fancy; just don’t bleed chips out of position.`; body = `You need ${pct(need, 0)} equity and have about ${pct(eq, 0)} against a raising range. ${pos === 'BB' || pos === 'BTN' || pos === 'CO' ? 'Position/pot odds make this a reasonable continue.' : 'Prefer 3-betting or folding from out of position when possible.'}`; }
-        else { cls = 'fold'; head = 'Fold'; plain = `Someone raised, which usually means a real hand, and ${c} only wins about ${pct(eq, 0)} against that range when you need ${pct(need, 0)}. Let this one go and wait for a better spot.`; body = `Needing ${pct(need, 0)} equity against a raise range, ${c} (top ${pct(pc, 0)}) is usually a fold.`; }
+        if (pc < 0.04 && !info.canRaise) { const ok = eq >= need; cls = ok ? 'call' : 'fold'; head = ok ? 'Call (all-in)' : 'Fold (close)'; plain = ok ? `${c} is a premium hand and there is no room left to raise, so call ${fmt(toCall)}: you need ${pct(need, 0)} and have about ${pct(eq, 0)}.` : `${c} is a strong hand, but this is an all-in for a lot and it only wins about ${pct(eq, 0)} against the range that bets this much when you need ${pct(need, 0)}. A tight fold is reasonable here, though it is close.`; body = `Facing an all-in you can only call or fold: need ${pct(need, 0)}, have about ${pct(eq, 0)}.`; }
+        else if (pc < 0.04) { cls = 'raise'; head = '3-bet / 4-bet for value'; plain = `${c} is among the very best starting hands, so re-raise: you want more money in the pot while you’re a big favorite, and a bigger pot is exactly how premium hands pay off.`; body = `${c} is a premium hand (top ${pct(pc, 1)}). Re-raise; against a short stack, getting it in is fine.`; }
+        else if (eq > need + 0.04 && (pc < 0.2 || (pos === 'BB' && need < 0.3 && pc < 0.45))) { cls = 'call'; head = 'Call'; plain = `The raise isn’t scary enough to fold ${c} to: you need ${pct(need, 0)} and have about ${pct(eq, 0)}, so call ${fmt(toCall)} and see a flop. Don’t get fancy; just don’t bleed chips out of position.`; body = `You need ${pct(need, 0)} equity and have about ${pct(eq, 0)} against a raising range. ${pos === 'BB' || pos === 'BTN' || pos === 'CO' ? 'Position/pot odds make this a reasonable continue.' : 'Prefer 3-betting or folding from out of position when possible.'}`; }
+        else { cls = 'fold'; head = 'Fold'; plain = eq > need ? `The price (${pct(need, 0)} needed, about ${pct(eq, 0)} to win) looks fine on paper, but ${c} is a weak hand that is usually dominated and awkward to play out of position, so the equity is hard to realise. Let this one go.` : `Someone raised, which usually means a real hand, and ${c} only wins about ${pct(eq, 0)} against that range when you need ${pct(need, 0)}. Let this one go and wait for a better spot.`; body = `Needing ${pct(need, 0)} equity against a raise range, ${c} (top ${pct(pc, 0)}) is usually a fold.`; }
       }
     } else if (toCall > 0) {
       const need = toCall / (pot + toCall), ev = eq * (pot + toCall) - toCall;
@@ -204,7 +205,7 @@
   }
   /* preflop grading: compare with the shared opening chart, and only call out clear mistakes */
   function gradePre(action, info, stamp) {
-    const g = P.game, h = hero(), c = { street: 'preflop', toCall: info ? info.toCall || 0 : 0 }; if (stamp && stamp.handNo !== g.handNo) return; if (!h || !h.hole || g.raisesPreflop !== 0) return;       // facing a raise: no verdict (too situational)
+    const g = P.game, h = hero(), c = { street: 'preflop', toCall: info ? info.toCall || 0 : 0 }; if (stamp && stamp.handNo !== g.handNo) return; if (!h || !h.hole || (stamp && stamp.rp !== undefined ? stamp.rp : g.raisesPreflop) !== 0) return;       // facing a raise: no verdict (too situational)
     const cls = O.classKey(h.hole[0], h.hole[1]), n = g.seats.filter(s => !s.out).length, pos = h.position || '', R = PM.ranges;
     const inR = R.open(pos, cls, n), edge = R.borderline(pos, cls, n), toCall = c.toCall || 0; let v = null;
     if (toCall > 0 && action.type === 'fold' && inR && !edge) v = verdict(true, 'That hand was worth playing.', `${cls} is in a standard opening range from ${pos || 'here'}, so raise it when nobody has entered the pot. Folding it gives up easy profit.`);

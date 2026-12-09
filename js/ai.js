@@ -148,7 +148,7 @@
 
   /* ================= postflop ================= */
   function postflop(info, P, st, hero) {
-    const nOpp = info.opponents.length, pot = info.pot, bb = info.bb, tilt = st.tilt;
+    const nOpp = info.opponents.length, bb = info.bb, tilt = st.tilt, pot = info.pot - Math.max(0, info.currentBet - info.bet - info.toCall);   // a bet bigger than your stack is partly returned: don't count it
     const limits = oppLimits(info, P, hero);
     const sims = Math.round(160 + P.skill * 340);
     const m = O.equityMC(info.hole, info.board, nOpp, sims, limits);

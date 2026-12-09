@@ -112,7 +112,7 @@
         opponents: live.filter(o => o !== s).map(o => Object.assign({}, o, { hole: undefined })), // never expose hidden cards to decision code
          numLive: live.length, numCanAct: this.seats.filter(o => this.canAct(o) && o !== s).length,
         log: this.log, handNo: this.handNo, raisesPreflop: this.raisesPreflop, preflopAggressor: this.preflopAggressor, game: this,
-        limpers: this.log.filter(a => a.street === 'preflop' && a.type === 'call' && a.to <= this.bb).length
+        limpers: this.log.filter(a => a.street === 'preflop' && a.type === 'call' && a.to <= (this.straddleIdx >= 0 ? this.bb * 2 : this.bb)).length
       }, L);
     }
 
@@ -163,7 +163,7 @@
       else if (a.type === 'check') { /* nothing */ }
       else if (a.type === 'call') {
         const amt = info.toCall; s.stack -= amt; s.bet += amt; s.total += amt; this.pot += amt; if (s.stack === 0) s.allIn = true; rec.amount = amt; rec.to = s.bet; s.stats.calls++;
-        if (pre && !s.vpipd && !(s === this.seats[this.bbIdx] && false)) { if (s.bet > (s.id === this.bbIdx ? this.bb : 0) || s.id !== this.bbIdx) { s.vpipd = true; } }
+        if (pre) s.vpipd = true;   // BB checking its option is a 'check', so any preflop call is voluntary
       } else if (a.type === 'raise') {
         const amt = a.to - s.bet; s.stack -= amt; s.bet = a.to; s.total += amt; this.pot += amt; if (s.stack === 0) s.allIn = true;
         const inc = a.to - this.currentBet; const wasBet = this.currentBet === 0;
