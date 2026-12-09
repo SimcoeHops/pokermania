@@ -115,9 +115,41 @@
       const b = betEls[i], k = i === 0 ? 0.42 : (cfg.stacks ? 0.52 : 0.4);
       b.style.left = (pos[i].x + (cxc - pos[i].x) * k) + 'px'; b.style.top = (pos[i].y + (cyc - pos[i].y) * k - (i === 0 ? u * 5 : 0)) + 'px'; b.style.transform = 'translate(-50%,-50%)';
     });
-    placeRacks(); placeDealerBtn(false);
+    placeRacks(); placeBets(); placeDealerBtn(false);
   }
-  let placeQ = 0; const schedPlace = () => { if (placeQ) return; placeQ = requestAnimationFrame(() => { placeQ = 0; placeRacks(); }); };
+  /* Bet chips sit on the line from each seat to the pot. Keep them clear of the pot label, action tags (RAISE TO / FOLD), name plates, your cards and each other. */
+  function placeBets() {
+    if (!table || !betEls.length || !pos.length) return;
+    const tr = table.getBoundingClientRect(), u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8, cxc = W / 2, cyc = H * 0.46;
+    const rel = e => { const r = e.getBoundingClientRect(); return { l: r.left - tr.left, t: r.top - tr.top, r: r.right - tr.left, b: r.bottom - tr.top }; };
+    const inter = (a, c) => Math.max(0, Math.min(a.r, c.r) - Math.max(a.l, c.l)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t));
+    const vis = e => e && e.getBoundingClientRect().width > 0;
+    const plates = seatEls.map(d => $('.plate', d)).map(e => vis(e) ? rel(e) : null);
+    const hp = plates[0], zone = hp ? { l: (hp.l + hp.r) / 2 - u * 9.7, r: (hp.l + hp.r) / 2 + u * 9.7, t: hp.t - u * 10, b: hp.t + u * 2.3 } : null;
+    const fixed = []; // [rect, weight, owner seat or -1]
+    const pot = vis(potBox) ? rel(potBox) : null; if (pot) fixed.push([pot, 3, -1]);
+    if (zone) fixed.push([zone, 3, -1]);
+    seatEls.forEach((d, j) => { if (plates[j]) fixed.push([plates[j], 2, j]); const a = $('.act', d); if (a && a.textContent && vis(a)) fixed.push([rel(a), 3, -1]); });
+    const done = [];
+    const order = betEls.map((b, i) => i).filter(i => betEls[i]._v > 0);
+    order.forEach(i => {
+      const b = betEls[i], p = pos[i]; if (!p) return;
+      const k0 = i === 0 ? 0.42 : (cfg.stacks ? 0.52 : 0.4), dy0 = i === 0 ? u * 5 : 0;
+      const at = (k, off) => { const dx = cxc - p.x, dy = cyc - p.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; return [p.x + dx * k + nx * off, p.y + dy * k + ny * off - dy0]; };
+      const cands = []; for (let k = 0.28; k <= 0.9; k += 0.06) for (const off of [0, 2.6, -2.6, 4.8, -4.8, 7.5, -7.5]) cands.push([k, off * u]); cands.sort((a, c) => (Math.abs(a[0] - k0) * 6 + Math.abs(a[1]) / u * 0.5) - (Math.abs(c[0] - k0) * 6 + Math.abs(c[1]) / u * 0.5));
+      let best = null; b.style.transition = 'none';
+      for (const [k, off] of cands) {
+        const [x, y] = at(k, off); b.style.left = x + 'px'; b.style.top = y + 'px';
+        const r = rel(b), a = (r.r - r.l) * (r.b - r.t) || 1; let sc = 0;
+        fixed.forEach(([f, w, o]) => { if (o !== i) sc += inter(r, f) * w; }); done.forEach(d => { sc += inter(r, d) * 2; });
+        if (r.l < 2) sc += (2 - r.l) * (r.b - r.t) * 3; if (r.r > W - 2) sc += (r.r - W + 2) * (r.b - r.t) * 3;
+        sc /= a; if (!best || sc < best.sc) best = { x, y, sc, r }; if (sc < 0.02) break;
+      }
+      b.style.left = best.x + 'px'; b.style.top = best.y + 'px'; done.push(best.r); void b.offsetWidth; b.style.transition = '';
+    });
+  }
+  let placeQ = 0; let placeT = 0; const schedPlace = () => { clearTimeout(placeT); placeT = setTimeout(() => { if (game) { placeRacks(); placeBets(); } }, 520);   // after the pot label / tags finish their pop-in, so we measure where they really end up
+    if (placeQ) return; placeQ = requestAnimationFrame(() => { placeQ = 0; placeRacks(); placeBets(); }); };
   function placeRacks() {
     if (!table || !rackEls.length || !seatEls.length) return;
     const tr = table.getBoundingClientRect(), u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8, cxc = W / 2, cyc = H * 0.46;
@@ -170,7 +202,7 @@
     document.body.classList.toggle('showhud', cfg.hud);
     const b = betEls[s.id], u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8;
     if (s.bet > 0 && !s.out) {
-      const grew = s.bet > (b._v || 0); b._v = s.bet; b.innerHTML = ''; b.appendChild(G.chipStackEl(s.bet, 1, { seed: 'bet' + s.id })); b.appendChild(el('div', 'amt', fmt(s.bet))); b.style.opacity = 1;
+      const grew = s.bet > (b._v || 0); b._v = s.bet; b.innerHTML = ''; b.appendChild(G.chipStackEl(s.bet, 1, { seed: 'bet' + s.id, scale: compact ? 0.72 : 1 })); b.appendChild(el('div', 'amt', fmt(s.bet))); b.style.opacity = 1; schedPlace();
       const rk = rackEls[s.id]; if (grew && rk && rk._x != null && b.animate && cfg.speed < 8) { const dx = rk._x - parseFloat(b.style.left), dy = rk._y - parseFloat(b.style.top); b.animate([{ transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.8)`, opacity: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.18)' }); settle(b); }
     } else { b.style.opacity = 0; b._v = 0; }
     { const rw = rackEls[s.id], S = PM.stacks; if (rw && S) {
@@ -179,11 +211,11 @@
       rw.classList.toggle('out', !!s.sittingOut); rw.classList.toggle('folded', !!s.folded && !s.out); rw.classList.toggle('tidy', tidy() && !s.isHuman); } }
     fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }
-  function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); }
+  function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); schedPlace(); }
   function setPot(n, extra) {
     const pb = $('.potamt'), pc = $('.potchips'); pc.innerHTML = '';
     if (n > 0) { pc.appendChild(G.chipStackEl(n, 1, { bb: n / game.bb, style: 'heap', pot: true, seed: 'pot', scale: 1.1 })); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); if (n > (setPot._n || 0)) settle(pc); } else pb.classList.remove('on');
-    setPot._n = n;
+    setPot._n = n; schedPlace();
   }
   /* dealer commentary (helpful + funny); returns true if it spoke */
   function dsay(text, ms) {
