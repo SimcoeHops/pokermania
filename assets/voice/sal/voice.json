@@ -1,0 +1,14 @@
+{
+ "dealer": "sal",
+ "name": "Sal",
+ "voice_description_used": "Gravelly, low-register older man (60s). Tired chain-smoker, deadpan, unimpressed, slow and flat with dry understatement. Think a casino veteran who has seen every bad beat and is not going to react to this one. Low energy, slow, downward inflection at the ends of sentences, zero enthusiasm even on insults. Jokes land because he does not push them. A little rasp is good, but every word must stay clear.",
+ "voice_description_original": "Gravelly, low-register older man (60s). Tired chain-smoker, deadpan, unimpressed, slow and flat with dry understatement. Think a casino veteran who has seen every bad beat and is not going to react to this one.",
+ "method": "VoiceDesign reference clip (seeded) -> Base voice-clone prompt reused for every clip",
+ "design_model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+ "clone_model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+ "reference_text": "Everyone check? Thrilling. Truly, I'm moved.",
+ "reference_f0_hz": 85,
+ "batch": 6,
+ "qa_asr": "openai/whisper-large-v3-turbo",
+ "settings": "bf16, sdpa attention, 24 kHz mono, loudness -16 LUFS, limiter -1 dBFS"
+}

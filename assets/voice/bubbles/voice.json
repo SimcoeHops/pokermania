@@ -1,0 +1,14 @@
+{
+ "dealer": "bubbles",
+ "name": "Bubbles",
+ "voice_description_used": "A warm, slightly husky alto young woman in her late twenties, naturally low-to-mid pitch. Friendly, sunny and upbeat with an easy smile in her voice, relaxed pace, very clear diction and careful pronunciation. Stays chipper even while delivering an insult. Not shrill, not squeaky, not cartoonish.",
+ "voice_description_original": "Bright, high-energy young woman (20s). Sparkly, bouncy, relentlessly cheerful, a little breathless, fast pace, big smile audible in every word. Cheerful even when delivering an insult.",
+ "method": "VoiceDesign reference clip (seeded) -> Base voice-clone prompt reused for every clip",
+ "design_model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+ "clone_model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+ "reference_text": "Woo! New hand! Everybody smile, it's poker!",
+ "reference_f0_hz": 225,
+ "batch": 6,
+ "qa_asr": "openai/whisper-large-v3-turbo",
+ "settings": "bf16, sdpa attention, 24 kHz mono, loudness -16 LUFS, limiter -1 dBFS"
+}

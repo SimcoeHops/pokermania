@@ -1,0 +1,3614 @@
+{
+ "dealer": "chief",
+ "count": 446,
+ "clips": [
+  {
+   "id": "quip_1",
+   "path": "quip/quip_1.mp3",
+   "text": "Easy now. Nobody hurry.",
+   "duration_ms": 1968,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "quip_2",
+   "path": "quip/quip_2.mp3",
+   "text": "Chips stay in front of you, champ.",
+   "duration_ms": 1752,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "quip_3",
+   "path": "quip/quip_3.mp3",
+   "text": "Good game, folks.",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "quip_4",
+   "path": "quip/quip_4.mp3",
+   "text": "Let's keep it friendly.",
+   "duration_ms": 1320,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "marty",
+   "path": "name/marty.mp3",
+   "text": "Marty",
+   "duration_ms": 648,
+   "loudness_lufs": -15.8,
+   "passed_qa": true
+  },
+  {
+   "id": "dolores",
+   "path": "name/dolores.mp3",
+   "text": "Dolores",
+   "duration_ms": 888,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "vinny",
+   "path": "name/vinny.mp3",
+   "text": "Vinny",
+   "duration_ms": 624,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "sam",
+   "path": "name/sam.mp3",
+   "text": "Sam",
+   "duration_ms": 744,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "kaito",
+   "path": "name/kaito.mp3",
+   "text": "Kaito",
+   "duration_ms": 840,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "gus",
+   "path": "name/gus.mp3",
+   "text": "Gus",
+   "duration_ms": 576,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "priya",
+   "path": "name/priya.mp3",
+   "text": "Priya",
+   "duration_ms": 600,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "chad",
+   "path": "name/chad.mp3",
+   "text": "Chad",
+   "duration_ms": 600,
+   "loudness_lufs": -15.7,
+   "passed_qa": true
+  },
+  {
+   "id": "linda",
+   "path": "name/linda.mp3",
+   "text": "Linda",
+   "duration_ms": 672,
+   "loudness_lufs": -15.8,
+   "passed_qa": true
+  },
+  {
+   "id": "hank",
+   "path": "name/hank.mp3",
+   "text": "Hank",
+   "duration_ms": 552,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "mei",
+   "path": "name/mei.mp3",
+   "text": "Mei",
+   "duration_ms": 672,
+   "loudness_lufs": -15.8,
+   "passed_qa": false
+  },
+  {
+   "id": "rex",
+   "path": "name/rex.mp3",
+   "text": "Rex",
+   "duration_ms": 696,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "ana",
+   "path": "name/ana.mp3",
+   "text": "Ana",
+   "duration_ms": 576,
+   "loudness_lufs": -17.0,
+   "passed_qa": true
+  },
+  {
+   "id": "tony",
+   "path": "name/tony.mp3",
+   "text": "Big Tony",
+   "duration_ms": 888,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "brenda",
+   "path": "name/brenda.mp3",
+   "text": "Brenda",
+   "duration_ms": 648,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "feelgood",
+   "path": "name/feelgood.mp3",
+   "text": "Dr. Feelgood",
+   "spoken": "Doctor Feelgood",
+   "duration_ms": 1200,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "colonel",
+   "path": "name/colonel.mp3",
+   "text": "The Colonel",
+   "duration_ms": 696,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "skeet",
+   "path": "name/skeet.mp3",
+   "text": "Skeet",
+   "duration_ms": 528,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "lou",
+   "path": "name/lou.mp3",
+   "text": "Lucky Lou",
+   "duration_ms": 888,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "xander",
+   "path": "name/xander.mp3",
+   "text": "Xander",
+   "duration_ms": 792,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "zora",
+   "path": "name/zora.mp3",
+   "text": "Madame Zora",
+   "duration_ms": 1056,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "kevin",
+   "path": "name/kevin.mp3",
+   "text": "Kevin",
+   "duration_ms": 600,
+   "loudness_lufs": -15.8,
+   "passed_qa": true
+  },
+  {
+   "id": "gloria",
+   "path": "name/gloria.mp3",
+   "text": "Gloria",
+   "duration_ms": 792,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "plum",
+   "path": "name/plum.mp3",
+   "text": "Professor Plum",
+   "duration_ms": 1080,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "r_two",
+   "path": "frag/r_two.mp3",
+   "text": "Two",
+   "duration_ms": 504,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_two",
+   "path": "frag/rp_two.mp3",
+   "text": "Twos",
+   "duration_ms": 648,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_two",
+   "path": "frag/rh_two.mp3",
+   "text": "Two-high",
+   "duration_ms": 840,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "r_three",
+   "path": "frag/r_three.mp3",
+   "text": "Three",
+   "duration_ms": 552,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_three",
+   "path": "frag/rp_three.mp3",
+   "text": "Threes",
+   "duration_ms": 696,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_three",
+   "path": "frag/rh_three.mp3",
+   "text": "Three-high",
+   "duration_ms": 792,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "r_four",
+   "path": "frag/r_four.mp3",
+   "text": "Four",
+   "duration_ms": 600,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_four",
+   "path": "frag/rp_four.mp3",
+   "text": "Fours",
+   "duration_ms": 672,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_four",
+   "path": "frag/rh_four.mp3",
+   "text": "Four-high",
+   "duration_ms": 1080,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "r_five",
+   "path": "frag/r_five.mp3",
+   "text": "Five",
+   "duration_ms": 600,
+   "loudness_lufs": -17.0,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_five",
+   "path": "frag/rp_five.mp3",
+   "text": "Fives",
+   "duration_ms": 720,
+   "loudness_lufs": -17.0,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_five",
+   "path": "frag/rh_five.mp3",
+   "text": "Five-high",
+   "duration_ms": 1008,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "r_six",
+   "path": "frag/r_six.mp3",
+   "text": "Six",
+   "duration_ms": 624,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_six",
+   "path": "frag/rp_six.mp3",
+   "text": "Sixes",
+   "duration_ms": 696,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_six",
+   "path": "frag/rh_six.mp3",
+   "text": "Six-high",
+   "duration_ms": 840,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "r_seven",
+   "path": "frag/r_seven.mp3",
+   "text": "Seven",
+   "duration_ms": 576,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_seven",
+   "path": "frag/rp_seven.mp3",
+   "text": "Sevens",
+   "duration_ms": 720,
+   "loudness_lufs": -17.0,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_seven",
+   "path": "frag/rh_seven.mp3",
+   "text": "Seven-high",
+   "duration_ms": 1152,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "r_eight",
+   "path": "frag/r_eight.mp3",
+   "text": "Eight",
+   "duration_ms": 408,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_eight",
+   "path": "frag/rp_eight.mp3",
+   "text": "Eights",
+   "duration_ms": 552,
+   "loudness_lufs": -17.2,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_eight",
+   "path": "frag/rh_eight.mp3",
+   "text": "Eight-high",
+   "duration_ms": 696,
+   "loudness_lufs": -17.0,
+   "passed_qa": true
+  },
+  {
+   "id": "r_nine",
+   "path": "frag/r_nine.mp3",
+   "text": "Nine",
+   "duration_ms": 720,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_nine",
+   "path": "frag/rp_nine.mp3",
+   "text": "Nines",
+   "duration_ms": 744,
+   "loudness_lufs": -15.8,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_nine",
+   "path": "frag/rh_nine.mp3",
+   "text": "Nine-high",
+   "duration_ms": 1104,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "r_ten",
+   "path": "frag/r_ten.mp3",
+   "text": "Ten",
+   "duration_ms": 528,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_ten",
+   "path": "frag/rp_ten.mp3",
+   "text": "Tens",
+   "duration_ms": 648,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_ten",
+   "path": "frag/rh_ten.mp3",
+   "text": "Ten-high",
+   "duration_ms": 1128,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "r_jack",
+   "path": "frag/r_jack.mp3",
+   "text": "Jack",
+   "duration_ms": 480,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_jack",
+   "path": "frag/rp_jack.mp3",
+   "text": "Jacks",
+   "duration_ms": 600,
+   "loudness_lufs": -16.9,
+   "passed_qa": false
+  },
+  {
+   "id": "rh_jack",
+   "path": "frag/rh_jack.mp3",
+   "text": "Jack-high",
+   "duration_ms": 1008,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "r_queen",
+   "path": "frag/r_queen.mp3",
+   "text": "Queen",
+   "duration_ms": 672,
+   "loudness_lufs": -17.1,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_queen",
+   "path": "frag/rp_queen.mp3",
+   "text": "Queens",
+   "duration_ms": 648,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_queen",
+   "path": "frag/rh_queen.mp3",
+   "text": "Queen-high",
+   "duration_ms": 1032,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "r_king",
+   "path": "frag/r_king.mp3",
+   "text": "King",
+   "duration_ms": 528,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_king",
+   "path": "frag/rp_king.mp3",
+   "text": "Kings",
+   "duration_ms": 648,
+   "loudness_lufs": -15.6,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_king",
+   "path": "frag/rh_king.mp3",
+   "text": "King-high",
+   "duration_ms": 888,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "r_ace",
+   "path": "frag/r_ace.mp3",
+   "text": "Ace",
+   "duration_ms": 600,
+   "loudness_lufs": -17.1,
+   "passed_qa": true
+  },
+  {
+   "id": "rp_ace",
+   "path": "frag/rp_ace.mp3",
+   "text": "Aces",
+   "duration_ms": 672,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "rh_ace",
+   "path": "frag/rh_ace.mp3",
+   "text": "Ace-high",
+   "duration_ms": 840,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "s_spades",
+   "path": "frag/s_spades.mp3",
+   "text": "Spades",
+   "duration_ms": 840,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "s_hearts",
+   "path": "frag/s_hearts.mp3",
+   "text": "Hearts",
+   "duration_ms": 576,
+   "loudness_lufs": -17.3,
+   "passed_qa": true
+  },
+  {
+   "id": "s_diamonds",
+   "path": "frag/s_diamonds.mp3",
+   "text": "Diamonds",
+   "duration_ms": 672,
+   "loudness_lufs": -17.2,
+   "passed_qa": true
+  },
+  {
+   "id": "s_clubs",
+   "path": "frag/s_clubs.mp3",
+   "text": "Clubs",
+   "duration_ms": 648,
+   "loudness_lufs": -17.2,
+   "passed_qa": true
+  },
+  {
+   "id": "c_of",
+   "path": "frag/c_of.mp3",
+   "text": "of",
+   "duration_ms": 456,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "h_royal_flush",
+   "path": "frag/h_royal_flush.mp3",
+   "text": "Royal Flush",
+   "duration_ms": 1224,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "h_straight_flush",
+   "path": "frag/h_straight_flush.mp3",
+   "text": "Straight Flush",
+   "duration_ms": 960,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "h_full_house",
+   "path": "frag/h_full_house.mp3",
+   "text": "Full House",
+   "duration_ms": 840,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "h_flush",
+   "path": "frag/h_flush.mp3",
+   "text": "Flush",
+   "duration_ms": 624,
+   "loudness_lufs": -17.1,
+   "passed_qa": true
+  },
+  {
+   "id": "h_straight",
+   "path": "frag/h_straight.mp3",
+   "text": "Straight",
+   "duration_ms": 528,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "h_two_pair",
+   "path": "frag/h_two_pair.mp3",
+   "text": "Two Pair",
+   "duration_ms": 768,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "h_high_card",
+   "path": "frag/h_high_card.mp3",
+   "text": "High Card",
+   "duration_ms": 888,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "h_pair",
+   "path": "frag/h_pair.mp3",
+   "text": "Pair",
+   "duration_ms": 624,
+   "loudness_lufs": -15.7,
+   "passed_qa": true
+  },
+  {
+   "id": "h_three",
+   "path": "frag/h_three.mp3",
+   "text": "Three",
+   "duration_ms": 552,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "h_four",
+   "path": "frag/h_four.mp3",
+   "text": "Four",
+   "duration_ms": 600,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "h_a_pair_of",
+   "path": "frag/h_a_pair_of.mp3",
+   "text": "a Pair of",
+   "duration_ms": 720,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "h_full_of",
+   "path": "frag/h_full_of.mp3",
+   "text": "full of",
+   "duration_ms": 528,
+   "loudness_lufs": -17.1,
+   "passed_qa": true
+  },
+  {
+   "id": "h_two_pair_prefix",
+   "path": "frag/h_two_pair_prefix.mp3",
+   "text": "Two Pair,",
+   "duration_ms": 744,
+   "loudness_lufs": -17.0,
+   "passed_qa": true
+  },
+  {
+   "id": "h_full_house_prefix",
+   "path": "frag/h_full_house_prefix.mp3",
+   "text": "Full House,",
+   "duration_ms": 936,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_01",
+   "path": "frag/p_hand_start_01.mp3",
+   "text": "Hand",
+   "duration_ms": 576,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_02",
+   "path": "frag/p_hand_start_02.mp3",
+   "text": "New hand, number",
+   "duration_ms": 1512,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_03",
+   "path": "frag/p_hand_start_03.mp3",
+   "text": "You have the button",
+   "duration_ms": 960,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_04",
+   "path": "frag/p_hand_start_04.mp3",
+   "text": "has the button",
+   "duration_ms": 840,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_05",
+   "path": "frag/p_hand_start_05.mp3",
+   "text": "You are on the button",
+   "duration_ms": 1224,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_06",
+   "path": "frag/p_hand_start_06.mp3",
+   "text": "is on the button",
+   "duration_ms": 984,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_07",
+   "path": "frag/p_hand_start_07.mp3",
+   "text": "Blinds are",
+   "duration_ms": 960,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_08",
+   "path": "frag/p_hand_start_08.mp3",
+   "text": "small blind",
+   "duration_ms": 1176,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_09",
+   "path": "frag/p_hand_start_09.mp3",
+   "text": "big blind",
+   "duration_ms": 1008,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_10",
+   "path": "frag/p_hand_start_10.mp3",
+   "text": "and the blinds are",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_11",
+   "path": "frag/p_hand_start_11.mp3",
+   "text": "with the button on",
+   "duration_ms": 1032,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_12",
+   "path": "frag/p_hand_start_12.mp3",
+   "text": "you",
+   "duration_ms": 408,
+   "loudness_lufs": -15.6,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_13",
+   "path": "frag/p_hand_start_13.mp3",
+   "text": "this hand",
+   "duration_ms": 888,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_14",
+   "path": "frag/p_hand_start_14.mp3",
+   "text": "button with you",
+   "duration_ms": 840,
+   "loudness_lufs": -17.0,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hand_start_15",
+   "path": "frag/p_hand_start_15.mp3",
+   "text": "button at",
+   "duration_ms": 768,
+   "loudness_lufs": -17.0,
+   "passed_qa": true
+  },
+  {
+   "id": "p_street_01",
+   "path": "frag/p_street_01.mp3",
+   "text": "Flop",
+   "duration_ms": 480,
+   "loudness_lufs": -17.7,
+   "passed_qa": true
+  },
+  {
+   "id": "p_street_02",
+   "path": "frag/p_street_02.mp3",
+   "text": "Turn",
+   "duration_ms": 528,
+   "loudness_lufs": -15.8,
+   "passed_qa": true
+  },
+  {
+   "id": "p_street_03",
+   "path": "frag/p_street_03.mp3",
+   "text": "River",
+   "duration_ms": 576,
+   "loudness_lufs": -15.8,
+   "passed_qa": true
+  },
+  {
+   "id": "p_street_04",
+   "path": "frag/p_street_04.mp3",
+   "text": "Last card: no more draws, only decisions.",
+   "duration_ms": 3888,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_street_05",
+   "path": "frag/p_street_05.mp3",
+   "text": "The picture is mostly unchanged.",
+   "duration_ms": 2016,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_street_06",
+   "path": "frag/p_street_06.mp3",
+   "text": "That card adds to the flush possibilities",
+   "duration_ms": 2592,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_street_07",
+   "path": "frag/p_street_07.mp3",
+   "text": "It paired the board",
+   "duration_ms": 1272,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_01",
+   "path": "frag/p_texture_01.mp3",
+   "text": "Five to a flush on board; anyone with that suit has it.",
+   "duration_ms": 3408,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_02",
+   "path": "frag/p_texture_02.mp3",
+   "text": "Four to a flush; one card of that suit makes it.",
+   "duration_ms": 3264,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_03",
+   "path": "frag/p_texture_03.mp3",
+   "text": "Monotone: a flush is possible right now.",
+   "duration_ms": 3264,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_04",
+   "path": "frag/p_texture_04.mp3",
+   "text": "Three of one suit: a flush is possible.",
+   "duration_ms": 2736,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_05",
+   "path": "frag/p_texture_05.mp3",
+   "text": "Two of one suit, so flush draws are out there.",
+   "duration_ms": 3096,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_06",
+   "path": "frag/p_texture_06.mp3",
+   "text": "The board is paired, so trips and full houses are possible and bluffs get cheaper.",
+   "duration_ms": 5424,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_07",
+   "path": "frag/p_texture_07.mp3",
+   "text": "Very connected, so straight draws are everywhere.",
+   "duration_ms": 3384,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_08",
+   "path": "frag/p_texture_08.mp3",
+   "text": "Somewhat connected.",
+   "duration_ms": 1224,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_09",
+   "path": "frag/p_texture_09.mp3",
+   "text": "Dry and disconnected, which favors whoever raised before the flop.",
+   "duration_ms": 4008,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "p_texture_10",
+   "path": "frag/p_texture_10.mp3",
+   "text": "The board barely changed.",
+   "duration_ms": 1560,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_01",
+   "path": "frag/p_allin_01.mp3",
+   "text": "You are all-in for",
+   "duration_ms": 1608,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_02",
+   "path": "frag/p_allin_02.mp3",
+   "text": "is all-in for",
+   "duration_ms": 1224,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_03",
+   "path": "frag/p_allin_03.mp3",
+   "text": "All-in:",
+   "duration_ms": 744,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_04",
+   "path": "frag/p_allin_04.mp3",
+   "text": "you push",
+   "duration_ms": 768,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_05",
+   "path": "frag/p_allin_05.mp3",
+   "text": "pushes",
+   "duration_ms": 672,
+   "loudness_lufs": -15.8,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_06",
+   "path": "frag/p_allin_06.mp3",
+   "text": "with",
+   "duration_ms": 240,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_07",
+   "path": "frag/p_allin_07.mp3",
+   "text": "still in the hand",
+   "duration_ms": 1128,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_08",
+   "path": "frag/p_allin_08.mp3",
+   "text": "players remain",
+   "duration_ms": 1320,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_allin_09",
+   "path": "frag/p_allin_09.mp3",
+   "text": "That is a lot of chips; the other players now need real equity to continue.",
+   "duration_ms": 4704,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_01",
+   "path": "frag/p_hero_turn_01.mp3",
+   "text": "Action's on you:",
+   "duration_ms": 1080,
+   "loudness_lufs": -17.1,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_02",
+   "path": "frag/p_hero_turn_02.mp3",
+   "text": "to call into",
+   "duration_ms": 1008,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_03",
+   "path": "frag/p_hero_turn_03.mp3",
+   "text": "You need about",
+   "duration_ms": 840,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_04",
+   "path": "frag/p_hero_turn_04.mp3",
+   "text": "equity to break even",
+   "duration_ms": 1392,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_05",
+   "path": "frag/p_hero_turn_05.mp3",
+   "text": "Your decision:",
+   "duration_ms": 864,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_06",
+   "path": "frag/p_hero_turn_06.mp3",
+   "text": "to call",
+   "duration_ms": 696,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_07",
+   "path": "frag/p_hero_turn_07.mp3",
+   "text": "Pot odds",
+   "duration_ms": 888,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_08",
+   "path": "frag/p_hero_turn_08.mp3",
+   "text": "So you need about",
+   "duration_ms": 984,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_09",
+   "path": "frag/p_hero_turn_09.mp3",
+   "text": "It costs",
+   "duration_ms": 840,
+   "loudness_lufs": -17.1,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_10",
+   "path": "frag/p_hero_turn_10.mp3",
+   "text": "to see this through, into a pot of",
+   "duration_ms": 2280,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_11",
+   "path": "frag/p_hero_turn_11.mp3",
+   "text": "the math says you need roughly",
+   "duration_ms": 1848,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_12",
+   "path": "frag/p_hero_turn_12.mp3",
+   "text": "to call profitably",
+   "duration_ms": 1440,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_13",
+   "path": "frag/p_hero_turn_13.mp3",
+   "text": "in the middle",
+   "duration_ms": 720,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "p_hero_turn_14",
+   "path": "frag/p_hero_turn_14.mp3",
+   "text": "Break-even equity is",
+   "duration_ms": 1536,
+   "loudness_lufs": -16.2,
+   "passed_qa": false
+  },
+  {
+   "id": "p_hero_turn_15",
+   "path": "frag/p_hero_turn_15.mp3",
+   "text": "equity",
+   "duration_ms": 648,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_01",
+   "path": "frag/p_award_01.mp3",
+   "text": "You win",
+   "duration_ms": 696,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_02",
+   "path": "frag/p_award_02.mp3",
+   "text": "wins",
+   "duration_ms": 720,
+   "loudness_lufs": -15.8,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_03",
+   "path": "frag/p_award_03.mp3",
+   "text": "uncontested",
+   "duration_ms": 1080,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_04",
+   "path": "frag/p_award_04.mp3",
+   "text": "Everyone else folded; you take",
+   "duration_ms": 1872,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_05",
+   "path": "frag/p_award_05.mp3",
+   "text": "takes",
+   "duration_ms": 552,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_06",
+   "path": "frag/p_award_06.mp3",
+   "text": "scoops",
+   "duration_ms": 720,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_07",
+   "path": "frag/p_award_07.mp3",
+   "text": "without a showdown",
+   "duration_ms": 984,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_08",
+   "path": "frag/p_award_08.mp3",
+   "text": "Split pot:",
+   "duration_ms": 720,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_09",
+   "path": "frag/p_award_09.mp3",
+   "text": "chop it",
+   "duration_ms": 552,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_10",
+   "path": "frag/p_award_10.mp3",
+   "text": "with",
+   "duration_ms": 312,
+   "loudness_lufs": -15.6,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_11",
+   "path": "frag/p_award_11.mp3",
+   "text": "You take it:",
+   "duration_ms": 744,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_12",
+   "path": "frag/p_award_12.mp3",
+   "text": "takes it:",
+   "duration_ms": 576,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_13",
+   "path": "frag/p_award_13.mp3",
+   "text": "wins the pot",
+   "duration_ms": 912,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "p_award_14",
+   "path": "frag/p_award_14.mp3",
+   "text": "Note: checking was free there.",
+   "duration_ms": 2136,
+   "loudness_lufs": -16.0,
+   "passed_qa": false
+  },
+  {
+   "id": "card_two_spades",
+   "path": "card/card_two_spades.mp3",
+   "text": "Two of Spades",
+   "duration_ms": 1320,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "card_two_hearts",
+   "path": "card/card_two_hearts.mp3",
+   "text": "Two of Hearts",
+   "duration_ms": 960,
+   "loudness_lufs": -15.9,
+   "passed_qa": true
+  },
+  {
+   "id": "card_two_diamonds",
+   "path": "card/card_two_diamonds.mp3",
+   "text": "Two of Diamonds",
+   "duration_ms": 1272,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "card_two_clubs",
+   "path": "card/card_two_clubs.mp3",
+   "text": "Two of Clubs",
+   "duration_ms": 1032,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_three_spades",
+   "path": "card/card_three_spades.mp3",
+   "text": "Three of Spades",
+   "duration_ms": 1152,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "card_three_hearts",
+   "path": "card/card_three_hearts.mp3",
+   "text": "Three of Hearts",
+   "duration_ms": 936,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_three_diamonds",
+   "path": "card/card_three_diamonds.mp3",
+   "text": "Three of Diamonds",
+   "duration_ms": 1152,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "card_three_clubs",
+   "path": "card/card_three_clubs.mp3",
+   "text": "Three of Clubs",
+   "duration_ms": 1080,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_four_spades",
+   "path": "card/card_four_spades.mp3",
+   "text": "Four of Spades",
+   "duration_ms": 1440,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_four_hearts",
+   "path": "card/card_four_hearts.mp3",
+   "text": "Four of Hearts",
+   "duration_ms": 1056,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "card_four_diamonds",
+   "path": "card/card_four_diamonds.mp3",
+   "text": "Four of Diamonds",
+   "duration_ms": 1200,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "card_four_clubs",
+   "path": "card/card_four_clubs.mp3",
+   "text": "Four of Clubs",
+   "duration_ms": 1200,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_five_spades",
+   "path": "card/card_five_spades.mp3",
+   "text": "Five of Spades",
+   "duration_ms": 1392,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_five_hearts",
+   "path": "card/card_five_hearts.mp3",
+   "text": "Five of Hearts",
+   "duration_ms": 1272,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_five_diamonds",
+   "path": "card/card_five_diamonds.mp3",
+   "text": "Five of Diamonds",
+   "duration_ms": 1344,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "card_five_clubs",
+   "path": "card/card_five_clubs.mp3",
+   "text": "Five of Clubs",
+   "duration_ms": 1200,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "card_six_spades",
+   "path": "card/card_six_spades.mp3",
+   "text": "Six of Spades",
+   "duration_ms": 1368,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_six_hearts",
+   "path": "card/card_six_hearts.mp3",
+   "text": "Six of Hearts",
+   "duration_ms": 1176,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "card_six_diamonds",
+   "path": "card/card_six_diamonds.mp3",
+   "text": "Six of Diamonds",
+   "duration_ms": 1224,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "card_six_clubs",
+   "path": "card/card_six_clubs.mp3",
+   "text": "Six of Clubs",
+   "duration_ms": 1320,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "card_seven_spades",
+   "path": "card/card_seven_spades.mp3",
+   "text": "Seven of Spades",
+   "duration_ms": 1320,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_seven_hearts",
+   "path": "card/card_seven_hearts.mp3",
+   "text": "Seven of Hearts",
+   "duration_ms": 1128,
+   "loudness_lufs": -17.6,
+   "passed_qa": true
+  },
+  {
+   "id": "card_seven_diamonds",
+   "path": "card/card_seven_diamonds.mp3",
+   "text": "Seven of Diamonds",
+   "duration_ms": 1344,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_seven_clubs",
+   "path": "card/card_seven_clubs.mp3",
+   "text": "Seven of Clubs",
+   "duration_ms": 1152,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "card_eight_spades",
+   "path": "card/card_eight_spades.mp3",
+   "text": "Eight of Spades",
+   "duration_ms": 1224,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_eight_hearts",
+   "path": "card/card_eight_hearts.mp3",
+   "text": "Eight of Hearts",
+   "duration_ms": 960,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "card_eight_diamonds",
+   "path": "card/card_eight_diamonds.mp3",
+   "text": "Eight of Diamonds",
+   "duration_ms": 1128,
+   "loudness_lufs": -16.0,
+   "passed_qa": true
+  },
+  {
+   "id": "card_eight_clubs",
+   "path": "card/card_eight_clubs.mp3",
+   "text": "Eight of Clubs",
+   "duration_ms": 1104,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "card_nine_spades",
+   "path": "card/card_nine_spades.mp3",
+   "text": "Nine of Spades",
+   "duration_ms": 1440,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_nine_hearts",
+   "path": "card/card_nine_hearts.mp3",
+   "text": "Nine of Hearts",
+   "duration_ms": 1176,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "card_nine_diamonds",
+   "path": "card/card_nine_diamonds.mp3",
+   "text": "Nine of Diamonds",
+   "duration_ms": 1464,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "card_nine_clubs",
+   "path": "card/card_nine_clubs.mp3",
+   "text": "Nine of Clubs",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_ten_spades",
+   "path": "card/card_ten_spades.mp3",
+   "text": "Ten of Spades",
+   "duration_ms": 1392,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "card_ten_hearts",
+   "path": "card/card_ten_hearts.mp3",
+   "text": "Ten of Hearts",
+   "duration_ms": 1056,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "card_ten_diamonds",
+   "path": "card/card_ten_diamonds.mp3",
+   "text": "Ten of Diamonds",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_ten_clubs",
+   "path": "card/card_ten_clubs.mp3",
+   "text": "Ten of Clubs",
+   "duration_ms": 1152,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_jack_spades",
+   "path": "card/card_jack_spades.mp3",
+   "text": "Jack of Spades",
+   "duration_ms": 1320,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "card_jack_hearts",
+   "path": "card/card_jack_hearts.mp3",
+   "text": "Jack of Hearts",
+   "duration_ms": 1056,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "card_jack_diamonds",
+   "path": "card/card_jack_diamonds.mp3",
+   "text": "Jack of Diamonds",
+   "duration_ms": 1272,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_jack_clubs",
+   "path": "card/card_jack_clubs.mp3",
+   "text": "Jack of Clubs",
+   "duration_ms": 1128,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_queen_spades",
+   "path": "card/card_queen_spades.mp3",
+   "text": "Queen of Spades",
+   "duration_ms": 1464,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_queen_hearts",
+   "path": "card/card_queen_hearts.mp3",
+   "text": "Queen of Hearts",
+   "duration_ms": 1200,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "card_queen_diamonds",
+   "path": "card/card_queen_diamonds.mp3",
+   "text": "Queen of Diamonds",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "card_queen_clubs",
+   "path": "card/card_queen_clubs.mp3",
+   "text": "Queen of Clubs",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "card_king_spades",
+   "path": "card/card_king_spades.mp3",
+   "text": "King of Spades",
+   "duration_ms": 1392,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "card_king_hearts",
+   "path": "card/card_king_hearts.mp3",
+   "text": "King of Hearts",
+   "duration_ms": 1080,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "card_king_diamonds",
+   "path": "card/card_king_diamonds.mp3",
+   "text": "King of Diamonds",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_king_clubs",
+   "path": "card/card_king_clubs.mp3",
+   "text": "King of Clubs",
+   "duration_ms": 1176,
+   "loudness_lufs": -16.9,
+   "passed_qa": true
+  },
+  {
+   "id": "card_ace_spades",
+   "path": "card/card_ace_spades.mp3",
+   "text": "Ace of Spades",
+   "duration_ms": 1272,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "card_ace_hearts",
+   "path": "card/card_ace_hearts.mp3",
+   "text": "Ace of Hearts",
+   "duration_ms": 1080,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "card_ace_diamonds",
+   "path": "card/card_ace_diamonds.mp3",
+   "text": "Ace of Diamonds",
+   "duration_ms": 1128,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "card_ace_clubs",
+   "path": "card/card_ace_clubs.mp3",
+   "text": "Ace of Clubs",
+   "duration_ms": 1080,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_marty",
+   "path": "namewin/win_marty.mp3",
+   "text": "Marty wins the pot.",
+   "duration_ms": 1416,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "win_dolores",
+   "path": "namewin/win_dolores.mp3",
+   "text": "Dolores wins the pot.",
+   "duration_ms": 1752,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_vinny",
+   "path": "namewin/win_vinny.mp3",
+   "text": "Vinny wins the pot.",
+   "duration_ms": 1392,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "win_sam",
+   "path": "namewin/win_sam.mp3",
+   "text": "Sam wins the pot.",
+   "duration_ms": 1608,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "win_kaito",
+   "path": "namewin/win_kaito.mp3",
+   "text": "Kaito wins the pot.",
+   "duration_ms": 1368,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_gus",
+   "path": "namewin/win_gus.mp3",
+   "text": "Gus wins the pot.",
+   "duration_ms": 1416,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_priya",
+   "path": "namewin/win_priya.mp3",
+   "text": "Priya wins the pot.",
+   "duration_ms": 1560,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "win_chad",
+   "path": "namewin/win_chad.mp3",
+   "text": "Chad wins the pot.",
+   "duration_ms": 1488,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_linda",
+   "path": "namewin/win_linda.mp3",
+   "text": "Linda wins the pot.",
+   "duration_ms": 1368,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "win_hank",
+   "path": "namewin/win_hank.mp3",
+   "text": "Hank wins the pot.",
+   "duration_ms": 1392,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_mei",
+   "path": "namewin/win_mei.mp3",
+   "text": "Mei wins the pot.",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.5,
+   "passed_qa": false
+  },
+  {
+   "id": "win_rex",
+   "path": "namewin/win_rex.mp3",
+   "text": "Rex wins the pot.",
+   "duration_ms": 1344,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "win_ana",
+   "path": "namewin/win_ana.mp3",
+   "text": "Ana wins the pot.",
+   "duration_ms": 1248,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "win_tony",
+   "path": "namewin/win_tony.mp3",
+   "text": "Big Tony wins the pot.",
+   "duration_ms": 1776,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "win_brenda",
+   "path": "namewin/win_brenda.mp3",
+   "text": "Brenda wins the pot.",
+   "duration_ms": 1464,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "win_feelgood",
+   "path": "namewin/win_feelgood.mp3",
+   "text": "Dr. Feelgood wins the pot.",
+   "spoken": "Doctor Feelgood wins the pot.",
+   "duration_ms": 1944,
+   "loudness_lufs": -16.4,
+   "passed_qa": false
+  },
+  {
+   "id": "win_colonel",
+   "path": "namewin/win_colonel.mp3",
+   "text": "The Colonel wins the pot.",
+   "duration_ms": 1704,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_skeet",
+   "path": "namewin/win_skeet.mp3",
+   "text": "Skeet wins the pot.",
+   "duration_ms": 1536,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_lou",
+   "path": "namewin/win_lou.mp3",
+   "text": "Lucky Lou wins the pot.",
+   "duration_ms": 1608,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_xander",
+   "path": "namewin/win_xander.mp3",
+   "text": "Xander wins the pot.",
+   "duration_ms": 1512,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "win_zora",
+   "path": "namewin/win_zora.mp3",
+   "text": "Madame Zora wins the pot.",
+   "duration_ms": 2184,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "win_kevin",
+   "path": "namewin/win_kevin.mp3",
+   "text": "Kevin wins the pot.",
+   "duration_ms": 1536,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "win_gloria",
+   "path": "namewin/win_gloria.mp3",
+   "text": "Gloria wins the pot.",
+   "duration_ms": 1488,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "win_plum",
+   "path": "namewin/win_plum.mp3",
+   "text": "Professor Plum wins the pot.",
+   "duration_ms": 1968,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_01",
+   "path": "aside/aside_start_01.mp3",
+   "text": "I deal for a living. Nobody asked how I feel about that.",
+   "duration_ms": 3912,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_02",
+   "path": "aside/aside_start_02.mp3",
+   "text": "Fresh cards. Same old crowd, sadly.",
+   "duration_ms": 2928,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_03",
+   "path": "aside/aside_start_03.mp3",
+   "text": "Another hand. My therapist says I should stop counting them.",
+   "duration_ms": 3744,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_04",
+   "path": "aside/aside_start_04.mp3",
+   "text": "Shuffled with love, which is more than this table gets.",
+   "duration_ms": 2832,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_05",
+   "path": "aside/aside_start_05.mp3",
+   "text": "Place your bets, or place your resignation.",
+   "duration_ms": 2712,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_06",
+   "path": "aside/aside_start_06.mp3",
+   "text": "I have a degree in this. Not in poker. In disappointment.",
+   "duration_ms": 3960,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_07",
+   "path": "aside/aside_start_07.mp3",
+   "text": "Be kind to the cards; they have to live with you after.",
+   "duration_ms": 3000,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_08",
+   "path": "aside/aside_start_08.mp3",
+   "text": "Somewhere, a better table is having a better night.",
+   "duration_ms": 3168,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_09",
+   "path": "aside/aside_start_09.mp3",
+   "text": "Let the mediocrity commence.",
+   "duration_ms": 1800,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_10",
+   "path": "aside/aside_start_10.mp3",
+   "text": "Cards up, expectations down.",
+   "duration_ms": 2400,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_11",
+   "path": "aside/aside_start_11.mp3",
+   "text": "I have dealt to worse. I cannot name when.",
+   "duration_ms": 3072,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_12",
+   "path": "aside/aside_start_12.mp3",
+   "text": "Another orbit, another chance to disappoint a deck of cards.",
+   "duration_ms": 4176,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_13",
+   "path": "aside/aside_start_13.mp3",
+   "text": "Please keep your hopes in your pocket and your elbows off the felt.",
+   "duration_ms": 3792,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_14",
+   "path": "aside/aside_start_14.mp3",
+   "text": "New hand. Same me. Same you. Different regrets.",
+   "duration_ms": 4152,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_15",
+   "path": "aside/aside_start_15.mp3",
+   "text": "I would wish you luck, but I have met you.",
+   "duration_ms": 2520,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_16",
+   "path": "aside/aside_start_16.mp3",
+   "text": "Dealing now. Please contain your excitement; the felt is delicate.",
+   "duration_ms": 4320,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_17",
+   "path": "aside/aside_start_17.mp3",
+   "text": "In a previous life I dealt at a nicer table. Don't look so hurt.",
+   "duration_ms": 4056,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_18",
+   "path": "aside/aside_start_18.mp3",
+   "text": "The cards are shuffled. Your judgment is, as ever, loose.",
+   "duration_ms": 4488,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_19",
+   "path": "aside/aside_start_19.mp3",
+   "text": "Chips in front of you, please, and dignity somewhere behind them.",
+   "duration_ms": 3864,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_20",
+   "path": "aside/aside_start_20.mp3",
+   "text": "I am required to remain neutral. I am failing quietly.",
+   "duration_ms": 3600,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_21",
+   "path": "aside/aside_start_21.mp3",
+   "text": "And so the cycle of hope and arithmetic begins again.",
+   "duration_ms": 3000,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_22",
+   "path": "aside/aside_start_22.mp3",
+   "text": "Hand number whatever. I stopped counting around the divorce.",
+   "duration_ms": 3672,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_23",
+   "path": "aside/aside_start_23.mp3",
+   "text": "Shuffle, cut, deal, pretend to enjoy it. A day in my life.",
+   "duration_ms": 5304,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_24",
+   "path": "aside/aside_start_24.mp3",
+   "text": "The deck is random. Your strategy, less so. Or more so. Hard to tell.",
+   "duration_ms": 4896,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_25",
+   "path": "aside/aside_start_25.mp3",
+   "text": "Please, no speeches. We are here to lose money quietly.",
+   "duration_ms": 4248,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_26",
+   "path": "aside/aside_start_26.mp3",
+   "text": "I took this job for the glamour. I have been looking for it since.",
+   "duration_ms": 4080,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_27",
+   "path": "aside/aside_start_27.mp3",
+   "text": "Another hand, another chance to be the best player at a table of rivals.",
+   "duration_ms": 4224,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_28",
+   "path": "aside/aside_start_28.mp3",
+   "text": "Everyone ready? Wonderful. Nobody has ever been ready.",
+   "duration_ms": 4488,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_29",
+   "path": "aside/aside_start_29.mp3",
+   "text": "The cards are in the air; so is my self-respect.",
+   "duration_ms": 3240,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_30",
+   "path": "aside/aside_start_30.mp3",
+   "text": "Deal them quickly, I've been told. By whom? The void.",
+   "duration_ms": 4416,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_start_31",
+   "path": "aside/aside_start_31.mp3",
+   "text": "Please do not tap the glass. There is no glass. Please do not tap me.",
+   "duration_ms": 5112,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_01",
+   "path": "aside/aside_flop_01.mp3",
+   "text": "Do try to look like you meant to call.",
+   "duration_ms": 2064,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_02",
+   "path": "aside/aside_flop_02.mp3",
+   "text": "It missed most of you. Dignity not included.",
+   "duration_ms": 3120,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_03",
+   "path": "aside/aside_flop_03.mp3",
+   "text": "Three cards, ten opinions, zero qualifications.",
+   "duration_ms": 4104,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_04",
+   "path": "aside/aside_flop_04.mp3",
+   "text": "Please keep your reactions below Broadway.",
+   "duration_ms": 2736,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_05",
+   "path": "aside/aside_flop_05.mp3",
+   "text": "Somebody here is about to be very wrong, very loudly.",
+   "duration_ms": 3384,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_06",
+   "path": "aside/aside_flop_06.mp3",
+   "text": "The flop has spoken. Some of you were not listening.",
+   "duration_ms": 3312,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_07",
+   "path": "aside/aside_flop_07.mp3",
+   "text": "Fascinating. Truly. I look forward to the mistakes.",
+   "duration_ms": 3600,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_08",
+   "path": "aside/aside_flop_08.mp3",
+   "text": "The flop: where confidence meets reality and neither offers a refund.",
+   "duration_ms": 4680,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_09",
+   "path": "aside/aside_flop_09.mp3",
+   "text": "Look at that. Three cards and not one cares about your feelings.",
+   "duration_ms": 4032,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_10",
+   "path": "aside/aside_flop_10.mp3",
+   "text": "I will pretend I did not see those faces.",
+   "duration_ms": 2712,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_11",
+   "path": "aside/aside_flop_11.mp3",
+   "text": "A flop. May I suggest not narrating it?",
+   "duration_ms": 3000,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_12",
+   "path": "aside/aside_flop_12.mp3",
+   "text": "And there it is. Please, keep your hands visible and your hopes modest.",
+   "duration_ms": 4440,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_13",
+   "path": "aside/aside_flop_13.mp3",
+   "text": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
+   "duration_ms": 5040,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_14",
+   "path": "aside/aside_flop_14.mp3",
+   "text": "Three cards for all of you to misread together.",
+   "duration_ms": 2952,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_15",
+   "path": "aside/aside_flop_15.mp3",
+   "text": "It is a flop. Not a metaphor, not a sign, a flop.",
+   "duration_ms": 4488,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_16",
+   "path": "aside/aside_flop_16.mp3",
+   "text": "The board is out. I have seen better planning at a bus stop.",
+   "duration_ms": 3696,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_17",
+   "path": "aside/aside_flop_17.mp3",
+   "text": "Whatever you are thinking, it is probably the wrong shade of optimism.",
+   "duration_ms": 4128,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_18",
+   "path": "aside/aside_flop_18.mp3",
+   "text": "A fine flop for a table of fine amateurs.",
+   "duration_ms": 3000,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_19",
+   "path": "aside/aside_flop_19.mp3",
+   "text": "Now we find out who read the situation and who read the room incorrectly.",
+   "duration_ms": 4368,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_20",
+   "path": "aside/aside_flop_20.mp3",
+   "text": "Flop dealt. I notice someone sat up straighter. Suspicious.",
+   "duration_ms": 4608,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_21",
+   "path": "aside/aside_flop_21.mp3",
+   "text": "Your move, geniuses.",
+   "duration_ms": 1680,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_22",
+   "path": "aside/aside_flop_22.mp3",
+   "text": "I have seen this board before. It ended badly for the guy with your hand.",
+   "duration_ms": 4248,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_23",
+   "path": "aside/aside_flop_23.mp3",
+   "text": "The community cards are in. The community is not.",
+   "duration_ms": 3360,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_24",
+   "path": "aside/aside_flop_24.mp3",
+   "text": "A flop like that is a Rorschach test, and you are all failing it.",
+   "duration_ms": 4368,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_25",
+   "path": "aside/aside_flop_25.mp3",
+   "text": "Three little cards; so many large egos.",
+   "duration_ms": 3192,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_26",
+   "path": "aside/aside_flop_26.mp3",
+   "text": "Bet like you mean it, or fold like you have met yourself.",
+   "duration_ms": 3720,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_27",
+   "path": "aside/aside_flop_27.mp3",
+   "text": "Do take your time. I have an eternity and a pension plan.",
+   "duration_ms": 4032,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_28",
+   "path": "aside/aside_flop_28.mp3",
+   "text": "That flop is an invitation. Not all invitations should be accepted.",
+   "duration_ms": 4656,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_29",
+   "path": "aside/aside_flop_29.mp3",
+   "text": "Lovely. Everyone is pretending to have hit.",
+   "duration_ms": 3240,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_flop_30",
+   "path": "aside/aside_flop_30.mp3",
+   "text": "The flop is out. Please remember that you volunteered for this.",
+   "duration_ms": 3912,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_01",
+   "path": "aside/aside_turn_01.mp3",
+   "text": "The turn. When confidence and arithmetic part ways.",
+   "duration_ms": 3864,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_02",
+   "path": "aside/aside_turn_02.mp3",
+   "text": "Pot is bigger, decisions are worse. Classic.",
+   "duration_ms": 3480,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_03",
+   "path": "aside/aside_turn_03.mp3",
+   "text": "One more card. One more chance to embarrass yourself.",
+   "duration_ms": 3840,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_04",
+   "path": "aside/aside_turn_04.mp3",
+   "text": "The plot thickens; the IQ at this table does not.",
+   "duration_ms": 3432,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_05",
+   "path": "aside/aside_turn_05.mp3",
+   "text": "Fourth street, for those who still call it that and those who still call everything.",
+   "duration_ms": 4464,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_06",
+   "path": "aside/aside_turn_06.mp3",
+   "text": "The turn: where bluffs go to be tested and tested again.",
+   "duration_ms": 3672,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_07",
+   "path": "aside/aside_turn_07.mp3",
+   "text": "I turn the card, you turn into a philosopher.",
+   "duration_ms": 3168,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_08",
+   "path": "aside/aside_turn_08.mp3",
+   "text": "Another card. Another opportunity for the universe to correct you.",
+   "duration_ms": 4224,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_09",
+   "path": "aside/aside_turn_09.mp3",
+   "text": "The turn is the poker equivalent of a second date. Everyone suddenly knows what they want.",
+   "duration_ms": 5472,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_10",
+   "path": "aside/aside_turn_10.mp3",
+   "text": "It is a card. Please do not weep on it.",
+   "duration_ms": 2928,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_11",
+   "path": "aside/aside_turn_11.mp3",
+   "text": "Now it costs more to be wrong. Take notes.",
+   "duration_ms": 3576,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_12",
+   "path": "aside/aside_turn_12.mp3",
+   "text": "A turn card. I have done this nine thousand times and it never gets more dignified.",
+   "duration_ms": 5880,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_13",
+   "path": "aside/aside_turn_13.mp3",
+   "text": "Now the real money starts. Please place it carefully, like a sleeping infant.",
+   "duration_ms": 4968,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_14",
+   "path": "aside/aside_turn_14.mp3",
+   "text": "Your decisions are about to age badly.",
+   "duration_ms": 2520,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_15",
+   "path": "aside/aside_turn_15.mp3",
+   "text": "Turn card down. Panic, up.",
+   "duration_ms": 2376,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_16",
+   "path": "aside/aside_turn_16.mp3",
+   "text": "One card left after this. Plenty of time to regret everything.",
+   "duration_ms": 4152,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_17",
+   "path": "aside/aside_turn_17.mp3",
+   "text": "Aha. The card that ruins friendships.",
+   "duration_ms": 3096,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_18",
+   "path": "aside/aside_turn_18.mp3",
+   "text": "The turn. Last chance to pretend you know what you are doing.",
+   "duration_ms": 3696,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_19",
+   "path": "aside/aside_turn_19.mp3",
+   "text": "Fourth card out. Mine is the only steady hand at this table, and I am shaking.",
+   "duration_ms": 5208,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_20",
+   "path": "aside/aside_turn_20.mp3",
+   "text": "Slow down, champions; it is only the turn.",
+   "duration_ms": 3240,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_21",
+   "path": "aside/aside_turn_21.mp3",
+   "text": "A turn like that is just a river with a vocabulary.",
+   "duration_ms": 3408,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_22",
+   "path": "aside/aside_turn_22.mp3",
+   "text": "The pot grows. So does my concern.",
+   "duration_ms": 2520,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_23",
+   "path": "aside/aside_turn_23.mp3",
+   "text": "Bets after this get serious. As do the expressions.",
+   "duration_ms": 3552,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_turn_24",
+   "path": "aside/aside_turn_24.mp3",
+   "text": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
+   "duration_ms": 4968,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_01",
+   "path": "aside/aside_river_01.mp3",
+   "text": "The river. Where hope goes to be audited.",
+   "duration_ms": 3120,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_02",
+   "path": "aside/aside_river_02.mp3",
+   "text": "Last card. Whatever you were hoping for, it is now in the past tense.",
+   "duration_ms": 4800,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_03",
+   "path": "aside/aside_river_03.mp3",
+   "text": "No more cards. Only consequences.",
+   "duration_ms": 3000,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_04",
+   "path": "aside/aside_river_04.mp3",
+   "text": "Final card. Please do not narrate your feelings.",
+   "duration_ms": 3264,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_05",
+   "path": "aside/aside_river_05.mp3",
+   "text": "The river: the card that has ended careers and conversations.",
+   "duration_ms": 3768,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_06",
+   "path": "aside/aside_river_06.mp3",
+   "text": "That is all of them. Whatever you have is what you have.",
+   "duration_ms": 3288,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_07",
+   "path": "aside/aside_river_07.mp3",
+   "text": "River down. This is the part where the confident people blink.",
+   "duration_ms": 3864,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_08",
+   "path": "aside/aside_river_08.mp3",
+   "text": "And that is all, folks. Hands will now be judged by people who have never been kind.",
+   "duration_ms": 5136,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_09",
+   "path": "aside/aside_river_09.mp3",
+   "text": "The river is in. I would say good luck, but luck has left the building.",
+   "duration_ms": 4608,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_10",
+   "path": "aside/aside_river_10.mp3",
+   "text": "A final card, delivered with the enthusiasm of a man who has delivered it forever.",
+   "duration_ms": 4728,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_11",
+   "path": "aside/aside_river_11.mp3",
+   "text": "The river. Nothing else to come. Not even mercy.",
+   "duration_ms": 3504,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_12",
+   "path": "aside/aside_river_12.mp3",
+   "text": "Please remember that bluffing is only impressive when it works.",
+   "duration_ms": 3552,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_13",
+   "path": "aside/aside_river_13.mp3",
+   "text": "It is the river. A great time to find out what kind of person you are.",
+   "duration_ms": 4368,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_14",
+   "path": "aside/aside_river_14.mp3",
+   "text": "Every decision now is final, like a bad tattoo.",
+   "duration_ms": 3120,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_15",
+   "path": "aside/aside_river_15.mp3",
+   "text": "The last card. Bet wisely, or at least dramatically.",
+   "duration_ms": 3864,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_16",
+   "path": "aside/aside_river_16.mp3",
+   "text": "River card. Someone just made a hand. Someone else just made a mistake. Often the same person.",
+   "duration_ms": 6192,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_17",
+   "path": "aside/aside_river_17.mp3",
+   "text": "Look at that. The river has more imagination than most of this table.",
+   "duration_ms": 4272,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_18",
+   "path": "aside/aside_river_18.mp3",
+   "text": "Done dealing. Please begin your performance.",
+   "duration_ms": 3024,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_19",
+   "path": "aside/aside_river_19.mp3",
+   "text": "Final street. Not a word about \"outs\". Those are done.",
+   "duration_ms": 3840,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_20",
+   "path": "aside/aside_river_20.mp3",
+   "text": "The river arrives like a bad review: unrequested and unavoidable.",
+   "duration_ms": 4320,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_21",
+   "path": "aside/aside_river_21.mp3",
+   "text": "And now the part where you pretend you did not hope for that.",
+   "duration_ms": 3120,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_22",
+   "path": "aside/aside_river_22.mp3",
+   "text": "Showdown or surrender, ladies and gentlemen. I support both.",
+   "duration_ms": 3576,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_23",
+   "path": "aside/aside_river_23.mp3",
+   "text": "No more draws. Just the unglamorous truth.",
+   "duration_ms": 3072,
+   "loudness_lufs": -16.1,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_river_24",
+   "path": "aside/aside_river_24.mp3",
+   "text": "River. The point at which math finishes and arguments begin.",
+   "duration_ms": 4368,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_01",
+   "path": "aside/aside_allin_01.mp3",
+   "text": "All-in. Ah, the sound of a bankroll saying goodbye.",
+   "duration_ms": 4368,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_02",
+   "path": "aside/aside_allin_02.mp3",
+   "text": "Bold. The word I use when I mean something else.",
+   "duration_ms": 3168,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_03",
+   "path": "aside/aside_allin_03.mp3",
+   "text": "Chips in the middle. Judgment elsewhere.",
+   "duration_ms": 2616,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_04",
+   "path": "aside/aside_allin_04.mp3",
+   "text": "That is either courage or a cry for help.",
+   "duration_ms": 2280,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_05",
+   "path": "aside/aside_allin_05.mp3",
+   "text": "I have seen this before. It ended in cigarettes and apologies.",
+   "duration_ms": 4248,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_06",
+   "path": "aside/aside_allin_06.mp3",
+   "text": "All the chips. A romantic gesture, really, if only toward the casino.",
+   "duration_ms": 4296,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_07",
+   "path": "aside/aside_allin_07.mp3",
+   "text": "Pushed it all in. I admire the commitment; I question the hobby.",
+   "duration_ms": 4824,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_08",
+   "path": "aside/aside_allin_08.mp3",
+   "text": "Everything in the middle. Wonderful. I will fetch the tissues.",
+   "duration_ms": 4488,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_09",
+   "path": "aside/aside_allin_09.mp3",
+   "text": "There go the chips. Please do not look at me for sympathy; I do not have it.",
+   "duration_ms": 4296,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_10",
+   "path": "aside/aside_allin_10.mp3",
+   "text": "All-in, they say. I hear \"I would like to be dramatic, please\".",
+   "duration_ms": 4200,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_11",
+   "path": "aside/aside_allin_11.mp3",
+   "text": "A shove. Truly the haiku of poker: short, sad and beautiful.",
+   "duration_ms": 4536,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_12",
+   "path": "aside/aside_allin_12.mp3",
+   "text": "All-in. Everyone now becomes a statistician and a liar simultaneously.",
+   "duration_ms": 4824,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_13",
+   "path": "aside/aside_allin_13.mp3",
+   "text": "Please place any remaining dignity behind the chip line.",
+   "duration_ms": 3480,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_14",
+   "path": "aside/aside_allin_14.mp3",
+   "text": "All the chips. Brave. Or hungry. Or both.",
+   "duration_ms": 4128,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_15",
+   "path": "aside/aside_allin_15.mp3",
+   "text": "That is not a bet, that is a personality trait.",
+   "duration_ms": 3528,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_16",
+   "path": "aside/aside_allin_16.mp3",
+   "text": "Everything in. I would give odds, but I only deal them.",
+   "duration_ms": 3360,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_17",
+   "path": "aside/aside_allin_17.mp3",
+   "text": "The chips go in. The excuses come out later.",
+   "duration_ms": 3168,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_18",
+   "path": "aside/aside_allin_18.mp3",
+   "text": "An all-in. I feel a draft. It is probably fate.",
+   "duration_ms": 3576,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_19",
+   "path": "aside/aside_allin_19.mp3",
+   "text": "Why do it halfway, I always say. I never say that. I deal.",
+   "duration_ms": 5040,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_20",
+   "path": "aside/aside_allin_20.mp3",
+   "text": "Whoever wins this will be insufferable. Whoever loses will be worse.",
+   "duration_ms": 4656,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_21",
+   "path": "aside/aside_allin_21.mp3",
+   "text": "A shove. The only move that makes me sit up straighter.",
+   "duration_ms": 3360,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_22",
+   "path": "aside/aside_allin_22.mp3",
+   "text": "All-in: where the math finishes and the superstition begins.",
+   "duration_ms": 3696,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_23",
+   "path": "aside/aside_allin_23.mp3",
+   "text": "Hold your breath, everyone, as it is the only thing you have not invested.",
+   "duration_ms": 4584,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_24",
+   "path": "aside/aside_allin_24.mp3",
+   "text": "All the chips are in. Which is more commitment than this table has shown to anything else.",
+   "duration_ms": 5280,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_25",
+   "path": "aside/aside_allin_25.mp3",
+   "text": "That, folks, is what we call a statement. Of what, I'm still deciding.",
+   "duration_ms": 4080,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_26",
+   "path": "aside/aside_allin_26.mp3",
+   "text": "All-in. Do try to stay seated; it is very dignified to wait.",
+   "duration_ms": 4368,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_allin_27",
+   "path": "aside/aside_allin_27.mp3",
+   "text": "I have a feeling that this will end loudly.",
+   "duration_ms": 2424,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_01",
+   "path": "aside/aside_bigpot_01.mp3",
+   "text": "A lovely pot. I assume none of it is mine.",
+   "duration_ms": 3384,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_02",
+   "path": "aside/aside_bigpot_02.mp3",
+   "text": "Nice pot. I will be receiving a modest, humiliating tip.",
+   "duration_ms": 4224,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_03",
+   "path": "aside/aside_bigpot_03.mp3",
+   "text": "Good heavens, real money. I almost looked up from my own regrets.",
+   "duration_ms": 4392,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_04",
+   "path": "aside/aside_bigpot_04.mp3",
+   "text": "That is a pot of some consequence. Alert the groundskeeper.",
+   "duration_ms": 3672,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_05",
+   "path": "aside/aside_bigpot_05.mp3",
+   "text": "A big one. Do try not to spend it on the tragic hobby that got you here.",
+   "duration_ms": 4848,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_06",
+   "path": "aside/aside_bigpot_06.mp3",
+   "text": "A pot like that could fund my retirement, if I had a pension that wasn't fiction.",
+   "duration_ms": 4704,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_07",
+   "path": "aside/aside_bigpot_07.mp3",
+   "text": "Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.",
+   "duration_ms": 6120,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_08",
+   "path": "aside/aside_bigpot_08.mp3",
+   "text": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
+   "duration_ms": 5544,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_09",
+   "path": "aside/aside_bigpot_09.mp3",
+   "text": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
+   "duration_ms": 6192,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_10",
+   "path": "aside/aside_bigpot_10.mp3",
+   "text": "Hefty. I'd say it was a nice pot, but I'm not paid enough to endorse it.",
+   "duration_ms": 5160,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_11",
+   "path": "aside/aside_bigpot_11.mp3",
+   "text": "The pile is respectable. The people who built it are, regrettably, less so.",
+   "duration_ms": 5184,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_12",
+   "path": "aside/aside_bigpot_12.mp3",
+   "text": "That pot has a gravity. As do the regrets that follow.",
+   "duration_ms": 3720,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_13",
+   "path": "aside/aside_bigpot_13.mp3",
+   "text": "Big pot, bigger egos. I will be here all night, as usual.",
+   "duration_ms": 4800,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_bigpot_14",
+   "path": "aside/aside_bigpot_14.mp3",
+   "text": "I will remember this pot fondly in my cold, solitary retirement.",
+   "duration_ms": 4392,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_win_01",
+   "path": "aside/aside_win_01.mp3",
+   "text": "Nicely done. I say that to everyone who wins, and mean it for roughly half of them.",
+   "duration_ms": 5376,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_win_02",
+   "path": "aside/aside_win_02.mp3",
+   "text": "A win. I will not call it skill, but I will not call it luck either; I will call it \"Tuesday\".",
+   "duration_ms": 6240,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_win_03",
+   "path": "aside/aside_win_03.mp3",
+   "text": "Congratulations. I would clap, but I have a union and a bad shoulder.",
+   "duration_ms": 4512,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_win_04",
+   "path": "aside/aside_win_04.mp3",
+   "text": "You won. Please do not make eye contact with the people you beat; they are upset and armed with plastic chips.",
+   "duration_ms": 7008,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_win_05",
+   "path": "aside/aside_win_05.mp3",
+   "text": "Well played. The table is mildly less bad because of you.",
+   "duration_ms": 4224,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_win_06",
+   "path": "aside/aside_win_06.mp3",
+   "text": "That is how it is done. Every so often, anyway.",
+   "duration_ms": 2664,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_win_07",
+   "path": "aside/aside_win_07.mp3",
+   "text": "A fine victory. Please stack your chips neatly; it makes me feel like this is a real casino.",
+   "duration_ms": 6096,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_win_08",
+   "path": "aside/aside_win_08.mp3",
+   "text": "Pot to you. Please try not to look so surprised; it is unflattering.",
+   "duration_ms": 4656,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_01",
+   "path": "aside/aside_lose_01.mp3",
+   "text": "Better luck next hand. And by luck I mean judgment.",
+   "duration_ms": 3552,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_02",
+   "path": "aside/aside_lose_02.mp3",
+   "text": "It happens to the best of us. It has happened to you more.",
+   "duration_ms": 3408,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_03",
+   "path": "aside/aside_lose_03.mp3",
+   "text": "The cards were kind. Your choices were less so.",
+   "duration_ms": 3024,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_04",
+   "path": "aside/aside_lose_04.mp3",
+   "text": "Not your night, but then, nobody ever said whose night it was.",
+   "duration_ms": 4344,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_05",
+   "path": "aside/aside_lose_05.mp3",
+   "text": "A fine effort. I use the word \"fine\" in its strictest, least generous sense.",
+   "duration_ms": 5304,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_06",
+   "path": "aside/aside_lose_06.mp3",
+   "text": "Sometimes the cards win. Sometimes you win. Mostly the cards.",
+   "duration_ms": 4992,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_07",
+   "path": "aside/aside_lose_07.mp3",
+   "text": "Chin up. Not because it helps, but because it improves the posture.",
+   "duration_ms": 4728,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_08",
+   "path": "aside/aside_lose_08.mp3",
+   "text": "Another loss. Nothing a little denial cannot fix.",
+   "duration_ms": 3936,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_09",
+   "path": "aside/aside_lose_09.mp3",
+   "text": "You played it well. The deck played it better.",
+   "duration_ms": 2880,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_10",
+   "path": "aside/aside_lose_10.mp3",
+   "text": "Please do not blame the dealer. I know it is tempting; so does my therapist.",
+   "duration_ms": 5160,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_lose_11",
+   "path": "aside/aside_lose_11.mp3",
+   "text": "There is always the next hand. And the one after. And the one after that. This is my life.",
+   "duration_ms": 6480,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_01",
+   "path": "aside/aside_smallpot_01.mp3",
+   "text": "A modest pot, for a modest table.",
+   "duration_ms": 2400,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_02",
+   "path": "aside/aside_smallpot_02.mp3",
+   "text": "Riveting. I will tell my grandchildren, if I ever have the courage to meet them.",
+   "duration_ms": 5016,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_03",
+   "path": "aside/aside_smallpot_03.mp3",
+   "text": "Blinds, mostly. Truly the stuff of legend.",
+   "duration_ms": 3408,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_04",
+   "path": "aside/aside_smallpot_04.mp3",
+   "text": "Small. Efficient. Just like the effort I get from this table.",
+   "duration_ms": 3696,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_05",
+   "path": "aside/aside_smallpot_05.mp3",
+   "text": "A pot fit for a pigeon. And I say that with affection for pigeons.",
+   "duration_ms": 4320,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_06",
+   "path": "aside/aside_smallpot_06.mp3",
+   "text": "The pot is small; so is the drama. Surely something will correct that.",
+   "duration_ms": 4608,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_07",
+   "path": "aside/aside_smallpot_07.mp3",
+   "text": "It is a pot. We call these \"a few chips\". I shall adjust my ambitions again.",
+   "duration_ms": 5544,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_08",
+   "path": "aside/aside_smallpot_08.mp3",
+   "text": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
+   "duration_ms": 4248,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_09",
+   "path": "aside/aside_smallpot_09.mp3",
+   "text": "Barely worth the shuffle, but I will shuffle it anyway.",
+   "duration_ms": 3552,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_10",
+   "path": "aside/aside_smallpot_10.mp3",
+   "text": "Congratulations on winning approximately lunch.",
+   "duration_ms": 2784,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_11",
+   "path": "aside/aside_smallpot_11.mp3",
+   "text": "A pot barely large enough to have a story. Yet here we are.",
+   "duration_ms": 3864,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_smallpot_12",
+   "path": "aside/aside_smallpot_12.mp3",
+   "text": "A small win. They add up. Just not for me.",
+   "duration_ms": 3888,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_fold_01",
+   "path": "aside/aside_fold_01.mp3",
+   "text": "Everyone folded. A masterclass in cowardice, and I say that fondly.",
+   "duration_ms": 5016,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_fold_02",
+   "path": "aside/aside_fold_02.mp3",
+   "text": "Everyone folded; the pot goes to the only person with a pulse and a plan.",
+   "duration_ms": 4824,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_fold_03",
+   "path": "aside/aside_fold_03.mp3",
+   "text": "No showdown, no mercy, no fun. The pot is claimed.",
+   "duration_ms": 3480,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_fold_04",
+   "path": "aside/aside_fold_04.mp3",
+   "text": "A clean steal. It is only illegal at the table of someone with real standards.",
+   "duration_ms": 5208,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_fold_05",
+   "path": "aside/aside_fold_05.mp3",
+   "text": "They all folded. Bravery has left the building and taken its coat.",
+   "duration_ms": 4320,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_freefold_01",
+   "path": "aside/aside_freefold_01.mp3",
+   "text": "You can check there, you know. For free. Like a coat check, but for dignity.",
+   "duration_ms": 4296,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_freefold_02",
+   "path": "aside/aside_freefold_02.mp3",
+   "text": "Folding when checking is free is the poker equivalent of paying for tap water.",
+   "duration_ms": 4080,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_freefold_03",
+   "path": "aside/aside_freefold_03.mp3",
+   "text": "Free to check, and yet. Bold choice, giving up a free card.",
+   "duration_ms": 4392,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_freefold_04",
+   "path": "aside/aside_freefold_04.mp3",
+   "text": "Quick tip from the help: you did not need to fold there.",
+   "duration_ms": 3408,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_freefold_05",
+   "path": "aside/aside_freefold_05.mp3",
+   "text": "I will not tell you what to do, but checking was free. That is all I will not tell you.",
+   "duration_ms": 4824,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_freefold_06",
+   "path": "aside/aside_freefold_06.mp3",
+   "text": "Folding to nothing. I admire the surrender, I question the war.",
+   "duration_ms": 5136,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_freefold_07",
+   "path": "aside/aside_freefold_07.mp3",
+   "text": "That was a free look, my friend. Free looks are the only free thing in this building.",
+   "duration_ms": 4656,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_freefold_08",
+   "path": "aside/aside_freefold_08.mp3",
+   "text": "A check costs nothing. A fold costs the possibility. Take notes.",
+   "duration_ms": 5664,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_rake_01",
+   "path": "aside/aside_rake_01.mp3",
+   "text": "The house rake. Yes, I take a little. No, not to be rude; I have a pension to fear.",
+   "duration_ms": 6720,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_rake_02",
+   "path": "aside/aside_rake_02.mp3",
+   "text": "A modest rake for the house. Think of it as a cover charge for your own mistakes.",
+   "duration_ms": 4584,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_rake_03",
+   "path": "aside/aside_rake_03.mp3",
+   "text": "The house takes its cut. Consider it a handling fee for your dreams.",
+   "duration_ms": 4176,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_rake_04",
+   "path": "aside/aside_rake_04.mp3",
+   "text": "A small rake, as always. I am told this keeps the lights on and the wine mediocre.",
+   "duration_ms": 5712,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_rake_05",
+   "path": "aside/aside_rake_05.mp3",
+   "text": "The casino has taken its slice. It is, as ever, the only guaranteed winner here.",
+   "duration_ms": 5640,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_rake_06",
+   "path": "aside/aside_rake_06.mp3",
+   "text": "Rake collected. The only thing at this table with a positive expectation is the house.",
+   "duration_ms": 5208,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_rake_07",
+   "path": "aside/aside_rake_07.mp3",
+   "text": "We take a little. That is how the carpets get so ugly.",
+   "duration_ms": 3576,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_rake_08",
+   "path": "aside/aside_rake_08.mp3",
+   "text": "A tiny rake. I would apologize, but then I would have to mean it.",
+   "duration_ms": 4008,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_straddle_01",
+   "path": "aside/aside_straddle_01.mp3",
+   "text": "A straddle. Optional, expensive, and wildly confident.",
+   "duration_ms": 3960,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_straddle_02",
+   "path": "aside/aside_straddle_02.mp3",
+   "text": "Straddle posted: money, but make it ego.",
+   "duration_ms": 3048,
+   "loudness_lufs": -16.8,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_straddle_03",
+   "path": "aside/aside_straddle_03.mp3",
+   "text": "A straddle: because the blinds were not stressful enough.",
+   "duration_ms": 3144,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_straddle_04",
+   "path": "aside/aside_straddle_04.mp3",
+   "text": "Somebody feels fancy tonight. The straddle acts last before the flop, in case you missed that detail like you miss most of them.",
+   "duration_ms": 7272,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_straddle_05",
+   "path": "aside/aside_straddle_05.mp3",
+   "text": "A voluntary double blind. Truly, a person with disposable income and indisposable ego.",
+   "duration_ms": 6288,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_straddle_06",
+   "path": "aside/aside_straddle_06.mp3",
+   "text": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
+   "duration_ms": 5280,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_twice_01",
+   "path": "aside/aside_twice_01.mp3",
+   "text": "Running it twice: variance, but make it polite.",
+   "duration_ms": 3672,
+   "loudness_lufs": -16.7,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_twice_02",
+   "path": "aside/aside_twice_02.mp3",
+   "text": "Two boards, one pot, and still nobody here will be happy.",
+   "duration_ms": 4104,
+   "loudness_lufs": -16.2,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_twice_03",
+   "path": "aside/aside_twice_03.mp3",
+   "text": "Twice, for those who prefer their regrets in installments.",
+   "duration_ms": 3792,
+   "loudness_lufs": -16.6,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_twice_04",
+   "path": "aside/aside_twice_04.mp3",
+   "text": "Run it twice: it does not change your odds, only how many times you get to be sad.",
+   "duration_ms": 5664,
+   "loudness_lufs": -16.3,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_twice_05",
+   "path": "aside/aside_twice_05.mp3",
+   "text": "Two runouts. Same equity, fewer wild swings, more chances for me to be bored.",
+   "duration_ms": 5832,
+   "loudness_lufs": -16.4,
+   "passed_qa": true
+  },
+  {
+   "id": "aside_twice_06",
+   "path": "aside/aside_twice_06.mp3",
+   "text": "A negotiated peace in the form of two boards. Diplomatic.",
+   "duration_ms": 4032,
+   "loudness_lufs": -16.5,
+   "passed_qa": true
+  }
+ ],
+ "omitted_number_unit_fragment_ids": [
+  "n_0",
+  "n_1",
+  "n_2",
+  "n_3",
+  "n_4",
+  "n_5",
+  "n_6",
+  "n_7",
+  "n_8",
+  "n_9",
+  "n_10",
+  "n_11",
+  "n_12",
+  "n_13",
+  "n_14",
+  "n_15",
+  "n_16",
+  "n_17",
+  "n_18",
+  "n_19",
+  "n_20",
+  "n_30",
+  "n_40",
+  "n_50",
+  "n_60",
+  "n_70",
+  "n_80",
+  "n_90",
+  "n_hundred",
+  "n_thousand",
+  "n_and",
+  "n_point",
+  "u_dollars",
+  "u_dollar",
+  "u_percent",
+  "u_to_one"
+ ]
+}

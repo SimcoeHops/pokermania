@@ -1,0 +1,14 @@
+{
+ "dealer": "chief",
+ "name": "Chief",
+ "voice_description_used": "Very deep, warm, slow man. A retired wrestler and gentle giant: soft-spoken, unhurried, reassuring, calm authority, almost tender. Never raises his voice. Slow, round, patient pacing; short pauses between phrases; kindness even in the roasts.",
+ "voice_description_original": "Very deep, warm, slow man. A retired wrestler and gentle giant: soft-spoken, unhurried, reassuring, calm authority, almost tender. Never raises his voice.",
+ "method": "VoiceDesign reference clip (seeded) -> Base voice-clone prompt reused for every clip",
+ "design_model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+ "clone_model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+ "reference_text": "Easy now. Nobody hurry. Chips stay in front of you, champ.",
+ "reference_f0_hz": 116,
+ "batch": 6,
+ "qa_asr": "openai/whisper-large-v3-turbo",
+ "settings": "bf16, sdpa attention, 24 kHz mono, loudness -16 LUFS, limiter -1 dBFS"
+}

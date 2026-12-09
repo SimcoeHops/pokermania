@@ -1,0 +1,14 @@
+{
+ "dealer": "pearl",
+ "name": "Nana Pearl",
+ "voice_description_used": "Elderly woman (70s), sweet grandmotherly warmth with a razor-sharp dry sting. Brisk, a touch of a Southern lilt, affectionate words delivered with devastating politeness. Warm and slightly sing-song, then a clipped, flat beat on the cruel word. No laughs. The sweetness is sincere so the insult hits.",
+ "voice_description_original": "Elderly woman (70s), sweet grandmotherly warmth with a razor-sharp dry sting. Brisk, a touch of a Southern lilt, affectionate words delivered with devastating politeness.",
+ "method": "VoiceDesign reference clip (seeded) -> Base voice-clone prompt reused for every clip",
+ "design_model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+ "clone_model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+ "reference_text": "I've seen better bluffs at bingo, sweetie.",
+ "reference_f0_hz": 156,
+ "batch": 6,
+ "qa_asr": "openai/whisper-large-v3-turbo",
+ "settings": "bf16, sdpa attention, 24 kHz mono, loudness -16 LUFS, limiter -1 dBFS"
+}

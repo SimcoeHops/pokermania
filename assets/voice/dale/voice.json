@@ -1,0 +1,14 @@
+{
+ "dealer": "dale",
+ "name": "Dale 3000",
+ "voice_description_used": "Smooth, polished, uncannily perfect male voice that is almost but not quite human. Perfectly even cadence, zero hesitation, faint corporate cheer, deadpan precision, like a hotel concierge who is secretly a machine. Flat, precise, evenly spaced words, no breath sounds, tiny hint of pleasantness. Perfectly even pacing, no robot filter.",
+ "voice_description_original": "Smooth, polished, uncannily perfect male voice that is almost but not quite human. Perfectly even cadence, zero hesitation, faint corporate cheer, deadpan precision, like a hotel concierge who is secretly a machine.",
+ "method": "VoiceDesign reference clip (seeded) -> Base voice-clone prompt reused for every clip",
+ "design_model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+ "clone_model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+ "reference_text": "Probability is indifferent to your feelings.",
+ "reference_f0_hz": 98,
+ "batch": 6,
+ "qa_asr": "openai/whisper-large-v3-turbo",
+ "settings": "bf16, sdpa attention, 24 kHz mono, loudness -16 LUFS, limiter -1 dBFS"
+}
