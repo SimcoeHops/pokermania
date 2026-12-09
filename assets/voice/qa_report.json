@@ -2607,17 +2607,6 @@
  },
  {
   "dealer": "sal",
-  "id": "aside_start_05",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Place your bets or place your resignation.",
-  "expected": "Place your bets, or place your resignation.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
   "id": "aside_start_06",
   "folder": "aside",
   "attempts": 1,
@@ -2656,17 +2645,6 @@
   "attempts": 1,
   "asr_text": "Let the mediocrity commence.",
   "expected": "Let the mediocrity commence.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
-  "id": "aside_start_10",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Cards up, expectations down.",
-  "expected": "Cards up, expectations down.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -2849,17 +2827,6 @@
  },
  {
   "dealer": "sal",
-  "id": "aside_start_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Another hand, another chance to be the best player at a table of rivals.",
-  "expected": "Another hand, another chance to be the best player at a table of rivals.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
   "id": "aside_start_28",
   "folder": "aside",
   "attempts": 1,
@@ -3036,17 +3003,6 @@
  },
  {
   "dealer": "sal",
-  "id": "aside_flop_13",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "expected": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
   "id": "aside_flop_14",
   "folder": "aside",
   "attempts": 1,
@@ -3091,17 +3047,6 @@
  },
  {
   "dealer": "sal",
-  "id": "aside_flop_18",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A fine flop for a table of fine amateurs.",
-  "expected": "A fine flop for a table of fine amateurs.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
   "id": "aside_flop_19",
   "folder": "aside",
   "attempts": 1,
@@ -3119,17 +3064,6 @@
   "asr_text": "Flop dealt. I noticed someone sat up straighter. Suspicious.",
   "expected": "Flop dealt. I notice someone sat up straighter. Suspicious.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
-  "id": "aside_flop_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Your move geniuses.",
-  "expected": "Your move, geniuses.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -3454,17 +3388,6 @@
  },
  {
   "dealer": "sal",
-  "id": "aside_turn_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A turn like that is just a river with a vocabulary.",
-  "expected": "A turn like that is just a river with a vocabulary.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
   "id": "aside_turn_22",
   "folder": "aside",
   "attempts": 1,
@@ -3482,17 +3405,6 @@
   "asr_text": "Bets after this gets serious, as do the expressions.",
   "expected": "Bets after this get serious. As do the expressions.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
-  "id": "aside_turn_24",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "expected": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -4048,17 +3960,6 @@
  },
  {
   "dealer": "sal",
-  "id": "aside_allin_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "I have a feeling that this will end loudly.",
-  "expected": "I have a feeling that this will end loudly.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
   "id": "aside_bigpot_01",
   "folder": "aside",
   "attempts": 1,
@@ -4130,28 +4031,6 @@
   "attempts": 1,
   "asr_text": "Substantial. I am impressed, and I do not impress easily. I do not impress at all, actually.",
   "expected": "Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
-  "id": "aside_bigpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Quite the pot. Please stack it neatly. I have OCD among other things.",
-  "expected": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
-  "id": "aside_bigpot_09",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
-  "expected": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -4499,17 +4378,6 @@
  },
  {
   "dealer": "sal",
-  "id": "aside_smallpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "expected": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
   "id": "aside_smallpot_09",
   "folder": "aside",
   "attempts": 1,
@@ -4582,17 +4450,6 @@
   "asr_text": "No showdown, no mercy, no fun. The pod is claimed.",
   "expected": "No showdown, no mercy, no fun. The pot is claimed.",
   "score": 0.1,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
-  "id": "aside_fold_04",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A clean steal. It is only illegal at the table of someone with real standards",
-  "expected": "A clean steal. It is only illegal at the table of someone with real standards.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -4796,17 +4653,6 @@
  },
  {
   "dealer": "sal",
-  "id": "aside_straddle_02",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Straddle posted, money but make it ego.",
-  "expected": "Straddle posted: money, but make it ego.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
   "id": "aside_straddle_03",
   "folder": "aside",
   "attempts": 1,
@@ -4845,17 +4691,6 @@
   "attempts": 1,
   "asr_text": "A straddle, it makes the pot bigger and the decisions worse. I approve entirely.",
   "expected": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "sal",
-  "id": "aside_twice_01",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Running it twice. Variance, but make it polite.",
-  "expected": "Running it twice: variance, but make it polite.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -4916,23 +4751,177 @@
   "reasons": []
  },
  {
-  "dealer": "bubbles",
-  "id": "quip_1",
-  "folder": "quip",
+  "dealer": "sal",
+  "id": "aside_start_05",
+  "folder": "aside",
   "attempts": 1,
-  "asr_text": "Woo! New hand!",
-  "expected": "Woo! New hand!",
+  "asr_text": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+  "expected": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_start_10",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Cards in the air. Try to look like you've been here before.",
+  "expected": "Cards in the air. Try to look like you've been here before.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_start_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Another hand. Somebody here is the best player at the table, statistically, allegedly.",
+  "expected": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_flop_13",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "expected": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_flop_18",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A fine flop. Wasted, I suspect. But fine.",
+  "expected": "A fine flop. Wasted, I suspect, but fine.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_flop_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Your move. Take your time. The flop is going nowhere unlike your stack.",
+  "expected": "Your move. Take your time; the flop is going nowhere, unlike your stack.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_turn_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A turn like that changes nothing, which has never once stopped anyone.",
+  "expected": "A turn like that changes nothing, which has never once stopped anyone.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_turn_24",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "expected": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_allin_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "This will end loudly, and then someone will explain it to me at length.",
+  "expected": "This will end loudly, and then someone will explain it to me at length.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_bigpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "expected": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_bigpot_09",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Lots of chips. A big pot. The house is happy for you and would like to remind you it has a rake.",
+  "expected": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_smallpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "expected": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_fold_04",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A clean steal, legal, mildly rude, and the backbone of winning poker.",
+  "expected": "A clean steal. Legal, mildly rude, and the backbone of winning poker.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_straddle_02",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "expected": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "sal",
+  "id": "aside_twice_01",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Two boards, because one disappointment was not thorough enough.",
+  "expected": "Two boards. Because one disappointment was not thorough enough.",
   "score": 0.0,
   "passed": true,
   "reasons": []
  },
  {
   "dealer": "bubbles",
-  "id": "quip_2",
+  "id": "quip_1",
   "folder": "quip",
   "attempts": 1,
-  "asr_text": "Everybody smile, it's poker!",
-  "expected": "Everybody smile, it's poker!",
+  "asr_text": "Woo! New hand!",
+  "expected": "Woo! New hand!",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -7519,17 +7508,6 @@
  },
  {
   "dealer": "bubbles",
-  "id": "aside_start_05",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Place your bets or place your resignation.",
-  "expected": "Place your bets, or place your resignation.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
   "id": "aside_start_06",
   "folder": "aside",
   "attempts": 1,
@@ -7568,17 +7546,6 @@
   "attempts": 1,
   "asr_text": "Let the mediocrity commence.",
   "expected": "Let the mediocrity commence.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
-  "id": "aside_start_10",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Cards up, expectations down.",
-  "expected": "Cards up, expectations down.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -7761,17 +7728,6 @@
  },
  {
   "dealer": "bubbles",
-  "id": "aside_start_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Another hand, another chance to be the best player at a table of rivals.",
-  "expected": "Another hand, another chance to be the best player at a table of rivals.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
   "id": "aside_start_28",
   "folder": "aside",
   "attempts": 1,
@@ -7948,17 +7904,6 @@
  },
  {
   "dealer": "bubbles",
-  "id": "aside_flop_13",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "expected": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
   "id": "aside_flop_14",
   "folder": "aside",
   "attempts": 1,
@@ -8005,17 +7950,6 @@
  },
  {
   "dealer": "bubbles",
-  "id": "aside_flop_18",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A fine flop for a table of fine amateurs.",
-  "expected": "A fine flop for a table of fine amateurs.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
   "id": "aside_flop_19",
   "folder": "aside",
   "attempts": 1,
@@ -8033,17 +7967,6 @@
   "asr_text": "Flop dealt. I noticed someone sat up straighter. Suspicious.",
   "expected": "Flop dealt. I notice someone sat up straighter. Suspicious.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
-  "id": "aside_flop_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Your move, geniuses!",
-  "expected": "Your move, geniuses.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -8370,17 +8293,6 @@
  },
  {
   "dealer": "bubbles",
-  "id": "aside_turn_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A turn like that is just a river with a vocabulary.",
-  "expected": "A turn like that is just a river with a vocabulary.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
   "id": "aside_turn_22",
   "folder": "aside",
   "attempts": 1,
@@ -8398,17 +8310,6 @@
   "asr_text": "Bets after this gets serious, as do the expressions.",
   "expected": "Bets after this get serious. As do the expressions.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
-  "id": "aside_turn_24",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Turn card! It will not fix your hand, but I wish you well in your delusion!",
-  "expected": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -8964,17 +8865,6 @@
  },
  {
   "dealer": "bubbles",
-  "id": "aside_allin_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "I have a feeling that this will end loudly.",
-  "expected": "I have a feeling that this will end loudly.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
   "id": "aside_bigpot_01",
   "folder": "aside",
   "attempts": 1,
@@ -9047,28 +8937,6 @@
   "asr_text": "Substantial. I am impressed, and I do not impress easily. I do not impress at all, actually.",
   "expected": "Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.",
   "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
-  "id": "aside_bigpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "expected": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
-  "id": "aside_bigpot_09",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Lots of chips. Fewer of them will be coming back to the casino. I'm pro-casino, obviously.",
-  "expected": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
-  "score": 0.111,
   "passed": true,
   "reasons": []
  },
@@ -9415,17 +9283,6 @@
  },
  {
   "dealer": "bubbles",
-  "id": "aside_smallpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "expected": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
   "id": "aside_smallpot_09",
   "folder": "aside",
   "attempts": 1,
@@ -9497,17 +9354,6 @@
   "attempts": 1,
   "asr_text": "No showdown, no mercy, no fun. The pot is claimed.",
   "expected": "No showdown, no mercy, no fun. The pot is claimed.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
-  "id": "aside_fold_04",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A clean steal. It is only illegal at the table of someone with real standards.",
-  "expected": "A clean steal. It is only illegal at the table of someone with real standards.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -9712,17 +9558,6 @@
  },
  {
   "dealer": "bubbles",
-  "id": "aside_straddle_02",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Straddle posted, money, but make it ego.",
-  "expected": "Straddle posted: money, but make it ego.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
   "id": "aside_straddle_03",
   "folder": "aside",
   "attempts": 1,
@@ -9761,17 +9596,6 @@
   "attempts": 1,
   "asr_text": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
   "expected": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "bubbles",
-  "id": "aside_twice_01",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Running it twice. Variance, but make it polite.",
-  "expected": "Running it twice: variance, but make it polite.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -9832,6 +9656,182 @@
   "reasons": []
  },
  {
+  "dealer": "bubbles",
+  "id": "quip_2",
+  "folder": "quip",
+  "attempts": 1,
+  "asr_text": "Whoo! New hand. Somebody's about to have a learning experience.",
+  "expected": "Woo! New hand! Somebody's about to have a learning experience!",
+  "score": 0.1,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_start_05",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Place your bets or don't. I am paid the same either way, which is to say barely.",
+  "expected": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_start_10",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Cards in the air! Try to look like you've been here before.",
+  "expected": "Cards in the air. Try to look like you've been here before.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_start_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+  "expected": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_flop_13",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "expected": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_flop_18",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A fine flop. Wasted, I suspect. But fine.",
+  "expected": "A fine flop. Wasted, I suspect, but fine.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_flop_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Your move! Take your time! The flop is going nowhere, unlike your stack!",
+  "expected": "Your move. Take your time; the flop is going nowhere, unlike your stack.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_turn_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A turn like that changes nothing, which has never once stopped anyone.",
+  "expected": "A turn like that changes nothing, which has never once stopped anyone.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_turn_24",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "expected": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_allin_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "This will end loudly, and then someone will explain it to me at length,",
+  "expected": "This will end loudly, and then someone will explain it to me at length.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_bigpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "expected": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_bigpot_09",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Lots of chips. A big pot. The house is happy for you and would like to remind you it has a rake.",
+  "expected": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_smallpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "expected": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_fold_04",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A clean steal, legal, mildly rude, and the backbone of winning poker.",
+  "expected": "A clean steal. Legal, mildly rude, and the backbone of winning poker.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_straddle_02",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "expected": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "bubbles",
+  "id": "aside_twice_01",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Two boards, because one disappointment was not thorough enough.",
+  "expected": "Two boards. Because one disappointment was not thorough enough.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
   "dealer": "chief",
   "id": "quip_1",
   "folder": "quip",
@@ -9850,28 +9850,6 @@
   "asr_text": "Chip, stay in front of you, champ.",
   "expected": "Chips stay in front of you, champ.",
   "score": 0.143,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "quip_3",
-  "folder": "quip",
-  "attempts": 1,
-  "asr_text": "Good game, folks.",
-  "expected": "Good game, folks.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "quip_4",
-  "folder": "quip",
-  "attempts": 1,
-  "asr_text": "Let's keep it friendly.",
-  "expected": "Let's keep it friendly.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -12442,17 +12420,6 @@
  },
  {
   "dealer": "chief",
-  "id": "aside_start_05",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Place your bets or place your resignation.",
-  "expected": "Place your bets, or place your resignation.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
   "id": "aside_start_06",
   "folder": "aside",
   "attempts": 1,
@@ -12491,17 +12458,6 @@
   "attempts": 1,
   "asr_text": "Let the mediocrity commence.",
   "expected": "Let the mediocrity commence.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "aside_start_10",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Cards up, expectations down.",
-  "expected": "Cards up, expectations down.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -12684,17 +12640,6 @@
  },
  {
   "dealer": "chief",
-  "id": "aside_start_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Another hand, another chance to be the best player at a table of rivals.",
-  "expected": "Another hand, another chance to be the best player at a table of rivals.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
   "id": "aside_start_28",
   "folder": "aside",
   "attempts": 1,
@@ -12871,17 +12816,6 @@
  },
  {
   "dealer": "chief",
-  "id": "aside_flop_13",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "expected": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
   "id": "aside_flop_14",
   "folder": "aside",
   "attempts": 1,
@@ -12926,17 +12860,6 @@
  },
  {
   "dealer": "chief",
-  "id": "aside_flop_18",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A fine flop for a table of fine amateurs.",
-  "expected": "A fine flop for a table of fine amateurs.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
   "id": "aside_flop_19",
   "folder": "aside",
   "attempts": 1,
@@ -12954,17 +12877,6 @@
   "asr_text": "Flop dealt. I noticed someone sat up straighter. Suspicious.",
   "expected": "Flop dealt. I notice someone sat up straighter. Suspicious.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "aside_flop_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Your move geniuses.",
-  "expected": "Your move, geniuses.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -13289,17 +13201,6 @@
  },
  {
   "dealer": "chief",
-  "id": "aside_turn_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A turn like that is just a river with a vocabulary.",
-  "expected": "A turn like that is just a river with a vocabulary.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
   "id": "aside_turn_22",
   "folder": "aside",
   "attempts": 1,
@@ -13316,17 +13217,6 @@
   "attempts": 1,
   "asr_text": "Bets after this get serious, as do the expressions.",
   "expected": "Bets after this get serious. As do the expressions.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "aside_turn_24",
-  "folder": "aside",
-  "attempts": 2,
-  "asr_text": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "expected": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -13883,17 +13773,6 @@
  },
  {
   "dealer": "chief",
-  "id": "aside_allin_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "I have a feeling that this will end loudly.",
-  "expected": "I have a feeling that this will end loudly.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
   "id": "aside_bigpot_01",
   "folder": "aside",
   "attempts": 1,
@@ -13965,28 +13844,6 @@
   "attempts": 1,
   "asr_text": "Substantial. I am impressed, and I do not impress easily. I do not impress at all, actually.",
   "expected": "Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "aside_bigpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "expected": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "aside_bigpot_09",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
-  "expected": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -14334,17 +14191,6 @@
  },
  {
   "dealer": "chief",
-  "id": "aside_smallpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "expected": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
   "id": "aside_smallpot_09",
   "folder": "aside",
   "attempts": 1,
@@ -14416,17 +14262,6 @@
   "attempts": 1,
   "asr_text": "No showdown, no mercy, no fun. The pot is claimed.",
   "expected": "No showdown, no mercy, no fun. The pot is claimed.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "aside_fold_04",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A clean steal. It is only illegal at the table of someone with real standards.",
-  "expected": "A clean steal. It is only illegal at the table of someone with real standards.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -14631,17 +14466,6 @@
  },
  {
   "dealer": "chief",
-  "id": "aside_straddle_02",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Straddle posted. Money, but make it ego.",
-  "expected": "Straddle posted: money, but make it ego.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
   "id": "aside_straddle_03",
   "folder": "aside",
   "attempts": 1,
@@ -14680,17 +14504,6 @@
   "attempts": 1,
   "asr_text": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
   "expected": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "chief",
-  "id": "aside_twice_01",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Running it twice. Variance, but make it polite.",
-  "expected": "Running it twice: variance, but make it polite.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -14746,6 +14559,193 @@
   "attempts": 1,
   "asr_text": "a negotiated peace in the form of two boards, diplomatic,",
   "expected": "A negotiated peace in the form of two boards. Diplomatic.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "quip_3",
+  "folder": "quip",
+  "attempts": 1,
+  "asr_text": "Breathe, champ. The chips will still be here, some of them.",
+  "expected": "Breathe, champ. The chips will still be here. Some of them.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "quip_4",
+  "folder": "quip",
+  "attempts": 1,
+  "asr_text": "Nobody hurry. The cards aren't going anywhere and neither am I.",
+  "expected": "Nobody hurry. The cards aren't going anywhere and neither am I.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_start_05",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Place your bets, or don't. I am paid the same either way, which is to say barely.",
+  "expected": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_start_10",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Cards in the air. Try to look like you've been here before.",
+  "expected": "Cards in the air. Try to look like you've been here before.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_start_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Another hand. Somebody here is the best player at the table statistically, allegedly.",
+  "expected": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_flop_13",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "expected": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_flop_18",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A fine flop. Wasted, I suspect, but fine.",
+  "expected": "A fine flop. Wasted, I suspect, but fine.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_flop_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Your move. Take your time. The flop is going nowhere, unlike your stack.",
+  "expected": "Your move. Take your time; the flop is going nowhere, unlike your stack.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_turn_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A turn like that changes nothing, which has never once stopped anyone.",
+  "expected": "A turn like that changes nothing, which has never once stopped anyone.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_turn_24",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "expected": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_allin_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "This will end loudly and then someone will explain it to me at length.",
+  "expected": "This will end loudly, and then someone will explain it to me at length.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_bigpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "expected": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_bigpot_09",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Lots of chips. A big pot. The house is happy for you and would like to remind you it has a rake.",
+  "expected": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_smallpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A tiny pot, please resist the urge to celebrate. It is mostly blinds.",
+  "expected": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_fold_04",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A clean steal, legal mildly rude, and the backbone of winning poker.",
+  "expected": "A clean steal. Legal, mildly rude, and the backbone of winning poker.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_straddle_02",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "expected": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "chief",
+  "id": "aside_twice_01",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Two boards, because one disappointment was not thorough enough.",
+  "expected": "Two boards. Because one disappointment was not thorough enough.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -17360,17 +17360,6 @@
  },
  {
   "dealer": "vex",
-  "id": "aside_start_05",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Place your bets or place your resignation.",
-  "expected": "Place your bets, or place your resignation.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
   "id": "aside_start_06",
   "folder": "aside",
   "attempts": 1,
@@ -17409,17 +17398,6 @@
   "attempts": 1,
   "asr_text": "Let the mediocrity commence.",
   "expected": "Let the mediocrity commence.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
-  "id": "aside_start_10",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Cards up, expectations down.",
-  "expected": "Cards up, expectations down.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -17602,17 +17580,6 @@
  },
  {
   "dealer": "vex",
-  "id": "aside_start_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Another hand, another chance to be the best player at a table of rivals.",
-  "expected": "Another hand, another chance to be the best player at a table of rivals.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
   "id": "aside_start_28",
   "folder": "aside",
   "attempts": 1,
@@ -17789,17 +17756,6 @@
  },
  {
   "dealer": "vex",
-  "id": "aside_flop_13",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Some of you just got hit, some of you just got hit in the face, equal opportunity.",
-  "expected": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
   "id": "aside_flop_14",
   "folder": "aside",
   "attempts": 1,
@@ -17844,17 +17800,6 @@
  },
  {
   "dealer": "vex",
-  "id": "aside_flop_18",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A fine flop for a table of fine amateurs",
-  "expected": "A fine flop for a table of fine amateurs.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
   "id": "aside_flop_19",
   "folder": "aside",
   "attempts": 1,
@@ -17872,17 +17817,6 @@
   "asr_text": "Flop dealt. I noticed someone sat up straighter, suspicious.",
   "expected": "Flop dealt. I notice someone sat up straighter. Suspicious.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
-  "id": "aside_flop_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Your move, geniuses.",
-  "expected": "Your move, geniuses.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -18207,17 +18141,6 @@
  },
  {
   "dealer": "vex",
-  "id": "aside_turn_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A turn like that is just a river with a vocabulary.",
-  "expected": "A turn like that is just a river with a vocabulary.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
   "id": "aside_turn_22",
   "folder": "aside",
   "attempts": 1,
@@ -18235,17 +18158,6 @@
   "asr_text": "Bets after this gets serious, as do the expressions.",
   "expected": "Bets after this get serious. As do the expressions.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
-  "id": "aside_turn_24",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "expected": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -18801,17 +18713,6 @@
  },
  {
   "dealer": "vex",
-  "id": "aside_allin_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "I have a feeling that this will end loudly,",
-  "expected": "I have a feeling that this will end loudly.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
   "id": "aside_bigpot_01",
   "folder": "aside",
   "attempts": 1,
@@ -18883,28 +18784,6 @@
   "attempts": 1,
   "asr_text": "Substantial. I am impressed, and I do not impress easily. I do not impress at all, actually.",
   "expected": "Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
-  "id": "aside_bigpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Quite the pot. Please stack it neatly. I have OCD among other things.",
-  "expected": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
-  "id": "aside_bigpot_09",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
-  "expected": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -19252,17 +19131,6 @@
  },
  {
   "dealer": "vex",
-  "id": "aside_smallpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A tiny pot, gentlemen, please resist the urge to celebrate.",
-  "expected": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
   "id": "aside_smallpot_09",
   "folder": "aside",
   "attempts": 1,
@@ -19334,17 +19202,6 @@
   "attempts": 1,
   "asr_text": "No showdown, no mercy, no fun, the pot is claimed.",
   "expected": "No showdown, no mercy, no fun. The pot is claimed.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
-  "id": "aside_fold_04",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A clean steal. It is only illegal at the table of someone with real standards,",
-  "expected": "A clean steal. It is only illegal at the table of someone with real standards.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -19549,17 +19406,6 @@
  },
  {
   "dealer": "vex",
-  "id": "aside_straddle_02",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Straddle posted, money, but make it ego.",
-  "expected": "Straddle posted: money, but make it ego.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
   "id": "aside_straddle_03",
   "folder": "aside",
   "attempts": 1,
@@ -19599,17 +19445,6 @@
   "asr_text": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
   "expected": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
   "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "vex",
-  "id": "aside_twice_01",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Running it twice variants but make it polite.",
-  "expected": "Running it twice: variance, but make it polite.",
-  "score": 0.125,
   "passed": true,
   "reasons": []
  },
@@ -19664,6 +19499,171 @@
   "attempts": 1,
   "asr_text": "A negotiated peace in the form of two boards, diplomatic.",
   "expected": "A negotiated peace in the form of two boards. Diplomatic.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_start_05",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Place your bets, or don't. I am paid the same either way, which is to say barely.",
+  "expected": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_start_10",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Cards in the air. Try to look like you've been here before.",
+  "expected": "Cards in the air. Try to look like you've been here before.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_start_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Another hand. Somebody here is the best player at the table, statistically, allegedly.",
+  "expected": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_flop_13",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Some of you hit that flop, the rest of you are about to pretend you did, equal opportunity.",
+  "expected": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_flop_18",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A fine flop. Wasted, I suspect, but fine.",
+  "expected": "A fine flop. Wasted, I suspect, but fine.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_flop_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Your move. Take your time. The flop is going nowhere, unlike your stack.",
+  "expected": "Your move. Take your time; the flop is going nowhere, unlike your stack.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_turn_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A turn like that changes nothing, which has never once stopped anyone.",
+  "expected": "A turn like that changes nothing, which has never once stopped anyone.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_turn_24",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "expected": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_allin_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "This will end loudly and then someone will explain it to me at length.",
+  "expected": "This will end loudly, and then someone will explain it to me at length.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_bigpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "expected": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_bigpot_09",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+  "expected": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_smallpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "expected": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_fold_04",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A clean steal, legal, mildly rude, and the backbone of winning poker.",
+  "expected": "A clean steal. Legal, mildly rude, and the backbone of winning poker.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_straddle_02",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "expected": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "vex",
+  "id": "aside_twice_01",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Two boards, because one disappointment was not thorough enough.",
+  "expected": "Two boards. Because one disappointment was not thorough enough.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -22280,17 +22280,6 @@
  },
  {
   "dealer": "dale",
-  "id": "aside_start_05",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Place your bets or place your resignation.",
-  "expected": "Place your bets, or place your resignation.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
   "id": "aside_start_06",
   "folder": "aside",
   "attempts": 1,
@@ -22329,17 +22318,6 @@
   "attempts": 1,
   "asr_text": "Let the mediocrity commence.",
   "expected": "Let the mediocrity commence.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
-  "id": "aside_start_10",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Cards up, expectations down.",
-  "expected": "Cards up, expectations down.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -22522,17 +22500,6 @@
  },
  {
   "dealer": "dale",
-  "id": "aside_start_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Another hand, another chance to be the best player at a table of rivals.",
-  "expected": "Another hand, another chance to be the best player at a table of rivals.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
   "id": "aside_start_28",
   "folder": "aside",
   "attempts": 1,
@@ -22709,17 +22676,6 @@
  },
  {
   "dealer": "dale",
-  "id": "aside_flop_13",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "expected": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
   "id": "aside_flop_14",
   "folder": "aside",
   "attempts": 1,
@@ -22764,17 +22720,6 @@
  },
  {
   "dealer": "dale",
-  "id": "aside_flop_18",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A fine flop for a table of fine amateurs.",
-  "expected": "A fine flop for a table of fine amateurs.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
   "id": "aside_flop_19",
   "folder": "aside",
   "attempts": 1,
@@ -22792,17 +22737,6 @@
   "asr_text": "Flop dealt. I noticed someone sat up straighter. Suspicious.",
   "expected": "Flop dealt. I notice someone sat up straighter. Suspicious.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
-  "id": "aside_flop_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Your move, geniuses.",
-  "expected": "Your move, geniuses.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -23127,17 +23061,6 @@
  },
  {
   "dealer": "dale",
-  "id": "aside_turn_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A turn like that is just a river with a vocabulary.",
-  "expected": "A turn like that is just a river with a vocabulary.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
   "id": "aside_turn_22",
   "folder": "aside",
   "attempts": 2,
@@ -23155,17 +23078,6 @@
   "asr_text": "Bets after this gets serious, as do the expressions.",
   "expected": "Bets after this get serious. As do the expressions.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
-  "id": "aside_turn_24",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "expected": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -23721,17 +23633,6 @@
  },
  {
   "dealer": "dale",
-  "id": "aside_allin_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "I have a feeling that this will end loudly.",
-  "expected": "I have a feeling that this will end loudly.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
   "id": "aside_bigpot_01",
   "folder": "aside",
   "attempts": 1,
@@ -23803,28 +23704,6 @@
   "attempts": 1,
   "asr_text": "Substantial. I am impressed. And I do not impress easily. I do not impress at all, actually.",
   "expected": "Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
-  "id": "aside_bigpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "expected": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
-  "id": "aside_bigpot_09",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
-  "expected": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -24172,17 +24051,6 @@
  },
  {
   "dealer": "dale",
-  "id": "aside_smallpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "expected": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
   "id": "aside_smallpot_09",
   "folder": "aside",
   "attempts": 1,
@@ -24255,17 +24123,6 @@
   "asr_text": "No showdown, no mercy, no fun. The pod is claimed.",
   "expected": "No showdown, no mercy, no fun. The pot is claimed.",
   "score": 0.1,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
-  "id": "aside_fold_04",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A clean steal. It is only illegal at the table of someone with real standards.",
-  "expected": "A clean steal. It is only illegal at the table of someone with real standards.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -24469,17 +24326,6 @@
  },
  {
   "dealer": "dale",
-  "id": "aside_straddle_02",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Straddle posted, money, but make it ego.",
-  "expected": "Straddle posted: money, but make it ego.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
   "id": "aside_straddle_03",
   "folder": "aside",
   "attempts": 1,
@@ -24518,17 +24364,6 @@
   "attempts": 1,
   "asr_text": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
   "expected": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "dale",
-  "id": "aside_twice_01",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Running it twice, variance, but make it polite.",
-  "expected": "Running it twice: variance, but make it polite.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -24584,6 +24419,171 @@
   "attempts": 1,
   "asr_text": "A negotiated peace in the form of two boards. Diplomatic.",
   "expected": "A negotiated peace in the form of two boards. Diplomatic.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_start_05",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Place your bets or don't. I am paid the same either way, which is to say barely.",
+  "expected": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_start_10",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Cards in the air. Try to look like you've been here before.",
+  "expected": "Cards in the air. Try to look like you've been here before.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_start_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+  "expected": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_flop_13",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "expected": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_flop_18",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A fine flop. Wasted, I suspect, but fine.",
+  "expected": "A fine flop. Wasted, I suspect, but fine.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_flop_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Your move. Take your time. The flop is going nowhere, unlike your stack.",
+  "expected": "Your move. Take your time; the flop is going nowhere, unlike your stack.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_turn_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A turn like that changes nothing, which has never once stopped anyone.",
+  "expected": "A turn like that changes nothing, which has never once stopped anyone.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_turn_24",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "expected": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_allin_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "This will end loudly, and then someone will explain it to me at length.",
+  "expected": "This will end loudly, and then someone will explain it to me at length.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_bigpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "expected": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_bigpot_09",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Lots of chips, a big pot. The house is happy for you and would like to remind you it has a rake.",
+  "expected": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_smallpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "expected": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_fold_04",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A clean steal, legal mildly rude, and the backbone of winning poker.",
+  "expected": "A clean steal. Legal, mildly rude, and the backbone of winning poker.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_straddle_02",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "expected": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "dale",
+  "id": "aside_twice_01",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Two boards. Because one disappointment was not thorough enough.",
+  "expected": "Two boards. Because one disappointment was not thorough enough.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -27196,17 +27196,6 @@
  },
  {
   "dealer": "pearl",
-  "id": "aside_start_05",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Place your bets or place your resignation.",
-  "expected": "Place your bets, or place your resignation.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
   "id": "aside_start_06",
   "folder": "aside",
   "attempts": 1,
@@ -27245,17 +27234,6 @@
   "attempts": 1,
   "asr_text": "Let the mediocrity commence.",
   "expected": "Let the mediocrity commence.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
-  "id": "aside_start_10",
-  "folder": "aside",
-  "attempts": 2,
-  "asr_text": "Cards up, expectations down.",
-  "expected": "Cards up, expectations down.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -27438,17 +27416,6 @@
  },
  {
   "dealer": "pearl",
-  "id": "aside_start_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Another hand, another chance to be the best player at a table of rivals.",
-  "expected": "Another hand, another chance to be the best player at a table of rivals.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
   "id": "aside_start_28",
   "folder": "aside",
   "attempts": 1,
@@ -27625,17 +27592,6 @@
  },
  {
   "dealer": "pearl",
-  "id": "aside_flop_13",
-  "folder": "aside",
-  "attempts": 2,
-  "asr_text": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "expected": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
   "id": "aside_flop_14",
   "folder": "aside",
   "attempts": 1,
@@ -27680,17 +27636,6 @@
  },
  {
   "dealer": "pearl",
-  "id": "aside_flop_18",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A fine flop for a table of fine amateurs.",
-  "expected": "A fine flop for a table of fine amateurs.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
   "id": "aside_flop_19",
   "folder": "aside",
   "attempts": 1,
@@ -27708,17 +27653,6 @@
   "asr_text": "Flop dealt. I noticed someone sat up straighter. Suspicious.",
   "expected": "Flop dealt. I notice someone sat up straighter. Suspicious.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
-  "id": "aside_flop_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Your move, geniuses!",
-  "expected": "Your move, geniuses.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -28045,17 +27979,6 @@
  },
  {
   "dealer": "pearl",
-  "id": "aside_turn_21",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A turn like that is just a river with a vocabulary.",
-  "expected": "A turn like that is just a river with a vocabulary.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
   "id": "aside_turn_22",
   "folder": "aside",
   "attempts": 2,
@@ -28073,17 +27996,6 @@
   "asr_text": "Bets after this gets serious, as do the expressions.",
   "expected": "Bets after this get serious. As do the expressions.",
   "score": 0.111,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
-  "id": "aside_turn_24",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Turn card? It will not fix your hand, but I wish you well in your delusion.",
-  "expected": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-  "score": 0.0,
   "passed": true,
   "reasons": []
  },
@@ -28639,17 +28551,6 @@
  },
  {
   "dealer": "pearl",
-  "id": "aside_allin_27",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "I have a feeling that this will end loudly.",
-  "expected": "I have a feeling that this will end loudly.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
   "id": "aside_bigpot_01",
   "folder": "aside",
   "attempts": 1,
@@ -28721,28 +28622,6 @@
   "attempts": 1,
   "asr_text": "Substantial. I am impressed, and I do not impress easily. I do not impress at all, actually.",
   "expected": "Substantial. I am impressed, and I do not impress easily; I do not impress at all, actually.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
-  "id": "aside_bigpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Quite the pot. Please stack it neatly. I have OCD among other things.",
-  "expected": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
-  "id": "aside_bigpot_09",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
-  "expected": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -29090,17 +28969,6 @@
  },
  {
   "dealer": "pearl",
-  "id": "aside_smallpot_08",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "expected": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
   "id": "aside_smallpot_09",
   "folder": "aside",
   "attempts": 1,
@@ -29172,17 +29040,6 @@
   "attempts": 1,
   "asr_text": "No showdown, no mercy, no fun. The pot is claimed.",
   "expected": "No showdown, no mercy, no fun. The pot is claimed.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
-  "id": "aside_fold_04",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "A clean steal, it is only illegal at the table of someone with real standards.",
-  "expected": "A clean steal. It is only illegal at the table of someone with real standards.",
   "score": 0.0,
   "passed": true,
   "reasons": []
@@ -29387,17 +29244,6 @@
  },
  {
   "dealer": "pearl",
-  "id": "aside_straddle_02",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Straddle posted, money, but make it ego.",
-  "expected": "Straddle posted: money, but make it ego.",
-  "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
   "id": "aside_straddle_03",
   "folder": "aside",
   "attempts": 1,
@@ -29437,17 +29283,6 @@
   "asr_text": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
   "expected": "A straddle. It makes the pot bigger and the decisions worse. I approve entirely.",
   "score": 0.0,
-  "passed": true,
-  "reasons": []
- },
- {
-  "dealer": "pearl",
-  "id": "aside_twice_01",
-  "folder": "aside",
-  "attempts": 1,
-  "asr_text": "Running it twice, variants, but make it polite.",
-  "expected": "Running it twice: variance, but make it polite.",
-  "score": 0.125,
   "passed": true,
   "reasons": []
  },
@@ -29502,6 +29337,171 @@
   "attempts": 1,
   "asr_text": "a negotiated peace in the form of two boards diplomatic.",
   "expected": "A negotiated peace in the form of two boards. Diplomatic.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_start_05",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Place your bets or don't. I'm paid the same either way, which is to say barely.",
+  "expected": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+  "score": 0.118,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_start_10",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Cards in the air. Try to look like you've been here before.",
+  "expected": "Cards in the air. Try to look like you've been here before.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_start_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Another hand, somebody here is the best player at the table, statistically, allegedly.",
+  "expected": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_flop_13",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "expected": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_flop_18",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A fine flop. Wasted, I suspect, but fine.",
+  "expected": "A fine flop. Wasted, I suspect, but fine.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_flop_21",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Your move. Take your time. The flop is going nowhere unlike your stack.",
+  "expected": "Your move. Take your time; the flop is going nowhere, unlike your stack.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_turn_21",
+  "folder": "aside",
+  "attempts": 2,
+  "asr_text": "A turn like that changes nothing, which has never once stopped anyone.",
+  "expected": "A turn like that changes nothing, which has never once stopped anyone.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_turn_24",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Turn card, it fixed somebody's hand. Statistically not yours, but do check.",
+  "expected": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_allin_27",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "This will end loudly and then someone will explain it to me at length.",
+  "expected": "This will end loudly, and then someone will explain it to me at length.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_bigpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "expected": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_bigpot_09",
+  "folder": "aside",
+  "attempts": 2,
+  "asr_text": "Lots of chips, a big pot. The house is happy for you and would like to remind you it has a rake.",
+  "expected": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_smallpot_08",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "expected": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_fold_04",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A clean steal, legal, mildly rude, and the backbone of winning poker.",
+  "expected": "A clean steal. Legal, mildly rude, and the backbone of winning poker.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_straddle_02",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "expected": "A voluntary double blind. Somebody has confused confidence with a plan.",
+  "score": 0.0,
+  "passed": true,
+  "reasons": []
+ },
+ {
+  "dealer": "pearl",
+  "id": "aside_twice_01",
+  "folder": "aside",
+  "attempts": 1,
+  "asr_text": "two boards, because one disappointment was not thorough enough",
+  "expected": "Two boards. Because one disappointment was not thorough enough.",
   "score": 0.0,
   "passed": true,
   "reasons": []

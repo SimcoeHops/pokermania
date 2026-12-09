@@ -1895,9 +1895,9 @@
   {
    "id": "aside_start_05",
    "path": "aside/aside_start_05.mp3",
-   "text": "Place your bets, or place your resignation.",
-   "duration_ms": 2592,
-   "loudness_lufs": -17.0,
+   "text": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+   "duration_ms": 4896,
+   "loudness_lufs": -16.6,
    "passed_qa": true
   },
   {
@@ -1935,9 +1935,9 @@
   {
    "id": "aside_start_10",
    "path": "aside/aside_start_10.mp3",
-   "text": "Cards up, expectations down.",
-   "duration_ms": 2424,
-   "loudness_lufs": -17.1,
+   "text": "Cards in the air. Try to look like you've been here before.",
+   "duration_ms": 3408,
+   "loudness_lufs": -16.4,
    "passed_qa": true
   },
   {
@@ -2071,9 +2071,9 @@
   {
    "id": "aside_start_27",
    "path": "aside/aside_start_27.mp3",
-   "text": "Another hand, another chance to be the best player at a table of rivals.",
-   "duration_ms": 3936,
-   "loudness_lufs": -16.7,
+   "text": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+   "duration_ms": 6504,
+   "loudness_lufs": -16.6,
    "passed_qa": true
   },
   {
@@ -2207,9 +2207,9 @@
   {
    "id": "aside_flop_13",
    "path": "aside/aside_flop_13.mp3",
-   "text": "Some of you just got hit. Some of you just got hit in the face. Equal opportunity.",
-   "duration_ms": 5496,
-   "loudness_lufs": -16.4,
+   "text": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+   "duration_ms": 5544,
+   "loudness_lufs": -16.5,
    "passed_qa": true
   },
   {
@@ -2247,9 +2247,9 @@
   {
    "id": "aside_flop_18",
    "path": "aside/aside_flop_18.mp3",
-   "text": "A fine flop for a table of fine amateurs.",
-   "duration_ms": 2496,
-   "loudness_lufs": -16.8,
+   "text": "A fine flop. Wasted, I suspect, but fine.",
+   "duration_ms": 3744,
+   "loudness_lufs": -17.0,
    "passed_qa": true
   },
   {
@@ -2271,9 +2271,9 @@
   {
    "id": "aside_flop_21",
    "path": "aside/aside_flop_21.mp3",
-   "text": "Your move, geniuses.",
-   "duration_ms": 1824,
-   "loudness_lufs": -16.4,
+   "text": "Your move. Take your time; the flop is going nowhere, unlike your stack.",
+   "duration_ms": 5448,
+   "loudness_lufs": -16.9,
    "passed_qa": true
   },
   {
@@ -2511,9 +2511,9 @@
   {
    "id": "aside_turn_21",
    "path": "aside/aside_turn_21.mp3",
-   "text": "A turn like that is just a river with a vocabulary.",
-   "duration_ms": 2808,
-   "loudness_lufs": -16.5,
+   "text": "A turn like that changes nothing, which has never once stopped anyone.",
+   "duration_ms": 4104,
+   "loudness_lufs": -16.4,
    "passed_qa": true
   },
   {
@@ -2535,9 +2535,9 @@
   {
    "id": "aside_turn_24",
    "path": "aside/aside_turn_24.mp3",
-   "text": "Turn card. It will not fix your hand, but I wish you well in your delusion.",
-   "duration_ms": 4416,
-   "loudness_lufs": -16.5,
+   "text": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+   "duration_ms": 5352,
+   "loudness_lufs": -16.6,
    "passed_qa": true
   },
   {
@@ -2943,9 +2943,9 @@
   {
    "id": "aside_allin_27",
    "path": "aside/aside_allin_27.mp3",
-   "text": "I have a feeling that this will end loudly.",
-   "duration_ms": 2256,
-   "loudness_lufs": -16.5,
+   "text": "This will end loudly, and then someone will explain it to me at length.",
+   "duration_ms": 3792,
+   "loudness_lufs": -16.6,
    "passed_qa": true
   },
   {
@@ -3007,17 +3007,17 @@
   {
    "id": "aside_bigpot_08",
    "path": "aside/aside_bigpot_08.mp3",
-   "text": "Quite the pot. Please stack it neatly. I have OCD, among other things.",
-   "duration_ms": 5400,
+   "text": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+   "duration_ms": 6672,
    "loudness_lufs": -16.7,
    "passed_qa": true
   },
   {
    "id": "aside_bigpot_09",
    "path": "aside/aside_bigpot_09.mp3",
-   "text": "Lots of chips. Fewer of them will be coming back to the casino. I am pro-casino, obviously.",
-   "duration_ms": 5448,
-   "loudness_lufs": -16.5,
+   "text": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+   "duration_ms": 5712,
+   "loudness_lufs": -17.0,
    "passed_qa": true
   },
   {
@@ -3271,8 +3271,8 @@
   {
    "id": "aside_smallpot_08",
    "path": "aside/aside_smallpot_08.mp3",
-   "text": "A tiny pot. Gentlemen, please resist the urge to celebrate.",
-   "duration_ms": 4488,
+   "text": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+   "duration_ms": 5232,
    "loudness_lufs": -16.6,
    "passed_qa": true
   },
@@ -3335,8 +3335,8 @@
   {
    "id": "aside_fold_04",
    "path": "aside/aside_fold_04.mp3",
-   "text": "A clean steal. It is only illegal at the table of someone with real standards.",
-   "duration_ms": 4632,
+   "text": "A clean steal. Legal, mildly rude, and the backbone of winning poker.",
+   "duration_ms": 4992,
    "loudness_lufs": -16.5,
    "passed_qa": true
   },
@@ -3487,8 +3487,8 @@
   {
    "id": "aside_straddle_02",
    "path": "aside/aside_straddle_02.mp3",
-   "text": "Straddle posted: money, but make it ego.",
-   "duration_ms": 3120,
+   "text": "A voluntary double blind. Somebody has confused confidence with a plan.",
+   "duration_ms": 4800,
    "loudness_lufs": -16.6,
    "passed_qa": true
   },
@@ -3527,9 +3527,9 @@
   {
    "id": "aside_twice_01",
    "path": "aside/aside_twice_01.mp3",
-   "text": "Running it twice: variance, but make it polite.",
-   "duration_ms": 2928,
-   "loudness_lufs": -17.1,
+   "text": "Two boards. Because one disappointment was not thorough enough.",
+   "duration_ms": 3672,
+   "loudness_lufs": -16.5,
    "passed_qa": true
   },
   {
