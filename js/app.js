@@ -101,7 +101,7 @@
     loop(my);
   }
   function applyLive() {
-    UI.cfg.speed = speedMul(); UI.cfg.reveal = cfg.reveal; UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice', game && game.dealer && game.dealer.id);
+    UI.cfg.speed = speedMul(); UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice', game && game.dealer && game.dealer.id);
     if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
     { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); }
@@ -287,7 +287,8 @@
         <div class="chk"><input type="checkbox" id="cAuto" ${draft.auto ? 'checked' : ''}><label for="cAuto">Auto-deal the next hand</label></div>
         <div class="chk"><input type="checkbox" id="cHud" ${draft.hud ? 'checked' : ''}><label for="cHud">Show opponent VPIP/PFR on seats (online-style HUD)</label></div>
         <div class="chk"><input type="checkbox" id="cProf" ${draft.profiles ? 'checked' : ''}><label for="cProf">Reveal opponent play-styles (study mode)</label></div>
-        <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div></div>
+        <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div>
+        <div class="chk"><input type="checkbox" id="cShowWin" ${String(draft.showWin) !== 'false' ? 'checked' : ''}><label for="cShowWin">Show the winner’s cards when everyone else folds</label></div></div>
       <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button><button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">${first ? '← Back' : 'Close'}</button>`;
     const render = () => {
       openModal(html());
@@ -300,7 +301,7 @@
       if (draft.field === 'custom') { for (let i = 0; i < draft.opps; i++) if (!draft.custom[i]) draft.custom[i] = A.ROSTER[i % A.ROSTER.length].id; $$('.seatpick select').forEach(s => s.value = draft.custom[+s.dataset.seat]); }
       $('#goBtn').onclick = () => {
         S.unlock(); const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field', 'dealer'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
-        draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.banter = $('#cBanter').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked;
+        draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.banter = $('#cBanter').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked; draft.showWin = $('#cShowWin').checked;
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { applyLive(); toast('Settings applied'); }
       };
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };

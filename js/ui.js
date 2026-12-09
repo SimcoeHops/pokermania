@@ -5,7 +5,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-  const cfg = { speed: 1, reveal: false, hud: false, profiles: false };
+  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
   let seatEls = [], betEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
   /* every timer belongs to an "epoch" (one table session). init() starts a new epoch, so animations, sleeps and bubbles left over
@@ -275,6 +275,7 @@
         const heroWin = d.awards.some(a => a.seat.isHuman && a.amount > 0);
         const winners = [...new Set(d.awards.map(a => a.seat))];
         clearHighlights();
+        if (!d.showdown && cfg.showWin) { for (const w of winners) if (!w.isHuman && w.hole && w.hole.length) { holeCards(w).forEach((c, k) => { G.setCard(c, w.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); } } // everyone folded: the winner may show (optional setting)
         if (d.showdown) { const top = d.awards.filter(a => a.pot === 0).map(a => a.seat); const w0 = top[0] || winners[0]; if (w0) highlightBest(w0); }
         const pc = rectCenter(potBox);
         for (const w of winners) {
