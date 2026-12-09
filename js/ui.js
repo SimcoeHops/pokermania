@@ -117,15 +117,34 @@
     });
     placeRacks(); placeDealerBtn(false);
   }
+  let placeQ = 0; const schedPlace = () => { if (placeQ) return; placeQ = requestAnimationFrame(() => { placeQ = 0; placeRacks(); }); };
   function placeRacks() {
     if (!table || !rackEls.length || !seatEls.length) return;
     const tr = table.getBoundingClientRect(), u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8, cxc = W / 2, cyc = H * 0.46;
+    const rel = e => { const r = e.getBoundingClientRect(); return { l: r.left - tr.left, t: r.top - tr.top, r: r.right - tr.left, b: r.bottom - tr.top }; };
+    const union = els => els.map(rel).filter(r => r.r - r.l > 0).reduce((a, r) => a ? { l: Math.min(a.l, r.l), t: Math.min(a.t, r.t), r: Math.max(a.r, r.r), b: Math.max(a.b, r.b) } : r, null);
+    const inter = (a, c) => a && c ? Math.max(0, Math.min(a.r, c.r) - Math.max(a.l, c.l)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t)) : 0;
+    const plates = seatEls.map(d => { const pl = $('.plate', d); return pl && pl.getBoundingClientRect().width ? rel(pl) : null; });
+    const heroCards = plates[0] ? [{ l: (plates[0].l + plates[0].r) / 2 - u * 9.7, r: (plates[0].l + plates[0].r) / 2 + u * 9.7, t: plates[0].t - u * 10, b: plates[0].t + u * 2.3 }] : [];   // where your two cards sit (fixed relative to your plate, so it holds before the deal)
+    const put = (i, x, y, away) => { const rk = rackEls[i]; rk.style.left = x + 'px'; rk.style.top = y + 'px'; rk._away = away; rk._x = x; rk._y = y; };
     seatEls.forEach((d, i) => {
-      const pl = $('.plate', d).getBoundingClientRect(), p = pos[i]; if (!pl.width || !p) return;
-      const pcx = pl.left + pl.width / 2 - tr.left, pb = pl.bottom - tr.top, vx = cxc - p.x, vy = cyc - p.y, L = Math.hypot(vx, vy) || 1;
+      const pl = plates[i], p = pos[i]; if (!pl || !p) return;
+      const pcx = (pl.l + pl.r) / 2, pw = pl.r - pl.l, pb = pl.b, vx = cxc - p.x, vy = cyc - p.y, L = Math.hypot(vx, vy) || 1;
       const T = tidy() && i !== 0, below = !T && i !== 0 && vy / L > 0.62, low = !T && compact && i !== 0 && !below && p.y > cyc + u * 3; let x, y;
-      if (T) { const sd = vx >= 0 ? 1 : -1; x = pcx + sd * (pl.width / 2 + u * 1.5); y = pb + u * 0.4; } else if (below) { x = pcx; y = pb + u * (compact ? 4.6 : 5.6); } else if (low) { const sd = vx >= 0 ? 1 : -1; x = pcx + sd * (pl.width / 2 + u * 3.6); y = pl.top - tr.top + u * 0.8; } else { const sd = i === 0 ? -1 : (vx >= 0 ? 1 : -1); x = pcx + sd * (pl.width / 2 + u * (i === 0 ? 5.4 : 4.4)); y = pb - u * 0.1; }
-      rackEls[i].style.left = x + 'px'; rackEls[i].style.top = y + 'px'; rackEls[i]._away = below ? 0 : (x < pcx ? -1 : 1); rackEls[i]._x = x; rackEls[i]._y = y;
+      if (T) { const sd = vx >= 0 ? 1 : -1; x = pcx + sd * (pw / 2 + u * 1.5); y = pb + u * 0.4; } else if (below) { x = pcx; y = pb + u * (compact ? 4.6 : 5.6); } else if (low) { const sd = vx >= 0 ? 1 : -1; x = pcx + sd * (pw / 2 + u * 3.6); y = pl.t + u * 0.8; } else { const sd = i === 0 ? -1 : (vx >= 0 ? 1 : -1); x = pcx + sd * (pw / 2 + u * (i === 0 ? 5.4 : 4.4)); y = pb - u * 0.1; }
+      put(i, x, y, below ? 0 : (x < pcx ? -1 : 1));
+    });
+    // Never let an opponent's chips cover your cards, your name plate, another plate or leave the table: measure each rack and try nearby spots.
+    const heroRack = () => union([...rackEls[0].querySelectorAll('.col')]);
+    seatEls.forEach((d, i) => {
+      if (i === 0 || !plates[i]) return; const rk = rackEls[i], cols = [...rk.querySelectorAll('.col')]; if (!cols.length) return;
+      const pl = plates[i], pcx = (pl.l + pl.r) / 2, pw = pl.r - pl.l, vx = cxc - pos[i].x, sd = vx >= 0 ? 1 : -1, hr = heroRack();
+      const forbid = heroCards.map(r => [r, 3]).concat([[plates[0], 3], [hr, 2]], plates.map((r, j) => j === i || j === 0 ? null : [r, 1]).filter(Boolean));
+      const score = () => { const r = union(cols); if (!r) return 0; let sc = 0; forbid.forEach(([f, w]) => { sc += inter(r, f) * w; }); const a = (r.r - r.l) * (r.b - r.t) || 1; if (r.l < 2) sc += (2 - r.l) * (r.b - r.t) * 3; if (r.r > W - 2) sc += (r.r - W + 2) * (r.b - r.t) * 3; return sc / a; };
+      const x0 = rk._x, y0 = rk._y, r0 = union(cols), h = r0 ? r0.b - r0.t : u * 4;
+      const cand = [[x0, y0], [pcx - sd * (pw / 2 + u * 1.5), y0], [pcx, pl.b + h + u * 0.5], [pcx + sd * (pw / 2 - u), pl.b + h + u * 0.5], [pcx - sd * (pw / 2 - u), pl.b + h + u * 0.5], [pcx + sd * (pw / 2 + u * 1.5), pl.b + h + u * 1.4], [pcx, pl.t - u * 0.2]];
+      let best = null; for (const [x, y] of cand) { put(i, x, y, x < pcx ? -1 : 1); const sc = score(); if (!best || sc < best.sc) best = { x, y, sc }; if (sc < 0.02) break; }
+      put(i, best.x, best.y, best.x < pcx ? -1 : 1);
     });
   }
   function placeDealerBtn(anim) {
@@ -156,7 +175,7 @@
     } else { b.style.opacity = 0; b._v = 0; }
     { const rw = rackEls[s.id], S = PM.stacks; if (rw && S) {
       const style = s.isHuman || tidy() ? 'neat' : S.styleFor(s.persona), sig = s.stack + '|' + style + '|' + game.bb + '|' + (cfg.stacks ? 1 : 0) + '|' + (compact ? 1 : 0) + '|' + (tidy() ? 1 : 0) + '|' + game.seats.length;
-      if (rw._sig !== sig) { const grew = rw._sig && s.stack > (rw._stk || 0); rw._sig = sig; rw._stk = s.stack; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : tidy() ? (game.seats.length > 7 ? 0.56 : 0.64) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: s.isHuman ? (compact ? 4 : 6) : tidy() ? 3 : compact ? 4 : 6, away: rw._away })); if (grew) settle(rw); }
+      if (rw._sig !== sig) { const grew = rw._sig && s.stack > (rw._stk || 0); rw._sig = sig; rw._stk = s.stack; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : tidy() ? (game.seats.length > 7 ? 0.56 : 0.64) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: s.isHuman ? (compact ? 4 : 6) : tidy() ? 3 : compact ? 4 : 6, away: rw._away })); if (grew) settle(rw); schedPlace(); }
       rw.classList.toggle('out', !!s.sittingOut); rw.classList.toggle('folded', !!s.folded && !s.out); rw.classList.toggle('tidy', tidy() && !s.isHuman); } }
     fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }
