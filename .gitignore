@@ -4,3 +4,9 @@ node_modules/
 repomix-*.txt
 AUDIT_PROMPT.md
 assets/source/
+
+# keep the illustrated chip art
+!assets/gfx/*.png
+.env
+.env.*
+*.key
