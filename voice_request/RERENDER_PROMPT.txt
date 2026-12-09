@@ -1,0 +1,12 @@
+PokerMania voice pack: small re-render (18 lines changed after the original request)
+
+The pack you delivered matches the original request exactly. After that request the game's copy was edited, so 15 asides (all six dealers) and 3 dealer quips now have new wording. The game only plays a clip when its text matches what is on screen, so until these are re-rendered those lines are simply silent (text only). Nothing is broken.
+
+TASK: re-render the clips listed in voice_request/rerender.json, with the NEW text, for the dealers named.
+- "asides": 15 clips, for ALL SIX dealers (sal, bubbles, chief, vex, dale, pearl) = 90 clips.
+- "quips": 3 clips for the single dealer named on each entry.
+Use the same voice settings per dealer as before (each dealer's voice.json), same format (MP3, mono, 24 kHz, 48 kbps CBR, about -16 LUFS, peaks under -1 dBFS, no ID3, at most 12 s), same QA gate.
+
+OUTPUT: overwrite in place at assets/voice/<dealer>/<path>, keeping the same ids and paths (e.g. assets/voice/sal/aside/aside_start_05.mp3). Then update each dealer's manifest.json entry for those ids: new "text", "duration_ms", "loudness_lufs", "passed_qa". Do not touch any other clip. Update qa_report.json if you keep one.
+
+When done, run the repo tests (npm test) and push to a new branch, same as last time.

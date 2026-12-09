@@ -1,0 +1,115 @@
+{
+ "note": "Re-render these clips with the NEW text. Same dealer voices, same format and naming as before. Keep the same ids and file paths so the game picks them up.",
+ "asides": [
+  {
+   "id": "aside_start_05",
+   "path": "aside/aside_start_05.mp3",
+   "text": "Place your bets. Or don't. I am paid the same either way, which is to say barely.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_start_10",
+   "path": "aside/aside_start_10.mp3",
+   "text": "Cards in the air. Try to look like you've been here before.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_start_27",
+   "path": "aside/aside_start_27.mp3",
+   "text": "Another hand. Somebody here is the best player at the table. Statistically. Allegedly.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_flop_13",
+   "path": "aside/aside_flop_13.mp3",
+   "text": "Some of you hit that flop. The rest of you are about to pretend you did. Equal opportunity.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_flop_18",
+   "path": "aside/aside_flop_18.mp3",
+   "text": "A fine flop. Wasted, I suspect, but fine.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_flop_21",
+   "path": "aside/aside_flop_21.mp3",
+   "text": "Your move. Take your time; the flop is going nowhere, unlike your stack.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_turn_21",
+   "path": "aside/aside_turn_21.mp3",
+   "text": "A turn like that changes nothing, which has never once stopped anyone.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_turn_24",
+   "path": "aside/aside_turn_24.mp3",
+   "text": "Turn card. It fixed somebody's hand. Statistically not yours, but do check.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_allin_27",
+   "path": "aside/aside_allin_27.mp3",
+   "text": "This will end loudly, and then someone will explain it to me at length.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_bigpot_08",
+   "path": "aside/aside_bigpot_08.mp3",
+   "text": "Quite the pot. Please stack it neatly. My standards are the only thing at this table that hasn't moved all night.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_bigpot_09",
+   "path": "aside/aside_bigpot_09.mp3",
+   "text": "Lots of chips. A big pot. The house is happy for you, and would like to remind you it has a rake.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_smallpot_08",
+   "path": "aside/aside_smallpot_08.mp3",
+   "text": "A tiny pot. Please resist the urge to celebrate. It is mostly blinds.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_straddle_02",
+   "path": "aside/aside_straddle_02.mp3",
+   "text": "A voluntary double blind. Somebody has confused confidence with a plan.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_twice_01",
+   "path": "aside/aside_twice_01.mp3",
+   "text": "Two boards. Because one disappointment was not thorough enough.",
+   "dealers": "all six"
+  },
+  {
+   "id": "aside_fold_04",
+   "path": "aside/aside_fold_04.mp3",
+   "text": "A clean steal. Legal, mildly rude, and the backbone of winning poker.",
+   "dealers": "all six"
+  }
+ ],
+ "quips": [
+  {
+   "dealer": "bubbles",
+   "id": "quip_2",
+   "path": "quip/quip_2.mp3",
+   "text": "Woo! New hand! Somebody's about to have a learning experience!"
+  },
+  {
+   "dealer": "chief",
+   "id": "quip_3",
+   "path": "quip/quip_3.mp3",
+   "text": "Breathe, champ. The chips will still be here. Some of them."
+  },
+  {
+   "dealer": "chief",
+   "id": "quip_4",
+   "path": "quip/quip_4.mp3",
+   "text": "Nobody hurry. The cards aren't going anywhere and neither am I."
+  }
+ ]
+}

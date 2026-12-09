@@ -16,4 +16,21 @@ const cue = C.takeCue(); ok(/^Flop: /.test(t) && cue && cue.fact[0] === 'frag/p_
 ok(C.takeCue() === null, 'a cue is handed out once');
 C.heroFold({ toCall: 0 }); ok(C.takeCue().fact[0] === 'frag/p_award_14', 'free-check note maps to p_award_14');
 C.heroTurn({ toCall: 20 }, { pot: 60, bb: 2 }); ok(C.takeCue() === null, 'lines that carry numbers are never voiced');
+
+// the real pack (when present): every clip the game can ask for exists for every dealer, and every clip file is on disk
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', 'assets', 'voice');
+if (fs.existsSync(root)) {
+  ['profiles', 'ai'].forEach(f => require('../js/' + f + '.js'));
+  const need = []; for (let i = 1; i <= 7; i++) need.push('frag/p_street_0' + i); for (let i = 1; i <= 10; i++) need.push('frag/p_texture_' + String(i).padStart(2, '0')); need.push('frag/p_award_14');
+  ['high_card', 'pair', 'two_pair', 'straight', 'flush', 'full_house', 'straight_flush', 'royal_flush'].forEach(h => need.push('frag/h_' + h));
+  for (let c = 0; c < 52; c++) need.push(V.cardRef(c)); PM.AI.ROSTER.forEach(p => need.push('namewin/win_' + p.id, 'name/' + p.id));
+  const asides = Object.values(PM.commentaryLines).flat();
+  PM.dealers.DEALERS.forEach(d => {
+    const mp = path.join(root, d.id, 'manifest.json'); if (!fs.existsSync(mp)) { console.log('skip ', d.id, '(no pack)'); return; }
+    const pk = V._build(d.id, JSON.parse(fs.readFileSync(mp, 'utf8')));
+    ok(need.every(r => pk.clips[r]), d.id + ': every card, name, street, texture and hand clip is in the manifest');
+    ok(Object.values(pk.clips).every(c => fs.existsSync(path.join(root, d.id, c.url.slice(('assets/voice/' + d.id + '/').length)))), d.id + ': every manifest clip exists on disk');
+    const miss = asides.filter(t => !pk.text[t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()]).length; console.log('note ', d.id + ': ' + miss + ' asides have no matching clip yet (they stay text-only)');
+  });
+}
 console.log(bad ? 'VOICE FAILED' : 'voice OK'); process.exit(bad ? 1 : 0);
