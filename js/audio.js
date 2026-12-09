@@ -19,7 +19,7 @@
   /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
      unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
   const buffers = {}, elems = {}; let started = false;
-  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 2, turn: 4 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
+  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 4 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
   const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn'];
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name) {
