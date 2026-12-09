@@ -203,7 +203,7 @@
     return new Promise(resolve => {
       const bar = $('#actionBar'), bb = game.bb, q = A.chipQ(bb);
       const toCall = info.toCall, pot = info.pot, canRaise = info.canRaise;
-      bar.classList.remove('hidden'); UI.setAct(game.seats[0], '');
+      bar.classList.remove('hidden', 'sizing'); UI.setAct(game.seats[0], '');
       const callAll = toCall >= info.stack;
       $('#aFold').style.display = ''; $('#aFold').disabled = toCall === 0;
       $('#aCall').dataset.g = toCall === 0 ? 'check' : 'call'; $('#aCall').innerHTML = toCall === 0 ? '<span>Check</span><kbd>C</kbd>' : `<span>${callAll ? 'Call all-in ' : 'Call '}${fmt(toCall)}</span><kbd>C</kbd>`;
@@ -221,7 +221,7 @@
       PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; if (c.toCall > 0) $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; else $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
       const stamp = { handNo: game.handNo, street: game.street };
       let settled = false;
-      const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); PM.panel.onCoach = null; if (my === sid) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); resolve(a); };
+      const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); PM.panel.onCoach = null; if (my === sid) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); resolve(a); };
       const key = e => {
         if (my !== sid) { settled = true; document.removeEventListener('keydown', key); return; }
         if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return; const k = e.key.toLowerCase();
@@ -229,7 +229,7 @@
         else if ((k === 'r' || k === 'enter') && canRaise) wrap({ type: 'raise', to: cur }); else if (k === 'a' && canRaise) wrap({ type: 'raise', to: hi });
         else if (k === 'arrowup' && canRaise) { setAmt(cur + bb); e.preventDefault(); } else if (k === 'arrowdown' && canRaise) { setAmt(cur - bb); e.preventDefault(); }
       };
-      $('#aFold').onclick = () => wrap({ type: 'fold' }); $('#aCall').onclick = () => wrap({ type: toCall ? 'call' : 'check' }); rbtn.onclick = () => wrap({ type: 'raise', to: cur });
+      $('#aSize').onclick = () => bar.classList.toggle('sizing'); $('#aFold').onclick = () => wrap({ type: 'fold' }); $('#aCall').onclick = () => wrap({ type: toCall ? 'call' : 'check' }); rbtn.onclick = () => wrap({ type: 'raise', to: cur });
       humanResolve = wrap; document.addEventListener('keydown', key);
     });
   }

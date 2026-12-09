@@ -122,9 +122,15 @@ main{flex:1;display:flex;min-height:0}
 .chip::after{content:"";position:absolute;inset:22%;border-radius:50%;border:1.5px dashed #ffffffaa;background:radial-gradient(circle at 35% 30%,#fff3,transparent 60%)}
 /* ---- action bar ---- */
 #actionBar,#nextBar{background:linear-gradient(#0a1a12f5,#050d09);border-top:1px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:8}
+/* the controls live in a fixed-height slot, so the table keeps exactly the same size and shape whether or not it is your turn */
+:root{--ctlh:154px}
+#ctl{position:relative;flex:none;height:var(--ctlh);z-index:8}
+#ctl>#actionBar,#ctl>#nextBar{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+#ctl>#nextBar{flex-direction:row;align-items:center}
+.sizer{display:contents}.raisego{display:contents}#aSize{display:none}
 #actionBar .info{font:600 12px Inter;color:var(--mut);text-align:center;margin-bottom:6px;min-height:16px}
 #actionBar .info b{color:var(--gold)}
-#actionBar .row{display:flex;gap:10px;align-items:stretch;justify-content:center;max-width:980px;margin:0 auto}
+#actionBar .row{display:flex;gap:10px;align-items:stretch;justify-content:center;max-width:980px;width:100%;margin:0 auto}
 .act{position:relative;min-width:120px;padding:12px 16px;border-radius:14px;font:800 15px Inter;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #ffffff30;box-shadow:0 6px 16px #0008,inset 0 1px 0 #ffffff40;transition:transform .08s,filter .15s}
 .act:active{transform:translateY(1px) scale(.99)}.act:hover{filter:brightness(1.12)}.act:disabled{opacity:.35;pointer-events:none}
 .act kbd{font:600 10px Inter;opacity:.65;border:1px solid #fff6;border-radius:5px;padding:0 5px}
@@ -195,11 +201,18 @@ input[type=range]{flex:1;accent-color:var(--gold);height:26px}
   #panel.open{transform:none}.tabs .x{display:block}
   .brand small{display:none}.pills .pill:nth-child(2){display:none}
   .top{padding:6px 10px;gap:8px}
-  /* phone: Fold | Call | Raise share one row; size presets and the slider sit below */
-  #actionBar .row{flex-wrap:wrap;gap:8px}
-  #actionBar .row .act.fold,#actionBar .row .act.call,#actionBar .row .act.raise{flex:1 1 0;min-width:0;width:auto;padding:13px 4px;order:1;white-space:normal;text-align:center;line-height:1.1}
-  .raisebox{display:contents}
-  .raisebox .sizes{order:2;flex:0 0 100%}.raisebox .slider{order:3;flex:0 0 100%}
+  /* phone: one slim row (Fold | Call | Raise ▲); the size presets and slider open as a popover so the table never resizes */
+  :root{--ctlh:calc(104px + env(safe-area-inset-bottom))}
+  #actionBar{padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+  #actionBar .info{font-size:11.5px;line-height:1.25;margin-bottom:5px;min-height:0}
+  #actionBar .row{flex-wrap:nowrap;gap:7px}
+  #actionBar .row .act.fold,#actionBar .row .act.call{flex:1 1 0;min-width:0;width:auto;padding:12px 4px;white-space:normal;text-align:center;line-height:1.1}
+  .raisebox{flex:1.8 1 0;max-width:none}
+  .raisego{display:flex;gap:6px}.raisego .act.raise{flex:1;min-width:0;padding:12px 4px;line-height:1.1}
+  #aSize{display:flex;flex:none;min-width:0;width:44px;padding:0;background:#ffffff18;font-size:13px}
+  #actionBar.sizing #aSize{background:var(--gold);color:#241800;transform:rotate(180deg)}
+  .sizer{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);padding:10px 10px 8px;border-radius:16px;background:linear-gradient(#10241af7,#07110cfa);border:1px solid #e6c36a88;box-shadow:0 -12px 40px #000c;flex-direction:column;gap:8px;z-index:9}
+  #actionBar.sizing .sizer{display:flex}
   .act kbd{display:none}.act .to{display:none}
 }
 @media (max-width:560px){
@@ -209,7 +222,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:26px}
   .sizes button{font-size:10.5px}
   .act{font-size:14px}
 }
-@media (max-height:560px) and (orientation:landscape){.top{padding:3px 10px}.brand small{display:none}#actionBar{padding:4px 10px}#actionBar .info{display:none}.act{padding:7px 12px}}
+@media (max-height:560px) and (orientation:landscape){:root{--ctlh:calc(62px + env(safe-area-inset-bottom))}#actionBar .row .act,.raisego .act.raise{padding:6px 8px!important;font-size:13px;white-space:nowrap!important;min-height:0}#aSize{width:40px!important}.top{padding:3px 10px}.brand small{display:none}#actionBar{padding:4px 10px}#actionBar .info{display:none}.act{padding:7px 12px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ---- readability bump ---- */
@@ -405,3 +418,7 @@ body[data-room=wine]{--rail:#7a1a30;--carpet:#6d1830}
 body[data-room=royal]{--rail:#573091;--carpet:#4a2a80}
 body[data-room=jade]{--rail:#177a6d;--carpet:#0f6058}
 body[data-table=hs]{--rail:transparent;--carpet:transparent}
+
+/* narrow phones: keep the header on one line (brand, balance, six buttons) */
+@media (max-width:430px){.top{gap:5px;padding:6px 8px}.brand{letter-spacing:.03em;gap:4px}.brand b{font-size:12.5px}.tools{gap:3px}.ic{width:30px;height:30px;font-size:15px;border-radius:9px}.pill{font-size:10.5px;padding:4px 7px}.pills{flex:none}}
+@media (max-width:370px){.brand b{display:none}}
