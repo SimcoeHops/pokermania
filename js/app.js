@@ -13,7 +13,7 @@
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
   const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'text', drills: false };
-  const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'] };
+  const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'], royal: ['Royal salon', 'Deep amethyst', '#5d3392', '#3b1c63', '#1a0b31'], jade: ['Jade lounge', 'Teal jade', '#14796d', '#0b4d46', '#04262a'] };
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
@@ -101,10 +101,10 @@
     loop(my);
   }
   function applyLive() {
-    UI.cfg.speed = speedMul(); document.body.dataset.table = cfg.tableStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; { const on = String(cfg.stacks) !== 'false'; if (UI.cfg.stacks !== on) { UI.cfg.stacks = on; if (game) { game.seats.forEach(sx => UI.refreshSeat && UI.refreshSeat(sx)); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice', game && game.dealer && game.dealer.id);
+    UI.cfg.speed = speedMul(); document.body.dataset.table = cfg.tableStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const on = String(cfg.stacks) !== 'false'; if (UI.cfg.stacks !== on) { UI.cfg.stacks = on; if (game) { game.seats.forEach(sx => UI.refreshSeat && UI.refreshSeat(sx)); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
     if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
-    { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); }
+    { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); document.body.dataset.room = THEMES[cfg.theme] ? cfg.theme : 'vegas'; }
     setBanterBtn(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     if (G.state.fourColor !== cfg.fourColor) { G.state.fourColor = cfg.fourColor; G.clearCache(); }
     Pn.setLevel && Pn.setLevel(cfg.coach); if (game) { game.seats.forEach(UI.refreshSeat); }
@@ -290,7 +290,8 @@
         <div class="chk"><input type="checkbox" id="cProf" ${draft.profiles ? 'checked' : ''}><label for="cProf">Reveal opponent play-styles (study mode)</label></div>
         <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div>
         <div class="chk"><input type="checkbox" id="cShowWin" ${String(draft.showWin) !== 'false' ? 'checked' : ''}><label for="cShowWin">Show the winner’s cards when everyone else folds</label></div>
-        <div class="chk"><input type="checkbox" id="cStacks" ${String(draft.stacks) !== 'false' ? 'checked' : ''}><label for="cStacks">Show chip stacks in front of each player (sized to their stack)</label></div></div>
+        <div class="chk"><input type="checkbox" id="cStacks" ${String(draft.stacks) !== 'false' ? 'checked' : ''}><label for="cStacks">Show chip stacks in front of each player (sized to their stack)</label></div>
+        <div class="chk"><input type="checkbox" id="cHaptic" ${String(draft.haptics) !== 'false' ? 'checked' : ''}><label for="cHaptic">Vibrate on your turn and on wins/losses (Android phones)</label></div></div>
       <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button><button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">${first ? '← Back' : 'Close'}</button>`;
     const render = () => {
       openModal(html());
@@ -303,7 +304,7 @@
       if (draft.field === 'custom') { for (let i = 0; i < draft.opps; i++) if (!draft.custom[i]) draft.custom[i] = A.ROSTER[i % A.ROSTER.length].id; $$('.seatpick select').forEach(s => s.value = draft.custom[+s.dataset.seat]); }
       $('#goBtn').onclick = () => {
         S.unlock(); const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field', 'dealer'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
-        draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.banter = $('#cBanter').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked; draft.showWin = $('#cShowWin').checked; draft.stacks = $('#cStacks').checked;
+        draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.banter = $('#cBanter').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked; draft.showWin = $('#cShowWin').checked; draft.stacks = $('#cStacks').checked; draft.haptics = $('#cHaptic').checked;
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { applyLive(); toast('Settings applied'); }
       };
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };
@@ -325,6 +326,7 @@
   $('#bGloss').onclick = openGlossary; PM.gloss.init();
   $('#bChat').onclick = () => { cfg.banter = !cfg.banter; save(); setBanterBtn(); toast(cfg.banter ? 'Table banter on' : 'Table banter off'); };
   $('#bSettings').onclick = () => openSetup(false);
+  { const vb = $('#bVoice'); if (vb) vb.onclick = () => { cfg.voiceMute = !(String(cfg.voiceMute) === 'true'); save(); applyLive(); toast(cfg.voiceMute ? 'Dealer voice muted (text only)' : 'Dealer voice on'); }; }
   $('#bSound').onclick = () => { cfg.sound = !cfg.sound; save(); applyLive(); S.unlock(); };
   $('#bPanel').onclick = () => { if (matchMedia('(max-width:900px)').matches) $('#panel').classList.toggle('open'); else { document.body.classList.toggle('nopanel'); const p = $('#panel'); p.style.display = document.body.classList.contains('nopanel') ? 'none' : ''; setTimeout(UI.layout, 50); } };
   $('#pClose').onclick = () => $('#panel').classList.remove('open');

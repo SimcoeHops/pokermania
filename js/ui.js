@@ -5,7 +5,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, stacks: true };
+  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, stacks: true, voiceMute: false };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
   let compact = false, seatEls = [], betEls = [], rackEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
   /* every timer belongs to an "epoch" (one table session). init() starts a new epoch, so animations, sleeps and bubbles left over
@@ -47,10 +47,34 @@
     if (!s.isHuman && s.persona && s.persona.img) { av.innerHTML = `<img src="${s.persona.img}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:50% 18%">`; const im = av.firstChild; im.addEventListener('error', () => { av.innerHTML = G.avatar(s.persona.av, i); }); }
     else av.innerHTML = s.isHuman ? G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'h' + i) : G.avatar(s.persona.av, i);
   }
+  /* the dealer is three stacked portraits (base, eyes shut, mouth open) so a still picture can breathe, blink and talk */
+  let dTalkUntil = 0, dTick = 0, dBlinkAt = 0, dShutUntil = 0;
   function setDealer(dl) {
     const f = $('.dealerFig'); if (!dl) { f.innerHTML = G.dealerSVG(); return; }
-    f.innerHTML = `<img src="${dl.img}" alt="${dl.name}" draggable="false"><span class="dname">${dl.name}<small>Dealer</small></span>`;
-    f.firstChild.addEventListener('error', () => { f.innerHTML = G.dealerSVG(); });
+    f.innerHTML = `<div class="dfx"><img class="d0" src="${dl.img}" alt="${dl.name}" draggable="false"><img class="d1" src="${dl.img.replace('.jpg', '_blink.jpg')}" alt="" draggable="false"><img class="d2" src="${dl.img.replace('.jpg', '_talk.jpg')}" alt="" draggable="false"></div><span class="dname">${dl.name}<small>Dealer</small></span>`;
+    $$('.d1,.d2', f).forEach(im => im.addEventListener('error', () => im.style.display = 'none'));
+    $('.d0', f).addEventListener('error', () => { f.innerHTML = G.dealerSVG(); });
+    dTalkUntil = 0; dBlinkAt = performance.now() + 1800;
+    clearInterval(dTick); dTick = setInterval(dealerTick, 110);
+  }
+  function dealerTick() {
+    const f = $('.dealerFig'); if (!f || !table || !table.isConnected) return; const b = $('.d1', f), m = $('.d2', f), now = performance.now();
+    if (now > dBlinkAt) { dShutUntil = now + 130; dBlinkAt = now + (Math.random() < 0.16 ? 260 : 2600 + Math.random() * 3800); }
+    const talking = now < dTalkUntil || !!(PM.voice && PM.voice.busy && PM.voice.busy() && cfg.commentary === 'voice' && !cfg.voiceMute);
+    f.classList.toggle('talking', talking);
+    const shut = now < dShutUntil; if (b) b.style.opacity = shut ? 1 : 0;
+    if (m) m.style.opacity = !shut && talking && Math.random() < 0.6 ? 1 : 0;
+  }
+  /** a short physical beat from the dealer: 'deal' flick, 'nod', 'shake', 'lean' (big pot / all-in) */
+  function dealerDo(kind) {
+    const f = $('.dealerFig .dfx'); if (!f || !f.animate || cfg.speed >= 8) return;
+    const K = {
+      deal: [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(4%) rotate(-2.5deg) scale(1.02)', offset: .4 }, { transform: 'translateY(0) rotate(0)' }],
+      nod: [{ transform: 'translateY(0)' }, { transform: 'translateY(6%) scale(1.02)', offset: .25 }, { transform: 'translateY(0)', offset: .5 }, { transform: 'translateY(5%) scale(1.02)', offset: .75 }, { transform: 'translateY(0)' }],
+      shake: [{ transform: 'rotate(0)' }, { transform: 'rotate(-3deg) translateX(-2%)', offset: .2 }, { transform: 'rotate(3deg) translateX(2%)', offset: .5 }, { transform: 'rotate(-2deg) translateX(-1%)', offset: .75 }, { transform: 'rotate(0)' }],
+      lean: [{ transform: 'scale(1)' }, { transform: 'scale(1.07) translateY(3%)', offset: .3 }, { transform: 'scale(1.07) translateY(3%)', offset: .75 }, { transform: 'scale(1)' }],
+    }[kind]; if (!K) return;
+    f.animate(K, { duration: kind === 'deal' ? 230 : kind === 'lean' ? 900 : 700, easing: 'ease-in-out' });
   }
   function angles(N, maxA) {
     maxA = maxA || 152;
@@ -76,7 +100,7 @@
     let u = portrait ? Math.min(W / 46, H / 60) : Math.min(W / 88, H / 54);
     u *= N > 6 ? Math.pow(6 / N, portrait ? 0.45 : 0.3) : 1;
     u = Math.max(4.2, Math.min(15, u));
-    table.style.setProperty('--u', u + 'px');
+    table.style.setProperty('--u', u + 'px'); table.style.setProperty('--dd', (u * (portrait ? 10.4 : 12.4)) + 'px');
     const cw = Math.max(32, Math.min(portrait ? W / 6.5 : W / 12, u * (portrait ? 8 : 6.8))); table.style.setProperty('--cw', cw + 'px');
     const cx = W / 2, cy = portrait ? H * 0.5 : H * 0.5, rx = W * (portrait ? 0.43 : 0.425), ry = H * (portrait ? 0.35 : 0.36);
     let ang = angles(N, portrait ? 136 : 152);
@@ -126,37 +150,38 @@
     const b = betEls[s.id], u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8;
     if (s.bet > 0 && !s.out) {
       const grew = s.bet > (b._v || 0); b._v = s.bet; b.innerHTML = ''; b.appendChild(G.chipStackEl(s.bet, 1, { seed: 'bet' + s.id })); b.appendChild(el('div', 'amt', fmt(s.bet))); b.style.opacity = 1;
-      const rk = rackEls[s.id]; if (grew && rk && rk._x != null && b.animate && cfg.speed < 8) { const dx = rk._x - parseFloat(b.style.left), dy = rk._y - parseFloat(b.style.top); b.animate([{ transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.8)`, opacity: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
+      const rk = rackEls[s.id]; if (grew && rk && rk._x != null && b.animate && cfg.speed < 8) { const dx = rk._x - parseFloat(b.style.left), dy = rk._y - parseFloat(b.style.top); b.animate([{ transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.8)`, opacity: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.18)' }); settle(b); }
     } else { b.style.opacity = 0; b._v = 0; }
     { const rw = rackEls[s.id], S = PM.stacks; if (rw && S) {
       const style = s.isHuman ? 'neat' : S.styleFor(s.persona), sig = s.stack + '|' + style + '|' + game.bb + '|' + (cfg.stacks ? 1 : 0) + '|' + (compact ? 1 : 0) + '|' + game.seats.length;
-      if (rw._sig !== sig) { rw._sig = sig; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: compact ? 4 : 6, away: rw._away })); }
+      if (rw._sig !== sig) { const grew = rw._sig && s.stack > (rw._stk || 0); rw._sig = sig; rw._stk = s.stack; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: compact ? 4 : 6, away: rw._away })); if (grew) settle(rw); }
       rw.classList.toggle('out', !!s.sittingOut); rw.classList.toggle('folded', !!s.folded && !s.out); } }
     fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }
   function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); }
   function setPot(n, extra) {
     const pb = $('.potamt'), pc = $('.potchips'); pc.innerHTML = '';
-    if (n > 0) { pc.appendChild(G.chipStackEl(n, 1, { bb: n / game.bb, style: 'heap', pot: true, seed: 'pot', scale: 1.1 })); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); } else pb.classList.remove('on');
+    if (n > 0) { pc.appendChild(G.chipStackEl(n, 1, { bb: n / game.bb, style: 'heap', pot: true, seed: 'pot', scale: 1.1 })); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); if (n > (setPot._n || 0)) settle(pc); } else pb.classList.remove('on');
+    setPot._n = n;
   }
   /* dealer commentary (helpful + funny); returns true if it spoke */
   function dsay(text, ms) {
     const cue = PM.commentary.takeCue ? PM.commentary.takeCue() : null;
     if (!text || !cfg.commentary || cfg.commentary === 'off') return false;
-    clearTimeout(beatTimer); const parts = text.split('\u2016'), V = PM.voice, vid = game.dealer && game.dealer.id, voice = cfg.commentary === 'voice';
+    clearTimeout(beatTimer); const parts = text.split('\u2016'), V = PM.voice, vid = game.dealer && game.dealer.id, voice = cfg.commentary === 'voice' && !cfg.voiceMute;
     const pack = voice && V && V.status(vid) === 'ok';
     /* with a recorded voice, each beat is spoken by whole clips: the fact's cue (if any) or the aside/quip matched by its text; numbers stay on screen only */
     const refs = parts.map((t, i) => { if (!pack) return []; if (i === 0 && cue && cue.fact.length) return cue.fact.filter(r => V.has(vid, r)); const r = V.lookup(vid, t); return r ? [r] : []; });
     const dur = (t, first, i) => Math.max(first ? (t.length > 70 ? 6500 : 5000) : (t.length > 70 ? 12000 : 10000), pack ? V.dur(vid, refs[i]) + 800 : 0); // the fact gives way to the joke quickly; the joke stays long. tap to advance
     const shown = t => { const r = game.board.length >= 3 ? t.replace(/^(Flop|Turn|River): [^.]*\.\s*/, '') : t; return r || t; }; // the cards are already on the felt, so the bubble skips reading them out
-    say(shown(parts[0]), dur(parts[0], !!parts[1], 0));
+    say(shown(parts[0]), dur(parts[0], !!parts[1], 0)); if (!pack) dTalkUntil = performance.now() + Math.min(4200, 600 + parts[0].length * 48);
     if (pack && refs[0].length) V.play(vid, refs[0]);
-    pendingBeat = parts[1] ? cut => { pendingBeat = null; say(parts[1], dur(parts[1], false, 1)); if (pack) V.play(vid, refs[1], { cut: cut === true }); } : null;
+    pendingBeat = parts[1] ? cut => { pendingBeat = null; say(parts[1], dur(parts[1], false, 1)); if (!pack) dTalkUntil = performance.now() + Math.min(4200, 600 + parts[1].length * 48); if (pack) V.play(vid, refs[1], { cut: cut === true }); } : null;
     if (pendingBeat) beatTimer = later(pendingBeat, dur(parts[0], true, 0) + 150);
     if (voice && !pack && (!V || V.status(vid) !== 'loading')) PM.commentary.speak(parts.join(' '), game.dealer); return true;
   }
   /* a recorded voice is slower than a fast game: before the next street or award line, let the current clip finish (capped) rather than cut it off */
-  async function voiceGate() { const V = PM.voice; if (!V || cfg.commentary !== 'voice' || !V.busy()) return; for (let t = 0; t < 4500 && V.busy(); t += 100) await sleepRaw(100); }
+  async function voiceGate() { const V = PM.voice; if (!V || cfg.commentary !== 'voice' || cfg.voiceMute || !V.busy()) return; for (let t = 0; t < 4500 && V.busy(); t += 100) await sleepRaw(100); }
   let beatTimer = null, pendingBeat = null;
   document.addEventListener('click', e => { if (!e.target.closest('#dealerSay') || !dealerSay) return; e.stopPropagation(); if (pendingBeat) { clearTimeout(beatTimer); pendingBeat(true); } else dismissSay(); });
   function dismissSay() { if (PM.voice) PM.voice.stop(); clearTimeout(sayTimer); dealerSay.classList.remove('on'); }
@@ -191,12 +216,22 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
   function rectCenter(e) { const r = e.getBoundingClientRect(), t = table.getBoundingClientRect(); return { x: r.left + r.width / 2 - t.left, y: r.top + r.height / 2 - t.top }; }
-  function dealerPoint() { const t = table.getBoundingClientRect(), u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8; return { x: W / 2, y: u * 5.5 }; }
+  function dealerPoint() { const t = table.getBoundingClientRect(), u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8; return { x: W / 2, y: u * 7.2 }; }
   function flyIn(card, from, dur, delay) {
-    const to = rectCenter(card), dx = from.x - to.x, dy = from.y - to.y;
-    const base = getComputedStyle(card).transform; const rot = card.style.getPropertyValue('--r');
-    return card.animate([{ transform: `translate(${dx}px,${dy}px) scale(.45) rotate(${(Math.random() * 160 - 80)}deg)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: dur || 420, delay: delay || 0, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' });
+    const to = rectCenter(card), dx = from.x - to.x, dy = from.y - to.y, spin = Math.random() * 120 - 60, lift = Math.min(40, Math.hypot(dx, dy) * 0.12) * (dx > 0 ? -1 : 1);
+    dealerDo('deal');
+    return card.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(.42) rotate(${spin}deg)`, opacity: .15, offset: 0 },
+      { transform: `translate(${dx * 0.42}px,${dy * 0.42 - 14}px) scale(.8) rotate(${spin * 0.35}deg)`, opacity: 1, offset: .5 },
+      { transform: `translate(${-dx * 0.03}px,${-dy * 0.03}px) scale(1.05) rotate(${-spin * 0.04}deg)`, opacity: 1, offset: .86 },
+      { transform: 'none', opacity: 1, offset: 1 }], { duration: dur || 420, delay: delay || 0, easing: 'cubic-bezier(.25,.75,.3,1)', fill: 'backwards' });
   }
+  /** chips dropping onto the felt one column at a time */
+  function settle(box) {
+    if (!box || !box.animate) return;
+    $$('.col', box).forEach((c, i) => c.animate([{ translate: '0 -0.7em', opacity: 0 }, { translate: '0 0.08em', opacity: 1, offset: .62 }, { translate: '0 0', opacity: 1 }], { duration: 300, delay: i * 55, easing: 'ease-out', fill: 'backwards' }));
+  }
+  const buzz = p => { try { if (cfg.haptics !== false && navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
 
   function clearHand() {
     seatEls.forEach(d => { $('.hole', d).innerHTML = ''; d.classList.remove('winner', 'turn'); $$('.bubble', d).forEach(b => b.remove()); });
@@ -216,7 +251,7 @@
     switch (type) {
       case 'hand_start': {
         parts = []; if (fx) { const x = fx.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fx.width, fx.height); x.restore(); }
-        clearHand(); game.seats.forEach(refreshSeat); dealerBtn.style.opacity = 1; placeDealerBtn(true); setPot(0);
+        clearHand(); clearSpot(); game.seats.forEach(refreshSeat); dealerBtn.style.opacity = 1; placeDealerBtn(true); setPot(0);
         { if (!dsay(PM.commentary.handStart(game), 4600)) { const q = PM.dealers && PM.dealers.quip(game.dealer); say(q || 'New hand · Shuffling', q ? 2600 : 2200); } } S.shuffle(); await sleep(650); break;
       }
       case 'blinds': { game.seats.forEach(refreshSeat); S.chip(2); say(d.straddleIdx >= 0 ? `Blinds ${fmt(game.sb)} / ${fmt(game.bb)} · ${game.seats[d.straddleIdx].name} straddles ${fmt(game.bb * 2)}` : `Blinds ${fmt(game.sb)} / ${fmt(game.bb)}`, d.straddleIdx >= 0 ? 3000 : 2200); await sleep(d.straddleIdx >= 0 ? 700 : 420); break; }
@@ -237,7 +272,7 @@
       }
       case 'turn': {
         const s = d.seat; seatEls.forEach((x, i) => x.classList.toggle('turn', i === s.id)); setAct(s, '');
-        if (!s.isHuman) {} else { S.turn(); dsay(PM.commentary.heroTurn(d.info, game), 4200); }
+        if (!s.isHuman) {} else { S.turn(); buzz(18); dsay(PM.commentary.heroTurn(d.info, game), 4200); }
         break;
       }
       case 'action': {
@@ -248,7 +283,7 @@
         else if (a.type === 'call') { txt = 'Call ' + fmt(a.amount); S.chip(3); }
         else { txt = (a.isBet ? 'Bet ' : 'Raise to ') + fmt(a.to); cls = 'raise'; if (a.allIn) { txt = 'ALL-IN ' + fmt(a.to); S.allin(); } else S.chip(4); }
         setAct(s, txt, cls); refreshSeat(s); setPot(game.pot);
-        if (a.allIn) dsay(PM.commentary.allIn(s, a, game), 4600); else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
+        if (a.allIn) { dealerDo('lean'); dsay(PM.commentary.allIn(s, a, game), 4600); } else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
         const line = PM.AI.chat(s, a.allIn ? 'allin' : a.type === 'fold' && game.street !== 'preflop' ? 'fold' : ''); if (line) chat(s, line);
         await sleep(a.type === 'fold' ? 300 : 520); break;
       }
@@ -296,13 +331,21 @@
         clearHighlights();
         if (!d.showdown && cfg.showWin) { for (const w of winners) if (!w.isHuman && w.hole && w.hole.length) { holeCards(w).forEach((c, k) => { G.setCard(c, w.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); } } // everyone folded: the winner may show (optional setting)
         if (d.showdown) { const top = d.awards.filter(a => a.pot === 0).map(a => a.seat); const w0 = top[0] || winners[0]; if (w0) highlightBest(w0); }
-        const pc = rectCenter(potBox);
+        const pc = rectCenter(potBox), bigPot = d.awards.reduce((x, a) => x + a.amount, 0) / game.bb;
         for (const w of winners) {
           seatEls[w.id].classList.add('winner'); const tot = d.awards.filter(a => a.seat === w).reduce((x, a) => x + a.amount, 0);
-          const t = rectCenter($('.plate', seatEls[w.id])); const fl = el('div', 'flyer'); fl.appendChild(G.chipStackEl(tot, 1, { bb: tot / game.bb, style: 'heap', pot: true, seed: 'win' })); fl.style.left = pc.x + 'px'; fl.style.top = pc.y + 'px'; table.appendChild(fl);
-          fl.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${t.x - pc.x}px),calc(-50% + ${t.y - pc.y}px)) scale(.7)`, opacity: .3 }], { duration: 650, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => fl.remove();
+          const rk = rackEls[w.id], t = rk && rk._x != null ? { x: rk._x, y: rk._y - 8 } : rectCenter($('.plate', seatEls[w.id]));
+          const K = Math.max(2, Math.min(7, Math.round(2 + tot / game.bb / 9))), dx = t.x - pc.x, dy = t.y - pc.y, sd = dx >= 0 ? -1 : 1;
+          for (let k = 0; k < K; k++) {
+            const fl = el('div', 'flyer'); fl.appendChild(G.chipStackEl(Math.max(1, tot / K), 1, { seed: 'w' + k + w.id, scale: .8 })); fl.style.left = pc.x + 'px'; fl.style.top = pc.y + 'px'; table.appendChild(fl);
+            const arc = (k % 2 ? 1 : -1) * (14 + k * 4);
+            fl.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx * 0.5 + arc * sd}px),calc(-50% + ${dy * 0.5 - 26}px)) scale(1.08)`, opacity: 1, offset: .5 }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.85)`, opacity: 1 }], { duration: 560, delay: k * 75, easing: 'cubic-bezier(.35,.1,.3,1)', fill: 'both' }).onfinish = () => fl.remove();
+          }
+          later(() => { refreshSeat(w); const r2 = rackEls[w.id]; if (r2) settle(r2); S.chip(2); }, 560 + K * 75);
         }
-        S.chip(5); setPot(0); game.seats.forEach(refreshSeat);
+        S.chip(5); setPot(0); game.seats.forEach(s => { if (!winners.includes(s)) refreshSeat(s); });
+        spotlight(winners.map(w => rectCenter($('.plate', seatEls[w.id]))), bigPot);
+        dealerDo(heroWin ? 'nod' : bigPot > 20 ? 'shake' : 'nod');
         const lines = []; const seen = new Set();
         for (const a of d.awards) { if (!a.contested && d.showdown && a.pot > 0) continue; const k = a.seat.id + ':' + a.pot; if (seen.has(k)) continue; seen.add(k); }
         const sumBy = {}; d.awards.forEach(a => { sumBy[a.seat.id] = (sumBy[a.seat.id] || 0) + a.amount; });
@@ -314,7 +357,8 @@
         if (d.rake > 0) sub += (sub ? ' · ' : '') + `house rake ${fmt(d.rake)}`;
         banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}">${title}<small>${sub}</small></div>`;
         if (!dsay(PM.commentary.award(d, game), 5200)) say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);
-        if (heroWin) { S.win(); const c = rectCenter($('.plate', seatEls[game.seats.findIndex(s => s.isHuman)])); burst(c.x, c.y, Math.min(120, 30 + (sumBy[game.seats.find(s => s.isHuman).id] || 0) / game.bb)); } else S.lose();
+        for (const w of winners) { const c = rectCenter($('.plate', seatEls[w.id])), amt = sumBy[w.id] || 0; burst(c.x, c.y, Math.min(130, (w.isHuman ? 34 : 14) + amt / game.bb * 1.2)); }
+        if (heroWin) { S.win(); buzz([24, 50, 36]); } else { S.lose(); if (d.awards.length) buzz(46); }
         // table talk
         d.results.forEach(r => { if (!r.seat.isHuman) { const k = r.net > 0 ? 'win' : 'lose'; if (d.showdown || r.net > 0) { const ln = PM.AI.chat(r.seat, k); if (ln) chat(r.seat, ln); } } });
         break;
@@ -324,13 +368,21 @@
 
   /* simple gold confetti */
   let parts = [], raf = 0;
+  /** a soft pool of light on the winner and a gentle vignette; cleared when the next hand starts */
+  function spotlight(pts, big) {
+    let sp = $('#spot'); if (!sp) { sp = el('div'); sp.id = 'spot'; table.appendChild(sp); }
+    const u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8, glow = pts.map(p => `radial-gradient(circle at ${p.x}px ${p.y}px,#ffe9a066 0,#ffd05e30 ${u * 6}px,transparent ${u * 14}px)`).join(',');
+    sp.style.background = glow + ',radial-gradient(ellipse at 50% 46%,transparent 0,transparent 34%,#000000' + (big > 20 ? '9a' : '70') + ' 92%)';
+    sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on');
+  }
+  function clearSpot() { const sp = $('#spot'); if (sp) sp.classList.remove('on'); }
   function burst(x, y, n) {
     const cv = fx; const dpr = window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
     const wipe = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); };
-    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 6; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 1, c: ['#ffe38a', '#f3b44a', '#fff', '#7dffb2'][i % 4], r: 2 + Math.random() * 3 }); }
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 6; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 1, c: ['#ffe38a', '#f3b44a', '#fff', '#ffd24a'][i % 4], r: 2 + Math.random() * 3, star: i % 3 === 0 }); }
     if (raf) return; const loop = () => {
       wipe();
-      parts = parts.filter(p => p.life > 0); parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.014; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); });
+      parts = parts.filter(p => p.life > 0); parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.014; p.a = (p.a || 0) + 0.12; ctx.globalAlpha = Math.max(0, p.life) * (p.star ? 0.6 + 0.4 * Math.sin(p.a * 3) : 1); ctx.fillStyle = p.c; ctx.beginPath(); if (p.star) { const r = p.r * 2.2; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a * 0.4); ctx.moveTo(0, -r); ctx.quadraticCurveTo(r * .12, -r * .12, r, 0); ctx.quadraticCurveTo(r * .12, r * .12, 0, r); ctx.quadraticCurveTo(-r * .12, r * .12, -r, 0); ctx.quadraticCurveTo(-r * .12, -r * .12, 0, -r); ctx.fill(); ctx.restore(); } else { ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } });
       if (parts.length) raf = requestAnimationFrame(loop); else { raf = 0; wipe(); }
     }; raf = requestAnimationFrame(loop);
   }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Post-process generated art. usage: python3 tools/process_art.py chip <raw.png> <out.png> [size]
-chip: keys the solid magenta background (only the part connected to the image corner) to transparency, crops to the chip and resizes to a square."""
+chip: keys the solid magenta background (only the parts connected to the image corners) to transparency, crops to the chip and resizes to a square."""
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -10,7 +10,8 @@ def key_magenta(im):
     R, G, B = a[..., 0], a[..., 1], a[..., 2]
     mag = (np.minimum(R, B) - G) / 255.0
     m = Image.fromarray(((mag > 0.55) * 255).astype(np.uint8)).convert('L')
-    ImageDraw.floodfill(m, (0, 0), 128)
+    for pt in [(0, 0), (m.width - 1, 0), (0, m.height - 1), (m.width - 1, m.height - 1)]:
+        if m.getpixel(pt) == 255: ImageDraw.floodfill(m, pt, 128)
     bg = np.asarray(m) == 128
     near = np.asarray(Image.fromarray((bg * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
     band = near & ~bg

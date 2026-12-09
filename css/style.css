@@ -368,3 +368,40 @@ body.nostacks .rackwrap{display:none}
 .dbtn{box-shadow:0 calc(var(--u)*.35) calc(var(--u)*.5) #000c,inset 0 -2px 3px #0005,inset 0 2px 2px #fff9}
 .potamt,.bet .amt{box-shadow:0 3px 8px #000b}
 .dealerFig{box-shadow:0 12px 26px #000d,0 0 0 4px #000a,0 0 24px #e6c36a33}
+
+/* ---- High stakes: gold-rimmed chips and a gold-foil card back ---- */
+body[data-table=hs] .col.d1::after{background-image:url(../assets/gfx/hs_chip_1.png)}body[data-table=hs] .col.d5::after{background-image:url(../assets/gfx/hs_chip_5.png)}body[data-table=hs] .col.d25::after{background-image:url(../assets/gfx/hs_chip_25.png)}body[data-table=hs] .col.d100::after{background-image:url(../assets/gfx/hs_chip_100.png)}body[data-table=hs] .col.d500::after{background-image:url(../assets/gfx/hs_chip_500.png)}body[data-table=hs] .col.d1000::after{background-image:url(../assets/gfx/hs_chip_1000.png)}
+body[data-table=hs] .col{--sp:#e2bf68}
+body[data-table=hs] .col.d1{--b:#efe9da}body[data-table=hs] .col.d5{--b:#a3182c}body[data-table=hs] .col.d25{--b:#14663f}body[data-table=hs] .col.d100{--b:#15171b}body[data-table=hs] .col.d500{--b:#5d2d8e}body[data-table=hs] .col.d1000{--b:#5b1527}
+body[data-table=hs] .card .back{background:url(../assets/gfx/hs_cardback.jpg) center/100% 100% no-repeat,linear-gradient(145deg,#2a0d14,#0d0508);border-color:#f1e7cf}
+
+/* ---- a bigger dealer who breathes, blinks and talks ---- */
+.dealerFig{width:var(--dd,calc(var(--u)*8.2));height:var(--dd,calc(var(--u)*8.2));border-width:calc(var(--u)*.28);transition:box-shadow .3s}
+.dealerFig .dfx{position:absolute;inset:0;transform-origin:50% 90%;animation:dbreath 5.4s ease-in-out infinite;will-change:transform}
+.dealerFig .dfx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.dealerFig .dfx .d1,.dealerFig .dfx .d2{opacity:0}
+.dealerFig .dname{font-size:calc(var(--u)*1.3);padding-top:calc(var(--u)*2.4);z-index:2}
+.dealerFig .dname small{font-size:calc(var(--u)*.8)}
+.dealerFig.talking{box-shadow:0 12px 26px #000d,0 0 0 4px #000a,0 0 calc(var(--u)*2.2) #ffd86a99}
+@keyframes dbreath{0%,100%{transform:translateY(0) scale(1) rotate(-.5deg)}50%{transform:translateY(-1.3%) scale(1.02) rotate(.6deg)}}
+@media (prefers-reduced-motion:reduce){.dealerFig .dfx{animation:none}}
+
+/* ---- winner moment, lifted best five, header voice button ---- */
+#spot{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s ease}
+#spot.on{opacity:1}
+.card{translate:0 0;transition:translate .35s cubic-bezier(.2,.9,.3,1.2)}
+.card.hit{translate:0 -7%}
+.card.hit .front{box-shadow:0 0 0 3px #f5d57a,0 0 22px #f5d57acc}
+#bVoice.off{opacity:.45;filter:grayscale(1)}
+.dealerFig .dname{font-size:calc(var(--u)*1.15)}
+
+/* ---- each room tints its leather rail and the carpet to match the felt ---- */
+.rail{isolation:isolate}
+.rail::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--rail,transparent);mix-blend-mode:color;opacity:.75;pointer-events:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--carpet,transparent);mix-blend-mode:color;opacity:.75;pointer-events:none}
+body[data-room=fremont]{--rail:#1f4a8c;--carpet:#1d3d78}
+body[data-room=noir]{--rail:#6b6b6b;--carpet:#555}
+body[data-room=wine]{--rail:#7a1a30;--carpet:#6d1830}
+body[data-room=royal]{--rail:#573091;--carpet:#4a2a80}
+body[data-room=jade]{--rail:#177a6d;--carpet:#0f6058}
+body[data-table=hs]{--rail:transparent;--carpet:transparent}

@@ -1,0 +1,112 @@
+[
+ {
+  "id": "blink_bubbles",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/bubbles.jpg"
+  ],
+  "out": "assets/source/blink_bubbles_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style."
+ },
+ {
+  "id": "blink_chief",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/chief.jpg"
+  ],
+  "out": "assets/source/blink_chief_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style."
+ },
+ {
+  "id": "blink_vex",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/vex.jpg"
+  ],
+  "out": "assets/source/blink_vex_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style."
+ },
+ {
+  "id": "blink_dale",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/dale.jpg"
+  ],
+  "out": "assets/source/blink_dale_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style."
+ },
+ {
+  "id": "blink_pearl",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/pearl.jpg"
+  ],
+  "out": "assets/source/blink_pearl_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style."
+ },
+ {
+  "id": "talk_sal",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/sal.jpg"
+  ],
+  "out": "assets/source/talk_sal_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, a hint of teeth, relaxed). Keep the eyes OPEN and everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style (keep any cigarette, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_bubbles",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/bubbles.jpg"
+  ],
+  "out": "assets/source/talk_bubbles_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, a hint of teeth, relaxed). Keep the eyes OPEN and everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style (keep any cigarette, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_chief",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/chief.jpg"
+  ],
+  "out": "assets/source/talk_chief_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, a hint of teeth, relaxed). Keep the eyes OPEN and everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style (keep any cigarette, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_vex",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/vex.jpg"
+  ],
+  "out": "assets/source/talk_vex_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, a hint of teeth, relaxed). Keep the eyes OPEN and everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style (keep any cigarette, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_dale",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/dale.jpg"
+  ],
+  "out": "assets/source/talk_dale_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, a hint of teeth, relaxed). Keep the eyes OPEN and everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style (keep any cigarette, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_pearl",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/pearl.jpg"
+  ],
+  "out": "assets/source/talk_pearl_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, a hint of teeth, relaxed). Keep the eyes OPEN and everything else pixel-identical: same face, pose, framing, crop, uniform, colours, background and ink style (keep any cigarette, props or cards exactly as they are)."
+ }
+]

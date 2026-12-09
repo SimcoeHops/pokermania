@@ -1,0 +1,72 @@
+[
+ {
+  "id": "hs_chip_1",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/gfx/chip_1.png"
+  ],
+  "out": "assets/source/hs_chip_1_raw.png",
+  "prompt": "Using the attached chip as the exact reference for layout, size, illustration style, edge-spot positions and numeral font, redraw it as an ULTRA-PREMIUM high-stakes casino chip: ivory pearl-white body with polished gold spots and gold rim, the numeral 1 in dark navy. Add a subtle fine inlaid gold ring line near the inner circle and a gentle metallic sheen, crisp vector-like illustration with slight 3D bevel. Top-down, perfectly circular, centered, on a plain solid flat magenta background (#FF00FF), no cast shadow, no other text."
+ },
+ {
+  "id": "hs_chip_5",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/gfx/chip_5.png"
+  ],
+  "out": "assets/source/hs_chip_5_raw.png",
+  "prompt": "Using the attached chip as the exact reference for layout, size, illustration style, edge-spot positions and numeral font, redraw it as an ULTRA-PREMIUM high-stakes casino chip: deep ruby red body with polished gold spots and gold rim, the numeral 5 in white. Add a subtle fine inlaid gold ring line near the inner circle and a gentle metallic sheen, crisp vector-like illustration with slight 3D bevel. Top-down, perfectly circular, centered, on a plain solid flat magenta background (#FF00FF), no cast shadow, no other text."
+ },
+ {
+  "id": "hs_chip_25",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/gfx/chip_25.png"
+  ],
+  "out": "assets/source/hs_chip_25_raw.png",
+  "prompt": "Using the attached chip as the exact reference for layout, size, illustration style, edge-spot positions and numeral font, redraw it as an ULTRA-PREMIUM high-stakes casino chip: deep emerald green body with polished gold spots and gold rim, the numeral 25 in white. Add a subtle fine inlaid gold ring line near the inner circle and a gentle metallic sheen, crisp vector-like illustration with slight 3D bevel. Top-down, perfectly circular, centered, on a plain solid flat magenta background (#FF00FF), no cast shadow, no other text."
+ },
+ {
+  "id": "hs_chip_100",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/gfx/chip_100.png"
+  ],
+  "out": "assets/source/hs_chip_100_raw.png",
+  "prompt": "Using the attached chip as the exact reference for layout, size, illustration style, edge-spot positions and numeral font, redraw it as an ULTRA-PREMIUM high-stakes casino chip: glossy onyx black body with polished gold spots and gold rim, the numeral 100 in gold. Add a subtle fine inlaid gold ring line near the inner circle and a gentle metallic sheen, crisp vector-like illustration with slight 3D bevel. Top-down, perfectly circular, centered, on a plain solid flat magenta background (#FF00FF), no cast shadow, no other text."
+ },
+ {
+  "id": "hs_chip_500",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/gfx/chip_500.png"
+  ],
+  "out": "assets/source/hs_chip_500_raw.png",
+  "prompt": "Using the attached chip as the exact reference for layout, size, illustration style, edge-spot positions and numeral font, redraw it as an ULTRA-PREMIUM high-stakes casino chip: rich amethyst purple body with polished gold spots and gold rim, the numeral 500 in gold. Add a subtle fine inlaid gold ring line near the inner circle and a gentle metallic sheen, crisp vector-like illustration with slight 3D bevel. Top-down, perfectly circular, centered, on a plain solid flat magenta background (#FF00FF), no cast shadow, no other text."
+ },
+ {
+  "id": "hs_chip_1000",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/gfx/chip_1000.png"
+  ],
+  "out": "assets/source/hs_chip_1000_raw.png",
+  "prompt": "Using the attached chip as the exact reference for layout, size, illustration style, edge-spot positions and numeral font, redraw it as an ULTRA-PREMIUM high-stakes casino chip: deep burgundy body with polished gold spots and a thick gold rim, the numeral 1000 in bright gold. Add a subtle fine inlaid gold ring line near the inner circle and a gentle metallic sheen, crisp vector-like illustration with slight 3D bevel. Top-down, perfectly circular, centered, on a plain solid flat magenta background (#FF00FF), no cast shadow, no other text."
+ },
+ {
+  "id": "hs_cardback",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "3:4",
+  "refs": [
+   "assets/gfx/cardback.jpg"
+  ],
+  "out": "assets/source/hs_cardback_raw.png",
+  "prompt": "Using the attached playing-card back as the exact reference for the layout (ornate border, diamond lattice, central circular medallion with a spade), redraw it as an ULTRA-PREMIUM high-stakes version: deep black-burgundy ground, all ornament in bright polished gold foil with a subtle metallic sheen, slightly richer and finer filigree, elegant and symmetrical. Fill the whole image edge to edge as the flat card back artwork (no card border, no white margin, no rounded corners, no shadow, no text)."
+ }
+]
