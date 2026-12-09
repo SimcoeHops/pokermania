@@ -143,6 +143,8 @@
   function renderAdvice(info, hole, board, vsRand, eqObj, outs, nOpp) {
     const ab = $('#advBox'); if (!ab) return; if (P.level !== 'coach' && !(P.level === 'blind' && P.peek)) { ab.innerHTML = ''; return; }
     if (!info) { ab.innerHTML = ''; return; }
+    // Advice is for a decision: before the action reaches you there is nothing true to say (nobody has acted yet), so don't invent a story.
+    if (!P.myTurn) { P.lastAdvice = null; ab.innerHTML = `<div class="mut" style="padding:6px 2px">Coach advice appears when it’s your turn.</div>`; return; }
     const g = P.game, h = hero(), toCall = info.toCall, pot = g.pot - Math.max(0, g.currentBet - h.bet - info.toCall), eq = eqObj.eq, bb = g.bb, pos = h.position || '';
     let cls = 'check', head = '', body = '', plain = '';
     if (!board.length) {
@@ -190,6 +192,7 @@
     } catch (e) { /* the bluff helper must never break the coach */ }
     P.coach = Object.assign(P.coach || {}, { advice: head, cls }); P.lastAdvice = { cls, head, plain, body, handNo: g.handNo, street: g.street };
     if (PM.panel.onAdvice) PM.panel.onAdvice(P.lastAdvice);
+    if (document.getElementById('coachPop')) showCoach();   // a pop-up opened mid-calculation shows the fresh advice
   }
 
   /* ---------- decision grading ---------- */

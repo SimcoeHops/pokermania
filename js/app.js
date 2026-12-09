@@ -175,17 +175,17 @@
     if (my !== sid) throw new Abort();
     const h = game.seats[0];
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
-    if (type === 'hand_start') { planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
+    if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
     if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); }
     await UI.onEvent(type, d);
     if (my !== sid) throw new Abort();
     if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
     switch (type) {
       case 'deal_hole': Pn.renderCards(); if (!h.out) Pn.refreshOdds(); break;
-      case 'turn': if (d.seat.isHuman) Pn.refreshOdds(); break;
-      case 'street': Pn.renderCards(); if (!h.folded && !h.out) Pn.refreshOdds(); break;
+      case 'turn': if (d.seat.isHuman) { Pn.state.myTurn = true; Pn.refreshOdds(); } break;
+      case 'street': Pn.state.myTurn = false; Pn.renderCards(); if (!h.folded && !h.out) Pn.refreshOdds(); break;
       case 'showdown': Pn.renderCards(); break;
-      case 'action': updatePills(); break;
+      case 'action': updatePills(); if (d.seat && d.seat.isHuman) { Pn.state.myTurn = false; Pn.hideCoach(); } break;
       case 'hand_end': A.onHandEnd(game, d); Pn.logHand(d); Pn.renderCards(); updatePills(); if (h.folded || h.out) { /* keep odds for study */ } break;
     }
   }
