@@ -325,3 +325,11 @@ button[data-g],.tag[data-g],.dbtn[data-g],.pill[data-g],.potamt[data-g],.hud[dat
 .crit{margin:6px 0 12px;padding:12px 14px;border:1px solid #e6c36a55;border-radius:14px;background:#ffffff08;font-size:13.5px;line-height:1.45}
 .crit-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.crit-h b{color:#ffd77a;font:700 16px Inter}.crit-h span{color:#9db3a5;font-size:12px}
 .crit-q{font-weight:600;color:#fff;margin:6px 0}.crit-s{padding:8px 10px;border-left:3px solid #e6c36a;background:#0004;border-radius:6px}.crit ul{margin:8px 0 8px 18px;padding:0}.crit li{margin:6px 0}.crit-p{color:#8fe3b0}
+
+/* ---- High-stakes table style (Settings > Table style): tufted cognac leather, deep velvet felt, gold inlay, art-deco carpet ---- */
+body[data-table=hs]{--felt1:#0f5b3b;--felt2:#073b27;--felt3:#021c12;background:radial-gradient(1200px 700px at 50% -10%,#1a140ad9 0,#07050af2 62%),url(../assets/gfx/hs_carpet.jpg) 0 0/300px,#07050a}
+body[data-table=hs] .rail{background:linear-gradient(160deg,#ffffff38 0%,transparent 30%,#0000009a 100%),url(../assets/gfx/hs_leather.jpg) 0 0/210px,linear-gradient(160deg,#6a3f1d 0%,#3a200c 28%,#7b4a22 52%,#2c1707 78%,#552f13 100%);box-shadow:0 30px 60px #000c,0 0 0 2px #120a04,0 0 0 3px #b8923f66,inset 0 2px 3px #ffffff4d,inset 0 -6px 12px #000a}
+body[data-table=hs] .rail::after{background:linear-gradient(#0b0906,#17110a);box-shadow:inset 0 3px 8px #000c,0 0 0 1.5px #d9b45a,0 0 8px #d9b45a55}
+body[data-table=hs] .felt::before{background:url(../assets/gfx/hs_felt.jpg) 0 0/300px;opacity:.9;mix-blend-mode:soft-light}
+body[data-table=hs] .felt::after{border:2px solid #d9b45a8c;box-shadow:inset 0 0 0 1px #0006,0 0 10px #d9b45a22}
+body[data-table=hs] .feltlogo{color:#d9b45a26}

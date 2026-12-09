@@ -101,7 +101,7 @@
     loop(my);
   }
   function applyLive() {
-    UI.cfg.speed = speedMul(); UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice', game && game.dealer && game.dealer.id);
+    UI.cfg.speed = speedMul(); document.body.dataset.table = cfg.tableStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice', game && game.dealer && game.dealer.id);
     if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
     { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); }
@@ -280,6 +280,7 @@
       <div class="fld"><label>Room</label>${seg('theme', Object.entries(THEMES).map(([k, t]) => [k, t[0], t[1]]), draft.theme)}</div>
       <div class="fld"><label>Your dealer</label><div class="opts" data-seg="dealer">${[['random', 'Surprise me', 'A random dealer personality']].concat(PM.dealers.DEALERS.map(d => [d.id, d.name, d.tag])).map(([v, t, d]) => `<button class="opt ${String(draft.dealer) === v ? 'on' : ''}" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
       <div class="fld"><label>Practice assistance</label>${seg('coach', [['coach', 'Full coach', 'Odds + advice + decision grading'], ['odds', 'Odds only', 'Equity, outs, pot odds — no advice'], ['blind', 'Vegas mode', 'Nothing until you peek']], draft.coach)}</div>
+      <div class="fld"><label>Table style</label>${seg('tableStyle', [['classic', 'Classic'], ['hs', 'High stakes']], draft.tableStyle || 'classic')}</div>
       <div class="fld"><label>Game speed</label>${seg('speed', [['slow', 'Relaxed'], ['normal', 'Casino pace'], ['fast', 'Fast fold']], draft.speed)}</div>
       <div class="fld"><label>Options</label>
         <div class="chk"><input type="checkbox" id="cFour" ${draft.fourColor ? 'checked' : ''}><label for="cFour">Four-color deck (clubs green, diamonds blue)</label></div>
