@@ -442,3 +442,4 @@ body[data-table=hs]{--rail:transparent;--carpet:transparent}
 @keyframes hushp{50%{filter:brightness(1.25)}}
 @keyframes hushf{0%,100%{opacity:0}35%,70%{opacity:1}}
 body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{visibility:hidden}
+#build{position:fixed;left:6px;top:46px;z-index:3;font:500 9px/1 Inter,sans-serif;letter-spacing:.04em;color:#d8cfae;opacity:.32;pointer-events:none;user-select:none}
