@@ -62,6 +62,7 @@
         if (!us.isHuman && us.stack > this.bb * 4 && PM.rng.rand() < this.opts.straddle * loose) { this.post(us, this.bb * 2); us.straddled = true; this.straddleIdx = u; }
       }
       this.currentBet = Math.max(this.seats[sbIdx].bet, this.seats[bbIdx].bet, this.straddleIdx >= 0 ? this.seats[this.straddleIdx].bet : 0);
+      if (this.straddleIdx >= 0) this.minRaise = this.bb * 2;   // the straddle is the opening bet: a raise must at least double it (to 4bb)
       await this.emit('blinds', { sbIdx, bbIdx, straddleIdx: this.straddleIdx });
       // deal two cards each, starting left of button
       const dealOrder = []; let di = this.button; for (let k = 0; k < hs.length; k++) { di = this.nextIdx(di, s => !s.out); dealOrder.push(di); }
@@ -103,6 +104,11 @@
       return { toCall, canCheck: toCall === 0, canRaise, minTo, maxTo };
     }
 
+    /** The pot you are actually playing for if you call: every contribution is capped at what you can match (bets above that come back to their owners / sit in side pots). */
+    callPot(s) {
+      const toCall = Math.min(this.currentBet - s.bet, s.stack), cap = s.total + toCall;
+      return this.seats.reduce((a, o) => a + (o === s ? o.total : Math.min(o.total, cap)), 0);
+    }
     info(s) {
       const L = this.legal(s);
       const live = this.inHand();
@@ -110,7 +116,7 @@
         seat: s, seatIdx: s.id, hole: s.hole.slice(), board: this.board.slice(), street: this.street, pot: this.pot, bb: this.bb,
         currentBet: this.currentBet, bet: s.bet, stack: s.stack, position: s.position, button: this.button,
         opponents: live.filter(o => o !== s).map(o => Object.assign({}, o, { hole: undefined })), // never expose hidden cards to decision code
-         numLive: live.length, numCanAct: this.seats.filter(o => this.canAct(o) && o !== s).length,
+         numLive: live.length, numCanAct: this.seats.filter(o => this.canAct(o) && o !== s).length, numPending: this.seats.filter(o => o !== s && this.canAct(o) && !o.acted).length, callPot: this.callPot(s),
         log: this.log, handNo: this.handNo, raisesPreflop: this.raisesPreflop, preflopAggressor: this.preflopAggressor, game: this,
         limpers: this.log.filter(a => a.street === 'preflop' && a.type === 'call' && a.to <= (this.straddleIdx >= 0 ? this.bb * 2 : this.bb)).length
       }, L);

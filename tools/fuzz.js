@@ -72,5 +72,5 @@ const [,, MODE = 'fast', GAMES = '3', DEC = '60'] = process.argv;
   }
   console.log('total decisions', total);
   if (!issues.size) console.log('NO ISSUES'); for (const [k, v] of issues) console.log('\n• ' + k + '\n   ' + v.join('\n   '));
-  await b.close();
+  await b.close(); if (issues.size) process.exit(1);
 })();

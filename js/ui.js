@@ -1,6 +1,8 @@
 /* Table renderer + animation director. Consumes engine events. */
 (function (root) {
   'use strict';
+  /* prefers-reduced-motion: CSS animations are already collapsed; JS-driven (WAAPI) motion jumps to its end state too */
+  try { const mq = window.matchMedia('(prefers-reduced-motion: reduce)'), nativeAnimate = Element.prototype.animate; if (nativeAnimate) Element.prototype.animate = function (kf, o) { if (!mq.matches) return nativeAnimate.call(this, kf, o); return nativeAnimate.call(this, kf, Object.assign({}, typeof o === 'number' ? {} : o, { duration: 1, delay: 0, iterations: 1 })); }; } catch (e) { /* old browser: keep default motion */ }
   const PM = root.PM, G = PM.gfx, S = PM.sfx;
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
@@ -411,7 +413,7 @@
         banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}">${title}<small>${sub}</small></div>`;
         if (!dsay(PM.commentary.award(d, game), 5200)) say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);
         for (const w of winners) { const c = rectCenter($('.plate', seatEls[w.id])), amt = sumBy[w.id] || 0; burst(c.x, c.y, Math.min(130, (w.isHuman ? 34 : 14) + amt / game.bb * 1.2)); }
-        if (heroWin) { S.win(); buzz([24, 50, 36]); } else { S.lose(); if (d.awards.length) buzz(46); }
+        if (heroWin) { S.win(); buzz([24, 50, 36]); } else if (!game.seats[0].folded) { S.lose(); if (d.awards.length) buzz(46); }   // no sad sound for a hand you correctly folded
         // table talk
         d.results.forEach(r => { if (!r.seat.isHuman) { const k = r.net > 0 ? 'win' : 'lose'; if (d.showdown || r.net > 0) { const ln = PM.AI.chat(r.seat, k); if (ln) chat(r.seat, ln); } } });
         break;
@@ -440,5 +442,5 @@
     }; raf = requestAnimationFrame(loop);
   }
 
-  PM.UI = { tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  PM.UI = { setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);

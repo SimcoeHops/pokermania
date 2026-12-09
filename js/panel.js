@@ -11,7 +11,7 @@
   const pct = (x, d) => (x * 100).toFixed(d === undefined ? 1 : d) + '%';
   const miniCards = (cs) => { const w = document.createElement('div'); w.className = 'mini'; cs.forEach(c => { const e = G.cardEl(c, true); w.appendChild(e); }); return w; };
 
-  function init(game) { P.token++; P.game = game; P.leakAgg = {}; P.myTurn = false; P._wait = false; P.lastAdvice = null; P.hist = []; P.bank = []; P.seen = new Set(); P.revealed = new Set(); P.decisions = []; P.audit = { rank: new Array(13).fill(0), suit: new Array(4).fill(0), n: 0 }; renderCards(); renderLog(); renderStats(); renderOdds(null); }
+  function init(game) { P.token++; P.game = game; P.leakAgg = {}; P.allInSnap = null; P.myTurn = false; P._wait = false; P.lastAdvice = null; P.hist = []; P.bank = []; P.seen = new Set(); P.revealed = new Set(); P.decisions = []; P.audit = { rank: new Array(13).fill(0), suit: new Array(4).fill(0), n: 0 }; renderCards(); renderLog(); renderStats(); renderOdds(null); }
   const hero = () => P.game.seats.find(s => s.isHuman);
 
   /* ---------- tabs ---------- */
@@ -63,7 +63,7 @@
     }
     const hole = h.hole.slice(), board = g.board.slice(), live = g.inHand(), nOpp = Math.max(1, live.length - 1);
     const folded = h.folded; const info = (!folded && g.handSeats && g.handSeats.includes(h)) ? g.info(h) : null;
-    const toCall = info ? info.toCall : 0; const potNow = g.pot - (info ? Math.max(0, g.currentBet - h.bet - info.toCall) : 0);   // short stack: the part of the bet you can't match comes back, so it isn't in the pot you're playing for
+    const toCall = info ? info.toCall : 0; const potNow = info ? info.callPot : g.pot;   // short stack: the part of the bet you can't match comes back, so it isn't in the pot you're playing for
     box.innerHTML = oddsSkeleton(h, info); $('.mini-slot', box).replaceWith(miniCards(hole));
     if (folded) { const n = document.createElement('div'); n.className = 'mut'; n.style.margin = '0 0 8px'; n.textContent = 'You folded this hand — odds shown for study.'; box.prepend(n); }
     if (board.length >= 3) { const sn = $('#strNow'); if (sn) sn.innerHTML = tg('ahead', 'Currently ahead of') + ' ' + pct(strengthNow(hole, board), 0) + ' of possible opposing hands'; }
@@ -71,7 +71,7 @@
     // --- equity ---
     let vsRand;
     if (!board.length) { const e = PM.PREFLOP[O.classKey(hole[0], hole[1])].eq; vsRand = { eq: e, win: null, exact: true, note: 'all-in equity vs one random hand (250k-run table)' }; }
-    else vsRand = Object.assign(await O.exactHU(hole, board, null), { note: 'exact enumeration of every opposing hand & runout' });
+    else { const ex = await O.exactHU(hole, board, () => my === P.token); if (!ex || my !== P.token) return; vsRand = Object.assign(ex, { note: 'exact enumeration of every opposing hand & runout' }); }
     if (my !== P.token) return;
     setBadge(vsRand.eq, hole, board, folded);
     let vsTable = null; if (nOpp > 1) { vsTable = O.equityMC(hole, board, nOpp, 9000, null); }
@@ -145,7 +145,7 @@
     if (!info) { ab.innerHTML = ''; return; }
     // Advice is for a decision: before the action reaches you there is nothing true to say (nobody has acted yet), so don't invent a story.
     if (!P.myTurn) { P.lastAdvice = null; ab.innerHTML = `<div class="mut" style="padding:6px 2px">Coach advice appears when it’s your turn.</div>`; return; }
-    const g = P.game, h = hero(), toCall = info.toCall, pot = g.pot - Math.max(0, g.currentBet - h.bet - info.toCall), eq = eqObj.eq, bb = g.bb, pos = h.position || '';
+    const g = P.game, h = hero(), toCall = info.toCall, pot = info.callPot, eq = eqObj.eq, bb = g.bb, pos = h.position || '';
     let cls = 'check', head = '', body = '', plain = '';
     if (!board.length) {
       const c = O.classKey(hole[0], hole[1]), pc = PM.PREFLOP[c].pct;
@@ -201,7 +201,8 @@
   function verdict(bad, head, why) { return { bad, head, why, text: head + ' ' + why }; }
   function record(c, v) {
     if (!v) return; P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v));
-    if (v.bad && P.level !== 'blind' && PM.app && PM.app.critique) PM.app.critique(v.head, v.why);
+    if (v.bad && P.level === 'coach' && PM.app && PM.app.critique)   // 'Odds only' promises no advice, so no after-the-fact scolding either
+       PM.app.critique(v.head, v.why);
   }
   /* preflop grading: compare with the shared opening chart, and only call out clear mistakes */
   function gradePre(action, info, stamp) {
@@ -305,7 +306,7 @@
     const hw = result.awards.map(a => a.seat.isHuman ? 'You' : a.seat.name).filter((v, i, a) => a.indexOf(v) === i).join(', ');
     const folded = h.folded; const net = r ? r.net : 0;
     const fl = leakFlags(); P.leakAgg = P.leakAgg || {}; Object.keys(fl).forEach(k => P.leakAgg[k] = (P.leakAgg[k] || 0) + fl[k]);
-    P.hist.unshift({ vp: !!h.vpipd, allIn: !!h.allIn, eq: P.coach && P.coach.handNo === result.handNo && P.coach.eq !== undefined ? P.coach.eq : null, no: result.handNo, fl, mine, board, net, winners: hw, hand: result.awards[0] && result.awards[0].hand, folded, showdown: result.showdown, pot: result.awards.reduce((a, b) => a + b.amount, 0) });
+    P.hist.unshift({ vp: !!h.vpipd, allIn: !!h.allIn, eq: P.allInSnap && P.allInSnap.handNo === result.handNo ? P.allInSnap.eq : (h.allIn ? null : (P.coach && P.coach.handNo === result.handNo && P.coach.eq !== undefined ? P.coach.eq : null)), no: result.handNo, fl, mine, board, net, winners: hw, hand: result.awards[0] && result.awards[0].hand, folded, showdown: !!result.showdown && !folded, pot: result.awards.reduce((a, b) => a + b.amount, 0) });
     if (P.hist.length > 120) P.hist.pop();
     P.bank.push(h.stack); if (P.bank.length > 2000) P.bank.shift();
     // RNG audit
@@ -330,10 +331,11 @@
       cb: A.cb || 0, cbo: A.cbo || 0, fcb: A.fcb || 0, fcbo: A.fcbo || 0, stab: A.stab || 0, stabo: A.stabo || 0, t3: A.t3 || 0, t3o: A.t3o || 0, sd, sdw, tilt, best,
       last: P.hist[0] || null, bb: g.bb, net: st.net };
   }
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function renderLog() {
     const box = $('#t-log'); if (!P.hist.length) { box.innerHTML = '<div class="card-b mut">Hands you play appear here.</div>'; return; }
     box.innerHTML = P.hist.map(x => `<div class="hline"><div class="hh"><span>#${x.no} · ${x.mine.map(cardTxt).join(' ')} ${x.board.length ? '│ ' + x.board.map(cardTxt).join(' ') : ''}</span><span class="net ${x.net > 0 ? 'pos' : x.net < 0 ? 'neg' : ''}">${x.net > 0 ? '+' : x.net < 0 ? '−' : ''}${fmt(Math.abs(x.net))}</span></div>
-      <div>${x.folded ? 'You folded' : x.showdown ? 'Showdown' : 'No showdown'} · won by ${x.winners}${x.hand ? ' with ' + x.hand : ''} · pot ${fmt(x.pot)}</div></div>`).join('');
+      <div>${x.folded ? 'You folded' : x.showdown ? 'Showdown' : 'No showdown'} · won by ${esc(x.winners)}${x.hand ? ' with ' + esc(x.hand) : ''} · pot ${fmt(x.pot)}</div></div>`).join('');
   }
 
   /* ---------- STATS ---------- */

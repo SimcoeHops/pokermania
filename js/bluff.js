@@ -70,7 +70,7 @@
         style = pickRandom(['relaxed', 'confident']);
       } else return null;
     } else if (ctx.nOpp <= 2 && ctx.toCall === 0 && ctx.eq < 0.4) {
-      if (ctx.street === 'river') { kind = 'river'; story = `The draw missed, but the story still works: ${boardStory(tx, ctx.board)}, so a bet can tell the tale of the card that "got there"`; style = pickRandom(['thoughtful', 'annoyed']); }
+      if (ctx.street === 'river') { kind = 'river'; story = `If you were drawing, it missed, but the story can still work: ${boardStory(tx, ctx.board)}, so a bet can tell the tale of the card that "got there"`; style = pickRandom(['thoughtful', 'annoyed']); }
       else if (ctx.hasInitiative) { kind = 'cbet'; story = `You raised before the flop, so you can keep telling that story: ${boardStory(tx, ctx.board)}`; style = pickRandom(['confident', 'relaxed']); }
       else { kind = 'stab'; story = `Everyone checked, which usually means nobody loves their hand, and ${boardStory(tx, ctx.board)}`; style = pickRandom(['chatty', 'thoughtful', 'confident']); }
     } else if (ctx.toCall > 0 && ctx.nOpp <= 2 && ctx.outsCount >= 8 && ctx.street !== 'river') {

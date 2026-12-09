@@ -64,7 +64,19 @@
       panel: { hist: P.hist.slice(0, 40), bank: P.bank.slice(-600), decisions: P.decisions.slice(-60), leakAgg: P.leakAgg || {}, audit: P.audit } };
   }
   function saveNow() { try { const s = snapshot(); if (s) localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage full or blocked: ignore */ } }
-  function readSave() { try { const r = localStorage.getItem(SAVE_KEY); const d = r && JSON.parse(r); return d && d.v === 1 && Array.isArray(d.seats) ? d : null; } catch (e) { return null; } }
+  /* a save must be well-formed before it touches the game: right shapes, sane numbers, plain-text history (it is rendered into the page) */
+  function cleanSave(d) {
+    const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
+    if (!d || d.v !== 1 || !Array.isArray(d.seats) || d.seats.length < 2 || d.seats.length > 10) return null;
+    if (!num(d.sb, 1, 1e9) || !num(d.bb, 1, 1e9) || !num(d.handNo, 0, 1e9) || !Number.isInteger(d.button) || d.button < 0 || d.button >= d.seats.length) return null;
+    if (!d.seats[0] || !d.seats[0].isHuman) return null;
+    for (const s of d.seats) { if (!s || !num(s.stack, 0, 1e12) || (!s.isHuman && !(s.pid && A.byId[s.pid]))) return null; if (typeof s.name !== 'string') s.name = String(s.name || 'Player'); }
+    const p = d.panel = d.panel && typeof d.panel === 'object' ? d.panel : {}, arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), S = v => String(v == null ? '' : v).slice(0, 120), N = v => (typeof v === 'number' && isFinite(v) ? v : 0), C = a => arr(a, 7).map(N);
+    p.hist = arr(p.hist, 60).filter(x => x && typeof x === 'object').map(x => ({ vp: !!x.vp, allIn: !!x.allIn, eq: typeof x.eq === 'number' && isFinite(x.eq) ? x.eq : null, no: N(x.no), fl: x.fl && typeof x.fl === 'object' ? x.fl : {}, mine: C(x.mine), board: C(x.board), net: N(x.net), winners: S(x.winners), hand: x.hand ? S(x.hand) : '', folded: !!x.folded, showdown: !!x.showdown, pot: N(x.pot) }));
+    p.bank = arr(p.bank, 600); p.decisions = arr(p.decisions, 60).filter(x => x && typeof x === 'object');
+    if (!p.leakAgg || typeof p.leakAgg !== 'object') p.leakAgg = {}; return d;
+  }
+  function readSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? cleanSave(JSON.parse(r)) : null; } catch (e) { return null; } }
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
   function describeSave(d) { const h = d.seats[0]; return `Hand #${d.handNo} · ${d.seats.length - 1} opponents · stack ${fmt(h.stack)} · ${new Date(d.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`; }
   function resumeSession(d) {
@@ -82,10 +94,12 @@
     Pn.renderLog && Pn.renderLog(); toast('Resumed at hand #' + (d.handNo + 1)); loop(my);
   }
   function exportSave() { const s = snapshot() || readSave(); if (!s) { toast('Nothing to save yet — play a hand first'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' })); a.download = 'pokermania-save.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
-  function importSave(file) { const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.v !== 1 || !Array.isArray(d.seats)) throw 0; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); closeModal(); resumeSession(d); } catch (e) { toast('That file is not a valid PokerMania save'); } }; r.readAsText(file); }
+  function importSave(file) { const r = new FileReader(); r.onload = () => { try { const d = cleanSave(JSON.parse(r.result)); if (!d) throw 0; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); closeModal(); resumeSession(d); } catch (e) { toast('That file is not a valid PokerMania save'); } }; r.readAsText(file); }
 
   /* ---------- session ---------- */
-  function startOver(d) { if (d) { d.fourColor = ($('#cFour') || {}).checked || false; Object.assign(cfg, d); } save(); clearSave(); closeModal(); newSession(); }
+  /* read every checkbox in the settings sheet into a draft (shared by Apply and Start over so they can't disagree) */
+  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.haptics = v('#cHaptic', d.haptics); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
+  function startOver(d) { if (d) { readChecks(d); Object.assign(cfg, d); } save(); clearSave(); closeModal(); newSession(); }
   function newSession() {
     sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
     const st = STAKES[cfg.stakeIdx], n = cfg.opps;
@@ -185,7 +199,7 @@
       case 'turn': if (d.seat.isHuman) { Pn.state.myTurn = true; Pn.refreshOdds(); } break;
       case 'street': Pn.state.myTurn = false; Pn.renderCards(); if (!h.folded && !h.out) Pn.refreshOdds(); break;
       case 'showdown': Pn.renderCards(); break;
-      case 'action': updatePills(); if (d.seat && d.seat.isHuman) { Pn.state.myTurn = false; Pn.hideCoach(); } break;
+      case 'action': updatePills(); if (d.seat && d.seat.isHuman) { Pn.state.myTurn = false; Pn.state.lastAdvice = null; Pn.hideCoach(); } break;
       case 'hand_end': A.onHandEnd(game, d); Pn.logHand(d); Pn.renderCards(); updatePills(); if (h.folded || h.out) { /* keep odds for study */ } break;
     }
   }
@@ -216,16 +230,19 @@
       $$('.sizes button', bar).forEach(b => { const s = b.dataset.s; b.onclick = () => setAmt(s === 'min' ? lo : s === 'allin' ? hi : potTo(+s)); });
       sl.oninput = () => setAmt(lo + (hi - lo) * sl.value / 100); amt.oninput = () => { cur = +amt.value || lo; }; amt.onchange = () => setAmt(+amt.value || lo); amt.min = lo; amt.max = hi; amt.step = q;
       setAmt(Math.min(hi, Math.max(lo, info.currentBet === 0 ? pot * 0.6 : potTo(0.6))));
-      const potEff = pot - Math.max(0, info.currentBet - game.seats[0].bet - toCall);   // a bet bigger than your stack is partly returned
+      const potEff = info.callPot;   // a bet bigger than your stack is partly returned
       const need = toCall > 0 ? toCall / (potEff + toCall) : 0;
       $('#actInfo').innerHTML = `Pot <b>${fmt(potEff)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(potEff / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
       PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; if (c.toCall > 0) $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; else $('#actInfo').innerHTML += ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
       const stamp = { handNo: game.handNo, street: game.street, rp: game.raisesPreflop };
       let settled = false;
-      const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); PM.panel.onCoach = null; if (my === sid) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); resolve(a); };
+      const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); PM.panel.onCoach = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
+          Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); } resolve(a); };
       const key = e => {
         if (my !== sid) { settled = true; document.removeEventListener('keydown', key); return; }
-        if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return; const k = e.key.toLowerCase();
+        if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return;
+        if (!$('#modal').classList.contains('hidden') || e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'number' || e.ctrlKey || e.metaKey || e.altKey) return;   // never act from behind a dialog / while typing
+        const k = e.key.toLowerCase();
         if (k === 'f' && toCall > 0) wrap({ type: 'fold' }); else if (k === 'c') wrap({ type: toCall ? 'call' : 'check' });
         else if ((k === 'r' || k === 'enter') && canRaise) wrap({ type: 'raise', to: cur }); else if (k === 'a' && canRaise) wrap({ type: 'raise', to: hi });
         else if (k === 'arrowup' && canRaise) { setAmt(cur + bb); e.preventDefault(); } else if (k === 'arrowdown' && canRaise) { setAmt(cur - bb); e.preventDefault(); }
@@ -275,7 +292,7 @@
       <div class="fld"><label>Dealer commentary <small class="mut">(helpful facts + dry asides)</small></label>${seg('commentary', [['text', 'Text', 'Speech bubble'], ['voice', 'Text + voice', 'Spoken (your device’s voices)'], ['off', 'Off', 'Quiet dealer']], draft.commentary)}</div>
       <div class="fld"><label>Drills tab <small class="mut">(optional quick practice questions)</small></label>${seg('drills', [[false, 'Hidden', 'Not shown'], [true, 'Show', 'Adds a Drills tab to the panel']], draft.drills)}</div>
       <div class="fld"><label>Casino rules <small class="mut">(optional realism)</small></label>
-        <div class="mut" style="margin:0 0 4px">Rake · the house takes a cut of pots that see a flop</div>${seg('rake', [['off', 'None', 'Free'], ['light', 'Light', '5%, small cap'], ['vegas', 'Vegas', '10%, ~$5 cap']], draft.rake)}
+        <div class="mut" style="margin:0 0 4px">Rake · the house takes a cut of pots that see a flop</div>${seg('rake', [['off', 'None', 'Free'], ['light', 'Light', '5%, cap 1.5 big blinds'], ['vegas', 'Vegas', '10%, cap 2.5 big blinds']], draft.rake)}
         <div class="mut" style="margin:8px 0 4px">Straddle · a bot sometimes posts an extra 2× blind UTG</div>${seg('straddle', [['off', 'Off', ''], ['sometimes', 'Sometimes', 'Now and then']], draft.straddle)}
         <div class="mut" style="margin:8px 0 4px">Run it twice · offered when everyone is all-in</div>${seg('runTwice', [['off', 'Off', ''], ['ask', 'Offer it', 'Bots agree ~65%']], draft.runTwice)}</div>
       <div class="fld"><label>Room</label>${seg('theme', Object.entries(THEMES).map(([k, t]) => [k, t[0], t[1]]), draft.theme)}</div>
@@ -304,9 +321,9 @@
       $$('.seatpick select').forEach(s => s.onchange = () => { draft.custom[+s.dataset.seat] = s.value; });
       if (draft.field === 'custom') { for (let i = 0; i < draft.opps; i++) if (!draft.custom[i]) draft.custom[i] = A.ROSTER[i % A.ROSTER.length].id; $$('.seatpick select').forEach(s => s.value = draft.custom[+s.dataset.seat]); }
       $('#goBtn').onclick = () => {
-        S.unlock(); const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field', 'dealer'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
-        draft.fourColor = $('#cFour').checked; draft.auto = $('#cAuto').checked; draft.banter = $('#cBanter').checked; draft.hud = $('#cHud').checked; draft.profiles = $('#cProf').checked; draft.reveal = $('#cRev').checked; draft.showWin = $('#cShowWin').checked; draft.stacks = (draft.stackMode || 'auto') !== 'off'; draft.haptics = $('#cHaptic').checked;
-        Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { applyLive(); toast('Settings applied'); }
+        S.unlock(); const dealerChanged = !first && game && draft.dealer !== cfg.dealer; const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
+        readChecks(draft);
+        Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { if (dealerChanged) { game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer]; PM.commentary.setDealer(game.dealer); UI.setDealer && UI.setDealer(game.dealer); } applyLive(); toast('Settings applied'); }
       };
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };
       const c = $('#cancelBtn'); if (c) c.onclick = first ? openWelcome : closeModal;

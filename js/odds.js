@@ -51,7 +51,9 @@
   }
 
   /* ---------- Exact enumeration vs ONE random hand (post-flop) ---------- */
-  async function exactHU(hole, board, onProgress) {
+  const exactCache = new Map();
+  async function exactHU(hole, board, onProgress) {   // onProgress(fraction) may return false to abandon the (long) enumeration; resolves null then
+    const ckey = hole.slice().sort().join(',') + '|' + board.slice().sort().join(','); if (exactCache.has(ckey)) return Object.assign({}, exactCache.get(ckey));
     const dead = new Uint8Array(52); hole.forEach(c => dead[c] = 1); board.forEach(c => dead[c] = 1);
     const pool = []; for (let c = 0; c < 52; c++) if (!dead[c]) pool.push(c);
     const need = 5 - board.length, n = pool.length;
@@ -65,9 +67,10 @@
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
       os[0] = pool[i]; os[1] = pool[j];
       runs(() => { const h = evalCards(hs, 7), o = evalCards(os, 7); total++; if (h > o) win++; else if (h === o) tie++; else lose++; });
-      budget++; if (budget % 12 === 0) { if (onProgress) onProgress(i / n); await tick(); }
+      budget++; if (budget % 12 === 0) { if (onProgress && onProgress(i / n) === false) return null; await tick(); }
     }
-    return { eq: (win + tie / 2) / total, win: win / total, tie: tie / total, lose: lose / total, total, exact: true };
+    const res = { eq: (win + tie / 2) / total, win: win / total, tie: tie / total, lose: lose / total, total, exact: true };
+    if (exactCache.size > 40) exactCache.delete(exactCache.keys().next().value); exactCache.set(ckey, res); return Object.assign({}, res);
   }
 
   /* ---------- Final-hand category distribution by the river ---------- */

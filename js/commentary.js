@@ -71,9 +71,9 @@
     cue = null;
     if (!info) return null;
     if (info.toCall > 0) {
-      const need = info.toCall / (g.pot + info.toCall);
-      return pickT([`Action's on you: ${fmt(info.toCall)} to call into ${fmt(g.pot)}. You need about ${pct(need)} equity to break even.`, `It costs ${fmt(info.toCall)} to see this through, into a pot of ${fmt(g.pot)}; the math says you need roughly ${pct(need)} to call profitably.`,
-        `Your decision: ${fmt(info.toCall)} to call. Pot odds ${(g.pot / info.toCall).toFixed(1)} to 1, so you need about ${pct(need)} equity.`, `${fmt(info.toCall)} to call, ${fmt(g.pot)} in the middle. Break-even equity is ${pct(need)}.`]);
+      const need = info.toCall / ((info.callPot || g.pot) + info.toCall);
+      return pickT([`Action's on you: ${fmt(info.toCall)} to call into ${fmt((info.callPot || g.pot))}. You need about ${pct(need)} equity to break even.`, `It costs ${fmt(info.toCall)} to see this through, into a pot of ${fmt((info.callPot || g.pot))}; the math says you need roughly ${pct(need)} to call profitably.`,
+        `Your decision: ${fmt(info.toCall)} to call. Pot odds ${((info.callPot || g.pot) / info.toCall).toFixed(1)} to 1, so you need about ${pct(need)} equity.`, `${fmt(info.toCall)} to call, ${fmt((info.callPot || g.pot))} in the middle. Break-even equity is ${pct(need)}.`]);
     }
     return null;
   }

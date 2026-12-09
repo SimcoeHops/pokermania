@@ -148,7 +148,7 @@
 
   /* ================= postflop ================= */
   function postflop(info, P, st, hero) {
-    const nOpp = info.opponents.length, bb = info.bb, tilt = st.tilt, pot = info.pot - Math.max(0, info.currentBet - info.bet - info.toCall);   // a bet bigger than your stack is partly returned: don't count it
+    const nOpp = info.opponents.length, bb = info.bb, tilt = st.tilt, pot = info.callPot;   // a bet bigger than your stack is partly returned: don't count it
     const limits = oppLimits(info, P, hero);
     const sims = Math.round(160 + P.skill * 340);
     const m = O.equityMC(info.hole, info.board, nOpp, sims, limits);
@@ -160,7 +160,7 @@
     const heroOpp = info.opponents.some(o => o.isHuman);
     const bluffBoost = heroOpp && hero.fold2bet > 0.58 && P.skill > 0.5 ? 1.5 : 1;
     const multi = Math.max(0, nOpp - 1);
-    const lastToAct = info.numCanAct === 0;
+    const lastToAct = info.numPending === 0;   // nobody left to act behind me this round
     const spr = info.stack / Math.max(1, pot);
     const jam = () => ({ type: 'raise', to: info.maxTo });
     const sizeBet = (frac) => { const t = roundTo(pot * frac, chipQ(bb)); return sizeTo(info, info.currentBet + t); };

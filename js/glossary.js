@@ -84,7 +84,7 @@
     needed: ['Equity needed', "The minimum chance of winning that makes a call break even: call ÷ (pot + call).", ''],
     ev: ['Expected value (EV)', "The average profit or loss of a decision if you could repeat it forever. + means it makes money long-term.", ''],
     exact: ['Exact', "Every possible runout and opponent hand was counted, so the percentage is mathematically exact.", ''],
-    montecarlo: ['Monte-Carlo (MC)', "Thousands of random simulated runouts. Very accurate (±1%), used when exact counting would be too slow.", ''],
+    montecarlo: ['Monte-Carlo (MC)', "Thousands of random simulated runouts. The simulation error is small (about ±1%), but it is only as good as the assumed opponent hands, which is the bigger uncertainty. Used when exact counting would be too slow.", ''],
     finalodds: ['Final hand odds', "The chance your best 7-card hand ends up as each hand type by the river. Same idea as a video-poker odds table.", ''],
     toppct: ['Top X% of starting hands', "How your two cards rank among all possible starting hands. “Top 5%” is premium.", ''],
     rank169: ['Rank of 169', "There are 169 distinct starting hands (ignoring exact suits). #1 = pocket aces.", ''],
