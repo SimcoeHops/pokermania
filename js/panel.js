@@ -52,10 +52,10 @@
       else { box.innerHTML = `<div class="card-b"><div class="big">Waiting for cards…</div><div class="mut">Live equity, outs, pot odds and exact hand probabilities appear here as soon as you are dealt in.</div></div>`; return; }
     }
   }
-  function refreshOdds(opts) { const t = refreshInner(opts); P.refreshTask = t; return t; }
+  function refreshOdds(opts) { const t = refreshInner(opts); P.refreshTask = t; P.refreshing = true; const done = () => { if (P.refreshTask === t) P.refreshing = false; }; t.then(done, done); return t; }
   function whenCoachReady(fn) { const t = P.refreshTask; if (!t) return fn(); let done = false; const go = () => { if (!done) { done = true; fn(); } }; t.then(go, go); setTimeout(go, 1500); }
   async function refreshInner(opts) {
-    opts = opts || {}; const h = hero(), g = P.game, box = $('#t-odds'); const my = ++P.token;
+    opts = opts || {}; const h = hero(), g = P.game, box = $('#t-odds'); const my = ++P.token; P.lastAdvice = null;   // never leave advice from an earlier spot to be shown while the new one is worked out
     if (!h || !h.hole.length || h.out) return;
     if (P.level === 'blind' && !P.peek) {
       box.innerHTML = `<div class="card-b"><div class="big">Vegas mode</div><div class="mut">No assistance while you play — just like a real table. Press below to peek at the odds for this decision (it will be logged).</div><p><button class="small-btn" id="peekBtn">Peek at the odds</button></p></div>`;
@@ -130,7 +130,8 @@
   let popT = null;
   function hideCoach() { const e = document.getElementById('coachPop'); if (e) e.remove(); clearTimeout(popT); }
   function showCoach() {
-    hideCoach(); const a = P.lastAdvice, g = P.game;
+    hideCoach(); if (P.refreshing && !P._wait) { P._wait = true; whenCoachReady(() => { P._wait = false; showCoach(); }); return; }
+    const a = P.lastAdvice, g = P.game;
     const pop = document.createElement('div'); pop.id = 'coachPop';
     if (P.level === 'blind' && !P.peek) pop.innerHTML = `<div class="cp-h">Vegas mode</div><p>No coaching while you play, like a real table. Switch coach level in Settings to get advice.</p>`;
     else if (!a || !g || a.handNo !== g.handNo || g.street === 'idle') pop.innerHTML = `<div class="cp-h">Coach</div><p>No decision to coach right now. Advice appears when it’s your turn.</p>`;
