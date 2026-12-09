@@ -156,7 +156,7 @@
   }
   function chat(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(b => b.remove());
-    const b = el('div', 'bubble', text.replace(/</g, '&lt;')); d.appendChild(b); later(() => b.remove(), 2600);
+    const b = el('div', 'bubble', text.replace(/</g, '&lt;')); d.appendChild(b); later(() => b.remove(), Math.min(7500, Math.max(4500, 2400 + text.length * 80))); // real time, whatever the game speed: long enough to read
   }
   function blurt(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return;
