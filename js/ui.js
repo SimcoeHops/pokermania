@@ -340,7 +340,7 @@
   function clearHand() {
     seatEls.forEach(d => { $('.hole', d).innerHTML = ''; d.classList.remove('winner', 'turn'); $$('.bubble', d).forEach(b => b.remove()); });
     $$('.slot,.card', boardEl).forEach(e => e.remove()); for (let i = 0; i < 5; i++) boardEl.appendChild(el('div', 'slot'));
-    banner.innerHTML = ''; game.seats.forEach(s => { setAct(s, ''); });
+    banner.innerHTML = ''; clearReveal(); game.seats.forEach(s => { setAct(s, ''); });
   }
   function holeCards(s) { return $$('.card', $('.hole', seatEls[s.id])); }
 
@@ -464,6 +464,7 @@
         const TAG = { bad_beat: 'BAD BEAT', cooler: 'COOLER', caught_bluff: 'CAUGHT BLUFFING', hero_call: 'HERO CALL', bluff_worked: 'BLUFF WORKED' };
         const tag = DR && TAG[DR.primary] ? `<em class="tag ${DR.primary}">${TAG[DR.primary]}</em>` : '';
         banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}${tag ? ' drama' : ''}">${tag}${title}<small>${sub}</small></div>`;
+        showReveal(d);
         if (!dsay(PM.commentary.award(d, game), 5200)) say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);
         for (const w of winners) { const c = rectCenter($('.plate', seatEls[w.id])), amt = sumBy[w.id] || 0; burst(c.x, c.y, Math.min(130, (w.isHuman ? 34 : 14) + amt / game.bb * 1.2)); }
         if (heroWin) { S.win(); buzz([24, 50, 36]); } else if (!game.seats[0].folded) { S.lose(); if (d.awards.length) buzz(46); }   // no sad sound for a hand you correctly folded
@@ -476,6 +477,32 @@
 
   /* simple gold confetti */
   let parts = [], raf = 0;
+  /* ---- the winning five, laid out the way a poker textbook shows them ---- */
+  const RULE = ['High card: no pair, so the highest card plays and the rest break ties.', 'One pair: two cards of the same rank. The other three are kickers.', 'Two pair: two different pairs, plus one kicker.', 'Three of a kind: three cards of the same rank, plus two kickers.', 'Straight: five cards in a row. An ace can be high or low.', 'Flush: five cards of the same suit.', 'Full house: three of one rank and two of another.', 'Four of a kind: four cards of the same rank, plus one kicker.', 'Straight flush: five in a row, all of one suit.'];
+  /** pairs/sets first (biggest group first), then kickers high to low; straights and flushes run high to low (a wheel ends with its ace) */
+  function textbookOrder(five) {
+    const cnt = {}; five.forEach(c => { cnt[c >> 2] = (cnt[c >> 2] || 0) + 1; });
+    const cat = PM.eval.evalCards(five, 5) >> 20, r = c => c >> 2;
+    let list = five.slice().sort((x, y) => (cnt[r(y)] - cnt[r(x)]) || (r(y) - r(x)) || (x - y));
+    if ((cat === 4 || cat === 8) && list.some(c => r(c) === 12) && list.some(c => r(c) === 3) && !list.some(c => r(c) === 11)) list = list.filter(c => r(c) !== 12).concat(list.filter(c => r(c) === 12));   // 5-4-3-2-A
+    return list;
+  }
+  const clearReveal = () => { const rv = $('#reveal'); if (rv) rv.remove(); };
+  function showReveal(d) {
+    clearReveal(); if (!d.showdown || d.twice) return;
+    const tops = d.awards.filter(a => a.pot === 0).map(a => a.seat), w = tops[0] || (d.awards[0] && d.awards[0].seat); if (!w || !w.hole || w.hole.length < 2 || game.board.length < 5) return;
+    const five = textbookOrder(bestFive(w.hole.concat(game.board))), sc = PM.eval.evalCards(five, 5), cat = sc >> 20, mine = new Set(w.hole);
+    const won = d.awards.filter(a => a.seat === w).reduce((x, a) => x + a.amount, 0), DR = PM.talk && PM.talk.drama ? PM.talk.drama() : null, TAGS = { bad_beat: 'BAD BEAT', cooler: 'COOLER', caught_bluff: 'CAUGHT BLUFFING', hero_call: 'HERO CALL', bluff_worked: 'BLUFF WORKED' };
+    const who = w.isHuman ? 'You' : w.name, name = PM.eval.describe(sc).replace(/^an? /, ''), rv = el('div', w.isHuman ? 'win' : 'opp'); rv.id = 'reveal';
+    const hd = el('div', 'rv-h'); if (DR && TAGS[DR.primary]) { const t = el('em', 'tag ' + DR.primary); t.textContent = TAGS[DR.primary]; hd.appendChild(t); } hd.appendChild(el('span', 'rv-who')).textContent = (w.isHuman ? 'You win ' : who + ' wins ') + fmt(won) + ' with'; hd.appendChild(el('b', 'rv-name')).textContent = name.charAt(0).toUpperCase() + name.slice(1); rv.appendChild(hd);
+    const row = el('div', 'rv-cards'); five.forEach((c, i) => { const k = G.cardEl(c, false); G.setCard(k, c); k.classList.add('up'); if (mine.has(c)) k.classList.add('mine'); k.style.setProperty('--i', i); row.appendChild(k); }); rv.appendChild(row);
+    rv.appendChild(el('div', 'rv-key', '<i></i>').appendChild(document.createTextNode(w.isHuman ? 'From your hand' : 'From ' + w.name + '’s hand')).parentNode); rv.lastChild.appendChild(document.createTextNode(' · the rest are on the board'));
+    rv.appendChild(el('div', 'rv-why')).textContent = RULE[cat];
+    const beat = game.seats.filter(x => x !== w && !x.folded && !tops.includes(x) && x.handName && x.hole && x.hole.length).slice(0, 3);
+    if (beat.length) rv.appendChild(el('div', 'rv-beat')).textContent = 'Beat: ' + beat.map(x => (x.isHuman ? 'You' : x.name) + ' ' + x.handName.replace(/^an? /, '')).join(' · ');
+    if (tops.length > 1) rv.appendChild(el('div', 'rv-beat')).textContent = 'Split with ' + tops.filter(x => x !== w).map(x => x.isHuman ? 'you' : x.name).join(' & ');
+    rv.onclick = clearReveal; table.appendChild(rv);
+  }
   /** a soft pool of light on the winner and a gentle vignette; cleared when the next hand starts */
   function spotlight(pts, big) {
     let sp = $('#spot'); if (!sp) { sp = el('div'); sp.id = 'spot'; table.appendChild(sp); }

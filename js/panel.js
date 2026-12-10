@@ -121,10 +121,10 @@
     const seat = PM.UI && PM.UI.seatEl(0); if (!seat) return;
     let b = seat.querySelector('.hbadge'); const show = !folded && P.level !== 'blind' || P.peek;
     if (!show) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('div'); b.className = 'hbadge'; b.title = 'Tap (or long-press your cards) for coach advice'; seat.appendChild(b); }
+    if (!b) { b = document.createElement('div'); b.className = 'hbadge'; seat.appendChild(b); }
     const cls = O.classKey(hole[0], hole[1]), made = board.length ? (O.handLabel(hole, board) || PM.eval.describe(PM.eval.evalCards(hole.concat(board)))).replace(/^a /, '') : cls;
     b.className = 'hbadge ' + (eq >= 0.6 ? 'hi' : eq >= 0.4 ? 'mid' : 'lo');
-    b.innerHTML = `<span class="hn">${made}</span><b>${Math.round(eq * 100)}%</b>`;
+    b.innerHTML = `<span class="hn">${made}</span><b>${Math.round(eq * 100)}%</b><span class="hw">to win</span>`; b.title = 'Your chance to win this hand against the players still in. Tap for coach advice.';
   }
   function clearBadge() { const seat = PM.UI && PM.UI.seatEl(0); const b = seat && seat.querySelector('.hbadge'); if (b) b.remove(); }
   let popT = null;
@@ -205,6 +205,7 @@
         if (adv) adv.appendChild(box);
       }
     } catch (e) { /* the bluff helper must never break the coach */ }
+    if (!board.length && !/%/.test(body.slice(-60))) body += ` Your chance to win against the ${nOpp || 'other'} player${nOpp === 1 ? '' : 's'} still in is about ${pct(eq, 0)} (the % on your cards).`;
     P.coach = Object.assign(P.coach || {}, { advice: head, cls, bluffCatch: head === 'Fold (bluff-catcher)' }); P.lastAdvice = { cls, head, plain, body, handNo: g.handNo, street: g.street };
     if (PM.panel.onAdvice) PM.panel.onAdvice(P.lastAdvice);
     if (document.getElementById('coachPop')) showCoach();   // a pop-up opened mid-calculation shows the fresh advice

@@ -502,3 +502,25 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 #table.stadium .rail::after{border-radius:var(--rr2)}
 #table.stadium .felt{left:3.6%;right:3.6%;top:8.6%;bottom:4.4%;border-radius:var(--rf)}
 #table.stadium .felt::after{border-radius:var(--rg)}
+
+/* ---- showdown reveal: the winning five, large and in textbook order ---- */
+#reveal{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:40;width:min(94%,calc(var(--u)*42));box-sizing:border-box;text-align:center;padding:calc(var(--u)*1.1) calc(var(--u)*1.2) calc(var(--u)*1);border-radius:calc(var(--u)*1.6);background:linear-gradient(#1c1405f2,#0b0801f5);border:1px solid var(--gold);box-shadow:0 14px 40px #000c,0 0 0 1px #000,inset 0 0 0 1px #f5d57a30;animation:rvIn .45s cubic-bezier(.2,.9,.3,1) both;cursor:pointer}
+#reveal.opp{border-color:#d9a24a}
+@keyframes rvIn{from{opacity:0;transform:translate(-50%,-46%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#reveal .rv-who{display:block;font:700 calc(var(--u)*1.05) Inter;letter-spacing:.14em;text-transform:uppercase;color:#d8cfae}
+#reveal .rv-name{display:block;font:800 calc(var(--u)*2) 'Playfair Display',serif;color:#ffe38a;margin:calc(var(--u)*.15) 0 calc(var(--u)*.7);text-shadow:0 2px 8px #000a}
+#reveal .rv-cards{display:flex;justify-content:center;gap:calc(var(--u)*.55);--cw:calc(var(--u)*6.5)}
+#reveal .rv-cards .card{filter:drop-shadow(0 calc(var(--u)*.3) calc(var(--u)*.5) #000c);animation:rvCard .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i)*90ms + 120ms)}
+@keyframes rvCard{from{opacity:0;transform:translateY(40%) rotate(-6deg)}to{opacity:1;transform:none}}
+#reveal .rv-cards .card.mine .front{box-shadow:0 0 0 3px #f5d57a,0 0 16px #f5d57acc}
+#reveal .rv-key{margin-top:calc(var(--u)*.8);font:600 calc(var(--u)*1) Inter;color:#cfc6a4}
+#reveal .rv-key i{display:inline-block;width:calc(var(--u)*.9);height:calc(var(--u)*.9);border-radius:50%;background:#f5d57a;box-shadow:0 0 6px #f5d57a;vertical-align:-1px;margin-right:calc(var(--u)*.4)}
+#reveal .rv-why{margin-top:calc(var(--u)*.5);font:600 calc(var(--u)*1.1) Inter;color:#f0e6c4;line-height:1.35}
+#reveal .rv-beat{margin-top:calc(var(--u)*.4);font:600 calc(var(--u)*1) Inter;color:#b9b196}
+#table:has(#reveal) #banner{display:none}
+#table:has(#reveal) > #dealerSay{top:66%}
+#reveal .tag{display:block;font:800 calc(var(--u)*.95) Inter;font-style:normal;letter-spacing:.2em;color:#ff9b7a;margin-bottom:2px}
+#reveal .tag.hero_call,#reveal .tag.bluff_worked{color:#9be3a8}#reveal .tag.caught_bluff{color:#ffd27a}
+.hbadge .hw{font:600 calc(var(--u)*.95) Inter;color:#cfe0d6;margin-left:calc(var(--u)*-.35)}
+/* while the winning hand is on show it is the only thing speaking: chat bubbles wait, the dealer's line moves under it */
+#table:has(#reveal) .bubble{visibility:hidden}
