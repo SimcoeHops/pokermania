@@ -80,8 +80,43 @@
     return `<div class="sess-sum"><h2>${esc(grade(s))} <em>♠</em></h2>
       <div class="ss-net ${s.net > 0 ? 'up' : s.net < 0 ? 'dn' : ''}"><b>${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</b><span>${bbs(s.net, s.bb)} over ${played} hands</span></div>
       <h4>Goals · ${done}/3</h4><ul class="ss-goals">${s.goals.map(g => `<li class="${g.done ? 'ok' : 'no'}"><span>${g.done ? '✓' : '✗'}</span> ${esc(POOL[g.id].text(s))}${g.need > 1 ? ` <i>(${g.have}/${g.need})</i>` : ''}</li>`).join('')}</ul>
+      ${standingsHtml(extra.standings)}
       <h4>How it went</h4><ul class="ss-stats"><li>Played ${vp} of ${played} hands (folded ${played - vp} before the flop)</li><li>Showdowns: won ${sdw} of ${sd}</li>${best && best.net > 0 ? `<li>Best hand: ${bbs(best.net, s.bb)} (hand ${best.no}${best.hand ? ', ' + esc(best.hand) : ''})</li>` : ''}${worst && worst.net < 0 ? `<li>Toughest hand: ${bbs(worst.net, s.bb)} (hand ${worst.no})</li>` : ''}${extra.rival ? `<li>Your rival: <b>${esc(extra.rival)}</b> hasn't forgotten you</li>` : ''}</ul>
       ${mom ? `<h4>Moments</h4><ul class="ss-mom">${mom}</ul>` : ''}${extra.career ? `<div class="mut ss-car">Sessions played: ${extra.career.sessions} · goals cleared: ${extra.career.goals} · best session: ${extra.career.bestBB > 0 ? '+' : ''}${extra.career.bestBB} bb</div>` : ''}</div>`;
+  }
+
+  /* ---------- standings: everyone who has sat at the table, ranked by net result, then by who lasted longest ---------- */
+  const ST = { list: [] };
+  function stUpdate(game, atStart) {
+    const hn = game.handNo || 0, seen = new Set();
+    for (const s of game.seats) {
+      const key = s.isHuman ? 'hero' : (s.persona && s.persona.id); if (!key) continue; seen.add(key);
+      let e = ST.list.find(x => x.key === key);
+      if (!e) { e = { key, name: s.isHuman ? 'You' : ((s.persona && s.persona.short) || s.name), img: s.isHuman ? '' : ((s.persona && s.persona.img) || ''), hero: !!s.isHuman, invested: s.stack, stack: s.stack, outAt: null }; ST.list.push(e); }
+      if (atStart && s.stack > e.stack) { e.invested += s.stack - e.stack; e.outAt = null; }   // between hands chips only go up when someone rebuys; a pot won during a hand is not new money
+      else if (s.stack > 0) e.outAt = null;
+      e.stack = s.stack; if (s.stack <= 0 && e.outAt === null) e.outAt = hn;
+    }
+    for (const e of ST.list) if (!seen.has(e.key) && e.outAt === null) e.outAt = hn;   // replaced by a new player
+  }
+  const stReset = game => { ST.list = []; stUpdate(game, true); };
+  function stRank() {
+    const late = e => (e.outAt === null ? 1e9 : e.outAt);
+    return ST.list.map(e => ({ key: e.key, name: e.name, img: e.img, hero: e.hero, stack: e.stack, net: e.stack - e.invested, outAt: e.outAt }))
+      .sort((a, b) => (b.net - a.net) || (late(b) - late(a)) || (b.stack - a.stack) || (a.hero ? -1 : 0))
+      .map((e, i) => Object.assign(e, { rank: i + 1 }));
+  }
+  const stDump = () => ST.list.map(e => Object.assign({}, e));
+  function stLoad(a) {
+    ST.list = []; if (!Array.isArray(a)) return;
+    const n = (v, d) => (typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e12 ? v : d), str = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 40);
+    for (const e of a.slice(0, 40)) if (e && typeof e === 'object' && typeof e.key === 'string') ST.list.push({ key: str(e.key), name: str(e.name), img: /^assets\/avatars\/[a-z0-9_]+\.jpg$/.test(e.img) ? e.img : '', hero: !!e.hero, invested: n(e.invested, 0), stack: n(e.stack, 0), outAt: e.outAt === null ? null : n(e.outAt, 0) });
+  }
+  const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 >= 11 && n % 100 <= 13) || n % 10 > 3 ? 0 : n % 10]);
+  /** rows is stRank() with an `av` (avatar html) added by the caller */
+  function standingsHtml(rows) {
+    if (!rows || rows.length < 2) return '';
+    return `<h4>Final standings</h4><ol class="rk">${rows.map(r => `<li class="${r.hero ? 'me ' : ''}p${r.rank <= 3 ? r.rank : 0}"><span class="rk-n">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : ordinal(r.rank)}</span><span class="rk-av">${r.av || ''}</span><span class="rk-name">${esc(r.name)}<small>${r.stack <= 0 ? 'busted' : r.outAt !== null ? 'left the table' : fmt(r.stack)}</small></span><b class="${r.net > 0 ? 'up' : r.net < 0 ? 'dn' : ''}">${r.net >= 0 ? '+' : '−'}${fmt(Math.abs(r.net))}</b></li>`).join('')}</ol>`;
   }
   /** a saved session comes from storage or a file: rebuild it from known fields only */
   function clean(x) {
@@ -92,5 +127,5 @@
       hands: (Array.isArray(x.hands) ? x.hands : []).slice(0, TOTAL).filter(h => h && typeof h === 'object').map(h => ({ no: n(h.no, 0, 1e9, 0), net: n(h.net, -1e12, 1e12, 0), won: !!h.won, showdown: !!h.showdown, potBB: n(h.potBB, 0, 1e6, 0), kinds: (Array.isArray(h.kinds) ? h.kinds : []).slice(0, 4).map(str), foldedPre: !!h.foldedPre, limped: !!h.limped, raisedPre: !!h.raisedPre, hand: h.hand ? str(h.hand) : null })),
       moments: (Array.isArray(x.moments) ? x.moments : []).slice(0, 12).filter(m => m && typeof m === 'object').map(m => ({ no: n(m.no, 0, 1e9, 0), text: str(m.text), net: n(m.net, -1e12, 1e12, 0) })), over: false, intro: true };
   }
-  PM.session = { clean, TOTAL, POOL, start, onHandEnd, finish, progress, goalsDone, goalText, summaryHtml, grade, career, record };
+  PM.session = { standings: { reset: stReset, update: stUpdate, rank: stRank, dump: stDump, load: stLoad, html: standingsHtml }, clean, TOTAL, POOL, start, onHandEnd, finish, progress, goalsDone, goalText, summaryHtml, grade, career, record };
 })(typeof window !== 'undefined' ? window : globalThis);

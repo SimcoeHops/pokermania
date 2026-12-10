@@ -63,7 +63,7 @@
     if (!game) return null; const P = PM.panel.state;
     return { v: 1, t: Date.now(), cfg: Object.assign({}, cfg), dealer: game.dealer && game.dealer.id, handNo: game.handNo, button: game.button, sb: game.sb, bb: game.bb,
       seats: game.seats.map(s => ({ name: s.name, isHuman: !!s.isHuman, pid: s.persona ? s.persona.id : null, face: s.face || null, stack: s.stack, stack0: s.stack0 || null, stats: s.stats, ai: s.ai || null, handsPlayed: s.handsPlayed || 0 })),
-      sess: sess && !sess.over ? sess : null, panel: { hist: P.hist.slice(0, 40), bank: P.bank.slice(-600), decisions: P.decisions.slice(-60), leakAgg: P.leakAgg || {}, audit: P.audit } };
+      sess: sess && !sess.over ? sess : null, standings: PM.session.standings.dump(), panel: { hist: P.hist.slice(0, 40), bank: P.bank.slice(-600), decisions: P.decisions.slice(-60), leakAgg: P.leakAgg || {}, audit: P.audit } };
   }
   function saveNow() { try { const s = snapshot(); if (s) localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage full or blocked: ignore */ } }
   /* a save must be well-formed before it touches the game: right shapes, sane numbers, plain-text history (it is rendered into the page) */
@@ -90,6 +90,7 @@
     game.handNo = d.handNo; game.dealer = PM.dealers.byId[d.dealer] || PM.dealers.random();
     game.seats.forEach((s, i) => { const o = d.seats[i]; s.stats = Object.assign(s.stats, o.stats); s.handsPlayed = o.handsPlayed; if (o.ai) s.ai = o.ai; if (o.stack0) s.stack0 = o.stack0; });
     PM.game = game; applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
+    PM.session.standings.load(d.standings); PM.session.standings.update(game, true);
     sess = d.sess ? Object.assign(d.sess, { intro: true }) : null; setSessBar(); startTalk(false);
     const P = PM.panel.state, p = d.panel || {}; P.hist = p.hist || []; P.bank = p.bank || []; P.decisions = p.decisions || []; P.leakAgg = p.leakAgg || {}; if (p.audit) P.audit = p.audit;
     const st = STAKES[cfg.stakeIdx] || STAKES[0]; $('#pBlinds').textContent = `${st.n} NLH · ${game.seats.length}-handed`; updatePills();
@@ -113,6 +114,7 @@
     game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer];
     game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
+    PM.session.standings.reset(game);
     sess = cfg.session === '12' ? PM.session.start(game, { coach: cfg.coach === 'coach', soundBase: 0 }) : null; setSessBar(); startTalk(true);
     rememberLast(); $('#pBlinds').textContent = `${st.n} NLH · ${n + 1}-handed`; updatePills();
     $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden');
@@ -138,6 +140,7 @@
         if (sess && !sess.intro) { sess.intro = true; await goalsSheet(my, true); if (my !== sid) return; }
         const res = await game.playHand(); if (my !== sid) return;
         if (sess && res && !sess.over) { PM.session.onHandEnd(sess, game, res, { D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length }); setSessBar(); }
+        PM.session.standings.update(game);
         updatePills(); Pn.renderStats();
         saveNow();
         await waitNext(my); if (my !== sid) return;
@@ -164,12 +167,15 @@
       else if (PM.talk) PM.talk.sessionStart('12');
     });
   }
+  function standRows() {
+    return PM.session.standings.rank().map(r => Object.assign(r, { av: r.img ? `<img src="${r.img}" alt="" draggable="false">` : G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'rk') }));
+  }
   function endSession(my) {
     return new Promise(res => {
       PM.session.finish(sess); const car = PM.session.record(sess); sess.over = true; setSessBar(); saveNow();
       const rv = A.nemesis(game); if (PM.talk) PM.talk.sessionEnd(sess.net > 0, PM.session.goalsDone(sess));
       const dl = PM.talk && PM.talk.dealer(sess.net > 0 ? 'session_end_win' : 'session_end_lose', { streak: String(PM.session.goalsDone(sess)) });
-      openModal(PM.session.summaryHtml(sess, { rival: rv && (rv.persona && rv.persona.short || rv.name), career: car }) + (dl ? `<p class="ss-dealer">“${dl.replace(/</g, '&lt;')}” <i>— ${game.dealer.name}</i></p>` : '') +
+      openModal(PM.session.summaryHtml(sess, { standings: standRows(), rival: rv && (rv.persona && rv.persona.short || rv.name), career: car }) + (dl ? `<p class="ss-dealer">“${dl.replace(/</g, '&lt;')}” <i>— ${game.dealer.name}</i></p>` : '') +
         (String(cfg.drills) === 'true' ? '' : `<p class="mut ss-hint">Want a quick no-pressure warm-up between sessions? <a href="#" id="ssDrills">Turn on the Drills tab</a> (it stays off until you do).</p>`) + `<button class="go" id="ssAgain">Play another 12</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssKeep">Keep playing here</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssLeave">Change table…</button>`);
       const dr = $('#ssDrills'); if (dr) dr.onclick = e => { e.preventDefault(); cfg.drills = true; save(); applyLive(); dr.parentNode.textContent = 'Drills tab is on — find it in the Coach panel.'; };
       $('#ssAgain').onclick = () => { cfg.session = '12'; save(); closeModal(); newSession(); };
@@ -179,7 +185,7 @@
   }
   function startTalk(announce) {
     const my = sid; if (!PM.talk) return;
-    PM.talk.init(game, { bot: (s, t) => { if (cfg.banter && my === sid) UI.chat(s, t); }, dealer: t => { if (cfg.commentary && cfg.commentary !== 'off' && my === sid) UI.dsay(t, 6500); } }).then(() => { if (my === sid && announce && !sess) PM.talk.sessionStart('free'); });
+    PM.talk.init(game, { bot: (s, t) => { if (cfg.banter && my === sid) UI.chat(s, t); }, dealer: t => { if (cfg.commentary && cfg.commentary !== 'off' && my === sid) UI.dsay(t, 8500); } }).then(() => { if (my === sid && announce && !sess) PM.talk.sessionStart('free'); });
   }
   function cancelWaits() { clearTimeout(autoTimer); if (rtCancel) rtCancel(); if (humanResolve) humanResolve({ type: 'fold' }); /* wrap() tears down its own key handler */ if (nextResolve) { const r = nextResolve; nextResolve = null; r(); } }
 
@@ -235,6 +241,7 @@
     if (my !== sid) throw new Abort();
     const h = game.seats[0];
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
+    if (type === 'hand_start') PM.session.standings.update(game, true);
     if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
     if (type === 'action' && d.seat && d.seat.isHuman && d.action && d.action.type === 'fold' && !skipping) showSkip(my);
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }

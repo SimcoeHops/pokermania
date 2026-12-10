@@ -269,13 +269,14 @@
   function chat(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(x => x.remove()); PM.talk && PM.talk.noteSpoke();
     const b = el('div', 'bubble chatb', text.replace(/</g, '&lt;')); d.appendChild(b); d.style.zIndex = 40; placeBubble(b, d, s);
-    later(() => { b.remove(); if (!$$('.bubble', d).length) d.style.zIndex = ''; }, Math.min(8000, Math.max(4500, 2600 + text.length * 70))); // real time, whatever the game speed: long enough to read
+    const life = Math.min(13000, Math.max(7000, 3800 + text.length * 95)); b.style.animationDelay = '0s,' + (life - 500) + 'ms';
+    later(() => { b.remove(); if (!$$('.bubble', d).length) d.style.zIndex = ''; }, life); // real time, whatever the game speed: long enough to read
   }
   function blurt(s, text) {
     const d = seatEls[s.id]; if (!d || !text) return;
     $$('.bubble.blurt', d).forEach(b => b.remove()); PM.talk && PM.talk.noteSpoke();
     const b = el('div', 'bubble blurt', text.replace(/</g, '&lt;')); d.appendChild(b); d.style.zIndex = 40; placeBubble(b, d, s);
-    later(() => { b.remove(); d.style.zIndex = ''; }, 8400);
+    b.style.animationDelay = '0s,10300ms'; later(() => { b.remove(); d.style.zIndex = ''; }, 10800);
   }
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
