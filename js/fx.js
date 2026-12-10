@@ -17,7 +17,7 @@
     return true;
   }
   const later = (fn, ms) => { const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); };
-  function add(p) { if (ps.length > 700) return; p.max = p.life; p.vx = p.vx || 0; p.vy = p.vy || 0; p.g = p.g || 0; p.drag = p.drag || 1; p.sz = p.sz || 1; p.ph = Math.random() * 6.28; ps.push(p); start(); }
+  function add(p) { if (ps.length > 1000) return; p.max = p.life; p.vx = p.vx || 0; p.vy = p.vy || 0; p.g = p.g || 0; p.drag = p.drag || 1; p.sz = p.sz || 1; p.ph = Math.random() * 6.28; ps.push(p); start(); }
   function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
   function tick(now) {
@@ -44,6 +44,22 @@
     switch (p.shape) {
       case 'coin': { const sq = Math.abs(Math.sin(p.ph * 1.3)) > 0.45; ctx.fillRect(x, y, sq ? 3 : 1, 2); if (sq) { ctx.fillStyle = '#fff7c2'; ctx.fillRect(x, y, 3, 1); } break; }
       case 'conf': if (Math.sin(p.ph) > 0) ctx.fillRect(x, y, 2, 1); else ctx.fillRect(x, y, 1, 2); break;
+      case 'cell': {   // a pixel of a burning card: paper, then white-hot, orange, red, ember, charcoal (it falls off as ash when it is done)
+        const age = p.max - p.life;
+        if (age < p.t0) { ctx.fillStyle = p.base; ctx.fillRect(x, y, 1, 1); break; }
+        const b = age - p.t0; ctx.globalAlpha = 1;
+        ctx.fillStyle = b < 1 ? '#fffbe0' : b < 2.5 ? '#ffd04a' : b < 5 ? '#ff7a1c' : b < 9 ? '#b83210' : b < 15 ? '#5a2418' : b < 24 ? '#3a2a26' : '#26201e';
+        if (b >= 1 && b < 9 && Math.random() < 0.07) ctx.fillStyle = '#ffd04a';
+        else if (b >= 13 && b < 30 && Math.random() < 0.02) ctx.fillStyle = '#e8501c';   // a stray ember still glowing in the char
+        ctx.fillRect(x, y, 1, 1);
+        if (b > 1 && b < 10 && Math.random() < 0.06) add({ x: p.x, y: p.y - 1, vx: rnd(-0.12, 0.12), vy: -rnd(0.25, 0.6), g: -0.004, life: rnd(12, 24), c: pick(['#ffd04a', '#ff8a2a', '#ff5a1a']), shape: 'sq', fade: 1 });
+        break;
+      }
+      case 'glow': {   // a faint orange light under a burning card
+        const e = Math.sin(Math.min(1, (1 - k)) * Math.PI), r = p.r * (0.7 + 0.5 * (1 - k)), gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        gr.addColorStop(0, 'rgba(255,140,50,' + (0.22 * e).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,90,20,0)');
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.globalAlpha = 1; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over'; break;
+      }
       case 'drop': ctx.fillRect(x, y, 1, 3); break;
       case 'star': { const r = k > 0.5 ? Math.round((1 - k) * 2 * 3) : Math.round(k * 2 * 3); ctx.fillRect(x - r, y, r * 2 + 1, 1); ctx.fillRect(x, y - r, 1, r * 2 + 1); if (r >= 2) { ctx.fillStyle = '#fff'; ctx.fillRect(x, y, 1, 1); } break; }
       case 'puff': { const s = Math.round(p.sz * (1.2 - k * 0.7) * 2); ctx.fillRect(x - s, y - s, s * 2, s * 2); ctx.globalAlpha *= 0.55; ctx.fillRect(x - s - 1, y - s + 1, s * 2 + 2, s * 2 - 2); break; }
@@ -104,10 +120,30 @@
     for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, v = rnd(0.8, 1.6); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.4, g: 0.05, drag: 0.96, life: rnd(24, 40), c: pick(['#ff9a3c', '#ffd24a', '#ff5a5a']), shape: 'sq', fade: 1 }); }
     shake(2);
   }
+  /** a folded hand burns away, a pixel at a time: paper, a creeping white-hot edge, embers, then ash that falls and settles. `cards` = [{x, y, w, h, rot, up}] in table pixels. */
+  function incinerate(cards) {
+    if (quiet() || !ensure()) return false;
+    cards.forEach(c => {
+      const cw = Math.max(4, Math.round(c.w / S)), ch = Math.max(5, Math.round(c.h / S)), cx = px(c.x), cy = px(c.y), co = Math.cos(c.rot || 0), si = Math.sin(c.rot || 0);
+      const ix = (Math.random() < 0.5 ? -0.5 : 0.5) * cw, iy = (Math.random() < 0.65 ? 0.5 : (Math.random() - 0.5)) * ch;   // where the flame starts: usually a bottom corner
+      for (let i = 0; i < cw; i++) for (let j = 0; j < ch; j++) {
+        const lx = (i + 0.5) - cw / 2, ly = (j + 0.5) - ch / 2, d = Math.hypot(lx - ix, ly - iy) + rnd(0, 2.6), t0 = d / 0.34;
+        const base = c.up ? (Math.random() < 0.07 ? '#c8323c' : Math.random() < 0.06 ? '#2a2a2a' : pick(['#f4f0e6', '#ece6d6', '#f4f0e6'])) : (Math.random() < 0.1 ? '#c9a24a' : pick(['#322f2f', '#3b342e', '#3f3932']));
+        add({ x: cx + lx * co - ly * si, y: cy + lx * si + ly * co, life: t0 + rnd(30, 56), t0, base, shape: 'cell', keep: true, die: p => {
+          const r = Math.random();
+          if (r < 0.2) add({ x: p.x, y: p.y, vx: rnd(-0.2, 0.2), vy: rnd(-0.15, 0.1), g: 0.02, life: rnd(22, 44), c: '#ff8a2a', shape: 'sq', twinkle: true, fade: 1 });
+          else if (r < 0.62) add({ x: p.x, y: p.y, vx: rnd(-0.22, 0.22), vy: rnd(-0.08, 0.14), g: 0.02, drag: 0.985, floor: p.y + rnd(5, 20), life: rnd(50, 100), c: pick(['#3a3330', '#2a2523', '#4a423c', '#554c45']), shape: 'sq', fade: 1 });
+          else if (r < 0.78) add({ x: p.x, y: p.y, vx: rnd(-0.05, 0.05), vy: -rnd(0.1, 0.25), drag: 0.985, life: rnd(36, 60), c: '#6b6560', shape: 'puff', sz: 0.7, fade: 1 });
+        } });
+      }
+      add({ x: cx, y: cy + ch * 0.1, r: Math.max(cw, ch) * 1.1, life: 80, c: '#000', shape: 'glow', keep: true });
+    });
+    return true;
+  }
   function shake(px_) {
     const t = document.getElementById('table'); if (!t || !t.animate || quiet()) return;
     t.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-px_}px,${px_ * 0.6}px)` }, { transform: `translate(${px_}px,${-px_ * 0.6}px)` }, { transform: `translate(${-px_ * 0.5}px,0)` }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
   }
   function clear() { timers.forEach(clearTimeout); timers = []; ps = []; flash = 0; if (ctx) ctx.clearRect(0, 0, w, h); }
-  PM.fx = { coins, firework, fireworks, confetti, sparkles, storm, poof, shock, shake, clear, flash: v => { if (ensure()) { flash = Math.max(flash, v); start(); } }, enable: v => { on = !!v; if (!on) clear(); }, count: () => ps.length };
+  PM.fx = { incinerate, coins, firework, fireworks, confetti, sparkles, storm, poof, shock, shake, clear, flash: v => { if (ensure()) { flash = Math.max(flash, v); start(); } }, enable: v => { on = !!v; if (!on) clear(); }, count: () => ps.length };
 })(window);

@@ -391,6 +391,12 @@
     $$('.slot,.card', boardEl).forEach(e => e.remove()); for (let i = 0; i < 5; i++) boardEl.appendChild(el('div', 'slot'));
     banner.innerHTML = ''; clearReveal(); game.seats.forEach(s => { setAct(s, ''); });
   }
+  /** fold = the cards burn away (pixel effect); returns false when effects are off so the old fly-away plays instead */
+  function burnCards(hc) {
+    if (!PM.fx || cfg.fx === false || cfg.speed < 0.2 || !hc.length) return false;
+    const tr = table.getBoundingClientRect(), list = hc.map(c => { const r = c.getBoundingClientRect(), m = (() => { try { return new DOMMatrix(getComputedStyle(c).transform); } catch (e) { return null; } })(); return { x: r.left + r.width / 2 - tr.left, y: r.top + r.height / 2 - tr.top, w: c.offsetWidth, h: c.offsetHeight, rot: m ? Math.atan2(m.b, m.a) : 0, up: c.classList.contains('up') }; });
+    if (!PM.fx.incinerate(list)) return false; hc.forEach(c => { c.style.transition = 'none'; c.style.opacity = 0; }); return true;
+  }
   function holeCards(s) { return $$('.card', $('.hole', seatEls[s.id])); }
 
   function highlightBest(s) {
@@ -432,7 +438,7 @@
       case 'action': {
         const s = d.seat, a = d.action; seatEls[s.id].classList.remove('turn');
         let txt = '', cls = '';
-        if (a.type === 'fold') { txt = 'Fold'; cls = 'fold'; S.fold(); const hc = holeCards(s); hc.forEach(c => c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(0,-${W * 0.1}px) rotate(20deg)`, opacity: 0 }], { duration: 380, fill: 'forwards' })); }
+        if (a.type === 'fold') { txt = 'Fold'; cls = 'fold'; S.fold(); const hc = holeCards(s); if (!burnCards(hc)) hc.forEach(c => c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(0,-${W * 0.1}px) rotate(20deg)`, opacity: 0 }], { duration: 380, fill: 'forwards' })); }
         else if (a.type === 'check') { txt = 'Check'; S.check(); }
         else if (a.type === 'call') { txt = 'Call ' + fmt(a.amount); S.chip(3); }
         else { txt = (a.isBet ? 'Bet ' : 'Raise to ') + fmt(a.to); cls = 'raise'; if (a.allIn) { txt = 'ALL-IN ' + fmt(a.to); S.allin(); } else S.chip(4); }
