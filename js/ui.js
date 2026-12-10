@@ -337,7 +337,8 @@
       }
       case 'turn': {
         const s = d.seat; seatEls.forEach((x, i) => x.classList.toggle('turn', i === s.id)); setAct(s, '');
-        if (!s.isHuman) {} else { S.turn(); buzz(18); dsay(PM.commentary.heroTurn(d.info, game), 4200); }
+        if (!s.isHuman) {} else { buzz(18);   // (the chime itself is played by app.js, once the coach has an opinion to colour it with)
+           dsay(PM.commentary.heroTurn(d.info, game), 4200); }
         break;
       }
       case 'action': {

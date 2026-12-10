@@ -102,7 +102,7 @@
 
   /* ---------- session ---------- */
   /* read every checkbox in the settings sheet into a draft (shared by Apply and Start over so they can't disagree) */
-  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.haptics = v('#cHaptic', d.haptics); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
+  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.haptics = v('#cHaptic', d.haptics); d.chimeHint = v('#cChime', d.chimeHint); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
   function startOver(d) { if (d) { readChecks(d); Object.assign(cfg, d); } save(); clearSave(); closeModal(); newSession(); }
   function newSession() {
     sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
@@ -236,6 +236,12 @@
   }
   function setBanterBtn() { const b = $('#bChat'); b.classList.toggle('off', !cfg.banter); b.title = 'Random table banter: ' + (cfg.banter ? 'on' : 'off'); }
 
+  /* your-turn chime: with the full coach on, its pitch hints the advice (bright = bet or raise, plain = check or call, low = fold); otherwise the plain one */
+  function turnChime(my, task) {
+    const hint = String(cfg.chimeHint) !== 'false' && Pn.state.level === 'coach'; let done = false;
+    const go = () => { if (done) return; done = true; if (my !== sid || !Pn.state.myTurn) return; const a = hint && Pn.state.lastAdvice; S.turn(a ? ({ raise: 'hi', fold: 'lo' })[a.cls] : undefined); };
+    if (!hint || !task || !task.then) return go(); task.then(go, go); setTimeout(go, 900);   // never keep the player waiting for the odds
+  }
   /* ---------- engine events ---------- */
   async function onEvent(my, type, d) {
     if (my !== sid) throw new Abort();
@@ -254,7 +260,7 @@
     if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
     switch (type) {
       case 'deal_hole': Pn.renderCards(); if (!h.out) Pn.refreshOdds(); break;
-      case 'turn': if (d.seat.isHuman) { Pn.state.myTurn = true; Pn.refreshOdds(); } break;
+      case 'turn': if (d.seat.isHuman) { Pn.state.myTurn = true; turnChime(my, Pn.refreshOdds()); } break;
       case 'street': Pn.state.myTurn = false; Pn.renderCards(); if (!h.folded && !h.out) Pn.refreshOdds(); break;
       case 'showdown': Pn.renderCards(); break;
       case 'action': updatePills(); if (d.seat && d.seat.isHuman) { Pn.state.myTurn = false; Pn.state.lastAdvice = null; Pn.hideCoach(); } break;
@@ -385,6 +391,7 @@
         <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div>
         <div class="chk"><input type="checkbox" id="cShowWin" ${String(draft.showWin) !== 'false' ? 'checked' : ''}><label for="cShowWin">Show the winner’s cards when everyone else folds</label></div>
         <div class="fld"><label>Chip stacks (sized to each stack)</label>${seg('stackMode', [['auto', 'Auto', 'Tidy on phones'], ['full', 'Full', 'Big piles'], ['tidy', 'Tidy', 'Small towers'], ['off', 'Off', 'Numbers only']], draft.stackMode || (String(draft.stacks) === 'false' ? 'off' : 'auto'))}</div>
+        <div class="chk"><input type="checkbox" id="cChime" ${String(draft.chimeHint) !== 'false' ? 'checked' : ''}><label for="cChime">Your-turn chime hints the coach’s advice: higher = bet, lower = fold (full coach only)</label></div>
         <div class="chk"><input type="checkbox" id="cHaptic" ${String(draft.haptics) !== 'false' ? 'checked' : ''}><label for="cHaptic">Vibrate on your turn and on wins/losses (Android phones)</label></div></div>
       <button class="go" id="goBtn">${first ? 'DEAL ME IN' : 'APPLY'}</button><button class="small-btn" style="width:100%;margin-top:10px" id="glossBtn">Poker glossary</button><button class="small-btn" style="width:100%;margin-top:10px" id="cancelBtn">${first ? '← Back' : 'Close'}</button>`;
     const render = () => {
