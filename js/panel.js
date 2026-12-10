@@ -220,7 +220,7 @@
   }
   /* preflop grading: compare with the shared opening chart, and only call out clear mistakes */
   function gradePre(action, info, stamp) {
-    const g = P.game, h = hero(), c = { street: 'preflop', toCall: info ? info.toCall || 0 : 0 }; if (stamp && stamp.handNo !== g.handNo) return; if (!h || !h.hole || (stamp && stamp.rp !== undefined ? stamp.rp : g.raisesPreflop) !== 0) return;       // facing a raise: no verdict (too situational)
+    const g = P.game, h = hero(), c = { street: 'preflop', toCall: info ? info.toCall || 0 : 0 }; if (stamp && stamp.handNo !== g.handNo) return; if (!h || !h.hole || (stamp && stamp.rp !== undefined ? stamp.rp : g.raisesPreflop) !== 0 || g.straddleIdx >= 0) return;       // facing a raise (or a live straddle, which is a bet, not a limp): no verdict (too situational)
     const cls = O.classKey(h.hole[0], h.hole[1]), n = g.seats.filter(s => !s.out).length, pos = h.position || '', R = PM.ranges;
     const inR = R.open(pos, cls, n), edge = R.borderline(pos, cls, n), toCall = c.toCall || 0; let v = null;
     if (toCall > 0 && action.type === 'fold' && inR && !edge) v = verdict(true, 'That hand was worth playing.', `${cls} is in a standard opening range from ${pos || 'here'}, so raise it when nobody has entered the pot. Folding it gives up easy profit.`);

@@ -14,7 +14,10 @@
     const s = E.evalCards(hole.concat(board)), cat = s >> 20, bc = boardCat(board);
     if (cat > bc) return cat === 1 ? 'one-pair' : 'two-pair+';
     // same category as the board alone: it only counts if your cards make it better
-    if (cat === 2 && (hole[0] >> 2) === (hole[1] >> 2)) return 'two-pair+';          // a pocket pair under the board's pairs still makes your own two pair
+    if (cat === 2) {   // two pair on both sides: it is yours unless BOTH of your pairs are pairs the board already has (a pocket pair under the board's two pairs, or kickers only, plays the board)
+      const cnt = {}; board.forEach(c => { cnt[c >> 2] = (cnt[c >> 2] || 0) + 1; });
+      return (cnt[(s >> 16) & 15] >= 2 && cnt[(s >> 12) & 15] >= 2) ? 'nothing' : 'two-pair+';
+    }
     if (cat >= 4 && board.length === 5 && s > E.evalCards(board, 5)) return 'two-pair+';
     return 'nothing';
   }
@@ -39,9 +42,17 @@
 
   /* "bluff-catcher" spot: a big bet on the turn or river that only a bluff-catching hand can call.
      At low stakes a big late bet is usually real, so these calls rarely pay. */
+  /* on the river: can ANY two cards beat what you hold? (false when the board itself is the nuts, e.g. a Broadway straight on the table) */
+  function beatable(hole, board) {
+    const mine = E.evalCards(hole.concat(board)), dead = new Set(hole.concat(board)), pool = [];
+    for (let c = 0; c < 52; c++) if (!dead.has(c)) pool.push(c);
+    for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) if (E.evalCards([pool[i], pool[j]].concat(board)) > mine) return true;
+    return false;
+  }
   function bluffCatch(x) {
     const st = x.street; if (st !== 'turn' && st !== 'river') return false;
     if (!(x.toCall > 0)) return false;
+    if (st === 'river' && x.board.length === 5 && !beatable(x.hole, x.board)) return false;   // nobody can beat you: calling can't lose
     const f = betFrac(x.toCall, x.callPot), tier = madeTier(x.hole, x.board);
     if (st === 'turn' && drawOuts(x.outsClean !== undefined ? x.outsClean : x.outs) >= 8) return false;   // a real draw has its own price
     if (f >= 0.5 && tier === 'nothing') return true;

@@ -70,13 +70,21 @@
   function cleanSave(d) {
     const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
     if (!d || d.v !== 1 || !Array.isArray(d.seats) || d.seats.length < 2 || d.seats.length > 10) return null;
-    if (!num(d.sb, 1, 1e9) || !num(d.bb, 1, 1e9) || !num(d.handNo, 0, 1e9) || !Number.isInteger(d.button) || d.button < 0 || d.button >= d.seats.length) return null;
+    if (!num(d.sb, 1, 1e5) || !num(d.bb, 1, 1e5) || !num(d.handNo, 0, 1e9) || !Number.isInteger(d.button) || d.button < 0 || d.button >= d.seats.length) return null;
     if (!d.seats[0] || !d.seats[0].isHuman) return null;
-    for (const s of d.seats) { if (!s || !num(s.stack, 0, 1e12) || (!s.isHuman && !(s.pid && A.byId[s.pid]))) return null; s.name = s.isHuman ? 'You' : A.byId[s.pid].name; }   // names always come from the roster, never from the file
-    const p = d.panel = d.panel && typeof d.panel === 'object' ? d.panel : {}, arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), S = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 120), N = v => (typeof v === 'number' && isFinite(v) ? v : 0), C = a => arr(a, 7).map(N);
+    for (const s of d.seats) { if (!s || !num(s.stack, 0, 1e6) || (!s.isHuman && !(typeof s.pid === 'string' && Object.prototype.hasOwnProperty.call(A.byId, s.pid)))) return null; s.name = s.isHuman ? 'You' : A.byId[s.pid].name; }   // names always come from the roster, never from the file
+    const p = d.panel = d.panel && typeof d.panel === 'object' ? d.panel : {}, arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), S = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 120), N = v => (typeof v === 'number' && isFinite(v) ? v : 0), C = a => arr(a, 7).filter(v => Number.isInteger(v) && v >= 0 && v < 52);
     p.hist = arr(p.hist, 60).filter(x => x && typeof x === 'object').map(x => ({ vp: !!x.vp, allIn: !!x.allIn, eq: typeof x.eq === 'number' && isFinite(x.eq) ? x.eq : null, no: N(x.no), fl: x.fl && typeof x.fl === 'object' ? x.fl : {}, mine: C(x.mine), board: C(x.board), net: N(x.net), winners: S(x.winners), hand: x.hand ? S(x.hand) : '', folded: !!x.folded, showdown: !!x.showdown, pot: N(x.pot) }));
     p.bank = arr(p.bank, 600); p.decisions = arr(p.decisions, 60).filter(x => x && typeof x === 'object').map(x => ({ hand: N(x.hand), street: ['preflop', 'flop', 'turn', 'river'].includes(x.street) ? x.street : 'preflop', bad: !!x.bad, head: S(x.head), why: S(x.why), text: S(x.text) }));
-    if (!p.leakAgg || typeof p.leakAgg !== 'object') p.leakAgg = {}; d.sess = PM.session.clean(d.sess); return d;
+    if (!p.leakAgg || typeof p.leakAgg !== 'object') p.leakAgg = {};
+    // settings that come out of a file: only known keys, plain values (they end up in classes, lookups and loops)
+    { const c0 = d.cfg && typeof d.cfg === 'object' ? d.cfg : {}, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k); d.cfg = {};
+      Object.keys(DEF).concat(['stackMode', 'showWin', 'haptics', 'chimeHint', 'stacks']).forEach(k => { const v = c0[k], t = k in DEF ? DEF[k] : v;
+        if (k === 'custom') { if (Array.isArray(v)) d.cfg.custom = v.slice(0, 10).filter(x => typeof x === 'string' && own(A.byId, x)); }
+        else if (typeof v === typeof t && v !== null && !Array.isArray(v) && (typeof v !== 'number' || (isFinite(v) && Math.abs(v) <= 1000)) && (typeof v !== 'string' || /^[\w .+-]{0,30}$/.test(v))) d.cfg[k] = v; });
+      d.dealer = typeof d.dealer === 'string' && own(PM.dealers.byId, d.dealer) ? d.dealer : null;
+      d.seats.forEach(s => { s.face = typeof s.face === 'string' && own(A.byId, s.face) ? s.face : s.pid || null; }); }
+    { const a = p.audit, ok = (v, n) => Array.isArray(v) && v.length === n && v.every(x => typeof x === 'number' && isFinite(x) && x >= 0 && x <= 1e9); p.audit = a && typeof a === 'object' && ok(a.rank, 13) && ok(a.suit, 4) && num(a.n, 0, 1e9) ? { rank: a.rank.slice(), suit: a.suit.slice(), n: a.n } : undefined; } d.sess = PM.session.clean(d.sess); return d;
   }
   function readSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? cleanSave(JSON.parse(r)) : null; } catch (e) { return null; } }
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }

@@ -121,7 +121,8 @@
       const cat = sc >> 20;
       // an out must lift YOUR hand above what the board alone makes (a card that only pairs the board is not an out)
       if (cat === 2 && board.some(b => (b >> 2) === (c >> 2)) && !hole.some(h => (h >> 2) === (c >> 2))) continue; // pairs the board without using your cards: the second pair is shared, not yours
-      if (cat > curCat && cat > boardCat(nb)) { (byCat[cat] = byCat[cat] || []).push(c); list.push(c); }
+      // ...unless the board makes the same big hand by itself AND your cards make a higher one (T-high straight over a board 5-9 straight)
+      if (cat > curCat && (cat > boardCat(nb) || (cat >= 4 && nb.length === 5 && sc > evalCards(nb, 5)))) { (byCat[cat] = byCat[cat] || []).push(c); list.push(c); }
     }
     const unseen = 52 - 2 - board.length;
     return { list, byCat, count: list.length, unseen, pNext: list.length / unseen };
