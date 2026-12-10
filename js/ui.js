@@ -27,7 +27,7 @@
   }
 
   function init(g) {
-    epoch++; clearTimeout(placeT); if (PM.voice) PM.voice.stop(); clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
+    epoch++; bq.length = 0; clearTimeout(placeT); if (PM.voice) PM.voice.stop(); clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
     setDealer(game.dealer);
     seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = []; rackEls.forEach(r => r.remove()); rackEls = [];
     if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.dataset.g = 'button'; dealerBtn.style.pointerEvents = 'auto'; dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
@@ -102,16 +102,25 @@
     if (!table) return;
     W = table.clientWidth; H = table.clientHeight; if (!W || !H) return;
     const N = game.seats.length, portrait = H > W * 0.9; if (compact !== portrait) { compact = portrait; rackEls.forEach(r => r._sig = ''); game.seats.forEach(refreshSeat); }
-    let u = portrait ? Math.min(W / 46, H / 60) : Math.min(W / 88, H / 54);
+    let u = portrait ? Math.min(W / 42, H / 55) : Math.min(W / 88, H / 54);   // phones: a stadium table, scaled up about 10%
     u *= N > 6 ? Math.pow(6 / N, portrait ? 0.45 : 0.3) : 1;
     u = Math.max(4.2, Math.min(15, u));
     table.style.setProperty('--u', u + 'px'); table.style.setProperty('--dd', (u * (portrait ? 10.4 : 12.4)) + 'px');
     const cw = Math.max(32, Math.min(portrait ? W / 6.5 : W / 12, u * (portrait ? 8 : 6.8))); table.style.setProperty('--cw', cw + 'px');
-    const cx = W / 2, cy = portrait ? H * 0.5 : H * 0.5, rx = W * (portrait ? 0.43 : 0.425), ry = H * (portrait ? 0.35 : 0.36);
+    const cx = W / 2, cy = H * 0.5, rx = W * (portrait ? 0.44 : 0.425), ry = H * (portrait ? 0.385 : 0.36);
+    table.classList.toggle('stadium', portrait);
+    if (portrait) { const r = W * 0.46; table.style.setProperty('--rr', r + 'px'); table.style.setProperty('--rr2', (r - W * 0.021) + 'px'); table.style.setProperty('--rf', (r - W * 0.02) + 'px'); table.style.setProperty('--rg', (r - W * 0.094) + 'px'); }
+    else ['--rr', '--rr2', '--rf', '--rg'].forEach(k => table.style.removeProperty(k));
     let ang = angles(N, portrait ? 136 : 152);
     if (portrait && N <= 7) ang = ang.map(a => { const b = a > 180 ? 360 - a : a; let nb = b; if (b > 78 && b < 112) nb = 118; else if (b >= 112) nb = Math.min(152, b + 14); return a > 180 ? 360 - nb : nb; });
     const half = u * (portrait ? 5.8 : 5.9);
-    pos = ang.map(a => { const t = a * Math.PI / 180; return { x: Math.max(half, Math.min(W - half, cx - rx * Math.sin(t))), y: cy + ry * Math.cos(t) }; });
+    /* portrait: seats ride a stadium (two straight sides, round ends); a seat's angle becomes a fraction of the way round from your seat to the dealer. Landscape keeps the ellipse. */
+    const rs = Math.min(rx, ry), hs = Math.max(0, ry - rs), qd = Math.PI * rs / 2, Lh = Math.PI * rs + 2 * hs;
+    const onStadium = a => { const right = a > 180, s = (right ? 360 - a : a) / 180 * Lh; let x, y;
+      if (s <= qd) { const f = s / rs; x = -rs * Math.sin(f); y = hs + rs * Math.cos(f); } else if (s <= qd + 2 * hs) { x = -rs; y = hs - (s - qd); } else { const f = (s - qd - 2 * hs) / rs; x = -rs * Math.cos(f); y = -hs - rs * Math.sin(f); }
+      return { x: cx + (right ? -x : x), y: cy + y }; };
+    pos = ang.map(a => { if (portrait) { const p = onStadium(a); return { x: Math.max(half, Math.min(W - half, p.x)), y: p.y }; } const t = a * Math.PI / 180; return { x: Math.max(half, Math.min(W - half, cx - rx * Math.sin(t))), y: cy + ry * Math.cos(t) }; });
+    relax();
     const cxc = cx, cyc = H * 0.46;
     seatEls.forEach((d, i) => {
       d.style.left = pos[i].x + 'px'; d.style.top = pos[i].y + 'px';
@@ -119,6 +128,29 @@
       b.style.left = (pos[i].x + (cxc - pos[i].x) * k) + 'px'; b.style.top = (pos[i].y + (cyc - pos[i].y) * k - (i === 0 ? u * 5 : 0)) + 'px'; b.style.transform = 'translate(-50%,-50%)';
     });
     placeRacks(); placeBets(); placeDealerBtn(false);
+  }
+  /* The ring puts every seat in a sensible place; this pass only fixes collisions (seat on seat, seat on the dealer, the pot or the board) by sliding the smaller offender along the shortest way out. You never move. */
+  function relax() {
+    const N = pos.length; if (N < 2 || seatEls.length < N) return;
+    const tr = table.getBoundingClientRect(), rel = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left - tr.left, t: r.top - tr.top, r: r.right - tr.left, b: r.bottom - tr.top } : null; };
+    const sz = seatEls.map(d => ({ w: d.offsetWidth, h: d.offsetHeight })), obs = [rel($('.dealerFig')), rel($('#board')), rel($('#potBox'))].filter(Boolean).map(o => ({ l: o.l - 4, t: o.t - 3, r: o.r + 4, b: o.b + 3 }));
+    const box = i => ({ l: pos[i].x - sz[i].w / 2, r: pos[i].x + sz[i].w / 2, t: pos[i].y - sz[i].h / 2, b: pos[i].y + sz[i].h / 2 });
+    const pen = (a, b) => ({ x: Math.min(a.r, b.r) - Math.max(a.l, b.l), y: Math.min(a.b, b.b) - Math.max(a.t, b.t) });
+    pos[0].y = Math.min(pos[0].y, H - sz[0].h / 2 - 2);   // you stay on the table even on a short screen
+    for (let it = 0; it < 80; it++) {
+      let moved = false;
+      for (let i = 1; i < N; i++) {
+        for (const o of obs) { const a = box(i), p = pen(a, o); if (p.x > 1 && p.y > 1) {
+          /* the shortest way out that still leaves the seat on the table */
+          const w = sz[i].w, h = sz[i].h, opts = [[o.l - a.r - 1, 0], [o.r - a.l + 1, 0], [0, o.t - a.b - 1], [0, o.b - a.t + 1]].filter(m => { const x = pos[i].x + m[0], y = pos[i].y + m[1]; return x - w / 2 >= 5 && x + w / 2 <= W - 5 && y - h / 2 >= 2 && y + h / 2 <= H - 2; });
+          const m = (opts.length ? opts : [[0, o.b - a.t + 1]]).reduce((q, r) => (Math.abs(r[0]) + Math.abs(r[1]) < Math.abs(q[0]) + Math.abs(q[1]) ? r : q)); pos[i].x += m[0]; pos[i].y += m[1]; moved = true; } }
+        for (let j = 0; j < N; j++) { if (j === i || (j > 0 && j < i)) continue; const a = box(i), b = box(j), p = pen(a, b); if (p.x > 4 && p.y > 6) {
+          const k = j === 0 ? 1 : 0.5, hor = p.x < p.y, sgn = hor ? ((a.l + a.r) / 2 < (b.l + b.r) / 2 ? -1 : 1) : ((a.t + a.b) / 2 < (b.t + b.b) / 2 ? -1 : 1), d = (hor ? p.x : p.y) * k;
+          if (hor) { pos[i].x += sgn * d; if (j) pos[j].x -= sgn * d; } else { pos[i].y += sgn * d; if (j) pos[j].y -= sgn * d; } moved = true; } }
+        for (let j = 1; j < N; j++) { pos[j].x = Math.max(sz[j].w / 2 + 9, Math.min(W - sz[j].w / 2 - 9, pos[j].x)); pos[j].y = Math.max(sz[j].h / 2 + 3, Math.min(H - sz[j].h / 2 - 3, pos[j].y)); }
+      }
+      if (!moved) break;
+    }
   }
   /* Bet chips sit on the line from each seat to the pot. Keep them clear of the pot label, action tags (RAISE TO / FOLD), name plates, your cards and each other. */
   function placeBets() {
@@ -256,27 +288,34 @@
   }
   /** keep a speech bubble inside the table and off the dealer's face: above the seat by default, below it for seats near the top, nudged sideways at the edges */
   function placeBubble(b, d, s) {
-    const top = pos[s.id] && pos[s.id].y < H * 0.34; b.classList.toggle('below', !!top); b.style.animation = 'none'; b.style.marginLeft = ''; b.style.setProperty('--ax', '0px');
-    const tr = table.getBoundingClientRect(), df = $('.dealerFig'), clamp = () => {
+    b.style.animation = 'none';
+    const tr = table.getBoundingClientRect(), clamp = () => {
       const br = b.getBoundingClientRect(); let shift = 0;
       if (br.left < tr.left + 6) shift = tr.left + 6 - br.left; else if (br.right > tr.right - 6) shift = tr.right - 6 - br.right;
       if (shift) { b.style.marginLeft = shift + 'px'; b.style.setProperty('--ax', (-shift) + 'px'); }
     };
-    clamp();
-    if (df) { const hit = () => { const a = b.getBoundingClientRect(), f = df.getBoundingClientRect(); return a.left < f.right && a.right > f.left && a.top < f.bottom && a.bottom > f.top; }; if (hit()) { b.classList.toggle('below'); b.style.marginLeft = ''; clamp(); } }
+    const avoid = [$('.dealerFig'), $('#potBox .potamt'), $('#dealerSay.on'), ...$$('.seat.hero .hole .card')].filter(Boolean).map(e => e.getBoundingClientRect());
+    const inter = (a, c) => Math.max(0, Math.min(a.right, c.right) - Math.max(a.left, c.left)) * Math.max(0, Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top));
+    const tryIt = below => { b.classList.toggle('below', below); b.style.marginLeft = ''; b.style.setProperty('--ax', '0px'); clamp(); const r = b.getBoundingClientRect(); let p = 0;
+      if (r.top < tr.top + 2) p += (tr.top + 2 - r.top) * 300; if (r.bottom > tr.bottom - 2) p += (r.bottom - tr.bottom + 2) * 300; avoid.forEach(o => { p += inter(r, o); }); return p; };
+    const pref = !!(pos[s.id] && pos[s.id].y < H * 0.34), a = tryIt(pref), c = tryIt(!pref); if (a <= c) tryIt(pref);
     b.style.animation = '';
   }
+  /* on a phone one speech bubble at a time: the next waits its turn instead of piling on top of the last */
+  const bq = []; const bubbleBusy = () => $$('#seats .bubble').length > 0;
+  const pumpBubbles = () => { if (bubbleBusy()) return; const n = bq.shift(); if (n) n(); };
+  const queueBubble = fn => { if (W >= 560 || !bubbleBusy()) return false; bq.push(fn); if (bq.length > 2) bq.shift(); return true; };
   function chat(s, text) {
-    const d = seatEls[s.id]; if (!d || !text) return; $$('.bubble:not(.blurt)', d).forEach(x => x.remove()); PM.talk && PM.talk.noteSpoke();
+    const d = seatEls[s.id]; if (!d || !text) return; if (queueBubble(() => chat(s, text))) return; $$('.bubble:not(.blurt)', d).forEach(x => x.remove()); PM.talk && PM.talk.noteSpoke();
     const b = el('div', 'bubble chatb', text.replace(/</g, '&lt;')); d.appendChild(b); d.style.zIndex = 40; placeBubble(b, d, s);
     const life = Math.min(13000, Math.max(7000, 3800 + text.length * 95)); b.style.animationDelay = '0s,' + (life - 500) + 'ms';
-    later(() => { b.remove(); if (!$$('.bubble', d).length) d.style.zIndex = ''; }, life); // real time, whatever the game speed: long enough to read
+    later(() => { b.remove(); if (!$$('.bubble', d).length) d.style.zIndex = ''; later(pumpBubbles, 350); }, life); // real time, whatever the game speed: long enough to read
   }
   function blurt(s, text) {
-    const d = seatEls[s.id]; if (!d || !text) return;
+    const d = seatEls[s.id]; if (!d || !text) return; if (queueBubble(() => blurt(s, text))) return;
     $$('.bubble.blurt', d).forEach(b => b.remove()); PM.talk && PM.talk.noteSpoke();
     const b = el('div', 'bubble blurt', text.replace(/</g, '&lt;')); d.appendChild(b); d.style.zIndex = 40; placeBubble(b, d, s);
-    b.style.animationDelay = '0s,10300ms'; later(() => { b.remove(); d.style.zIndex = ''; }, 10800);
+    b.style.animationDelay = '0s,10300ms'; later(() => { b.remove(); d.style.zIndex = ''; later(pumpBubbles, 350); }, 10800);
   }
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 

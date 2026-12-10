@@ -496,3 +496,9 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
   #coachPop{bottom:calc(var(--ctlh) + 46px)}
 }
 @media (max-height:560px) and (orientation:landscape){:root{--ctlh:calc(62px + env(safe-area-inset-bottom))}}
+
+/* ---- stadium table (phones): two straight sides, round ends; JS sets the radii from the table width ---- */
+#table.stadium .rail{left:1.6%;right:1.6%;top:5%;bottom:1.5%;border-radius:var(--rr)}
+#table.stadium .rail::after{border-radius:var(--rr2)}
+#table.stadium .felt{left:3.6%;right:3.6%;top:8.6%;bottom:4.4%;border-radius:var(--rf)}
+#table.stadium .felt::after{border-radius:var(--rg)}
