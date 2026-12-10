@@ -306,7 +306,7 @@
       const potTo = f => info.currentBet + f * (pot + toCall) ;
       $$('.sizes button', bar).forEach(b => { const s = b.dataset.s; b.onclick = () => setAmt(s === 'min' ? lo : s === 'allin' ? hi : potTo(+s)); });
       sl.oninput = () => setAmt(lo + (hi - lo) * sl.value / 100); amt.oninput = () => { cur = +amt.value || lo; }; amt.onchange = () => setAmt(+amt.value || lo); amt.min = lo; amt.max = hi; amt.step = q;
-      setAmt(Math.min(hi, Math.max(lo, info.currentBet === 0 ? pot * 0.6 : potTo(0.6))));
+      setAmt(Math.min(hi, Math.max(lo, game.street === 'preflop' && game.raisesPreflop === 0 && game.straddleIdx < 0 ? (3 + (info.limpers || 0)) * game.bb : info.currentBet === 0 ? pot * 0.6 : potTo(0.6))));   // an unraised preflop pot opens to 3 big blinds (+1 per limper), the size the coach quotes
       const potEff = info.callPot;   // a bet bigger than your stack is partly returned
       const need = toCall > 0 ? toCall / (potEff + toCall) : 0;
       $('#aCall').innerHTML = toCall === 0 ? '<span class="lbl"><b>Check</b><small>free</small></span><kbd>C</kbd>' : `<span class="lbl"><b>${callAll ? 'Call all-in ' : 'Call '}${fmt(toCall)}</b>${cfg.coach !== 'blind' ? `<small>need ${(need * 100).toFixed(0)}%</small>` : ''}</span><kbd>C</kbd>`;
