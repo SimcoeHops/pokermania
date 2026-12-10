@@ -11,3 +11,6 @@ assets/source/
 .env.*
 *.key
 __pycache__/
+
+# home-screen icons
+!assets/icons/*.png
