@@ -23,6 +23,7 @@ eq(BC('river', '9h 9d', '9c 7s 2d Kh 3c', 300, 500), false, 'top set facing a ri
 eq(BC('turn', 'Ah 5h', '9h 6h 2c Kd', 40, 120), false, 'a flush draw on the turn facing half pot');
 eq(BC('river', 'Ah Kd', 'Ks 7c 2d 4h 9c', 50, 150), false, 'top pair vs a half-pot river bet');
 eq(BC('river', 'Ah Kd', 'Ks 7c 2d 4h 9c', 120, 220), true, 'top pair vs a bigger-than-two-thirds river bet is a bluff-catcher');
+eq(BC('river', 'Ah Ad', 'Kc 7d 2s 9h 4c', 120, 220), false, 'an overpair is not a bluff-catcher on the river');
 eq(BC('turn', 'Ah 8d', '7c Ks 2d Jc', 40, 120), true, 'air on the turn facing half pot');
 eq(BC('flop', 'Ah 8d', '7c Ks 2d', 40, 120), false, 'never on the flop');
 const V = (cls, o) => R.preVsRaise(Object.assign({ cls, pos: 'HJ', raises: 1, toCall: 6, effStack: 200, bb: 2, need: 0.3, canRaise: true }, o));

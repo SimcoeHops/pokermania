@@ -29,6 +29,8 @@
     return r0 === r1 ? r0 > top : (r0 === top || r1 === top);
   }
 
+  function overpair(hole, board) { return (hole[0] >> 2) === (hole[1] >> 2) && (hole[0] >> 2) > Math.max.apply(null, board.map(c => c >> 2)); }
+
   /* the bet as a fraction of the pot it was made into. callPot already includes the bet you face. */
   function betFrac(toCall, callPot) { return toCall / Math.max(1, callPot - toCall); }
 
@@ -56,7 +58,7 @@
     const f = betFrac(x.toCall, x.callPot), tier = madeTier(x.hole, x.board);
     if (st === 'turn' && drawOuts(x.outsClean !== undefined ? x.outsClean : x.outs) >= 8) return false;   // a real draw has its own price
     if (f >= 0.5 && tier === 'nothing') return true;
-    if (st === 'river' && f >= 0.66 && tier === 'one-pair') return true;
+    if (st === 'river' && f >= 0.66 && tier === 'one-pair' && !overpair(x.hole, x.board)) return true;   // an overpair beats most of what bets big here, so it stays a call
     if (st === 'turn' && f >= 0.66 && tier === 'one-pair' && !topPair(x.hole, x.board)) return true;
     return false;
   }
