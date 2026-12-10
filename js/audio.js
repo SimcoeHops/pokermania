@@ -19,12 +19,12 @@
   /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
      unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
   const buffers = {}, elems = {}; let started = false;
-  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
-  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo'];
+  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
+  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll'];
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name) {
     if (!on) return true;
-    const fixed = name.indexOf('turn') === 0;   // the your-turn tones are ONE sound at three pitches: never vary the take or the speed
+    const fixed = name.indexOf('turn') === 0 || name === 'drumroll';   // the your-turn tones are ONE sound at three pitches: never vary the take or the speed
     const a = ac(), bl = buffers[name];
     if (a && bl && bl.length) { const src = a.createBufferSource(); let k = fixed ? 0 : Math.floor(Math.random() * bl.length); if (!fixed && bl.length > 1 && k === lastPick[name]) k = (k + 1 + Math.floor(Math.random() * (bl.length - 1))) % bl.length; lastPick[name] = k; src.buffer = bl[k]; if (src.playbackRate && !fixed) src.playbackRate.value = 0.96 + Math.random() * 0.08; /* never the same take twice in a row, and every play is a touch different */ const g = a.createGain(); g.gain.value = Math.min(1.5, vol * 2.2 * (fixed ? 1 : 0.9 + Math.random() * 0.2)); src.connect(g); g.connect(a.destination); src.start(0); return true; }
     const el = elems[name];
@@ -68,6 +68,15 @@
     win() { if (sample('win')) return; [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.35, 'sine', 0.22, i * 0.09)); },
     lose() { if (sample('lose')) return; tone(300, 0.35, 'sine', 0.15, 0, 180); },
     allin() { if (sample('allin')) return; noise(0.35, 400, 1800, 0.8, 0.6); tone(110, 0.4, 'sine', 0.5, 0, 70); },
+    /** the drumroll before an all-in river: a generated snare roll that accelerates and swells for ~2.2 s (synth fallback if the file is missing) */
+    drumroll(sec) {
+      if (sample('drumroll')) return;   // the real recorded roll (assets/sfx/drumroll.mp3); the synth below is the fallback
+      sec = sec || 2; let tm = 0, step = 0.15;
+      while (tm < sec) { const k = tm / sec; noise(0.09, 2600, 1400, 0.9, 0.12 + 0.42 * k, tm); if (k > 0.5) noise(0.05, 5200, 3200, 1.2, 0.08 * k, tm + step / 2); step = 0.15 - 0.105 * k; tm += step; }
+      tone(55, sec, 'sine', 0.35, 0, 70);
+    },
+    /** the hit when the card lands */
+    thud() { tone(70, 0.5, 'sine', 0.8, 0, 38); noise(0.7, 4200, 900, 0.5, 0.45); },
     shuffle() { if (sample('shuffle')) return; for (let i = 0; i < 7; i++) noise(0.06, 1800, 900, 0.7, 0.35, i * 0.06); },
   };
 })(window);

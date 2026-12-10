@@ -109,5 +109,5 @@
     t.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-px_}px,${px_ * 0.6}px)` }, { transform: `translate(${px_}px,${-px_ * 0.6}px)` }, { transform: `translate(${-px_ * 0.5}px,0)` }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
   }
   function clear() { timers.forEach(clearTimeout); timers = []; ps = []; flash = 0; if (ctx) ctx.clearRect(0, 0, w, h); }
-  PM.fx = { coins, firework, fireworks, confetti, sparkles, storm, poof, shock, shake, clear, enable: v => { on = !!v; if (!on) clear(); }, count: () => ps.length };
+  PM.fx = { coins, firework, fireworks, confetti, sparkles, storm, poof, shock, shake, clear, flash: v => { if (ensure()) { flash = Math.max(flash, v); start(); } }, enable: v => { on = !!v; if (!on) clear(); }, count: () => ps.length };
 })(window);

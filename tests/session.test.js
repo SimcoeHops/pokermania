@@ -37,4 +37,20 @@ const sg = S.start(gm, { rand: () => 0 }); const hg = S.onHandEnd(sg, gm, result
 ok(hg.good === 2 && hg.bad === 1 && hg.goodFolds === 1 && hg.slips[0].t === 'That was a limp.', 'a hand records its graded decisions');
 const html2 = S.summaryHtml(Object.assign(S.start(mkGame([]), { rand: () => 0 }), { net: -60, hands: [hs(1, 3, 0), hs(2, 3, 0), hs(3, 2, 1, [slip])] }));
 ok(/Sharp play/.test(html2) && /8 of 9/.test(html2) && /Work on next/.test(html2) && /That was a limp/.test(html2), 'the summary leads with how you played and what to fix');
+/* the highlight reel keeps the best pot and the worst beat, and survives a save/load */
+{
+  const foe = { id: 1, persona: { id: 'sam', short: 'Sam', img: 'assets/avatars/sam.jpg' }, handName: 'Pair of Aces' }, me = { id: 0, isHuman: true, folded: false, stack: 200, handName: 'Flush, Ace high' };
+  const gm2 = { handNo: 1, bb: 2, seats: [me, foe], log: [] }, S2 = S.start(gm2, { rand: () => 0 });
+  const res = (n, sd) => ({ results: [{ seat: me, net: n }, { seat: foe, net: -n }], awards: [{ seat: n > 0 ? me : foe, amount: Math.abs(n) * 2 }], showdown: sd });
+  const hand = (no, n, sd) => { gm2.handNo = no; S.onHandEnd(S2, gm2, res(n, sd), {}); };
+  hand(1, 10, true); hand(2, 40, true); hand(3, -6, false); hand(4, -30, true); hand(5, -12, true);
+  ok(S2.reel.best && S2.reel.best.no === 2 && S2.reel.best.net === 40, 'the best pot is the biggest win');
+  ok(S2.reel.worst && S2.reel.worst.no === 4 && S2.reel.worst.foeId === 'sam' && /ace/i.test(S2.reel.worst.theirs), 'the worst beat is the biggest showdown loss, with the winner named');
+  const back = S.clean(JSON.parse(JSON.stringify(Object.assign({}, S2, { played: 5, hands: S2.hands }))));
+  ok(back && back.reel.best.no === 2 && back.reel.worst.foeImg === 'assets/avatars/sam.jpg', 'the reel survives a save');
+  const html2 = S.summaryHtml(S2);
+  ok(/Highlight reel/.test(html2) && /Best pot/.test(html2) && /Worst beat/.test(html2) && /sam\.jpg/.test(html2), 'the summary shows both cards');
+  global.PM.avFrames = { sam: ['win', 'lose'] };
+  ok(/sam_lose\.jpg/.test(S.summaryHtml(S2)) && /sam_win\.jpg/.test(S.summaryHtml(S2)), 'the best pot shows the loser wincing and the worst beat shows the winner grinning');
+}
 console.log(fail ? 'session FAIL' : 'session OK'); process.exit(fail ? 1 : 0);

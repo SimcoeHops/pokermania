@@ -25,7 +25,7 @@
     opts = opts || {}; const rand = opts.rand || Math.random, bots = game.seats.filter(s => !s.isHuman), rival = bots.length ? pickOne(bots, rand) : null;
     const ids = Object.keys(POOL).filter(k => !(POOL[k].coachOnly && !opts.coach) && !(POOL[k].needsRival && !rival));
     const goals = [0, 1, 2].map(slot => { const id = pickOne(ids.filter(k => POOL[k].slot === slot), rand); return { id, need: POOL[id].need || 0, have: 0, done: false, failed: false }; });
-    return { v: 1, total: TOTAL, played: 0, startStack: game.seats[0].stack, bb: game.bb, net: 0, hands: [], goals, moments: [], rivalId: rival ? rival.id : null, rivalName: rival ? (rival.persona && rival.persona.short) || rival.name : null, soundBase: opts.soundBase || 0 };
+    return { v: 1, total: TOTAL, played: 0, startStack: game.seats[0].stack, bb: game.bb, net: 0, hands: [], goals, moments: [], reel: { best: null, worst: null }, rivalId: rival ? rival.id : null, rivalName: rival ? (rival.persona && rival.persona.short) || rival.name : null, soundBase: opts.soundBase || 0 };
   }
   const goalText = (s, g) => POOL[g.id].text(s) + (g.need > 1 ? ` (${g.have}/${g.need})` : '');
 
@@ -46,6 +46,13 @@
       if (d.bad) { h.bad++; if (h.slips.length < 3) h.slips.push({ t: d.head, w: d.why }); } else { h.good++; if (/fold/i.test(d.head)) h.goodFolds++; }
     }
     s.played++; s.net += net; s.hands.push(h);
+    /* highlight reel: keep the best pot and the worst beat, with who was on the other side, for the end screen */
+    { const opps = (result.results || []).filter(r => r.seat && !r.seat.isHuman), foe = net > 0 ? opps.filter(r => r.net < 0).sort((a, b) => a.net - b.net)[0] : net < 0 ? opps.filter(r => r.net > 0).sort((a, b) => b.net - a.net)[0] : null, fs = foe && foe.seat;
+      const ph = x => (PM.drama && PM.drama.phrase ? PM.drama.phrase(x) : x), sd = h.showdown;
+      const rec = { no: h.no, net, potBB: h.potBB, showdown: sd, mine: sd && hero.handName ? ph(hero.handName) : '', theirs: sd && fs && fs.handName ? ph(fs.handName) : '', foeId: fs && fs.persona ? fs.persona.id : '', foeName: fs ? ((fs.persona && fs.persona.short) || fs.name || '') : '', foeImg: fs && fs.persona ? fs.persona.img || '' : '', kind: D && D.loser === hero && D.kinds[0] ? D.kinds[0] : '' };
+      s.reel = s.reel || { best: null, worst: null };
+      if (net > 0 && (!s.reel.best || net > s.reel.best.net)) s.reel.best = rec;
+      if (net < 0) { const sc = r => (-r.net / game.bb) * (r.showdown ? 1 : 0.3) * (r.kind === 'bad_beat' || r.kind === 'cooler' ? 3 : 1); if (!s.reel.worst || sc(rec) > sc(s.reel.worst)) s.reel.worst = rec; } }
     const rivalSeat = game.seats.find(x => x.id !== 0 && s.rivalId && x.persona && x.persona.id === s.rivalId);
     const rivalIn = !!rivalSeat && (rivalSeat.invested || 0) > 0 && !winnersHas(result, rivalSeat);
     const soundNow = Math.max(0, (ctx.soundPost !== undefined ? ctx.soundPost : (ctx.sound || 0)) - s.soundBase);
@@ -88,12 +95,25 @@
   function record(s) { const c = career(); const bb = s.net / s.bb; c.sessions++; c.goals += goalsDone(s); c.lastBB = Math.round(bb * 10) / 10; if (c.bestBB === null || bb > c.bestBB) c.bestBB = Math.round(bb * 10) / 10; if (s.net > 0) c.wins++; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* blocked */ } return c; }
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  /* ---- the highlight reel: best pot and worst beat as two cards, with the other player's winning or losing face ---- */
+  const KIND = { bad_beat: 'Bad beat', cooler: 'Cooler' };
+  function faceUrl(id, img, mood) { const has = ((PM.avFrames || {})[id] || []).indexOf(mood) >= 0; return has && /\.jpg$/.test(img) ? img.replace(/\.jpg$/, '_' + mood + '.jpg') : img; }
+  function reelCard(r, best) {
+    if (!r) return '';
+    const na = t => String(t || '').replace(/^an? /, ''), who = r.foeName || 'the table', face = r.foeId && r.foeImg ? faceUrl(r.foeId, r.foeImg, best ? 'lose' : 'win') : '';
+    const line = best ? (r.showdown && r.mine ? `Your ${na(r.mine)} beat ${who}'s ${na(r.theirs) || 'hand'}.` : 'Everyone folded and you took it down.')
+      : (r.showdown && r.mine ? `Your ${na(r.mine)} lost to ${who}'s ${na(r.theirs) || 'hand'}.` : `You let this one go and ${who} took the pot.`);
+    return `<div class="rcard ${best ? 'best' : 'worst'}"><div class="rface">${face ? `<img src="${esc(face)}" alt="" draggable="false" onerror="this.onerror=null;this.src='${esc(r.foeImg)}'">` : `<span class="rtro">${best ? '🏆' : '💔'}</span>`}<em>${best ? 'Best pot' : (KIND[r.kind] || 'Worst beat')}</em></div>
+      <div class="rbody"><b class="ramt ${best ? 'up' : 'dn'}">${r.net >= 0 ? '+' : '−'}${fmt(Math.abs(r.net))}</b><span class="rbb">Hand ${r.no} · ${Math.round(r.potBB)} bb pot</span><p>${esc(line)}</p></div></div>`;
+  }
+  const reelHtml = s => (s.reel && (s.reel.best || s.reel.worst) ? `<h4>Highlight reel</h4><div class="reel">${reelCard(s.reel.best, true)}${reelCard(s.reel.worst, false)}</div>` : '');
   function summaryHtml(s, extra) {
     extra = extra || {}; const done = goalsDone(s), best = s.hands.reduce((b, h) => (!b || h.net > b.net ? h : b), null), worst = s.hands.reduce((b, h) => (!b || h.net < b.net ? h : b), null);
     const played = s.hands.length, vp = s.hands.filter(h => !h.foldedPre).length, sdw = s.hands.filter(h => h.showdown && h.won).length, sd = s.hands.filter(h => h.showdown).length;
     const pg = playGrade(s), mom = s.moments.slice(0, 3).map(m => `<li><b>Hand ${m.no}.</b> ${esc(m.text)}</li>`).join('');
     return `<div class="sess-sum"><h2>${esc(pg.label || grade(s))} <em>♠</em></h2>${pg.label ? `<div class="ss-play"><b>${pg.good} of ${pg.graded}</b> decisions the coach calls sound</div>` : ''}
       <div class="ss-net ${s.net > 0 ? 'up' : s.net < 0 ? 'dn' : ''}"><b>${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</b><span>${bbs(s.net, s.bb)} over ${played} hands</span></div>${pg.note ? `<p class="ss-note">${esc(pg.note)}</p>` : pg.label ? '<p class="mut">Chips swing a lot over a short session, so the play score matters more.</p>' : ''}
+      ${reelHtml(s)}
       <h4>Goals · ${done}/3</h4><ul class="ss-goals">${s.goals.map(g => `<li class="${g.done ? 'ok' : 'no'}"><span>${g.done ? '✓' : '✗'}</span> ${esc(POOL[g.id].text(s))}${g.need > 1 ? ` <i>(${g.have}/${g.need})</i>` : ''}</li>`).join('')}</ul>
       ${standingsHtml(extra.standings)}
       <h4>How it went</h4><ul class="ss-stats">${pg.top ? `<li><b>Work on next:</b> ${esc(pg.top.t)} ${esc(pg.top.w)}${pg.top.n > 1 ? ` <i>(${pg.top.n} times)</i>` : ''}</li>` : ''}<li>Played ${vp} of ${played} hands (folded ${played - vp} before the flop)</li>${vp <= 3 ? '<li>Folding this much is normal: a solid player folds about three hands in four before the flop.</li>' : ''}<li>Showdowns: won ${sdw} of ${sd}</li>${best && best.net > 0 ? `<li>Best hand: ${bbs(best.net, s.bb)} (hand ${best.no}${best.hand ? ', ' + esc(best.hand) : ''})</li>` : ''}${worst && worst.net < 0 ? `<li>Toughest hand: ${bbs(worst.net, s.bb)} (hand ${worst.no})</li>` : ''}${extra.rival ? `<li>Your rival: <b>${esc(extra.rival)}</b> hasn't forgotten you</li>` : ''}</ul>
@@ -134,13 +154,18 @@
     return `<h4>Final standings</h4><ol class="rk">${rows.map(r => `<li class="${r.hero ? 'me ' : ''}p${r.rank <= 3 ? r.rank : 0}"><span class="rk-n">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : ordinal(r.rank)}</span><span class="rk-av">${r.av || ''}</span><span class="rk-name">${esc(r.name)}<small>${r.stack <= 0 ? 'busted' : r.outAt !== null ? 'left the table' : fmt(r.stack)}</small></span><b class="${r.net > 0 ? 'up' : r.net < 0 ? 'dn' : ''}">${r.net >= 0 ? '+' : '−'}${fmt(Math.abs(r.net))}</b></li>`).join('')}</ol>`;
   }
   /** a saved session comes from storage or a file: rebuild it from known fields only */
+  function cleanReel(r) {
+    const str = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 80), n = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : d);
+    const one = q => (q && typeof q === 'object' ? { no: n(q.no, 0, 1e9, 0), net: n(q.net, -1e12, 1e12, 0), potBB: n(q.potBB, 0, 1e6, 0), showdown: !!q.showdown, mine: str(q.mine), theirs: str(q.theirs), foeId: /^[a-z0-9_]{0,24}$/.test(q.foeId || '') ? q.foeId || '' : '', foeName: str(q.foeName), foeImg: /^assets\/avatars\/[a-z0-9_]+\.jpg$/.test(q.foeImg || '') ? q.foeImg : '', kind: q.kind === 'bad_beat' || q.kind === 'cooler' ? q.kind : '' } : null);
+    return { best: one(r && r.best), worst: one(r && r.worst) };
+  }
   function clean(x) {
     if (!x || typeof x !== 'object' || x.v !== 1) return null; const n = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : d), str = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 120);
     const goals = (Array.isArray(x.goals) ? x.goals : []).slice(0, 3).filter(g => g && (POOL[g.id] || OLD[g.id])).map(g => { const old = !POOL[g.id], id = old ? OLD[g.id] : g.id; return { id, need: POOL[id].need || 0, have: old ? 0 : n(g.have, 0, 99, 0), done: old ? false : !!g.done, failed: old ? false : !!g.failed }; });
     if (goals.length !== 3 || goals.map(g => POOL[g.id].slot).join() !== '0,1,2') return null;
     return { v: 1, total: TOTAL, played: n(x.played, 0, TOTAL, 0), startStack: n(x.startStack, 0, 1e12, 0), bb: n(x.bb, 1, 1e9, 2), net: n(x.net, -1e12, 1e12, 0), goals, rivalId: typeof x.rivalId === 'string' ? str(x.rivalId) : null, rivalName: x.rivalName ? str(x.rivalName) : null, soundBase: n(x.soundBase, 0, 1e6, 0),
       hands: (Array.isArray(x.hands) ? x.hands : []).slice(0, TOTAL).filter(h => h && typeof h === 'object').map(h => ({ no: n(h.no, 0, 1e9, 0), net: n(h.net, -1e12, 1e12, 0), won: !!h.won, showdown: !!h.showdown, potBB: n(h.potBB, 0, 1e6, 0), kinds: (Array.isArray(h.kinds) ? h.kinds : []).slice(0, 4).map(str), foldedPre: !!h.foldedPre, good: n(h.good, 0, 99, 0), bad: n(h.bad, 0, 99, 0), goodFolds: n(h.goodFolds, 0, 99, 0), slips: (Array.isArray(h.slips) ? h.slips : []).slice(0, 3).filter(z => z && typeof z === 'object').map(z => ({ t: str(z.t), w: str(z.w) })), limped: !!h.limped, raisedPre: !!h.raisedPre, hand: h.hand ? str(h.hand) : null })),
-      moments: (Array.isArray(x.moments) ? x.moments : []).slice(0, 12).filter(m => m && typeof m === 'object').map(m => ({ no: n(m.no, 0, 1e9, 0), text: str(m.text), net: n(m.net, -1e12, 1e12, 0) })), over: false, intro: true };
+      reel: cleanReel(x.reel), moments: (Array.isArray(x.moments) ? x.moments : []).slice(0, 12).filter(m => m && typeof m === 'object').map(m => ({ no: n(m.no, 0, 1e9, 0), text: str(m.text), net: n(m.net, -1e12, 1e12, 0) })), over: false, intro: true };
   }
   PM.session = { playGrade, standings: { reset: stReset, update: stUpdate, rank: stRank, dump: stDump, load: stLoad, html: standingsHtml }, clean, TOTAL, POOL, start, onHandEnd, finish, progress, goalsDone, goalText, summaryHtml, grade, career, record };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -96,6 +96,21 @@
     const shut = now < dShutUntil; if (b) b.style.opacity = shut ? 1 : 0;
     if (m) m.style.opacity = !shut && talking && Math.random() < 0.6 ? 1 : 0;
   }
+  /* ---- the river in an all-in: the room goes quiet, a drumroll builds, the table leans in, the last card turns over slowly, then a thud ---- */
+  let zoomAnim = null;
+  async function riverBeat() {
+    if (cfg.fx === false || cfg.speed < 0.2) { table.classList.add('hush'); await sleep(1000); table.classList.remove('hush'); return false; }
+    const b = $('#board'), tr = table.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : tr;
+    table.style.transformOrigin = ((br.left + br.width / 2 - tr.left) / tr.width * 100) + '% ' + ((br.top + br.height / 2 - tr.top) / tr.height * 100) + '%';
+    table.classList.add('slowmo'); S.drumroll && S.drumroll(2.2); dealerDo('lean');
+    if (table.animate) zoomAnim = table.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }], { duration: 2200, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    await sleepRaw(1500); return true;   // the card is dealt for the last 0.7 s of the roll, so the cut and the thud land as it arrives
+  }
+  function riverImpact() {
+    S.thud && S.thud(); PM.fx && PM.fx.shake(4); PM.fx && PM.fx.flash && PM.fx.flash(0.35);
+    table.classList.remove('slowmo');
+    if (zoomAnim) { const z = zoomAnim; zoomAnim = null; const cur = getComputedStyle(table).transform; z.cancel(); if (table.animate) table.animate([{ transform: cur === 'none' ? 'scale(1.04)' : cur }, { transform: 'none' }], { duration: 450, easing: 'ease-out' }).onfinish = () => { table.style.transformOrigin = ''; }; }
+  }
   /** a short physical beat from the dealer: 'deal' flick, 'nod', 'shake', 'lean' (big pot / all-in) */
   function dealerDo(kind) {
     const f = $('.dealerFig .dfx'); if (!f || !f.animate || cfg.speed >= 8) return;
@@ -427,13 +442,13 @@
         await sleep(a.type === 'fold' ? 300 : 520); break;
       }
       case 'street': {
-        await voiceGate();
+        await voiceGate(); let slow = false;
         // sweep bets into the pot
         const pc = rectCenter(potBox);
         betEls.forEach((b, i) => { if (+b.style.opacity > 0) { const c = rectCenter(b); b.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${pc.x - c.x}px),calc(-50% + ${pc.y - c.y}px)) scale(.6)`, opacity: 0.2 }], { duration: 420, easing: 'ease-in' }); } });
         S.chip(3); await sleep(380);
         game.seats.forEach(s => { betEls[s.id].style.opacity = 0; setAct(s, s.folded ? '' : (s.allIn ? 'All-in' : ''), s.allIn ? 'raise' : ''); });
-        if (d.runout) { say('All-in · Running the board', 1800); await sleep(1100); if (d.street === 'river') { table.classList.add('hush'); await sleep(1000); table.classList.remove('hush'); } }
+        if (d.runout) { say('All-in · Running the board', 1800); await sleep(1100); if (d.street === 'river') slow = await riverBeat(); }
         const burn = el('div', 'card'); burn.style.cssText = 'position:absolute;left:' + (W * 0.5) + 'px;top:' + (W * 0.02) + 'px;--cw:' + (parseFloat(getComputedStyle(table).getPropertyValue('--cw')) * 0.8) + 'px;z-index:9';
         burn.innerHTML = '<div class="inner"><div class="front"></div><div class="back"></div></div>'; table.appendChild(burn);
         burn.animate([{ transform: 'translate(-50%,0) scale(1)', opacity: 1 }, { transform: 'translate(' + W * 0.12 + 'px,' + W * 0.03 + 'px) scale(.8) rotate(40deg)', opacity: 0 }], { duration: 520, easing: 'ease-in' }).onfinish = () => burn.remove();
@@ -442,6 +457,7 @@
         for (let k = 0; k < d.cards.length; k++) {
           const target = $$('.slot', boardEl)[0];
           const c = G.cardEl(d.cards[k], false); G.setCard(c, d.cards[k]); boardEl.replaceChild(c, target);
+          if (slow) { c.classList.add('slowflip'); flyIn(c, from, 600); S.deal(); await sleepRaw(150); later(() => { c.classList.add('up'); S.flip(); }, 560); later(riverImpact, 700); await sleepRaw(1500); continue; }
           flyIn(c, from, 460); S.deal(); await sleep(150);
           later(() => { c.classList.add('up'); S.flip(); }, 380 + k * 40);
         }
