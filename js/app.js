@@ -139,7 +139,7 @@
         if (game.seats.filter(s => s.stack > 0).length < 2) { toast('Table is empty — seating new players'); }
         if (sess && !sess.intro) { sess.intro = true; await goalsSheet(my, true); if (my !== sid) return; }
         const res = await game.playHand(); if (my !== sid) return;
-        if (sess && res && !sess.over) { PM.session.onHandEnd(sess, game, res, { D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length }); setSessBar(); }
+        if (sess && res && !sess.over) { PM.session.onHandEnd(sess, game, res, { D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length, soundPost: Pn.state.decisions.filter(d => !d.bad && d.street !== 'preflop').length }); setSessBar(); }
         PM.session.standings.update(game);
         updatePills(); Pn.renderStats();
         saveNow();

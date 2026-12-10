@@ -26,7 +26,7 @@
     const close = PM.ranges.borderline(pos, cls, 6), raise = PM.ranges.open(pos, cls, 6);
     return { type: 'pre', correct: raise ? 'raise' : 'fold', prompt: `Folded to you in ${POS_NAME[pos]}. No one has raised.`, hole: [a, b], opts: [['raise', 'Raise'], ['fold', 'Fold']],
       grade: ans => close ? { ok: true, note: 'Borderline spot, so either is acceptable.' } : { ok: ans === (raise ? 'raise' : 'fold') },
-      why: `${cls} ${raise ? 'is' : 'is not'} in a standard ${pos} opening range (roughly the best ${pctS(open)} of hands), so ${close ? 'this is a close call' : raise ? 'raising is standard' : 'folding is standard'}. ${raise ? 'Raise to about 3x the big blind rather than limping.' : 'Hands outside that range lose money over time from this seat.'}` };
+      why: `${cls} ${raise ? 'is' : 'is not'} in a standard ${pos} opening range (roughly the best ${pctS(open)} of hands), so ${close ? 'this is a close call' : raise ? 'raising is standard' : 'folding is standard'}. ${raise ? 'Raise to about 3 big blinds, plus one for each limper, rather than limping.' : 'Hands outside that range lose money over time from this seat.'}` };
   }
   function qOdds() {
     const pot = pick([20, 30, 40, 60, 80, 100, 150, 200]), frac = pick([[1, 3], [1, 2], [2, 3], [3, 4], [1, 1], [3, 2]]);

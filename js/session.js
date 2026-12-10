@@ -8,19 +8,17 @@
 
   /* goal pool: kind 'result' is judged at the end, the rest accumulate hand by hand */
   const POOL = {
-    ahead: { slot: 0, text: () => 'Finish the 12 hands ahead of where you started', end: s => s.net > 0 },
     floor: { slot: 0, text: () => 'Lose no more than 20 big blinds', end: s => s.net > -20 * s.bb },
-    fold5: { slot: 1, text: () => 'Fold at least 5 hands before the flop', need: 5, step: h => (h.foldedPre ? 1 : 0) },
+    fold8: { slot: 0, text: () => 'Fold at least 8 hands before the flop', need: 8, step: h => (h.foldedPre ? 1 : 0) },
     nolimp: { slot: 1, text: () => 'Never limp: raise or fold before the flop', end: s => s.hands.every(h => !h.limped) && s.hands.length >= 12 },
-    raise3: { slot: 1, text: () => 'Raise before the flop 3 times', need: 3, step: h => (h.raisedPre ? 1 : 0) },
-    sound: { slot: 1, text: () => 'Make 4 decisions the coach calls sound', need: 4, coachOnly: true, step: (h, ctx) => ctx.soundNow },
+    open2: { slot: 1, text: () => 'Raise first in at least twice', need: 2, step: h => (h.rfi ? 1 : 0) },
+    sound: { slot: 1, text: () => 'Make 4 decisions the coach calls sound after the flop', need: 4, coachOnly: true, step: (h, ctx) => ctx.soundNow },
     uncontested: { slot: 2, text: () => 'Win 2 pots without a showdown', need: 2, step: h => (h.won && !h.showdown ? 1 : 0) },
-    showdown: { slot: 2, text: () => 'Win a showdown', need: 1, step: h => (h.won && h.showdown ? 1 : 0) },
-    bigpot: { slot: 2, text: () => 'Win a pot of 20 big blinds or more', need: 1, step: h => (h.won && h.potBB >= 20 ? 1 : 0) },
     rival: { slot: 2, text: s => 'Win a pot against ' + (s.rivalName || 'the table'), need: 1, needsRival: true, step: (h, ctx) => (h.won && ctx.rivalIn ? 1 : 0) },
-    herocall: { slot: 2, text: () => 'Make a hero call with a weak hand and be right', need: 1, step: h => (h.kinds.includes('hero_call') ? 1 : 0) },
-    bluff: { slot: 2, text: () => 'Win a pot with a bluff', need: 1, step: h => (h.kinds.includes('bluff_worked') ? 1 : 0) }
+    cbet: { slot: 2, text: () => 'Bet the flop after raising before it', need: 1, step: h => (h.cbet ? 1 : 0) }
   };
+  /* goals an older save may still carry, mapped to the nearest current one (progress restarts) */
+  const OLD = { ahead: 'floor', showdown: 'uncontested', bigpot: 'uncontested', herocall: 'cbet', bluff: 'cbet', raise3: 'open2', fold5: 'fold8' };
   const pickOne = (arr, rand) => arr[Math.floor(rand() * arr.length)];
 
   function start(game, opts) {
@@ -31,6 +29,9 @@
   }
   const goalText = (s, g) => POOL[g.id].text(s) + (g.need > 1 ? ` (${g.have}/${g.need})` : '');
 
+  /* did the hero make the first raise of the hand (nobody had raised before them)? */
+  function rfi(log, id) { for (const a of log) { if (a.street !== 'preflop') continue; if (a.type === 'raise') return a.seat === id; } return false; }
+  const raisedPre0 = (log, id) => log.some(a => a.seat === id && a.street === 'preflop' && a.type === 'raise');
   /** call once per finished hand. `ctx.D` = the drama classification, `ctx.sound` = how many sound decisions the coach has logged so far */
   function onHandEnd(s, game, result, ctx) {
     ctx = ctx || {}; const hero = game.seats[0], me = result.results.find(r => r.seat.isHuman), net = me ? me.net : 0, log = game.log || [], D = ctx.D || null;
@@ -38,12 +39,13 @@
     const heroActs = log.filter(a => a.seat === hero.id && a.street === 'preflop');
     const h = {
       no: game.handNo, net, won, showdown: !!result.showdown && !hero.folded, potBB: pot / game.bb, kinds: D ? D.kinds.slice() : [],
-      foldedPre: heroActs.some(a => a.type === 'fold'), limped: heroActs.some(a => a.type === 'call' && a.to <= game.bb && a.toCall > 0 && game.raisesPreflop === 0), raisedPre: heroActs.some(a => a.type === 'raise'), hand: hero.handName || null
+      foldedPre: heroActs.some(a => a.type === 'fold'), limped: heroActs.some(a => a.type === 'call' && a.to <= game.bb && a.toCall > 0), raisedPre: heroActs.some(a => a.type === 'raise'), hand: hero.handName || null,
+      rfi: rfi(log, hero.id), cbet: raisedPre0(log, hero.id) && log.some(a => a.seat === hero.id && a.street === 'flop' && a.type === 'raise')
     };
     s.played++; s.net += net; s.hands.push(h);
     const rivalSeat = game.seats.find(x => x.id !== 0 && s.rivalId && x.persona && x.persona.id === s.rivalId);
     const rivalIn = !!rivalSeat && (rivalSeat.invested || 0) > 0 && !winnersHas(result, rivalSeat);
-    const soundNow = Math.max(0, (ctx.sound || 0) - s.soundBase);
+    const soundNow = Math.max(0, (ctx.soundPost !== undefined ? ctx.soundPost : (ctx.sound || 0)) - s.soundBase);
     for (const g of s.goals) {
       const def = POOL[g.id]; if (g.done || !def.step) continue;
       if (g.id === 'sound') { g.have = Math.min(g.need, soundNow); } else g.have = Math.min(g.need, g.have + (def.step(h, { rivalIn, soundNow }) || 0));
@@ -81,7 +83,7 @@
       <div class="ss-net ${s.net > 0 ? 'up' : s.net < 0 ? 'dn' : ''}"><b>${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</b><span>${bbs(s.net, s.bb)} over ${played} hands</span></div>
       <h4>Goals · ${done}/3</h4><ul class="ss-goals">${s.goals.map(g => `<li class="${g.done ? 'ok' : 'no'}"><span>${g.done ? '✓' : '✗'}</span> ${esc(POOL[g.id].text(s))}${g.need > 1 ? ` <i>(${g.have}/${g.need})</i>` : ''}</li>`).join('')}</ul>
       ${standingsHtml(extra.standings)}
-      <h4>How it went</h4><ul class="ss-stats"><li>Played ${vp} of ${played} hands (folded ${played - vp} before the flop)</li><li>Showdowns: won ${sdw} of ${sd}</li>${best && best.net > 0 ? `<li>Best hand: ${bbs(best.net, s.bb)} (hand ${best.no}${best.hand ? ', ' + esc(best.hand) : ''})</li>` : ''}${worst && worst.net < 0 ? `<li>Toughest hand: ${bbs(worst.net, s.bb)} (hand ${worst.no})</li>` : ''}${extra.rival ? `<li>Your rival: <b>${esc(extra.rival)}</b> hasn't forgotten you</li>` : ''}</ul>
+      <h4>How it went</h4><ul class="ss-stats"><li>Played ${vp} of ${played} hands (folded ${played - vp} before the flop)</li>${vp <= 3 ? '<li>Folding this much is normal: a solid player folds about three hands in four before the flop.</li>' : ''}<li>Showdowns: won ${sdw} of ${sd}</li>${best && best.net > 0 ? `<li>Best hand: ${bbs(best.net, s.bb)} (hand ${best.no}${best.hand ? ', ' + esc(best.hand) : ''})</li>` : ''}${worst && worst.net < 0 ? `<li>Toughest hand: ${bbs(worst.net, s.bb)} (hand ${worst.no})</li>` : ''}${extra.rival ? `<li>Your rival: <b>${esc(extra.rival)}</b> hasn't forgotten you</li>` : ''}</ul>
       ${mom ? `<h4>Moments</h4><ul class="ss-mom">${mom}</ul>` : ''}${extra.career ? `<div class="mut ss-car">Sessions played: ${extra.career.sessions} · goals cleared: ${extra.career.goals} · best session: ${extra.career.bestBB > 0 ? '+' : ''}${extra.career.bestBB} bb</div>` : ''}</div>`;
   }
 
@@ -121,7 +123,7 @@
   /** a saved session comes from storage or a file: rebuild it from known fields only */
   function clean(x) {
     if (!x || typeof x !== 'object' || x.v !== 1) return null; const n = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : d), str = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 120);
-    const goals = (Array.isArray(x.goals) ? x.goals : []).slice(0, 3).filter(g => g && POOL[g.id]).map(g => ({ id: g.id, need: POOL[g.id].need || 0, have: n(g.have, 0, 99, 0), done: !!g.done, failed: !!g.failed }));
+    const goals = (Array.isArray(x.goals) ? x.goals : []).slice(0, 3).filter(g => g && (POOL[g.id] || OLD[g.id])).map(g => { const old = !POOL[g.id], id = old ? OLD[g.id] : g.id; return { id, need: POOL[id].need || 0, have: old ? 0 : n(g.have, 0, 99, 0), done: old ? false : !!g.done, failed: old ? false : !!g.failed }; });
     if (goals.length !== 3 || goals.map(g => POOL[g.id].slot).join() !== '0,1,2') return null;
     return { v: 1, total: TOTAL, played: n(x.played, 0, TOTAL, 0), startStack: n(x.startStack, 0, 1e12, 0), bb: n(x.bb, 1, 1e9, 2), net: n(x.net, -1e12, 1e12, 0), goals, rivalId: typeof x.rivalId === 'string' ? str(x.rivalId) : null, rivalName: x.rivalName ? str(x.rivalName) : null, soundBase: n(x.soundBase, 0, 1e6, 0),
       hands: (Array.isArray(x.hands) ? x.hands : []).slice(0, TOTAL).filter(h => h && typeof h === 'object').map(h => ({ no: n(h.no, 0, 1e9, 0), net: n(h.net, -1e12, 1e12, 0), won: !!h.won, showdown: !!h.showdown, potBB: n(h.potBB, 0, 1e6, 0), kinds: (Array.isArray(h.kinds) ? h.kinds : []).slice(0, 4).map(str), foldedPre: !!h.foldedPre, limped: !!h.limped, raisedPre: !!h.raisedPre, hand: h.hand ? str(h.hand) : null })),

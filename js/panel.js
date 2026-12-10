@@ -149,7 +149,7 @@
     const g = P.game, h = hero(), toCall = info.toCall, pot = info.callPot, eq = eqObj.eq, bb = g.bb, pos = h.position || '';
     let cls = 'check', head = '', body = '', plain = '';
     const clampTo = x => Math.round(Math.max(info.minTo, Math.min(info.maxTo, x)));   // every size we quote must be one the table will actually accept
-    const openTo = clampTo((2.5 + info.limpers) * bb);
+    const openTo = clampTo((3 + info.limpers) * bb);
     if (!board.length) {
       const c = O.classKey(hole[0], hole[1]), pc = PM.PREFLOP[c].pct;
       const nPl = g.seats.filter(s => !s.out).length, open = PM.ranges.width(pos, nPl);
@@ -159,20 +159,29 @@
           plain = prem ? `${c} is a premium hand, so build the pot now: raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) and let weaker hands pay to chase you.`
             : info.limpers > 0 ? `Someone limped, which is weak, so punish it: raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) to isolate the limper and play the hand with the initiative.`
             : late ? `Everyone folded to you in ${pos}, which makes ${c} strong enough to take a shot at the blinds. Raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) not because you have a monster, but to put pressure on the remaining players so they fold instead of calling cheaply and outdrawing you.`
-            : `${c} is good enough to open from ${pos}. Raise to ${fmt(to)} (${(to / bb).toFixed(1)}x): raising wins the blinds outright or builds a pot with the best hand, while limping just invites cheap callers.`; }
+            : `${c} is good enough to open from ${pos}. Raise to ${fmt(to)} (${(to / bb).toFixed(1)}x): raising wins the blinds outright or builds a pot with the best hand, while limping just invites cheap callers.`;
+          if (g.bb === 2 && info.limpers === 0) plain += ' In a live $1/$2 room most opens are $10–15.'; }
         body = `${c} is in a standard ${pos} opening range (top ~${Math.round(open * 100)}%). Raise to about ${(openTo / bb).toFixed(1)}x the big blind (${fmt(openTo)}); limping is generally a leak.`; }
         else if (pos === 'BB' && toCall === 0) { cls = 'check'; head = 'Check'; plain = 'Nobody raised, so you get to see the flop for free. Take it and don’t spend a chip you don’t need to.'; body = 'Free option in the big blind.'; }
         else { cls = 'fold'; head = 'Fold'; plain = `${c} is too weak to play from ${pos}: you’d often be dominated or out of position, and the chips you’d lose over time outweigh the few you’d win. Folding costs you nothing.`; body = `${c} (top ${pct(pc, 0)}) is outside a typical ${pos} opening range of ~${Math.round(open * 100)}%. Folding is correct.`; }
       } else {
         const need = toCall / (pot + toCall);
         if (pc < 0.04 && !info.canRaise) { const ok = eq >= need; cls = ok ? 'call' : 'fold'; head = ok ? 'Call (all-in)' : 'Fold (close)'; plain = ok ? `${c} is a premium hand and there is no room left to raise, so call ${fmt(toCall)}: you need ${pct(need, 0)} and have about ${pct(eq, 0)}.` : `${c} is a strong hand, but this is an all-in for a lot and it only wins about ${pct(eq, 0)} against the range that bets this much when you need ${pct(need, 0)}. A tight fold is reasonable here, though it is close.`; body = `Facing an all-in you can only call or fold: need ${pct(need, 0)}, have about ${pct(eq, 0)}.`; }
-        else if (pc < 0.04) { cls = 'raise'; head = '3-bet / 4-bet for value'; plain = `${c} is among the very best starting hands, so re-raise: you want more money in the pot while you’re a big favorite, and a bigger pot is exactly how premium hands pay off.`; body = `${c} is a premium hand (top ${pct(pc, 1)}). Re-raise; against a short stack, getting it in is fine.`; }
+        else if (info.canRaise && PM.coachRules) {
+          const opp = g.seats.filter(q => !q.out && !q.folded && q !== h), effStack = Math.min(h.stack + h.bet, Math.max.apply(null, opp.map(q => q.stack + q.bet).concat([0]))) - h.bet;
+          const r = PM.coachRules.preVsRaise({ cls: c, pos, raises: Math.max(1, g.raisesPreflop), toCall, effStack, bb, need, canRaise: true });
+          cls = r.act; head = r.head; plain = r.why; body = r.act === 'fold' ? `${c} (top ${pct(pc, 0)}) is not strong enough to continue against a raise from here. Folding is correct.` : r.act === 'raise' ? `${c} is a premium hand (top ${pct(pc, 1)}). Re-raise; against a short stack, getting it in is fine.` : `You need ${pct(need, 0)} equity and have about ${pct(eq, 0)}. ${r.head}.`;
+        }
         else if (eq > need + 0.04 && (pc < 0.2 || (pos === 'BB' && need < 0.3 && pc < 0.45))) { cls = 'call'; head = 'Call'; plain = `The raise isn’t scary enough to fold ${c} to: you need ${pct(need, 0)} and have about ${pct(eq, 0)}, so call ${fmt(toCall)} and see a flop. Don’t get fancy; just don’t bleed chips out of position.`; body = `You need ${pct(need, 0)} equity and have about ${pct(eq, 0)} against a raising range. ${pos === 'BB' || pos === 'BTN' || pos === 'CO' ? 'Position/pot odds make this a reasonable continue.' : 'Prefer 3-betting or folding from out of position when possible.'}`; }
         else { cls = 'fold'; head = 'Fold'; plain = eq > need ? `The price (${pct(need, 0)} needed, about ${pct(eq, 0)} to win) looks fine on paper, but ${c} is a weak hand that is usually dominated and awkward to play out of position, so the equity is hard to realise. Let this one go.` : `Someone raised, which usually means a real hand, and ${c} only wins about ${pct(eq, 0)} against that range when you need ${pct(need, 0)}. Let this one go and wait for a better spot.`; body = `Needing ${pct(need, 0)} equity against a raise range, ${c} (top ${pct(pc, 0)}) is usually a fold.`; }
       }
     } else if (toCall > 0) {
       const need = toCall / (pot + toCall), ev = eq * (pot + toCall) - toCall;
-      if (eq > 0.7 && info.canRaise) { cls = 'raise'; head = 'Raise for value'; plain = `You’re probably well ahead here (≈${pct(eq, 0)}), so raise to ${fmt(clampTo(g.currentBet * 3))} to get paid by worse hands and charge any draws for the next card.`; body = `About ${pct(eq, 0)} equity vs. the range that bets like this — you are well ahead. Raise to build the pot (don’t let draws get a cheap card).`; }
+      const bcatch = !!(PM.coachRules && PM.coachRules.bluffCatch({ street: g.street, hole, board, toCall, callPot: pot, outs }));
+      if (bcatch) { cls = 'fold'; head = 'Fold (bluff-catcher)'; const lbl = PM.odds.handLabel(hole, board) || 'hand';
+        plain = `A bet this big on the ${g.street} at a low-stakes table is usually a real hand. Your hand (${lbl}) only beats a bluff, and most players here don’t bluff often enough to make this call pay. Fold, unless you’ve watched this player bluff before.`;
+        body = `Calling ${fmt(toCall)} into ${fmt(pot - toCall)} needs ${pct(need, 0)}, but a bet this size on the ${g.street} is rarely a bluff at this level, so the raw equity number is too generous.`; }
+      else if (eq > 0.7 && info.canRaise) { cls = 'raise'; head = 'Raise for value'; plain = `You’re probably well ahead here (≈${pct(eq, 0)}), so raise to ${fmt(clampTo(g.currentBet * 3))} to get paid by worse hands and charge any draws for the next card.`; body = `About ${pct(eq, 0)} equity vs. the range that bets like this — you are well ahead. Raise to build the pot (don’t let draws get a cheap card).`; }
       else if (eq > need + 0.03) { cls = 'call'; head = 'Call'; plain = `Pay ${fmt(toCall)} to win a pot of ${fmt(pot + toCall)}: you need ${pct(need, 0)} and have ≈${pct(eq, 0)}, so calling is the profitable play${outs && outs.count >= 8 && board.length < 5 ? ', and your draw gives you extra ways to win' : ''}.`; body = `You need ${pct(need, 0)} and have ≈${pct(eq, 0)}: calling is profitable (+${fmt(ev)} on average).${outs && outs.count >= 8 && board.length < 5 ? ' With ' + outs.count + ' outs a semi-bluff raise is also an option.' : ''}`; }
       else if (eq > need - 0.04) { cls = 'check'; head = 'Close decision'; plain = `This one is a coin flip on the math (${pct(eq, 0)} vs ${pct(need, 0)} needed): ${['BTN', 'CO'].includes(pos) ? 'you have position, so a call is fine' : 'out of position, leaning toward a fold is safer'}, especially against a player who rarely bluffs.`; body = `Needs ${pct(need, 0)}, you have ≈${pct(eq, 0)}. Position, implied odds and opponent type decide it. Against a tight player, lean fold; against a loose one, call.`; }
       else { cls = 'fold'; head = 'Fold'; plain = `The bet is asking ${fmt(toCall)} to win ${fmt(pot + toCall)}, which needs ${pct(need, 0)} equity, and you only have ≈${pct(eq, 0)}. Folding saves chips you’d be donating.`; body = `You need ${pct(need, 0)} equity but have ≈${pct(eq, 0)} vs. the range this bet represents. Calling loses about ${fmt(-ev)} on average.`; }
@@ -196,7 +205,7 @@
         if (adv) adv.appendChild(box);
       }
     } catch (e) { /* the bluff helper must never break the coach */ }
-    P.coach = Object.assign(P.coach || {}, { advice: head, cls }); P.lastAdvice = { cls, head, plain, body, handNo: g.handNo, street: g.street };
+    P.coach = Object.assign(P.coach || {}, { advice: head, cls, bluffCatch: head === 'Fold (bluff-catcher)' }); P.lastAdvice = { cls, head, plain, body, handNo: g.handNo, street: g.street };
     if (PM.panel.onAdvice) PM.panel.onAdvice(P.lastAdvice);
     if (document.getElementById('coachPop')) showCoach();   // a pop-up opened mid-calculation shows the fresh advice
   }
@@ -240,7 +249,9 @@
     }
     if (c.toCall > 0 && c.eq !== undefined) {
       let v = null; const ev = Math.max(0, Math.abs(c.ev || 0));
-      if (action.type === 'fold' && c.eq > c.need + (P.game.board.length < 5 ? 0.15 : 0.08)) v = verdict(true, 'You folded a hand worth calling.', `You win about ${e} of the time and only needed ${need} to break even, so calling would have made about ${fmt(ev)} on average. Folding gave that up.`);
+      if (c.bluffCatch && action.type === 'call') v = verdict(true, 'That was a bluff-catch.', `A big bet this late is usually a real hand at this level, and your hand only beats a bluff. Calling can work against a player you’ve seen bluff, but on average it loses money.`);
+      else if (c.bluffCatch && action.type === 'fold') v = verdict(false, 'Disciplined fold.', `A bet this big this late is rarely a bluff at a low-stakes table, and your hand only beat a bluff. Folding is the right default.`);
+      else if (action.type === 'fold' && c.eq > c.need + (P.game.board.length < 5 ? 0.15 : 0.08)) v = verdict(true, 'You folded a hand worth calling.', `You win about ${e} of the time and only needed ${need} to break even, so calling would have made about ${fmt(ev)} on average. Folding gave that up.`);
       else if (action.type === 'call' && c.eq < c.need - 0.08) v = verdict(true, 'That call was too expensive.', `You win about ${e} of the time but needed ${need} to break even, so this call loses about ${fmt(ev)} on average. Folding saves money here.`);
       else if (action.type === 'call' && c.eq > c.need + 0.03) v = verdict(false, 'Good call.', `You win about ${e} and only needed ${need}, so the price was right.`);
       else if (action.type === 'fold' && c.eq < c.need - 0.04) v = verdict(false, 'Good fold.', `You win about ${e} but would need ${need} to break even. Folding was the cheap, correct play.`);
