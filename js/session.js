@@ -9,7 +9,7 @@
   /* goal pool: kind 'result' is judged at the end, the rest accumulate hand by hand */
   const POOL = {
     floor: { slot: 0, text: () => 'Lose no more than 20 big blinds', end: s => s.net > -20 * s.bb },
-    fold8: { slot: 0, text: () => 'Fold at least 8 hands before the flop', need: 8, step: h => (h.foldedPre ? 1 : 0) },
+    goodfold: { slot: 0, text: () => 'Make 3 good folds: weak hands the coach agrees you should let go', need: 3, step: h => h.goodFolds || 0 },
     nolimp: { slot: 1, text: () => 'Never limp: raise or fold before the flop', end: s => s.hands.every(h => !h.limped) && s.hands.length >= 12 },
     open2: { slot: 1, text: () => 'Raise first in at least twice', need: 2, step: h => (h.rfi ? 1 : 0) },
     sound: { slot: 1, text: () => 'Make 4 decisions the coach calls sound after the flop', need: 4, coachOnly: true, step: (h, ctx) => ctx.soundNow },
@@ -18,7 +18,7 @@
     cbet: { slot: 2, text: () => 'Bet the flop after raising before it', need: 1, step: h => (h.cbet ? 1 : 0) }
   };
   /* goals an older save may still carry, mapped to the nearest current one (progress restarts) */
-  const OLD = { ahead: 'floor', showdown: 'uncontested', bigpot: 'uncontested', herocall: 'cbet', bluff: 'cbet', raise3: 'open2', fold5: 'fold8' };
+  const OLD = { ahead: 'floor', showdown: 'uncontested', bigpot: 'uncontested', herocall: 'cbet', bluff: 'cbet', raise3: 'open2', fold5: 'goodfold', fold8: 'goodfold' };
   const pickOne = (arr, rand) => arr[Math.floor(rand() * arr.length)];
 
   function start(game, opts) {
@@ -40,8 +40,11 @@
     const h = {
       no: game.handNo, net, won, showdown: !!result.showdown && !hero.folded, potBB: pot / game.bb, kinds: D ? D.kinds.slice() : [],
       foldedPre: heroActs.some(a => a.type === 'fold'), limped: heroActs.some(a => a.type === 'call' && a.to <= game.bb && a.toCall > 0), raisedPre: heroActs.some(a => a.type === 'raise'), hand: hero.handName || null,
-      rfi: rfi(log, hero.id), cbet: raisedPre0(log, hero.id) && log.some(a => a.seat === hero.id && a.street === 'flop' && a.type === 'raise')
+      good: 0, bad: 0, goodFolds: 0, slips: [], rfi: rfi(log, hero.id), cbet: raisedPre0(log, hero.id) && log.some(a => a.seat === hero.id && a.street === 'flop' && a.type === 'raise')
     };
+    for (const d of (ctx.decs || [])) {   // how the hero PLAYED this hand, as the coach graded each decision
+      if (d.bad) { h.bad++; if (h.slips.length < 3) h.slips.push({ t: d.head, w: d.why }); } else { h.good++; if (/fold/i.test(d.head)) h.goodFolds++; }
+    }
     s.played++; s.net += net; s.hands.push(h);
     const rivalSeat = game.seats.find(x => x.id !== 0 && s.rivalId && x.persona && x.persona.id === s.rivalId);
     const rivalIn = !!rivalSeat && (rivalSeat.invested || 0) > 0 && !winnersHas(result, rivalSeat);
@@ -67,6 +70,16 @@
   }
   const progress = s => `${s.played}/${s.total}`;
   const goalsDone = s => s.goals.filter(g => g.done).length;
+  /** how the session was PLAYED, from the coach's graded decisions (money over 12 hands is mostly luck) */
+  function playGrade(s) {
+    let good = 0, bad = 0; const slips = {};
+    for (const h of s.hands) { good += h.good || 0; bad += h.bad || 0; for (const x of (h.slips || [])) { const e = slips[x.t] || (slips[x.t] = { t: x.t, w: x.w, n: 0 }); e.n++; } }
+    const graded = good + bad, ratio = graded ? good / graded : 0, top = Object.values(slips).sort((a, b) => b.n - a.n)[0] || null, x = s.net / s.bb;
+    const label = graded < 3 ? null : bad === 0 ? 'Clean play' : ratio >= 0.85 ? 'Sharp play' : ratio >= 0.7 ? 'Solid play' : ratio >= 0.5 ? 'Mixed play' : 'Leaky play';
+    const note = graded < 3 ? null : ratio >= 0.7 && x <= -8 ? 'You lost chips but played well. Twelve hands is far too few for the money to mean much, so keep making these decisions.'
+      : ratio < 0.5 && x >= 8 ? 'You won chips, but several decisions cost you. The cards did the work this time.' : null;
+    return { graded, good, bad, label, note, top };
+  }
   function grade(s) { const x = s.net / s.bb; return x >= 40 ? 'Heater' : x >= 12 ? 'Solid win' : x > -4 ? 'Small swings' : x > -25 ? 'Rough patch' : 'Ouch'; }
 
   /* a little history so there is a reason to come back: stored on this device only */
@@ -78,12 +91,12 @@
   function summaryHtml(s, extra) {
     extra = extra || {}; const done = goalsDone(s), best = s.hands.reduce((b, h) => (!b || h.net > b.net ? h : b), null), worst = s.hands.reduce((b, h) => (!b || h.net < b.net ? h : b), null);
     const played = s.hands.length, vp = s.hands.filter(h => !h.foldedPre).length, sdw = s.hands.filter(h => h.showdown && h.won).length, sd = s.hands.filter(h => h.showdown).length;
-    const mom = s.moments.slice(0, 3).map(m => `<li><b>Hand ${m.no}.</b> ${esc(m.text)}</li>`).join('');
-    return `<div class="sess-sum"><h2>${esc(grade(s))} <em>♠</em></h2>
-      <div class="ss-net ${s.net > 0 ? 'up' : s.net < 0 ? 'dn' : ''}"><b>${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</b><span>${bbs(s.net, s.bb)} over ${played} hands</span></div>
+    const pg = playGrade(s), mom = s.moments.slice(0, 3).map(m => `<li><b>Hand ${m.no}.</b> ${esc(m.text)}</li>`).join('');
+    return `<div class="sess-sum"><h2>${esc(pg.label || grade(s))} <em>♠</em></h2>${pg.label ? `<div class="ss-play"><b>${pg.good} of ${pg.graded}</b> decisions the coach calls sound</div>` : ''}
+      <div class="ss-net ${s.net > 0 ? 'up' : s.net < 0 ? 'dn' : ''}"><b>${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</b><span>${bbs(s.net, s.bb)} over ${played} hands</span></div>${pg.note ? `<p class="ss-note">${esc(pg.note)}</p>` : pg.label ? '<p class="mut">Chips swing a lot over a short session, so the play score matters more.</p>' : ''}
       <h4>Goals · ${done}/3</h4><ul class="ss-goals">${s.goals.map(g => `<li class="${g.done ? 'ok' : 'no'}"><span>${g.done ? '✓' : '✗'}</span> ${esc(POOL[g.id].text(s))}${g.need > 1 ? ` <i>(${g.have}/${g.need})</i>` : ''}</li>`).join('')}</ul>
       ${standingsHtml(extra.standings)}
-      <h4>How it went</h4><ul class="ss-stats"><li>Played ${vp} of ${played} hands (folded ${played - vp} before the flop)</li>${vp <= 3 ? '<li>Folding this much is normal: a solid player folds about three hands in four before the flop.</li>' : ''}<li>Showdowns: won ${sdw} of ${sd}</li>${best && best.net > 0 ? `<li>Best hand: ${bbs(best.net, s.bb)} (hand ${best.no}${best.hand ? ', ' + esc(best.hand) : ''})</li>` : ''}${worst && worst.net < 0 ? `<li>Toughest hand: ${bbs(worst.net, s.bb)} (hand ${worst.no})</li>` : ''}${extra.rival ? `<li>Your rival: <b>${esc(extra.rival)}</b> hasn't forgotten you</li>` : ''}</ul>
+      <h4>How it went</h4><ul class="ss-stats">${pg.top ? `<li><b>Work on next:</b> ${esc(pg.top.t)} ${esc(pg.top.w)}${pg.top.n > 1 ? ` <i>(${pg.top.n} times)</i>` : ''}</li>` : ''}<li>Played ${vp} of ${played} hands (folded ${played - vp} before the flop)</li>${vp <= 3 ? '<li>Folding this much is normal: a solid player folds about three hands in four before the flop.</li>' : ''}<li>Showdowns: won ${sdw} of ${sd}</li>${best && best.net > 0 ? `<li>Best hand: ${bbs(best.net, s.bb)} (hand ${best.no}${best.hand ? ', ' + esc(best.hand) : ''})</li>` : ''}${worst && worst.net < 0 ? `<li>Toughest hand: ${bbs(worst.net, s.bb)} (hand ${worst.no})</li>` : ''}${extra.rival ? `<li>Your rival: <b>${esc(extra.rival)}</b> hasn't forgotten you</li>` : ''}</ul>
       ${mom ? `<h4>Moments</h4><ul class="ss-mom">${mom}</ul>` : ''}${extra.career ? `<div class="mut ss-car">Sessions played: ${extra.career.sessions} · goals cleared: ${extra.career.goals} · best session: ${extra.career.bestBB > 0 ? '+' : ''}${extra.career.bestBB} bb</div>` : ''}</div>`;
   }
 
@@ -126,8 +139,8 @@
     const goals = (Array.isArray(x.goals) ? x.goals : []).slice(0, 3).filter(g => g && (POOL[g.id] || OLD[g.id])).map(g => { const old = !POOL[g.id], id = old ? OLD[g.id] : g.id; return { id, need: POOL[id].need || 0, have: old ? 0 : n(g.have, 0, 99, 0), done: old ? false : !!g.done, failed: old ? false : !!g.failed }; });
     if (goals.length !== 3 || goals.map(g => POOL[g.id].slot).join() !== '0,1,2') return null;
     return { v: 1, total: TOTAL, played: n(x.played, 0, TOTAL, 0), startStack: n(x.startStack, 0, 1e12, 0), bb: n(x.bb, 1, 1e9, 2), net: n(x.net, -1e12, 1e12, 0), goals, rivalId: typeof x.rivalId === 'string' ? str(x.rivalId) : null, rivalName: x.rivalName ? str(x.rivalName) : null, soundBase: n(x.soundBase, 0, 1e6, 0),
-      hands: (Array.isArray(x.hands) ? x.hands : []).slice(0, TOTAL).filter(h => h && typeof h === 'object').map(h => ({ no: n(h.no, 0, 1e9, 0), net: n(h.net, -1e12, 1e12, 0), won: !!h.won, showdown: !!h.showdown, potBB: n(h.potBB, 0, 1e6, 0), kinds: (Array.isArray(h.kinds) ? h.kinds : []).slice(0, 4).map(str), foldedPre: !!h.foldedPre, limped: !!h.limped, raisedPre: !!h.raisedPre, hand: h.hand ? str(h.hand) : null })),
+      hands: (Array.isArray(x.hands) ? x.hands : []).slice(0, TOTAL).filter(h => h && typeof h === 'object').map(h => ({ no: n(h.no, 0, 1e9, 0), net: n(h.net, -1e12, 1e12, 0), won: !!h.won, showdown: !!h.showdown, potBB: n(h.potBB, 0, 1e6, 0), kinds: (Array.isArray(h.kinds) ? h.kinds : []).slice(0, 4).map(str), foldedPre: !!h.foldedPre, good: n(h.good, 0, 99, 0), bad: n(h.bad, 0, 99, 0), goodFolds: n(h.goodFolds, 0, 99, 0), slips: (Array.isArray(h.slips) ? h.slips : []).slice(0, 3).filter(z => z && typeof z === 'object').map(z => ({ t: str(z.t), w: str(z.w) })), limped: !!h.limped, raisedPre: !!h.raisedPre, hand: h.hand ? str(h.hand) : null })),
       moments: (Array.isArray(x.moments) ? x.moments : []).slice(0, 12).filter(m => m && typeof m === 'object').map(m => ({ no: n(m.no, 0, 1e9, 0), text: str(m.text), net: n(m.net, -1e12, 1e12, 0) })), over: false, intro: true };
   }
-  PM.session = { standings: { reset: stReset, update: stUpdate, rank: stRank, dump: stDump, load: stLoad, html: standingsHtml }, clean, TOTAL, POOL, start, onHandEnd, finish, progress, goalsDone, goalText, summaryHtml, grade, career, record };
+  PM.session = { playGrade, standings: { reset: stReset, update: stUpdate, rank: stRank, dump: stDump, load: stLoad, html: standingsHtml }, clean, TOTAL, POOL, start, onHandEnd, finish, progress, goalsDone, goalText, summaryHtml, grade, career, record };
 })(typeof window !== 'undefined' ? window : globalThis);

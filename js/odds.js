@@ -105,6 +105,9 @@
     if (!board || board.length < 3) return null;
     const E = PM.eval, s = E.evalCards(hole.concat(board)), cat = s >> 20, bc = boardCat(board);
     if (board.length === 5 && s === E.evalCards(board, 5)) return 'Playing the board';
+    if (cat === 3 && (cat > bc || bc === 0)) {   // three of a kind: a set is hidden (pocket pair + one on the board), trips are shared (one of your cards + a pair on the board)
+      const tr = (s >> 16) & 15; return (hole[0] >> 2 === hole[1] >> 2 ? 'Set of ' : 'Trips, ') + PM.cards.RANK_PLURAL[tr];
+    }
     if (cat > bc || bc === 0) return E.describe(s);
     if (cat === 2) { const cnt = {}; board.forEach(c => { cnt[c >> 2] = (cnt[c >> 2] || 0) + 1; }); if (!(cnt[(s >> 16) & 15] >= 2 && cnt[(s >> 12) & 15] >= 2)) return E.describe(s); }   // a pocket pair under the board's pairs still makes your own two pair
     else if (cat >= 4 && board.length === 5 && s > E.evalCards(board, 5)) return E.describe(s);                                                                                                   // a higher straight, flush or boat than the board's

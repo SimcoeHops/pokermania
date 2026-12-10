@@ -524,3 +524,15 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .hbadge .hw{font:600 calc(var(--u)*.95) Inter;color:#cfe0d6;margin-left:calc(var(--u)*-.35)}
 /* while the winning hand is on show it is the only thing speaking: chat bubbles wait, the dealer's line moves under it */
 #table:has(#reveal) .bubble{visibility:hidden}
+
+/* the read: what they likely have / your odds / your move, then one a-ha */
+.rem{display:grid;gap:6px;margin:8px 0 4px}
+.rem>div{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:start;font-size:13.5px;line-height:1.35;font-weight:400}
+.rem b{display:block;margin:0;padding-top:2px;font:700 10px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.rem .good{color:#8de3ae}.rem .bad{color:#ff9d93}
+.aha{margin:8px 0 2px;padding:7px 10px;border-left:3px solid var(--gold);background:#ffffff0d;border-radius:0 8px 8px 0;font:400 13.5px/1.4 Inter,sans-serif;color:#f3e6bf}
+.aha i{font-style:normal;margin-right:3px}
+#coachPop .rem>div{font-size:14px}#coachPop .aha{font-size:14px}
+.bmath{margin-top:6px;font-size:12.5px;color:#e6d9ae}
+.ss-play{margin:-2px 0 8px;font-size:14px;color:#cfe3d6}.ss-play b{color:#8de3ae;font:800 18px 'Playfair Display',serif;margin-right:4px}
+.ss-note{margin:2px 0 8px;padding:7px 10px;border-left:3px solid var(--gold);background:#ffffff0d;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.4;color:#f3e6bf}

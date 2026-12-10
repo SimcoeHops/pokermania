@@ -55,11 +55,11 @@
     const st = x.street; if (st !== 'turn' && st !== 'river') return false;
     if (!(x.toCall > 0)) return false;
     if (st === 'river' && x.board.length === 5 && !beatable(x.hole, x.board)) return false;   // nobody can beat you: calling can't lose
-    const f = betFrac(x.toCall, x.callPot), tier = madeTier(x.hole, x.board);
+    const f = betFrac(x.toCall, x.callPot), tier = madeTier(x.hole, x.board), multi = (x.nOpp || 1) >= 2;   // crowded pots: more people, more real hands, fewer bluffs, so a smaller bet is already enough to fold to
     if (st === 'turn' && drawOuts(x.outsClean !== undefined ? x.outsClean : x.outs) >= 8) return false;   // a real draw has its own price
-    if (f >= 0.5 && tier === 'nothing') return true;
-    if (st === 'river' && f >= 0.66 && tier === 'one-pair' && !overpair(x.hole, x.board)) return true;   // an overpair beats most of what bets big here, so it stays a call
-    if (st === 'turn' && f >= 0.66 && tier === 'one-pair' && !topPair(x.hole, x.board)) return true;
+    if (f >= (multi ? 0.33 : 0.5) && tier === 'nothing') return true;
+    if (st === 'river' && f >= (multi ? 0.5 : 0.66) && tier === 'one-pair' && !overpair(x.hole, x.board)) return true;   // an overpair beats most of what bets big here, so it stays a call
+    if (st === 'turn' && f >= (multi ? 0.5 : 0.66) && tier === 'one-pair' && !topPair(x.hole, x.board)) return true;
     return false;
   }
 

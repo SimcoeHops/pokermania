@@ -105,7 +105,7 @@
       const oc = $('#outCards', ob); outs.list.slice(0, 24).forEach(c => oc.appendChild(G.cardEl(c, true)));
     } else ob.style.display = 'none';
     // --- advice ---
-    renderAdvice(info, hole, board, vsRand, vsRange || vsTable || vsRand, outs, nOpp);
+    renderAdvice(info, hole, board, vsRand, vsRange || vsTable || vsRand, outs, nOpp, limits);
     await O.tick(); if (my !== P.token) return;
     // --- hand type distribution ---
     const dist = await O.handTypeDist(hole, board); if (my !== P.token) return;
@@ -136,12 +136,14 @@
     const pop = document.createElement('div'); pop.id = 'coachPop';
     if (P.level === 'blind' && !P.peek) pop.innerHTML = `<div class="cp-h">Vegas mode</div><p>No coaching while you play, like a real table. Switch coach level in Settings to get advice.</p>`;
     else if (!a || !g || a.handNo !== g.handNo || g.street === 'idle') pop.innerHTML = `<div class="cp-h">Coach</div><p>No decision to coach right now. Advice appears when it’s your turn.</p>`;
-    else pop.innerHTML = `<div class="cp-h ${a.cls}">Coach: ${a.head}</div><p class="cp-main">${a.plain || a.body}</p>${a.plain ? `<p class="cp-sub">${L(a.body)}</p>` : ''}<div class="cp-x">tap anywhere to close</div>`;
+    else pop.innerHTML = `<div class="cp-h ${a.cls}">Coach: ${a.head}</div><p class="cp-main">${a.plain || a.body}</p>${a.rem ? remHtml(a.rem) + ahaHtml(a.aha) : a.plain ? `<p class="cp-sub">${L(a.body)}</p>` : ''}<div class="cp-x">tap anywhere to close</div>`;
     document.body.appendChild(pop); requestAnimationFrame(() => pop.classList.add('on'));
     popArm = setTimeout(() => { popL = hideCoach; document.addEventListener('pointerdown', popL, { once: true }); }, 250); popT = setTimeout(hideCoach, 20000);
   }
 
-  function renderAdvice(info, hole, board, vsRand, eqObj, outs, nOpp) {
+  function remHtml(r) { if (!r) return ''; const row = (k, t, c) => `<div><b>${k}</b><span${c ? ' class="' + c + '"' : ''}>${t}</span></div>`; return `<div class="rem">${r.them ? row('Their hands', r.them) : ''}${row('Your odds', r.odds.text, r.odds.good === null ? '' : r.odds.good ? 'good' : 'bad')}${row('Your move', r.move)}</div>`; }
+  function ahaHtml(a) { return a ? `<div class="aha"><i>💡</i> ${L(a.text)}</div>` : ''; }
+  function renderAdvice(info, hole, board, vsRand, eqObj, outs, nOpp, limits) {
     const ab = $('#advBox'); if (!ab) return; if (P.level !== 'coach' && !(P.level === 'blind' && P.peek)) { ab.innerHTML = ''; return; }
     if (!info) { ab.innerHTML = ''; return; }
     // Advice is for a decision: before the action reaches you there is nothing true to say (nobody has acted yet), so don't invent a story.
@@ -177,7 +179,7 @@
       }
     } else if (toCall > 0) {
       const need = toCall / (pot + toCall), ev = eq * (pot + toCall) - toCall;
-      const bcatch = !!(PM.coachRules && PM.coachRules.bluffCatch({ street: g.street, hole, board, toCall, callPot: pot, outs }));
+      const bcatch = !!(PM.coachRules && PM.coachRules.bluffCatch({ street: g.street, hole, board, toCall, callPot: pot, outs, nOpp }));
       if (bcatch) { cls = 'fold'; head = 'Fold (bluff-catcher)'; const lbl = PM.odds.handLabel(hole, board) || 'hand';
         plain = `A bet this big on the ${g.street} at a low-stakes table is usually a real hand. Your hand (${lbl}) only beats a bluff, and most players here don’t bluff often enough to make this call pay. Fold, unless you’ve watched this player bluff before.`;
         body = `Calling ${fmt(toCall)} into ${fmt(pot - toCall)} needs ${pct(need, 0)}, but a bet this size on the ${g.street} is rarely a bluff at this level, so the raw equity number is too generous.`; }
@@ -192,7 +194,21 @@
       else if (outs && outs.count >= 8 && board.length < 5) { cls = 'raise'; head = 'Semi-bluff or check'; plain = `You’re behind now but have ${outs.count} cards that help, so a bet of about ${fmt(clampTo(Math.max(bb, pot * 0.6)))} can win the pot outright or still get lucky when it hits.`; body = `Weak now (≈${pct(eq, 0)}) but ${outs.count} outs. Betting can win right now or improve later.`; }
       else { cls = 'check'; head = 'Check'; plain = `You’re unlikely to be ahead (≈${pct(eq, 0)}), so take the free card and see what comes instead of betting into trouble.`; body = `Low equity (≈${pct(eq, 0)}). Take the free card.`; }
     }
-    ab.innerHTML = `<div class="card-b" style="padding:0;background:none;border:0"><div class="advice ${cls}"><b>${tg('coach', 'Coach')}: ${head}</b>${plain ? `<p class="plainsay">${L(plain)}</p>` : ''}${L(body)}<div class="mut" style="margin-top:6px">Heuristic guidance from simulated equity — a study aid, not a solver.</div></div></div>`;
+    // the read: what they likely have, your odds, your move (plus at most one a-ha per decision)
+    const CI = PM.coachInsight; let rem = null, aha = null;
+    if (CI) {
+      const opps = g.seats.filter(q => !q.out && !q.folded && q !== h), effTot = Math.min(h.stack + h.bet, Math.max.apply(null, opps.map(q => q.stack + q.bet).concat([0]))), effBB = effTot / bb;
+      const W = limits && limits.length ? limits.reduce((a, b) => a + b, 0) / limits.length : null, needV = toCall > 0 ? toCall / (pot + toCall) : 0;
+      const unopened = !board.length && g.raisesPreflop === 0 && g.straddleIdx < 0 && toCall <= bb * (pos === 'BB' ? 0 : 1);
+      const pcls = !board.length ? PM.PREFLOP[O.classKey(hole[0], hole[1])].pct : 1;
+      const mv = CI.move(head, { street: g.street, toCall, limpers: info.limpers, premium: pcls < 0.06 });
+      if (board.length || !unopened) rem = { them: W != null ? CI.theirHands({ w: W, nOpp, unopened }) : null, odds: CI.yourOdds({ toCall, eq, need: needV, street: g.street }), move: mv };
+      const tier = board.length >= 3 && PM.coachRules ? PM.coachRules.madeTier(hole, board) : 'nothing';
+      const bluffArg = head === 'Semi-bluff or check' ? { pot, bet: clampTo(Math.max(bb, pot * 0.6)), outs: outs ? outs.count : 0, fmt } : null;
+      const pk = CI.pick({ hole, board, street: g.street, head, toCall, bluffCatch: head === 'Fold (bluff-catcher)', nOpp, effBB, tier, bluff: bluffArg });
+      if (pk && CI.teach(pk.id, g.handNo + ':' + g.street)) aha = pk;
+    }
+    ab.innerHTML = `<div class="card-b" style="padding:0;background:none;border:0"><div class="advice ${cls}"><b>${tg('coach', 'Coach')}: ${head}</b>${plain ? `<p class="plainsay">${L(plain)}</p>` : ''}${remHtml(rem)}${ahaHtml(aha)}${L(body)}<div class="mut" style="margin-top:6px">Heuristic guidance from simulated equity — a study aid, not a solver.</div></div></div>`;
     // "Bluff ideas": only in spots where a bluff is reasonable; opponent-specific warnings use hidden play styles only when you have revealed them
     try {
       const live = g.seats.filter(s => !s.out && !s.folded && !s.isHuman), cls0 = hole.length === 2 ? O.classKey(hole[0], hole[1]) : '';
@@ -200,13 +216,14 @@
         unopened: !board.length && g.raisesPreflop === 0, inRange: !board.length ? PM.ranges.open(pos, cls0, g.seats.filter(s => !s.out).length) : false, bb, opps: UI.cfg.profiles ? live.map(s => s.persona).filter(Boolean) : [] });
       if (bl) {
         const adv = ab.querySelector('.advice'), box = document.createElement('div'); box.className = 'bluffbox';
-        box.innerHTML = `<button type="button" class="bluff-link">${bl.kind === 'dont' ? '🙅 Bluff ideas: maybe not' : '🎭 Bluff ideas'} ▸</button><div class="bluff-body hidden"><b>${bl.title}</b><p>${bl.text}</p>${bl.sign ? `<small>${bl.sign}</small>` : ''}</div>`;
+        let bmath = ''; if (PM.coachInsight && bl.kind !== 'dont' && toCall === 0) { const bet = board.length ? clampTo(Math.max(bb, pot * 0.6)) : openTo; const bt = PM.coachInsight.bluffLine({ pot, bet, outs: outs ? outs.count : 0, street: g.street, nOpp: live.length, fmt }); if (bt) bmath = `<p class="bmath"><b>The math.</b> ${bt}</p>`; }
+        box.innerHTML = `<button type="button" class="bluff-link">${bl.kind === 'dont' ? '🙅 Bluff ideas: maybe not' : '🎭 Bluff ideas'} ▸</button><div class="bluff-body hidden"><b>${bl.title}</b><p>${bl.text}</p>${bmath}${bl.sign ? `<small>${bl.sign}</small>` : ''}</div>`;
         box.querySelector('.bluff-link').onclick = () => { const bd = box.querySelector('.bluff-body'); bd.classList.toggle('hidden'); box.querySelector('.bluff-link').textContent = (bd.classList.contains('hidden') ? (bl.kind === 'dont' ? '🙅 Bluff ideas: maybe not' : '🎭 Bluff ideas') : 'Hide bluff ideas') + (bd.classList.contains('hidden') ? ' ▸' : ' ▾'); };
         if (adv) adv.appendChild(box);
       }
     } catch (e) { /* the bluff helper must never break the coach */ }
     if (!board.length && !/%/.test(body.slice(-60))) body += ` Your chance to win against the ${nOpp || 'other'} player${nOpp === 1 ? '' : 's'} still in is about ${pct(eq, 0)} (the % on your cards).`;
-    P.coach = Object.assign(P.coach || {}, { advice: head, cls, bluffCatch: head === 'Fold (bluff-catcher)' }); P.lastAdvice = { cls, head, plain, body, handNo: g.handNo, street: g.street };
+    P.coach = Object.assign(P.coach || {}, { advice: head, cls, bluffCatch: head === 'Fold (bluff-catcher)' }); P.lastAdvice = { cls, head, plain, body, rem, aha, handNo: g.handNo, street: g.street };
     if (PM.panel.onAdvice) PM.panel.onAdvice(P.lastAdvice);
     if (document.getElementById('coachPop')) showCoach();   // a pop-up opened mid-calculation shows the fresh advice
   }

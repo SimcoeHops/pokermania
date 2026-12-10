@@ -45,6 +45,7 @@ Works on desktop and phones. No dependencies; fonts are bundled.
 - **Steady table, slim controls:** the action bar lives in a fixed slot, so the table never resizes or changes shape when it's your turn. On phones it is one slim row (Fold | Call | Raise ▲); the ▲ opens the size presets and slider as a popover over the table, and the default raise is one tap.
 - **Rooms and High stakes:** six rooms (Strip classic, Fremont neon, High-roller noir, Velvet lounge, Royal salon, Jade lounge) change the felt and tint the leather rail and carpet to match. The High stakes table style also swaps in gold-rimmed chips and a gold-foil card back (`tools/hs_premium_jobs.json`; dealer blink/talk frames come from `tools/dealer_anim_jobs.json`).
 - **Art pipeline (optional):** `tools/gen_image.js` generates art through OpenRouter from `tools/asset_jobs.json`, and `tools/process_art.py` keys and sizes it. The API key is never stored in the repo: set `OPENROUTER_API_KEY` in your shell or an untracked `.env`. Run with `NODE_USE_ENV_PROXY=1` behind a proxy. `npm test` fails if a key-like string is committed.
+- **The read:** after the flop, the coach pop-up shows three short lines: *Their hands* (how strong a hand their betting suggests, e.g. "roughly the best 1 in 6"), *Your odds* (what you win vs what the price needs) and *Your move* (with a few words of why). At most one "💡" idea is added per decision (a set is hidden but trips are shared; how often a bluff has to work; why crowded pots fold more; why one pair is worth less deep), each shown only a few times. The 12-hand summary leads with how you *played* (decisions the coach calls sound) and treats the money as the short-sample noise it is.
 - **Bluff ideas:** when a bluff is the right idea, the coach card offers a short, funny, real-life suggestion for how to sell it.
 - **Session critique:** when you bust (or any time from the Stats tab) you get a rule-based read of your style, your biggest leaks and your best moment. It is plain maths on your own hands, no AI, with thousands of phrasing combinations that avoid repeating.
 - **Recorded dealer voices (optional):** drop a voice pack in `assets/voice/<dealer>/` (with its `manifest.json`) and the Voice commentary mode plays whole recorded clips: asides, quips, street words, board-texture lines, card names and "X wins the pot". Numbers and amounts stay on screen. Dealers without a pack use the browser voice.
@@ -79,7 +80,7 @@ node tools/build_lines.js                            # rebuild assets/lines/*.js
 ELEVENLABS_API_KEY=… node tools/gen_sfx.js   # regenerate sound effects (see tools/sfx_prompts.json)
 ```
 Code is plain scripts under a global `PM` namespace: `core` (RNG, cards, evaluator) · `odds` · `holdem` (engine) · `ai` · `profiles` ·
-`blurts` · `dealers` · `glossary` · `audio` · `cardsvg` · `ui` · `panel` (odds, coach, stats) · `app` (setup and session flow).
+`blurts` · `dealers` · `coach_rules` · `coach_insight` · `glossary` · `audio` · `cardsvg` · `ui` · `panel` (odds, coach, stats) · `app` (setup and session flow).
 
 ## Credits & assets
 Written with Claude (Anthropic). Fonts (Cinzel, Inter, Playfair Display) are open-licensed. Avatars are AI-generated (Google Gemini) and

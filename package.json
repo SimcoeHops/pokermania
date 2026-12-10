@@ -4,7 +4,7 @@
   "description": "Offline Texas Hold'em practice room: human-like AI opponents, exact odds, card tracker",
   "private": true,
   "scripts": {
-    "test": "node tests/load.test.js && node tests/critique.test.js && node tests/voice.test.js && node tests/stacks.test.js && node tests/secrets.test.js && node tests/eval.test.js && node tests/odds.test.js && node tests/callpot.test.js && node tests/rules.test.js && node tests/talk.test.js && node tests/grammar.test.js && node tests/standings.test.js && node tests/session.test.js && node tests/lines.test.js && node tests/coach_rules.test.js && node tools/check_hand.js && node tests/holdem.test.js",
+    "test": "node tests/load.test.js && node tests/critique.test.js && node tests/voice.test.js && node tests/stacks.test.js && node tests/secrets.test.js && node tests/eval.test.js && node tests/odds.test.js && node tests/callpot.test.js && node tests/rules.test.js && node tests/talk.test.js && node tests/grammar.test.js && node tests/standings.test.js && node tests/session.test.js && node tests/lines.test.js && node tests/coach_rules.test.js && node tests/coach_insight.test.js && node tools/check_hand.js && node tests/holdem.test.js",
     "test:regression": "for f in tests/regression/*.test.js; do node $f || exit 1; done",
     "bust": "sh tools/bust.sh",
     "serve": "python3 -m http.server 8080",

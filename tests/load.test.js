@@ -1,6 +1,6 @@
 /* every shipped script must at least parse and load (catches typos in the big text files, which no gameplay test touches) */
 global.window = global; global.document = { addEventListener() {}, querySelector() {}, getElementById() {}, body: { appendChild() {} } };
-const fs = require('fs'), order = ['core', 'preflop', 'odds', 'holdem', 'ai', 'ranges', 'coach_rules', 'profiles', 'dealers', 'talk_spec', 'grammar', 'grammar_data', 'drama', 'talk', 'commentary_lines', 'commentary', 'blurts', 'glossary', 'bluff', 'critique','voice'];
+const fs = require('fs'), order = ['core', 'preflop', 'odds', 'holdem', 'ai', 'ranges', 'coach_rules', 'coach_insight', 'profiles', 'dealers', 'talk_spec', 'grammar', 'grammar_data', 'drama', 'talk', 'commentary_lines', 'commentary', 'blurts', 'glossary', 'bluff', 'critique','voice'];
 let bad = 0;
 for (const f of order) { try { require('../js/' + f + '.js'); } catch (e) { bad++; console.log('FAIL load', f, e.message.split('\n')[0]); } }
 for (const f of fs.readdirSync(__dirname + '/../js')) { try { new Function(fs.readFileSync(__dirname + '/../js/' + f, 'utf8')); } catch (e) { bad++; console.log('FAIL syntax', f, e.message); } }
