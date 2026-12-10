@@ -19,15 +19,16 @@
   /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
      unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
   const buffers = {}, elems = {}; let started = false;
-  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 4, turn_hi: 3, turn_lo: 3 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
+  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
   const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo'];
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name) {
     if (!on) return true;
+    const fixed = name.indexOf('turn') === 0;   // the your-turn tones are ONE sound at three pitches: never vary the take or the speed
     const a = ac(), bl = buffers[name];
-    if (a && bl && bl.length) { const src = a.createBufferSource(); let k = Math.floor(Math.random() * bl.length); if (bl.length > 1 && k === lastPick[name]) k = (k + 1 + Math.floor(Math.random() * (bl.length - 1))) % bl.length; lastPick[name] = k; src.buffer = bl[k]; if (src.playbackRate) src.playbackRate.value = 0.96 + Math.random() * 0.08; /* never the same take twice in a row, and every play is a touch different */ const g = a.createGain(); g.gain.value = Math.min(1.5, vol * 2.2 * (0.9 + Math.random() * 0.2)); src.connect(g); g.connect(a.destination); src.start(0); return true; }
+    if (a && bl && bl.length) { const src = a.createBufferSource(); let k = fixed ? 0 : Math.floor(Math.random() * bl.length); if (!fixed && bl.length > 1 && k === lastPick[name]) k = (k + 1 + Math.floor(Math.random() * (bl.length - 1))) % bl.length; lastPick[name] = k; src.buffer = bl[k]; if (src.playbackRate && !fixed) src.playbackRate.value = 0.96 + Math.random() * 0.08; /* never the same take twice in a row, and every play is a touch different */ const g = a.createGain(); g.gain.value = Math.min(1.5, vol * 2.2 * (fixed ? 1 : 0.9 + Math.random() * 0.2)); src.connect(g); g.connect(a.destination); src.start(0); return true; }
     const el = elems[name];
-    if (el && el.length) { const x = el[Math.floor(Math.random() * el.length)].cloneNode(); x.volume = Math.min(1, vol * 1.6); x.play().catch(() => { }); return true; }
+    if (el && el.length) { const x = el[fixed ? 0 : Math.floor(Math.random() * el.length)].cloneNode(); x.volume = Math.min(1, vol * 1.6); x.play().catch(() => { }); return true; }
     return false;
   }
   function loadOne(n, i) {
@@ -59,11 +60,10 @@
     chip(n) { n = Math.min(5, n || 2); if (sample(n > 2 ? 'chips' : 'chip')) return; for (let i = 0; i < n; i++) { const w = i * 0.06 + Math.random() * 0.02; noise(0.06, 1500 + Math.random() * 400, 800, 2.5, 0.5, w); tone(900 + Math.random() * 200, 0.05, 'triangle', 0.05, w); } },
     check() { if (sample('check')) return; tone(150, 0.1, 'sine', 0.7, 0, 70); noise(0.06, 500, 200, 1, 0.5); },
     fold() { if (sample('fold')) return; noise(0.2, 1200, 500, 0.6, 0.35); },
-    /** mood: 'hi' (the coach would bet: bright), 'lo' (the coach would fold: low), anything else the plain chime */
+    /** the your-turn chime: ONE sound at three pitches. mood 'hi' (coach would bet or raise) = a fifth up, 'lo' (coach would fold) = a fifth down, anything else = the plain chime (check / call) */
     turn(mood) {
-      if (mood === 'hi') { if (sample('turn_hi')) return; tone(784, 0.12, 'sine', 0.2); tone(988, 0.12, 'sine', 0.16, 0.1); tone(1319, 0.2, 'sine', 0.14, 0.2); return; }
-      if (mood === 'lo') { if (sample('turn_lo')) return; tone(294, 0.2, 'sine', 0.22); tone(349, 0.26, 'sine', 0.17, 0.26); return; }
-      if (sample('turn')) return; tone(660, 0.14, 'sine', 0.2); tone(990, 0.16, 'sine', 0.15, 0.09);
+      const r = mood === 'hi' ? 1.5 : mood === 'lo' ? 2 / 3 : 1, nm = mood === 'hi' ? 'turn_hi' : mood === 'lo' ? 'turn_lo' : 'turn';
+      if (sample(nm)) return; tone(660 * r, 0.14, 'sine', 0.2); tone(990 * r, 0.16, 'sine', 0.15, 0.09);
     },
     win() { if (sample('win')) return; [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.35, 'sine', 0.22, i * 0.09)); },
     lose() { if (sample('lose')) return; tone(300, 0.35, 'sine', 0.15, 0, 180); },
