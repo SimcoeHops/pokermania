@@ -80,7 +80,7 @@ main{flex:1;display:flex;min-height:0}
 #seats{position:absolute;inset:0;z-index:4;pointer-events:none}
 .seat{position:absolute;transform:translate(-50%,-50%);width:calc(var(--u)*11.4);display:flex;flex-direction:column;align-items:center;pointer-events:auto}
 .seat .hole{display:flex;position:relative;height:calc(var(--cw)*.74*1.4);margin-bottom:calc(var(--u)*-1.9);z-index:1;justify-content:center;--cw:calc(var(--u)*4.7)}
-.seat .hole .card{margin:0 calc(var(--cw)*-.12);transform:rotate(var(--r,0deg)) translateY(var(--y,0))}
+.seat .hole .card{width:calc(var(--cw)*.74);align-self:flex-start;margin:0 calc(var(--cw)*-.09);transform:rotate(var(--r,0deg)) translateY(var(--y,0))}
 .seat .hole .card:first-child{--r:-7deg}.seat .hole .card:last-child{--r:7deg;--y:calc(var(--cw)*.03)}
 .seat.hero .hole{--cw:calc(var(--u)*6.6);margin-bottom:calc(var(--u)*-1.3);z-index:1}
 .seat.hero{width:calc(var(--u)*16)}
