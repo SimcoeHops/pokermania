@@ -24,6 +24,7 @@
 
   /* beginner-friendly decision feedback: a readable card that stays 12s; tap it to dismiss */
   function critique(head, why) {
+    if (UI.revealActive && UI.revealActive()) { UI.onRevealGone(() => critique(head, why)); return; }   // never on top of the winning hand
     let c = $('#critique'); if (!c) { c = document.createElement('div'); c.id = 'critique'; c.onclick = () => c.classList.remove('on'); document.body.appendChild(c); }
     c.innerHTML = `<b>${head}</b><span>${why}</span><i>tap to dismiss</i>`; c.classList.add('on'); clearTimeout(critique.t); critique.t = setTimeout(() => c.classList.remove('on'), 9000);
   }
@@ -213,8 +214,9 @@
       const hf = h.folded; const wait = skipping ? 250 : cfg.auto ? (hf ? 1800 : 5200) : 0;
       const b = $('#aNext'); b.innerHTML = 'Deal next hand <kbd>Space</kbd>';
       const done = () => { clearTimeout(autoTimer); nextResolve = null; bar.classList.add('hidden'); res(); };
-      b.onclick = done; if (wait) autoTimer = setTimeout(done, wait);
-      nextResolve = done;
+      b.onclick = done; nextResolve = done;
+      if (wait && !skipping && UI.revealActive && UI.revealActive()) UI.onRevealGone(() => { if (nextResolve === done) autoTimer = setTimeout(done, 900); });   // the winning hand stays up for ten seconds or until tapped; the next deal waits for that
+      else if (wait) autoTimer = setTimeout(done, wait);
     });
   }
   async function heroBust(my) {

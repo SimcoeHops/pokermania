@@ -536,3 +536,12 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .bmath{margin-top:6px;font-size:12.5px;color:#e6d9ae}
 .ss-play{margin:-2px 0 8px;font-size:14px;color:#cfe3d6}.ss-play b{color:#8de3ae;font:800 18px 'Playfair Display',serif;margin-right:4px}
 .ss-note{margin:2px 0 8px;padding:7px 10px;border-left:3px solid var(--gold);background:#ffffff0d;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.4;color:#f3e6bf}
+
+/* winning hand: which cards were the player's hole cards */
+#reveal .rv-c{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.35)}
+#reveal .rv-c.mine .card{transform:translateY(calc(var(--u)*-.5))}
+#reveal .rv-c.mine .card .front{box-shadow:0 0 0 calc(var(--u)*.3) #f5d57a,0 0 calc(var(--u)*1.6) #f5d57add}
+#reveal .rv-l{font:800 calc(var(--u)*.85) Inter;letter-spacing:.16em;color:#7f785f}
+#reveal .rv-c.mine .rv-l{color:#1b1405;background:#f5d57a;border-radius:99px;padding:calc(var(--u)*.12) calc(var(--u)*.7);box-shadow:0 0 calc(var(--u)*.8) #f5d57a88}
+#reveal .rv-you{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.45);margin-top:calc(var(--u)*.7);font:600 calc(var(--u)*1) Inter;color:#cfc6a4;--cw:calc(var(--u)*3.4)}
+#reveal .rv-you .card{filter:drop-shadow(0 2px 3px #000a)}

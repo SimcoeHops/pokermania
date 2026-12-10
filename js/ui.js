@@ -487,7 +487,10 @@
     if ((cat === 4 || cat === 8) && list.some(c => r(c) === 12) && list.some(c => r(c) === 3) && !list.some(c => r(c) === 11)) list = list.filter(c => r(c) !== 12).concat(list.filter(c => r(c) === 12));   // 5-4-3-2-A
     return list;
   }
-  const clearReveal = () => { const rv = $('#reveal'); if (rv) rv.remove(); };
+  const REVEAL_MS = 10000; let revealT = 0, revealCbs = [];
+  const clearReveal = () => { clearTimeout(revealT); const rv = $('#reveal'); if (rv) rv.remove(); const cbs = revealCbs; revealCbs = []; cbs.forEach(f => { try { f(); } catch (e) { /* a listener must not break the table */ } }); };
+  const revealActive = () => !!$('#reveal');
+  const onRevealGone = f => { if (!revealActive()) f(); else revealCbs.push(f); };   // the pace of the next hand waits for the reveal to be read
   function showReveal(d) {
     clearReveal(); if (!d.showdown || d.twice) return;
     const tops = d.awards.filter(a => a.pot === 0).map(a => a.seat), w = tops[0] || (d.awards[0] && d.awards[0].seat); if (!w || !w.hole || w.hole.length < 2 || game.board.length < 5) return;
@@ -495,13 +498,17 @@
     const won = d.awards.filter(a => a.seat === w).reduce((x, a) => x + a.amount, 0), DR = PM.talk && PM.talk.drama ? PM.talk.drama() : null, TAGS = { bad_beat: 'BAD BEAT', cooler: 'COOLER', caught_bluff: 'CAUGHT BLUFFING', hero_call: 'HERO CALL', bluff_worked: 'BLUFF WORKED' };
     const who = w.isHuman ? 'You' : w.name, name = PM.eval.describe(sc).replace(/^an? /, ''), rv = el('div', w.isHuman ? 'win' : 'opp'); rv.id = 'reveal';
     const hd = el('div', 'rv-h'); if (DR && TAGS[DR.primary]) { const t = el('em', 'tag ' + DR.primary); t.textContent = TAGS[DR.primary]; hd.appendChild(t); } hd.appendChild(el('span', 'rv-who')).textContent = (w.isHuman ? 'You win ' : who + ' wins ') + fmt(won) + ' with'; hd.appendChild(el('b', 'rv-name')).textContent = name.charAt(0).toUpperCase() + name.slice(1); rv.appendChild(hd);
-    const row = el('div', 'rv-cards'); five.forEach((c, i) => { const k = G.cardEl(c, false); G.setCard(k, c); k.classList.add('up'); if (mine.has(c)) k.classList.add('mine'); k.style.setProperty('--i', i); row.appendChild(k); }); rv.appendChild(row);
-    rv.appendChild(el('div', 'rv-key', '<i></i>').appendChild(document.createTextNode(w.isHuman ? 'From your hand' : 'From ' + w.name + '’s hand')).parentNode); rv.lastChild.appendChild(document.createTextNode(' · the rest are on the board'));
+    const row = el('div', 'rv-cards'); five.forEach((c, i) => { const cell = el('div', 'rv-c' + (mine.has(c) ? ' mine' : '')), k = G.cardEl(c, false); G.setCard(k, c); k.classList.add('up'); if (mine.has(c)) k.classList.add('mine'); k.style.setProperty('--i', i); cell.appendChild(k); cell.appendChild(el('span', 'rv-l')).textContent = mine.has(c) ? (w.isHuman ? 'YOURS' : 'THEIRS') : 'BOARD'; row.appendChild(cell); }); rv.appendChild(row);
     rv.appendChild(el('div', 'rv-why')).textContent = RULE[cat];
+    const me = game.seats[0];
+    if (!w.isHuman && me && !me.folded && me.hole && me.hole.length === 2 && !tops.includes(me)) {   // you lost at showdown: show what you were holding too
+      const yh = el('div', 'rv-you'); yh.appendChild(el('span', '')).textContent = 'You held'; me.hole.forEach(c => { const k = G.cardEl(c, false); G.setCard(k, c); k.classList.add('up'); yh.appendChild(k); }); if (me.handName) yh.appendChild(el('span', '')).textContent = me.handName.replace(/^an? /, ''); rv.appendChild(yh);
+    }
     const beat = game.seats.filter(x => x !== w && !x.folded && !tops.includes(x) && x.handName && x.hole && x.hole.length).slice(0, 3);
     if (beat.length) rv.appendChild(el('div', 'rv-beat')).textContent = 'Beat: ' + beat.map(x => (x.isHuman ? 'You' : x.name) + ' ' + x.handName.replace(/^an? /, '')).join(' · ');
     if (tops.length > 1) rv.appendChild(el('div', 'rv-beat')).textContent = 'Split with ' + tops.filter(x => x !== w).map(x => x.isHuman ? 'you' : x.name).join(' & ');
-    rv.onclick = clearReveal; table.appendChild(rv);
+    const cr = $('#critique'); if (cr && cr.classList.contains('on')) { cr.classList.remove('on'); revealCbs.push(() => { cr.classList.add('on'); setTimeout(() => cr.classList.remove('on'), 6000); }); }   // the coach's note waits until the winning hand has been read
+    rv.onclick = clearReveal; table.appendChild(rv); revealT = setTimeout(clearReveal, REVEAL_MS);   // stays up for ten seconds, or until you tap it
   }
   /** a soft pool of light on the winner and a gentle vignette; cleared when the next hand starts */
   function spotlight(pts, big) {
@@ -522,5 +529,5 @@
     }; raf = requestAnimationFrame(loop);
   }
 
-  PM.UI = { setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  PM.UI = { revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);
