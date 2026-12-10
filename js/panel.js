@@ -149,7 +149,7 @@
     // Advice is for a decision: before the action reaches you there is nothing true to say (nobody has acted yet), so don't invent a story.
     if (!P.myTurn) { P.lastAdvice = null; ab.innerHTML = `<div class="mut" style="padding:6px 2px">Coach advice appears when it’s your turn.</div>`; return; }
     const g = P.game, h = hero(), toCall = info.toCall, pot = info.callPot, eq = eqObj.eq, bb = g.bb, pos = h.position || '';
-    let cls = 'check', head = '', body = '', plain = '';
+    let cls = 'check', head = '', body = '', plain = '', sizeTo = null, sizeNote = null;
     const clampTo = x => Math.round(Math.max(info.minTo, Math.min(info.maxTo, x)));   // every size we quote must be one the table will actually accept
     const openTo = clampTo((3 + info.limpers) * bb);
     if (!board.length) {
@@ -157,7 +157,7 @@
       const nPl = g.seats.filter(s => !s.out).length, open = PM.ranges.width(pos, nPl);
       if (g.raisesPreflop === 0 && g.straddleIdx < 0) {   // (a live straddle is already a bet to face)
         if (!info.canRaise) { cls = 'call'; head = toCall > 0 ? 'Call' : 'Check'; plain = 'You can’t raise from here, so the choice is just whether to put in the rest of your chips.'; body = 'No raise is possible.'; }
-        else if (PM.ranges.open(pos, c, nPl)) { cls = 'raise'; head = 'Raise (open)'; { const to = openTo, late = ['CO', 'BTN', 'SB', 'HJ'].includes(pos), prem = pc < 0.06;
+        else if (PM.ranges.open(pos, c, nPl)) { cls = 'raise'; head = 'Raise (open)'; { const to = openTo; sizeTo = to; const late = ['CO', 'BTN', 'SB', 'HJ'].includes(pos), prem = pc < 0.06;
           plain = prem ? `${c} is a premium hand, so build the pot now: raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) and let weaker hands pay to chase you.`
             : info.limpers > 0 ? `Someone limped, which is weak, so punish it: raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) to isolate the limper and play the hand with the initiative.`
             : late ? `Everyone folded to you in ${pos}, which makes ${c} strong enough to take a shot at the blinds. Raise to ${fmt(to)} (${(to / bb).toFixed(1)}x) not because you have a monster, but to put pressure on the remaining players so they fold instead of calling cheaply and outdrawing you.`
@@ -183,15 +183,18 @@
       if (bcatch) { cls = 'fold'; head = 'Fold (bluff-catcher)'; const lbl = PM.odds.handLabel(hole, board) || 'hand';
         plain = `A bet this big on the ${g.street} at a low-stakes table is usually a real hand. Your hand (${lbl}) only beats a bluff, and most players here don’t bluff often enough to make this call pay. Fold, unless you’ve watched this player bluff before.`;
         body = `Calling ${fmt(toCall)} into ${fmt(pot - toCall)} needs ${pct(need, 0)}, but a bet this size on the ${g.street} is rarely a bluff at this level, so the raw equity number is too generous.`; }
-      else if (eq > 0.7 && info.canRaise) { cls = 'raise'; head = 'Raise for value'; plain = `You’re probably well ahead here (≈${pct(eq, 0)}), so raise to ${fmt(clampTo(g.currentBet * 3))} to get paid by worse hands and charge any draws for the next card.`; body = `About ${pct(eq, 0)} equity vs. the range that bets like this — you are well ahead. Raise to build the pot (don’t let draws get a cheap card).`; }
+      else if (eq > 0.7 && info.canRaise) { cls = 'raise'; head = 'Raise for value'; sizeTo = clampTo(g.currentBet * 3); plain = `You’re probably well ahead here (≈${pct(eq, 0)}), so raise to ${fmt(sizeTo)} to get paid by worse hands and charge any draws for the next card.`; body = `About ${pct(eq, 0)} equity vs. the range that bets like this — you are well ahead. Raise to build the pot (don’t let draws get a cheap card).`; }
       else if (eq > need + 0.03) { cls = 'call'; head = 'Call'; plain = `Pay ${fmt(toCall)} to win a pot of ${fmt(pot + toCall)}: you need ${pct(need, 0)} and have ≈${pct(eq, 0)}, so calling is the profitable play${outs && outs.count >= 8 && board.length < 5 ? ', and your draw gives you extra ways to win' : ''}.`; body = `You need ${pct(need, 0)} and have ≈${pct(eq, 0)}: calling is profitable (+${fmt(ev)} on average).${outs && outs.count >= 8 && board.length < 5 ? ' With ' + outs.count + ' outs a semi-bluff raise is also an option.' : ''}`; }
       else if (eq > need - 0.04) { cls = 'check'; head = 'Close decision'; plain = `This one is a coin flip on the math (${pct(eq, 0)} vs ${pct(need, 0)} needed): ${['BTN', 'CO'].includes(pos) ? 'you have position, so a call is fine' : 'out of position, leaning toward a fold is safer'}, especially against a player who rarely bluffs.`; body = `Needs ${pct(need, 0)}, you have ≈${pct(eq, 0)}. Position, implied odds and opponent type decide it. Against a tight player, lean fold; against a loose one, call.`; }
       else { cls = 'fold'; head = 'Fold'; plain = `The bet is asking ${fmt(toCall)} to win ${fmt(pot + toCall)}, which needs ${pct(need, 0)} equity, and you only have ≈${pct(eq, 0)}. Folding saves chips you’d be donating.`; body = `You need ${pct(need, 0)} equity but have ≈${pct(eq, 0)} vs. the range this bet represents. Calling loses about ${fmt(-ev)} on average.`; }
     } else {
       if (!info.canRaise) { cls = 'check'; head = 'Check'; plain = 'Everyone else is all-in, so there is no more betting. Just check and see the cards.'; body = 'No betting is possible: the rest of the board is dealt.'; }
-      else if (eq > 0.62) { cls = 'raise'; head = 'Bet for value'; plain = `You’re likely ahead (≈${pct(eq, 0)}) and nobody has bet, so bet about ${fmt(clampTo(Math.max(bb, pot * 0.66)))} (two-thirds of the pot): worse hands can still call and draws have to pay to chase.`; body = `≈${pct(eq, 0)} equity${nOpp > 1 ? ' even multiway' : ''}. Bet roughly ½–¾ pot so worse hands can call.`; }
+      else if (eq > 0.62) { cls = 'raise'; head = 'Bet for value';
+        const Wv = limits && limits.length ? limits.reduce((a, b) => a + b, 0) / limits.length : 0.5, vs = PM.coachRules.valueSize({ hole, board, pot, bb, maxBet: info.maxTo, w: Wv }), to = clampTo(vs.best); sizeTo = to;
+        plain = `You’re likely ahead (≈${pct(eq, 0)}) and nobody has bet, so bet about ${fmt(to)} (${vs.words}). ${vs.reason}`;
+        body = `≈${pct(eq, 0)} equity${nOpp > 1 ? ' even multiway' : ''}.${vs.range ? ` Most players would bet ${fmt(clampTo(vs.range[0]))}–${fmt(clampTo(vs.range[1]))} here: the smaller end gets more callers, the bigger end gets more from each.` : ''}`; }
       else if (eq > 0.42) { cls = 'check'; head = 'Check / small bet'; plain = `You have a decent but not great hand (≈${pct(eq, 0)}), so keep the pot small: check, or toss in a small bet if you’re in position heads-up and want to find out where you stand.`; body = `Medium-strength (≈${pct(eq, 0)}). Checking controls the pot; a small probe bet is fine heads-up in position.`; }
-      else if (outs && outs.count >= 8 && board.length < 5) { cls = 'raise'; head = 'Semi-bluff or check'; plain = `You’re behind now but have ${outs.count} cards that help, so a bet of about ${fmt(clampTo(Math.max(bb, pot * 0.6)))} can win the pot outright or still get lucky when it hits.`; body = `Weak now (≈${pct(eq, 0)}) but ${outs.count} outs. Betting can win right now or improve later.`; }
+      else if (outs && outs.count >= 8 && board.length < 5) { cls = 'raise'; head = 'Semi-bluff or check'; sizeTo = clampTo(Math.max(bb, pot * 0.6)); plain = `You’re behind now but have ${outs.count} cards that help, so a bet of about ${fmt(sizeTo)} can win the pot outright or still get lucky when it hits.`; body = `Weak now (≈${pct(eq, 0)}) but ${outs.count} outs. Betting can win right now or improve later.`; }
       else { cls = 'check'; head = 'Check'; plain = `You’re unlikely to be ahead (≈${pct(eq, 0)}), so take the free card and see what comes instead of betting into trouble.`; body = `Low equity (≈${pct(eq, 0)}). Take the free card.`; }
     }
     // the read: what they likely have, your odds, your move (plus at most one a-ha per decision)
@@ -201,7 +204,7 @@
       const W = limits && limits.length ? limits.reduce((a, b) => a + b, 0) / limits.length : null, needV = toCall > 0 ? toCall / (pot + toCall) : 0;
       const unopened = !board.length && g.raisesPreflop === 0 && g.straddleIdx < 0 && toCall <= bb * (pos === 'BB' ? 0 : 1);
       const pcls = !board.length ? PM.PREFLOP[O.classKey(hole[0], hole[1])].pct : 1;
-      const mv = CI.move(head, { street: g.street, toCall, limpers: info.limpers, premium: pcls < 0.06 });
+      const mv = CI.move(head, { street: g.street, toCall, limpers: info.limpers, premium: pcls < 0.06, size: cls === 'raise' ? sizeTo : null, fmt });
       if (board.length || !unopened) rem = { them: W != null ? CI.theirHands({ w: W, nOpp, unopened }) : null, odds: CI.yourOdds({ toCall, eq, need: needV, street: g.street }), move: mv };
       const tier = board.length >= 3 && PM.coachRules ? PM.coachRules.madeTier(hole, board) : 'nothing';
       const bluffArg = head === 'Semi-bluff or check' ? { pot, bet: clampTo(Math.max(bb, pot * 0.6)), outs: outs ? outs.count : 0, fmt } : null;
@@ -223,7 +226,7 @@
       }
     } catch (e) { /* the bluff helper must never break the coach */ }
     if (!board.length && !/%/.test(body.slice(-60))) body += ` Your chance to win against the ${nOpp || 'other'} player${nOpp === 1 ? '' : 's'} still in is about ${pct(eq, 0)} (the % on your cards).`;
-    P.coach = Object.assign(P.coach || {}, { advice: head, cls, bluffCatch: head === 'Fold (bluff-catcher)' }); P.lastAdvice = { cls, head, plain, body, rem, aha, handNo: g.handNo, street: g.street };
+    P.coach = Object.assign(P.coach || {}, { advice: head, cls, bluffCatch: head === 'Fold (bluff-catcher)' }); P.lastAdvice = { cls, head, plain, body, rem, aha, sizeTo: cls === 'raise' ? sizeTo : null, handNo: g.handNo, street: g.street };
     if (PM.panel.onAdvice) PM.panel.onAdvice(P.lastAdvice);
     if (document.getElementById('coachPop')) showCoach();   // a pop-up opened mid-calculation shows the fresh advice
   }

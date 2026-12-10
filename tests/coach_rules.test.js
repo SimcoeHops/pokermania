@@ -37,4 +37,18 @@ eq(V('AKs', { raises: 3, effStack: 300 }).act, 'fold', 'AK deep vs a 4-bet folds
 eq(V('KK', { raises: 3 }).act, 'raise', 'KK vs a 4-bet shoves');
 eq(V('QQ', { raises: 2, pos: 'BTN' }).act, 'call', 'QQ calls a 3-bet in position'); eq(V('AKo', { raises: 2 }).act, 'raise', 'AK 4-bets');
 eq(V('KJs', { pos: 'BTN' }).act, 'call', 'KJs calls in position'); eq(V('KJs', { pos: 'UTG' }).act, 'fold', 'KJs folds out of position');
+
+/* how much to bet when ahead */
+const VS = (h, b, w, pot, maxBet) => R.valueSize({ hole: P(h), board: P(b), pot, bb: 5, maxBet: maxBet || 1000, w });
+let v = VS('Kh Qd', 'Jh Kd 2c Qs Kc', 0.4, 176);
+eq(v.best >= 88 && v.best <= 135, true, 'kings full on a paired river: about half to three-quarters of the pot (' + v.best + ')');
+eq(v.best % 5, 0, 'the number is a round one');
+eq(/pay/i.test(v.reason), true, 'the reason says who can still pay you');
+v = VS('Ah 9d', '9s 7c 2d Th 4c', 0.4, 100);
+eq(v.thin === true && v.best <= 40, true, 'a thin hand bets small');
+eq(VS('Ah Kd', 'Ks 7c 2d', 0.4, 100).best, 50, 'dry flop: half the pot');
+eq(VS('Ah Kd', 'Ks 7h 6h', 0.4, 100).best, 75, 'wet flop: three-quarters, charge the draws');
+v = VS('Kh Qd', 'Jh Kd 2c Qs Kc', 0.4, 176, 60);
+eq(v.best, 60, 'never more than you have'); eq(v.words, 'all-in', 'and says all-in');
+eq(VS('Kh Qd', 'Jh Kd 2c Qs Kc', 0.4, 400).best > VS('Kh Qd', 'Jh Kd 2c Qs Kc', 0.4, 100).best, true, 'a bigger pot means a bigger bet');
 console.log(fail ? 'FAILED ' + fail : 'coach_rules OK'); process.exit(fail ? 1 : 0);

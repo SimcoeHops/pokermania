@@ -98,5 +98,46 @@
     return F(`Someone raised, which shows a real hand, and ${cls} isn’t strong enough to pay for out of position. Fold and wait for a better spot.`);
   }
 
-  PM.coachRules = { madeTier, topPair, betFrac, drawOuts, bluffCatch, preVsRaise };
+  /* ---------- how much to bet when you are ahead ----------
+     The idea: bet the most that worse hands will still call. People defend about 1/(1+S)^2 of their range against a bet of S x pot (a little less than the "break-even" 1/(1+S),
+     because real players fold more to big bets), and they call with the best part of their range. So a bigger bet is called less often, and only by stronger hands.
+     On the river we can price each size: EV ~ (share that calls) x (bet) x (how much of the calling hands you beat, as win minus lose). We pick the SMALLEST size that is nearly as good as the best,
+     so you never scare hands away for a tiny gain. Earlier streets have cards still to come, so there it is a board-texture rule: wet boards charge the draws, dry ones keep worse hands in. */
+  const SIZES = [0.33, 0.5, 0.66, 0.75, 1];
+  const CATW = { 1: 'weaker pairs', 2: 'two pair', 3: 'trips', 4: 'straights', 5: 'flushes', 6: 'full houses' };
+  const fracWords = f => f <= 0.3 ? 'about a quarter of the pot' : f <= 0.4 ? 'about a third of the pot' : f <= 0.55 ? 'about half the pot' : f <= 0.7 ? 'about two-thirds of the pot' : f <= 0.85 ? 'about three-quarters of the pot' : 'about the size of the pot';
+  const nice = x => { const st = x < 30 ? 1 : x < 200 ? 5 : 25; return Math.max(st, Math.round(x / st) * st); };
+  /** x: { hole, board, pot (chips already in the middle), bb, maxBet (most you can bet), w (share of hands they would still be playing, 0..1), fmt } -> { best, lo, hi, frac, words, reason, range } */
+  function valueSize(x) {
+    const board = x.board, st = board.length === 5 ? 'river' : board.length === 4 ? 'turn' : 'flop', pot = Math.max(1, x.pot), cap = Math.max(1, x.maxBet || 1e9), bb = x.bb || 1;
+    const out = (frac, why, extra) => {
+      const raw = Math.min(cap, Math.max(bb, nice(frac * pot))), best = raw, lo = Math.min(best, Math.max(bb, nice((extra && extra.lo || frac * 0.75) * pot))), hi = Math.min(cap, Math.max(best, nice((extra && extra.hi || frac * 1.2) * pot)));
+      return { best, lo, hi, frac: best / pot, words: best >= cap ? 'all-in' : fracWords(best / pot), reason: why, range: lo < hi ? [lo, hi] : null };
+    };
+    if (st !== 'river') {
+      const tx = PM.odds.texture(board), wet = tx.wet >= 0.3 || tx.flushy;
+      return wet ? out(0.75, 'The board has draws out there, so charge them: a small bet lets them chase cheaply.', { lo: 0.6, hi: 0.9 })
+        : out(0.5, 'The board is dry, so worse hands have little to chase. A modest bet keeps them in.', { lo: 0.33, hi: 0.66 });
+    }
+    const dead = new Set(x.hole.concat(board)), pool = []; for (let c = 0; c < 52; c++) if (!dead.has(c)) pool.push(c);
+    const mine = E.evalCards(x.hole.concat(board)), range = [];
+    for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) range.push(E.evalCards([pool[i], pool[j]].concat(board)));
+    range.sort((a, b) => b - a);
+    const keep = Math.max(8, Math.round(range.length * Math.min(1, Math.max(0.05, x.w == null ? 0.5 : x.w)))), rng = range.slice(0, keep);   // the strongest share of hands they would still be playing
+    // where does your hand rank among the hands they could hold, and how many strong-but-beaten hands could pay you?
+    let beat = 0, payers = 0; const cats = {}, medianV = rng[Math.floor(rng.length * 0.4)];
+    for (const v of rng) { if (v < mine) { beat++; if (v >= medianV) { payers++; const k = v >> 20; if (k >= 1) cats[k] = (cats[k] || 0) + 1; } } else if (v === mine) beat += 0.5; }
+    const r = beat / rng.length, sp = payers / rng.length;
+    if (r < 0.7) { const t = out(0.33, 'A thin spot: more than a quarter of their hands beat you, so keep it small or just check.', { lo: 0.25, hi: 0.4 }); t.thin = true; t.rank = r; return t; }
+    let f = r >= 0.95 ? 0.66 : r >= 0.85 ? 0.5 : 0.4, why;
+    const names = Object.keys(cats).map(Number).filter(k => cats[k] / Math.max(1, payers) >= 0.08 && CATW[k]).sort((a, b) => b - a).slice(0, 3).map(k => CATW[k]);
+    const pay = names.length ? names.slice(0, -1).join(', ') + (names.length > 1 ? ' and ' : '') + names[names.length - 1] : 'weaker hands';
+    if (r >= 0.95 && sp >= 0.5) { f = 0.75; why = `Plenty of strong hands (${pay}) can still call, so you can bet big.`; }
+    else if (r >= 0.95 && sp < 0.04) { f = 0.5; why = 'Only weak hands are left to call, and a big bet would chase them away: bet about half.'; }
+    else if (r >= 0.95) why = `Hands like ${pay} can still pay you. Much bigger starts to scare them off.`;
+    else why = 'Good, not unbeatable: a modest bet keeps worse hands calling, while a big one is mostly called by better.';
+    const res = out(f, why, { lo: f * 0.78, hi: f * 1.3 }); res.rank = r; res.payers = sp; return res;
+  }
+
+  PM.coachRules = { valueSize, madeTier, topPair, betFrac, drawOuts, bluffCatch, preVsRaise };
 })(typeof window !== 'undefined' ? window : globalThis);

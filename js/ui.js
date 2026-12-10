@@ -7,7 +7,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, stacks: true, voiceMute: false };
+  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, showHand: true, handSecs: 0, stacks: true, voiceMute: false };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
   let compact = false, seatEls = [], betEls = [], rackEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
   /* every timer belongs to an "epoch" (one table session). init() starts a new epoch, so animations, sleeps and bubbles left over
@@ -487,12 +487,12 @@
     if ((cat === 4 || cat === 8) && list.some(c => r(c) === 12) && list.some(c => r(c) === 3) && !list.some(c => r(c) === 11)) list = list.filter(c => r(c) !== 12).concat(list.filter(c => r(c) === 12));   // 5-4-3-2-A
     return list;
   }
-  const REVEAL_MS = 10000; let revealT = 0, revealCbs = [];
+  let revealT = 0, revealCbs = [];
   const clearReveal = () => { clearTimeout(revealT); const rv = $('#reveal'); if (rv) rv.remove(); const cbs = revealCbs; revealCbs = []; cbs.forEach(f => { try { f(); } catch (e) { /* a listener must not break the table */ } }); };
   const revealActive = () => !!$('#reveal');
   const onRevealGone = f => { if (!revealActive()) f(); else revealCbs.push(f); };   // the pace of the next hand waits for the reveal to be read
   function showReveal(d) {
-    clearReveal(); if (!d.showdown || d.twice) return;
+    clearReveal(); if (!d.showdown || d.twice || cfg.showHand === false) return;   // (switched off in Settings)
     const tops = d.awards.filter(a => a.pot === 0).map(a => a.seat), w = tops[0] || (d.awards[0] && d.awards[0].seat); if (!w || !w.hole || w.hole.length < 2 || game.board.length < 5) return;
     const five = textbookOrder(bestFive(w.hole.concat(game.board))), sc = PM.eval.evalCards(five, 5), cat = sc >> 20, mine = new Set(w.hole);
     const won = d.awards.filter(a => a.seat === w).reduce((x, a) => x + a.amount, 0), DR = PM.talk && PM.talk.drama ? PM.talk.drama() : null, TAGS = { bad_beat: 'BAD BEAT', cooler: 'COOLER', caught_bluff: 'CAUGHT BLUFFING', hero_call: 'HERO CALL', bluff_worked: 'BLUFF WORKED' };
@@ -508,7 +508,7 @@
     if (beat.length) rv.appendChild(el('div', 'rv-beat')).textContent = 'Beat: ' + beat.map(x => (x.isHuman ? 'You' : x.name) + ' ' + x.handName.replace(/^an? /, '')).join(' · ');
     if (tops.length > 1) rv.appendChild(el('div', 'rv-beat')).textContent = 'Split with ' + tops.filter(x => x !== w).map(x => x.isHuman ? 'you' : x.name).join(' & ');
     const cr = $('#critique'); if (cr && cr.classList.contains('on')) { cr.classList.remove('on'); revealCbs.push(() => { cr.classList.add('on'); setTimeout(() => cr.classList.remove('on'), 6000); }); }   // the coach's note waits until the winning hand has been read
-    rv.onclick = clearReveal; table.appendChild(rv); revealT = setTimeout(clearReveal, REVEAL_MS);   // stays up for ten seconds, or until you tap it
+    rv.onclick = clearReveal; table.appendChild(rv); if (cfg.handSecs > 0) revealT = setTimeout(clearReveal, cfg.handSecs * 1000);   // stays up until you tap or click it, or for the number of seconds chosen in Settings
   }
   /** a soft pool of light on the winner and a gentle vignette; cleared when the next hand starts */
   function spotlight(pts, big) {

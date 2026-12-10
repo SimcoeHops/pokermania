@@ -50,7 +50,7 @@
 
   const VERB = { 'Raise (open)': 'Raise', 'Raise for value': 'Raise', 'Bet for value': 'Bet', 'Semi-bluff or check': 'Semi-bluff', 'Close decision': 'Close call', 'Check / small bet': 'Check or small bet', 'Fold (close)': 'Fold', 'Fold (bluff-catcher)': 'Fold', 'Call (all-in)': 'Call', 'Call (set-mine)': 'Call', 'Call (defend)': 'Call', '3-bet for value': 'Re-raise', 'Re-raise for value': 'Re-raise', 'Get it all in': 'All-in' };
   /** "Fold. The price is steeper than your chance." */
-  function move(head, x) { const w = because(head, x), v = VERB[head] || head; return w ? `${v}. ${w[0].toUpperCase()}${w.slice(1)}.` : v + '.'; }
+  function move(head, x) { x = x || {}; const w = because(head, x), v = (VERB[head] || head) + (x.size ? ' ' + (x.fmt || money)(x.size) : ''); return w ? `${v}. ${w[0].toUpperCase()}${w.slice(1)}.` : v + '.'; }
 
   /* ---------- 4. sets vs trips ---------- */
   /** 'set': a pocket pair plus one on the board (hidden). 'trips': one of your cards plus a pair on the board (visible, shared). null otherwise. */

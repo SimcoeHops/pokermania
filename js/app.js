@@ -12,7 +12,7 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'text', drills: false, session: 'free' };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'text', drills: false, session: 'free', showHand: true, handSecs: 0 };
   const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'], royal: ['Royal salon', 'Deep amethyst', '#5d3392', '#3b1c63', '#1a0b31'], jade: ['Jade lounge', 'Teal jade', '#14796d', '#0b4d46', '#04262a'] };
   let sess = null;   // the current 12-hand session, if any
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
@@ -111,7 +111,7 @@
 
   /* ---------- session ---------- */
   /* read every checkbox in the settings sheet into a draft (shared by Apply and Start over so they can't disagree) */
-  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.haptics = v('#cHaptic', d.haptics); d.chimeHint = v('#cChime', d.chimeHint); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
+  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.showHand = v('#cShowHand', d.showHand); { const hs = $('#hSecs'); if (hs) d.handSecs = +hs.value >= 35 ? 0 : +hs.value; } d.haptics = v('#cHaptic', d.haptics); d.chimeHint = v('#cChime', d.chimeHint); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
   function startOver(d) { if (d) { readChecks(d); Object.assign(cfg, d); } save(); clearSave(); closeModal(); newSession(); }
   function newSession() {
     sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
@@ -130,7 +130,7 @@
     loop(my);
   }
   function applyLive() {
-    UI.cfg.speed = speedMul(); document.body.dataset.table = cfg.tableStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
+    UI.cfg.speed = speedMul(); document.body.dataset.table = cfg.tableStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
     if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
     { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); document.body.dataset.room = THEMES[cfg.theme] ? cfg.theme : 'vegas'; }
@@ -302,12 +302,13 @@
       $('#aCall').dataset.g = toCall === 0 ? 'check' : 'call'; $('#aCall').innerHTML = toCall === 0 ? '<span>Check</span><kbd>C</kbd>' : `<span>${callAll ? 'Call all-in ' : 'Call '}${fmt(toCall)}</span><kbd>C</kbd>`;
       const rb = $('.raisebox'); rb.style.display = canRaise ? '' : 'none';
       const sl = $('#rSlide'), amt = $('#rAmt'), rbtn = $('#aRaise');
-      const lo = info.minTo, hi = info.maxTo; let cur = lo;
+      const lo = info.minTo, hi = info.maxTo; let cur = lo, touched = false;   // touched: you moved the size yourself, so the coach's number no longer overrides it
       const clampAmt = v => Math.max(lo, Math.min(hi, Math.round(v)));
       const setAmt = v => { cur = clampAmt(v); amt.value = cur; sl.value = hi > lo ? Math.round((cur - lo) / (hi - lo) * 100) : 100; const allin = cur >= hi; rbtn.dataset.g = allin ? 'allin' : (info.currentBet === 0 ? 'bet' : 'raise'); rbtn.innerHTML = `<span>${allin ? 'All-in ' + fmt(cur) : (info.currentBet === 0 ? 'Bet ' : 'Raise <i class="to">to </i>') + fmt(cur)}</span><kbd>R</kbd>`; };
+      const userAmt = v => { touched = true; setAmt(v); };
       const potTo = f => info.currentBet + f * (pot + toCall) ;
-      $$('.sizes button', bar).forEach(b => { const s = b.dataset.s; b.onclick = () => setAmt(s === 'min' ? lo : s === 'allin' ? hi : potTo(+s)); });
-      sl.oninput = () => setAmt(lo + (hi - lo) * sl.value / 100); amt.oninput = () => { cur = +amt.value || lo; }; amt.onchange = () => setAmt(+amt.value || lo); amt.min = lo; amt.max = hi; amt.step = q;
+      $$('.sizes button', bar).forEach(b => { const s = b.dataset.s; b.onclick = () => userAmt(s === 'min' ? lo : s === 'allin' ? hi : potTo(+s)); });
+      sl.oninput = () => userAmt(lo + (hi - lo) * sl.value / 100); amt.oninput = () => { touched = true; cur = +amt.value || lo; }; amt.onchange = () => userAmt(+amt.value || lo); amt.min = lo; amt.max = hi; amt.step = q;
       setAmt(Math.min(hi, Math.max(lo, game.street === 'preflop' && game.raisesPreflop === 0 && game.straddleIdx < 0 ? (3 + (info.limpers || 0)) * game.bb : info.currentBet === 0 ? pot * 0.6 : potTo(0.6))));   // an unraised preflop pot opens to 3 big blinds (+1 per limper), the size the coach quotes
       const potEff = info.callPot;   // a bet bigger than your stack is partly returned
       const need = toCall > 0 ? toCall / (potEff + toCall) : 0;
@@ -329,7 +330,8 @@
       /* the coach in the layout: Fold grows when it is the right play and shrinks when folding would be a clear mistake (full coach only; it never changes the other buttons) */
       let adv = Pn.state.lastAdvice, cEq = null;
       const shape = () => { let v = ''; if (cfg.coach === 'coach' && toCall > 0 && adv && adv.handNo === stamp.handNo && adv.street === stamp.street) { if (adv.cls === 'fold') v = 'fold'; else if (adv.cls === 'raise' || (adv.cls === 'call' && cEq != null && cEq >= need + 0.1)) v = 'go'; } bar.dataset.advice = v; };
-      shape(); PM.panel.onAdvice = a => { adv = a; shape(); };
+      const coachSize = a => { if (!touched && a && a.sizeTo && a.handNo === stamp.handNo && a.street === stamp.street) setAmt(a.sizeTo); };   // the Bet / Raise button starts at the size the coach quotes
+      shape(); coachSize(adv); PM.panel.onAdvice = a => { adv = a; shape(); coachSize(a); };
       let settled = false;
       const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); bar.dataset.advice = ''; PM.panel.onCoach = null; PM.panel.onAdvice = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
           Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); } resolve(a); };
@@ -340,7 +342,7 @@
         const k = e.key.toLowerCase();
         if (k === 'f' && toCall > 0) wrap({ type: 'fold' }); else if (k === 'c') wrap({ type: toCall ? 'call' : 'check' });
         else if ((k === 'r' || k === 'enter') && canRaise) wrap({ type: 'raise', to: cur }); else if (k === 'a' && canRaise) wrap({ type: 'raise', to: hi });
-        else if (k === 'arrowup' && canRaise) { setAmt(cur + bb); e.preventDefault(); } else if (k === 'arrowdown' && canRaise) { setAmt(cur - bb); e.preventDefault(); }
+        else if (k === 'arrowup' && canRaise) { userAmt(cur + bb); e.preventDefault(); } else if (k === 'arrowdown' && canRaise) { userAmt(cur - bb); e.preventDefault(); }
       };
       $('#aSize').onclick = () => bar.classList.toggle('sizing'); $('#aFold').onclick = () => wrap({ type: 'fold' }); $('#aCall').onclick = () => wrap({ type: toCall ? 'call' : 'check' }); rbtn.onclick = () => wrap({ type: 'raise', to: cur });
       humanResolve = wrap; document.addEventListener('keydown', key);
@@ -415,6 +417,8 @@
         <div class="chk"><input type="checkbox" id="cProf" ${draft.profiles ? 'checked' : ''}><label for="cProf">Reveal opponent play-styles (study mode)</label></div>
         <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div>
         <div class="chk"><input type="checkbox" id="cShowWin" ${String(draft.showWin) !== 'false' ? 'checked' : ''}><label for="cShowWin">Show the winner’s cards when everyone else folds</label></div>
+        <div class="chk"><input type="checkbox" id="cShowHand" ${String(draft.showHand) !== 'false' ? 'checked' : ''}><label for="cShowHand">Show the winning hand after a showdown (the best five cards, large)</label></div>
+        <div class="fld" id="handSecsBox" style="${String(draft.showHand) !== 'false' ? '' : 'opacity:.45'}"><label>Keep it up for <b id="hsv">${+draft.handSecs > 0 ? Math.min(30, +draft.handSecs) + ' seconds' : 'until I tap it'}</b></label><input type="range" id="hSecs" min="5" max="35" step="5" value="${+draft.handSecs > 0 ? Math.min(30, +draft.handSecs) : 35}" style="width:100%;accent-color:#e6c36a" ${String(draft.showHand) !== 'false' ? '' : 'disabled'}><div class="mut" style="font-size:12px">Tap or click it to close it sooner. The next hand waits while it is showing.</div></div>
         <div class="fld"><label>Chip stacks (sized to each stack)</label>${seg('stackMode', [['auto', 'Auto', 'Tidy on phones'], ['full', 'Full', 'Big piles'], ['tidy', 'Tidy', 'Small towers'], ['off', 'Off', 'Numbers only']], draft.stackMode || (String(draft.stacks) === 'false' ? 'off' : 'auto'))}</div>
         <div class="chk"><input type="checkbox" id="cChime" ${String(draft.chimeHint) !== 'false' ? 'checked' : ''}><label for="cChime">Your-turn chime hints the coach’s advice: higher = bet, lower = fold (full coach only)</label></div>
         <div class="chk"><input type="checkbox" id="cHaptic" ${String(draft.haptics) !== 'false' ? 'checked' : ''}><label for="cHaptic">Vibrate on your turn and on wins/losses (Android phones)</label></div></div>
@@ -426,6 +430,9 @@
         const rm = $('#rmSave'); if (rm) rm.onclick = () => { if (confirm('Delete your saved game?')) { clearSave(); render(); } }; }
       $$('[data-seg]').forEach(g => $$('.opt', g).forEach(b => b.onclick = () => { const k = g.dataset.seg, v = b.dataset.v; if (k === 'stake') draft.stakeIdx = +v; else if (k === 'buyin') draft.buyin = +v; else draft[k] = v; render(); }));
       const rng = $('#oppN'); rng.oninput = () => { draft.opps = +rng.value; $('#oc').textContent = rng.value; }; rng.onchange = render;
+      { const hs = $('#hSecs'), tg = $('#cShowHand'), bx = $('#handSecsBox'); if (hs && tg) {   // the time slider only works while the winning hand is switched on
+          hs.oninput = () => { draft.handSecs = +hs.value >= 35 ? 0 : +hs.value; $('#hsv').textContent = +hs.value >= 35 ? 'until I tap it' : hs.value + ' seconds'; };
+          tg.onchange = () => { draft.showHand = tg.checked; hs.disabled = !tg.checked; bx.style.opacity = tg.checked ? '' : '.45'; }; } }
       $$('.seatpick select').forEach(s => s.onchange = () => { draft.custom[+s.dataset.seat] = s.value; });
       if (draft.field === 'custom') { for (let i = 0; i < draft.opps; i++) if (!draft.custom[i]) draft.custom[i] = A.ROSTER[i % A.ROSTER.length].id; $$('.seatpick select').forEach(s => s.value = draft.custom[+s.dataset.seat]); }
       $('#goBtn').onclick = () => {
