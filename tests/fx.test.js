@@ -12,8 +12,8 @@ global.performance = { now: () => 0 };
 global.PM = {};
 eval(fs.readFileSync(__dirname + '/../js/fx.js', 'utf8'));
 const F = PM.fx;
-['incinerate', 'coins', 'firework', 'fireworks', 'confetti', 'sparkles', 'storm', 'poof', 'shock', 'shake', 'clear', 'enable'].forEach(k => assert.strictEqual(typeof F[k], 'function', k));
-F.poof(100, 100); F.shock(200, 200); F.sparkles(300, 300, 50, 8); F.storm(400, 200);
+['theme', 'incinerate', 'coins', 'firework', 'fireworks', 'confetti', 'sparkles', 'storm', 'poof', 'shock', 'shake', 'clear', 'enable'].forEach(k => assert.strictEqual(typeof F[k], 'function', k));
+F.theme('jade'); F.theme('nope'); F.poof(100, 100); F.shock(200, 200); F.sparkles(300, 300, 50, 8); F.storm(400, 200);
 assert(F.count() > 0, 'particles spawned'); assert(created === 1, 'one canvas');
 for (let i = 0; i < 60; i++) F.firework(300, 200);   // a rocket per call
 for (let t = 1; t < 400 && frames.length; t++) { const f = frames.shift(); f(t * 16.7); }
