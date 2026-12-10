@@ -29,10 +29,12 @@
     for (let i = 0; i < 3; i++) { const t = PM.gram.make(id, kind, moment, ctx, g); if (t && !recent.includes(t)) { recent.push(t); if (recent.length > 140) recent.shift(); return t; } }
     return null;
   }
+  /* "{opp} takes down $237" reads wrongly when {opp} is the human ("you takes down"): skip lines that put a third-person verb or 's after a slot whose value is "you" */
+  function youClash(t, ctx) { for (const k in ctx) if (String(ctx[k]).toLowerCase() === 'you' && new RegExp('\\{' + k + '\\}(\'s|\\s+(is|was|has|does|\\w+s)\\b)').test(t)) return true; return false; }
   function pick(id, moment, ctx) {
     if (R.rand() < P_GRAM) { const t = gramLine(id, moment, ctx || {}); if (t) return t; }
     const pool = banks[id] && banks[id][moment]; if (!pool || !pool.length) return null;
-    ctx = ctx || {}; const ok = pool.filter(e => e.s.every(k => ctx[k] !== undefined && ctx[k] !== null && ctx[k] !== ''));
+    ctx = ctx || {}; const ok = pool.filter(e => e.s.every(k => ctx[k] !== undefined && ctx[k] !== null && ctx[k] !== '') && !youClash(e.t, ctx));
     if (!ok.length) return null;
     let cand = ok.filter(e => !used.has(id + '|' + e.t) && !recent.includes(e.t));
     if (!cand.length) { ok.forEach(e => used.delete(id + '|' + e.t)); cand = ok.filter(e => !recent.includes(e.t)); if (!cand.length) cand = ok; }

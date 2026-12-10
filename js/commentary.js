@@ -91,7 +91,7 @@
     let head;
     if (!d.showdown) head = pickT([`${who} ${fmt(sum[w.id])} uncontested.`, `Everyone else folded; ${w.isHuman ? 'you take' : w.name + ' takes'} ${fmt(sum[w.id])}.`, `${w.isHuman ? 'You scoop' : w.name + ' scoops'} ${fmt(sum[w.id])} without a showdown.`]);
     else if (chop) head = `Split pot: ${ids.map(i => (g.seats[i].isHuman ? 'You' : g.seats[i].name)).join(' and ')} chop it.`;
-    else { const a = d.awards.find(x => x.seat === w); head = pickT([`${who} ${fmt(sum[w.id])}${a && a.hand ? ' with ' + a.hand : ''}.`, `${w.isHuman ? 'You take' : w.name + ' takes'} it: ${fmt(sum[w.id])}${a && a.hand ? ', ' + a.hand : ''}.`, `${a && a.hand ? a.hand.charAt(0).toUpperCase() + a.hand.slice(1) + ' wins ' : 'Pot goes to '}${w.isHuman ? 'you' : w.name} for ${fmt(sum[w.id])}.`]); }
+    else { const a = d.awards.find(x => x.seat === w); head = pickT([`${who} ${fmt(sum[w.id])}${a && a.hand ? ' with ' + a.hand : ''}.`, `${w.isHuman ? 'You take' : w.name + ' takes'} it: ${fmt(sum[w.id])}${a && a.hand ? ', ' + a.hand : ''}.`, `${a && a.hand ? a.hand.charAt(0).toUpperCase() + a.hand.slice(1) + ' wins it for ' : 'Pot goes to '}${w.isHuman ? 'you' : w.name}${a && a.hand ? ':' : ' for'} ${fmt(sum[w.id])}.`]); }
     if (!chop && !w.isHuman && w.persona) { // 'Marty wins the pot.' is one clip; at showdown the hand's name follows it as another
       const cat = d.showdown ? PM.eval.catOf(w.score) : -1, HN = { 0: 'high_card', 1: 'pair', 2: 'two_pair', 4: 'straight', 5: 'flush', 6: 'full_house', 8: ((w.score >> 16) & 15) === 12 ? 'royal_flush' : 'straight_flush' };
       setCue(['namewin/win_' + w.persona.id, HN[cat] ? 'frag/h_' + HN[cat] : null]);

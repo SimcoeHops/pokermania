@@ -34,7 +34,7 @@
 
   function oddsSkeleton(h, info) {
     const board = P.game.board, cls = O.classKey(h.hole[0], h.hole[1]), pre = PM.PREFLOP[cls];
-    const sc0 = board.length ? PM.eval.evalCards(h.hole.concat(board)) : 0; const made = board.length ? PM.eval.describe(sc0) : null;
+    const sc0 = board.length ? PM.eval.evalCards(h.hole.concat(board)) : 0; const made = board.length ? (O.handLabel(h.hole, board) || PM.eval.describe(sc0)) : null;
     const nOpp = P.game.inHand().length - 1;
     return `<div class="card-b"><div class="hero-line"><div class="mini-slot"></div><div><div class="big">${made ? tg('cat:' + (sc0 >> 20), made.replace(/^a /, 'A ')) : tg('hand:' + cls, cls)}</div>
       <div class="mut">${made ? tg('hand:' + cls, cls) + ' · ' : ''}${tg('toppct', 'top ' + pct(pre.pct, 1))} of starting hands · ${tg('rank169', 'rank #' + (pre.rank + 1) + '/169')}</div>
@@ -122,7 +122,7 @@
     let b = seat.querySelector('.hbadge'); const show = !folded && P.level !== 'blind' || P.peek;
     if (!show) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.className = 'hbadge'; b.title = 'Tap (or long-press your cards) for coach advice'; seat.appendChild(b); }
-    const cls = O.classKey(hole[0], hole[1]), made = board.length ? PM.eval.describe(PM.eval.evalCards(hole.concat(board))).replace(/^a /, '') : cls;
+    const cls = O.classKey(hole[0], hole[1]), made = board.length ? (O.handLabel(hole, board) || PM.eval.describe(PM.eval.evalCards(hole.concat(board)))).replace(/^a /, '') : cls;
     b.className = 'hbadge ' + (eq >= 0.6 ? 'hi' : eq >= 0.4 ? 'mid' : 'lo');
     b.innerHTML = `<span class="hn">${made}</span><b>${Math.round(eq * 100)}%</b>`;
   }
@@ -370,7 +370,7 @@
       <div style="margin-top:10px">${chart}</div><div class="mut">Your stack after each hand (dashed = buy-in). Target ranges for a solid 6-max player: VPIP 20–27%, PFR 15–21%.</div></div>
       ${leaksCard(hands)}
       <div class="card-b"><h4>Decision review <em>${good + bad ? Math.round(100 * good / (good + bad)) + '% sound' : ''}</em></h4>${P.decisions.length ? P.decisions.slice(-8).reverse().map(d => `<div class="hline"><span class="${d.bad ? 'bad' : 'good'}">${d.bad ? '✗' : '✓'}</span> #${d.hand} ${esc(d.street)}: ${esc(d.text)}</div>`).join('') : '<div class="mut">Facing a bet? Your calls and folds are graded against pot odds and the range estimate.</div>'}</div>
-      <div class="card-b"><h4>Table ${tg('hud', 'HUD')}</h4><table class="opptbl"><tr><th>Player</th><th>Hands</th><th>${tg('vpip', 'VPIP')}</th><th>${tg('pfr', 'PFR')}</th><th>${tg('af', 'AF')}</th><th>Stack</th></tr>${opps}</table><div class="mut" style="margin-top:6px">What a tracking HUD would show online. Real casinos give you no such numbers — use them to practise reads.</div></div>
+      ${UI.cfg.hud ? `<div class="card-b"><h4>Table ${tg('hud', 'HUD')}</h4><table class="opptbl"><tr><th>Player</th><th>Hands</th><th>${tg('vpip', 'VPIP')}</th><th>${tg('pfr', 'PFR')}</th><th>${tg('af', 'AF')}</th><th>Stack</th></tr>${opps}</table><div class="mut" style="margin-top:6px">What a tracking HUD would show online. Real casinos give you no such numbers — use them to practise reads.</div></div>` : ''}
       <div class="card-b"><h4>Shuffle audit <em>${A.n} cards dealt</em></h4><table class="ptable"><tr><td>Rank distribution ${tg('chi2', 'χ²')} (12 df)</td><td>${pr === null ? 'collecting…' : 'p = ' + pr.toFixed(3)}</td></tr><tr><td>Suit distribution χ² (3 df)</td><td>${ps === null ? 'collecting…' : 'p = ' + ps.toFixed(3)}</td></tr></table>
       <div class="mut" style="margin-top:6px">Every card comes from a Fisher–Yates shuffle of all 52 cards driven by the browser’s cryptographic RNG (rejection-sampled, no modulo bias). A fair deck shows p-values scattered between 0 and 1; persistent values below 0.001 would signal a problem.</div></div>`;
   }

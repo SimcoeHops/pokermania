@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
   await p.evaluate(o => { localStorage.setItem('pokermania.v1', JSON.stringify({ opps: +o, speed: 'fast' })); }, opps); await p.reload();
-  await p.click('#goBtn'); let shots = 0, n = 0;
+  await p.click('#wFast'); let shots = 0, n = 0;
   for (let i = 0; i < 160 && shots < 4; i++) {
     await p.waitForTimeout(500);
     const visible = await p.isVisible('#actionBar');

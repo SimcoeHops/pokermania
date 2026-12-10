@@ -467,3 +467,5 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .rk li b{font:700 13.5px Inter;color:#9fb0a4;white-space:nowrap}.rk li b.up{color:#7fe0a0}.rk li b.dn{color:#ff8f8f}
 /* installed on the home screen: feels like an app, not a page */
 @media (display-mode:standalone){html,body{overscroll-behavior:none;-webkit-touch-callout:none}#build{display:none}}
+/* iPhone Safari zooms the page when a field under 16px gets focus */
+@media (max-width:900px){input,select,textarea{font-size:16px!important}}

@@ -99,6 +99,18 @@
     const cnt = {}; nb.forEach(c => { cnt[c >> 2] = (cnt[c >> 2] || 0) + 1; }); const v = Object.values(cnt).sort((x, y) => y - x);
     return v[0] === 4 ? 7 : v[0] === 3 ? 3 : v[0] === 2 && v[1] === 2 ? 2 : v[0] === 2 ? 1 : 0;
   }
+  /** what your own cards are doing, in words: "a Pair of Kings", or "Ace-high (board has two pair)" when the made hand is really the board's */
+  const BOARD_HAS = { 1: 'a pair', 2: 'two pair', 3: 'trips', 4: 'a straight', 5: 'a flush', 6: 'a full house', 7: 'quads', 8: 'a straight flush' };
+  function handLabel(hole, board) {
+    if (!board || board.length < 3) return null;
+    const E = PM.eval, s = E.evalCards(hole.concat(board)), cat = s >> 20, bc = boardCat(board);
+    if (board.length === 5 && s === E.evalCards(board, 5)) return 'Playing the board';
+    if (cat > bc || bc === 0) return E.describe(s);
+    if (cat === 2) { const cnt = {}; board.forEach(c => { cnt[c >> 2] = (cnt[c >> 2] || 0) + 1; }); if (!(cnt[(s >> 16) & 15] >= 2 && cnt[(s >> 12) & 15] >= 2)) return E.describe(s); }   // a pocket pair under the board's pairs still makes your own two pair
+    else if (cat >= 4 && board.length === 5 && s > E.evalCards(board, 5)) return E.describe(s);                                                                                                   // a higher straight, flush or boat than the board's
+    const top = Math.max(hole[0] >> 2, hole[1] >> 2);
+    return E.describe(top << 16) + ' (board has ' + BOARD_HAS[bc] + ')';
+  }
   function outs(hole, board) {
     if (board.length < 3 || board.length > 4) return null;
     const dead = new Uint8Array(52); hole.forEach(c => dead[c] = 1); board.forEach(c => dead[c] = 1);
@@ -127,5 +139,5 @@
     return { wet: Math.max(0, Math.min(1, wet)), flushy: maxSuit >= 3, paired, high, conn, maxSuit };
   }
 
-  PM.odds = { classKey, prePct, preEq, equityMC, exactHU, handTypeDist, outs, texture, tick };
+  PM.odds = { handLabel, boardCat, classKey, prePct, preEq, equityMC, exactHU, handTypeDist, outs, texture, tick };
 })(typeof window !== 'undefined' ? window : globalThis);

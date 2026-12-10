@@ -22,6 +22,14 @@ const { parseHand } = PM.cards, { evalCards, describe } = PM.eval;
   ok(new Set(out).size === 3 && out.every(l => !/[{}]/.test(l)), 'no repeats until the bank runs dry, slots filled: ' + out.join(' | '));
   ok(PM.talk.pick('t1', 'nonexistent', {}) === null && PM.talk.pick('zz', 'cbet', {}) === null, 'unknown moment/speaker -> null');
 }
+{ // a line that hangs a third-person verb or 's on a slot is never used when the slot is "you"
+  const gram = PM.gram; PM.gram = null;   // bank lines only: the grammar writes its own
+  PM.talk.reg('t3', { cbet: ['{opp} takes down {amt}', 'Nice pot, {opp}.', "{opp}'s lucky today"] });
+  const seen = new Set(); for (let i = 0; i < 80; i++) { const l = PM.talk.pick('t3', 'cbet', { opp: 'you', amt: '$237' }); if (l) seen.add(l); }
+  ok(seen.size === 1 && [...seen][0] === 'Nice pot, you.', 'no "you takes down" (' + [...seen].join(' | ') + ')');
+  const seen2 = new Set(); for (let i = 0; i < 80; i++) { const l = PM.talk.pick('t3', 'cbet', { opp: 'Sam', amt: '$237' }); if (l) seen2.add(l); }
+  ok(seen2.size === 3, 'but "Sam takes down" is fine (' + seen2.size + ' distinct)'); PM.gram = gram;
+}
 { // every shipped bank parses and only uses allowed slots / sane text
   const dir = path.join(__dirname, '..', 'assets', 'lines'); let files = 0, lines = 0, bad = [];
   const slots = new Set(Object.keys(PM.talkSpec.SLOTS)), moments = new Set([...Object.keys(PM.talkSpec.BOT), ...Object.keys(PM.talkSpec.DEALER)]);

@@ -174,7 +174,7 @@
     return new Promise(res => {
       PM.session.finish(sess); const car = PM.session.record(sess); sess.over = true; setSessBar(); saveNow();
       const rv = A.nemesis(game); if (PM.talk) PM.talk.sessionEnd(sess.net > 0, PM.session.goalsDone(sess));
-      const dl = PM.talk && PM.talk.dealer(sess.net > 0 ? 'session_end_win' : 'session_end_lose', { streak: String(PM.session.goalsDone(sess)) });
+      const dl = PM.talk && PM.talk.dealer(sess.net > 0 ? 'session_end_win' : 'session_end_lose', (() => { let run = 0; for (let i = sess.hands.length - 1; i >= 0 && (sess.net > 0 ? sess.hands[i].net > 0 : sess.hands[i].net < 0); i--) run++; return run >= 2 ? { streak: String(run) } : {}; })());
       openModal(PM.session.summaryHtml(sess, { standings: standRows(), rival: rv && (rv.persona && rv.persona.short || rv.name), career: car }) + (dl ? `<p class="ss-dealer">“${dl.replace(/</g, '&lt;')}” <i>— ${game.dealer.name}</i></p>` : '') +
         (String(cfg.drills) === 'true' ? '' : `<p class="mut ss-hint">Want a quick no-pressure warm-up between sessions? <a href="#" id="ssDrills">Turn on the Drills tab</a> (it stays off until you do).</p>`) + `<button class="go" id="ssAgain">Play another 12</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssKeep">Keep playing here</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssLeave">Change table…</button>`);
       const dr = $('#ssDrills'); if (dr) dr.onclick = e => { e.preventDefault(); cfg.drills = true; save(); applyLive(); dr.parentNode.textContent = 'Drills tab is on — find it in the Coach panel.'; };

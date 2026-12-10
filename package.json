@@ -10,6 +10,7 @@
     "simulate": "node tools/simulate.js 6000",
     "gen:preflop": "node tools/gen_preflop.js 250000",
     "check:layout": "node tools/overlap.js",
-    "check:advice": "node tools/fuzz.js turbo 4 40"
+    "check:advice": "node tools/fuzz.js turbo 4 40",
+    "verify": "sh tools/verify.sh"
   }
 }

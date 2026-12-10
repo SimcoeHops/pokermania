@@ -211,7 +211,7 @@
         return { type: 'raise', to: sizeTo(info, target) };
       }
       if (street === 'river' && info.canRaise && peq < 0.12 && R.rand() < bluff * 0.07 * bluffBoost) return { type: 'raise', to: sizeTo(info, info.currentBet + (pot + toCall) * 0.9) };
-      if (H.floater && street === 'flop' && info.info !== 0 && nOpp <= 2 && peq > 0.18 && toCall <= pot * 0.7 && info.preflopAggressor !== me && ['BTN', 'CO', 'HJ', 'SB'].includes(info.position)) { st.floated = info.handNo; return { type: 'call' }; }   // the float: call now, take it away on the turn
+      if (H.floater && street === 'flop' && nOpp <= 2 && peq > 0.18 && toCall <= pot * 0.7 && info.preflopAggressor !== me && ['BTN', 'CO', 'HJ', 'SB'].includes(info.position)) { st.floated = info.handNo; return { type: 'call' }; }   // the float: call now, take it away on the turn
       if (H.stickyTopPair && topPairPlus(info) && toCall < info.stack * 0.9) return { type: 'call' };
       if (peq >= need + 0.025 - P.station * 0.06) return { type: 'call' };
       if (peq > need * 0.78 && R.rand() < P.station * 0.55) return { type: 'call' }; // "I gotta see it"
