@@ -545,3 +545,12 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 #reveal .rv-c.mine .rv-l{color:#1b1405;background:#f5d57a;border-radius:99px;padding:calc(var(--u)*.12) calc(var(--u)*.7);box-shadow:0 0 calc(var(--u)*.8) #f5d57a88}
 #reveal .rv-you{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.45);margin-top:calc(var(--u)*.7);font:600 calc(var(--u)*1) Inter;color:#cfc6a4;--cw:calc(var(--u)*3.4)}
 #reveal .rv-you .card{filter:drop-shadow(0 2px 3px #000a)}
+
+/* the final-hand odds table: featured, sorted most likely first */
+#htBox.feat{border:1px solid #c9a24a66;background:linear-gradient(#1f1a0c,#12100a);box-shadow:0 0 0 1px #000,0 6px 22px #0008}
+#htBox.feat h4{color:#f2d78a;font-size:13px}
+#htBox .hbar{font-size:15px;grid-template-columns:132px 1fr 64px;margin:7px 0}
+#htBox .hbar .tr{height:12px}
+#htBox .hbar:first-of-type{font-weight:700}
+#htBox .hbar.zero{opacity:.38}
+#htBox .hbar.cur{color:var(--gold)}#htBox .hbar.cur .tr{box-shadow:0 0 0 1px var(--gold)}

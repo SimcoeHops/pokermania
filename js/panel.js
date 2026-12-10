@@ -42,8 +42,8 @@
       <div class="card-b" id="eqBox"><h4>${tg('equity', 'Equity')} <em id="eqNote">calculating…</em></h4><div class="skel"></div><div class="skel"></div></div>
       <div class="card-b" id="potBoxO"></div>
       <div id="advBox"></div>
-      <div class="card-b" id="outBox"></div>
-      <div class="card-b" id="htBox"><h4>Final hand odds by the river <em></em></h4><div class="skel"></div><div class="skel"></div></div>`;
+      <div class="card-b feat" id="htBox"><h4>Final hand odds by the river <em></em></h4><div class="skel"></div><div class="skel"></div></div>
+      <div class="card-b" id="outBox"></div>`;
   }
   function renderOdds(info) {
     const box = $('#t-odds'), h = P.game && hero();
@@ -111,9 +111,14 @@
     const dist = await O.handTypeDist(hole, board); if (my !== P.token) return;
     const curCat = board.length ? PM.eval.evalCards(hole.concat(board)) >> 20 : -1;
     const hb = $('#htBox');
+    // most likely first: the list re-sorts itself as the cards come, and rows glide to their new places
+    const order = [8, 7, 6, 5, 4, 3, 2, 1, 0].sort((a, b) => (dist.p[b] - dist.p[a]) || (b - a)), maxp = Math.max.apply(null, dist.p) || 1;
     hb.innerHTML = `<h4>${tg('finalodds', 'Final hand odds')} by the river <em>${dist.exact ? tg('exact', 'exact') : tg('montecarlo', '40k-run MC')}</em></h4>` +
-      [8, 7, 6, 5, 4, 3, 2, 1, 0].map(k => { const p = dist.p[k]; return `<div class="hbar ${k === curCat ? 'cur' : ''}"><span>${tg('cat:' + k, CAT[k])}</span><div class="tr"><i style="width:${Math.max(p * 100, p > 0 ? 0.6 : 0)}%"></i></div><span class="p">${p === 0 ? '—' : p < 0.001 ? '<0.1%' : pct(p, p < 0.1 ? 2 : 1)}</span></div>`; }).join('') +
-      `<div class="mut" style="margin-top:6px">Probability your best 7-card hand finishes as each category (before any opposing hands are considered).</div>`;
+      order.map(k => { const p = dist.p[k]; return `<div class="hbar ${k === curCat ? 'cur' : ''}${p === 0 ? ' zero' : ''}" data-k="${k}"><span>${tg('cat:' + k, CAT[k])}</span><div class="tr"><i style="width:${p > 0 ? Math.max(p / maxp * 100, 1.5) : 0}%"></i></div><span class="p">${p === 0 ? '—' : p < 0.001 ? '<0.1%' : pct(p, p < 0.1 ? 2 : 1)}</span></div>`; }).join('') +
+      `<div class="mut" style="margin-top:6px">How your best 7-card hand is likely to finish, most likely first. Bars are scaled to the top row; before any opposing hands are considered.${curCat >= 0 ? ' Your hand now is highlighted.' : ''}</div>`;
+    const hrows = order.map(k => hb.querySelector(`.hbar[data-k="${k}"]`)), pitch = hrows.length > 1 ? hrows[1].offsetTop - hrows[0].offsetTop : 0, prev = P.htPrev && P.htPrev.h === P.game.handNo ? P.htPrev : null;
+    if (prev && pitch) order.forEach((k, i) => { const r = hrows[i]; if (r && r.animate && prev[k] !== undefined && prev[k] !== i) r.animate([{ transform: `translateY(${(prev[k] - i) * pitch}px)` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1)' }); });
+    P.htPrev = { h: P.game.handNo }; order.forEach((k, i) => { P.htPrev[k] = i; });
   }
 
   /* ---------- on-table equity badge + coach pop-up ---------- */
