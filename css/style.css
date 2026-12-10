@@ -573,9 +573,9 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 
 /* ---- all-in river: dim the room and let the board glow while the drumroll builds; the card turns over slowly ---- */
 #table.slowmo::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 26%,#000a 100%);pointer-events:none;z-index:4;animation:slowv 2.2s ease-in forwards}
-#table.slowmo #board{animation:slowp 2.2s ease-in-out}
+#table.slowmo #board::after{content:'';position:absolute;inset:-30% -8%;background:radial-gradient(ellipse at 50% 50%,#ffd24a55 0,transparent 62%);pointer-events:none;z-index:-1;opacity:0;animation:slowg 2.2s ease-in forwards}
 @keyframes slowv{from{opacity:0}to{opacity:1}}
-@keyframes slowp{0%{filter:none}60%,100%{filter:brightness(1.3) drop-shadow(0 0 14px #ffd24a88)}}
+@keyframes slowg{to{opacity:1}}
 .card.slowflip .inner{transition-duration:.8s;transition-timing-function:cubic-bezier(.5,0,.2,1)}
 
 /* ---- highlight reel cards on the session summary ---- */

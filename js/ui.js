@@ -98,18 +98,18 @@
   }
   /* ---- the river in an all-in: the room goes quiet, a drumroll builds, the table leans in, the last card turns over slowly, then a thud ---- */
   let zoomAnim = null;
+  const fxOn = () => !!(PM.fx && PM.fx.active() && cfg.fx !== false && cfg.speed >= 0.2);
   async function riverBeat() {
-    if (cfg.fx === false || cfg.speed < 0.2) { table.classList.add('hush'); await sleep(1000); table.classList.remove('hush'); return false; }
-    const b = $('#board'), tr = table.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : tr;
-    table.style.transformOrigin = ((br.left + br.width / 2 - tr.left) / tr.width * 100) + '% ' + ((br.top + br.height / 2 - tr.top) / tr.height * 100) + '%';
-    table.classList.add('slowmo'); S.drumroll && S.drumroll(2.2); dealerDo('lean');
-    if (table.animate) zoomAnim = table.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }], { duration: 2200, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    if (!fxOn()) { table.classList.add('hush'); await sleep(1000); table.classList.remove('hush'); return false; }
+    const b = $('#board'); table.classList.add('slowmo'); S.drumroll && S.drumroll(2.2); dealerDo('lean');
+    /* only the board leans in (a small element, so it is cheap): scaling the whole table made phones stutter */
+    if (b && b.animate) zoomAnim = b.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(1.1)' }], { duration: 2200, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
     await sleepRaw(1500); return true;   // the card is dealt for the last 0.7 s of the roll, so the cut and the thud land as it arrives
   }
   function riverImpact() {
-    S.thud && S.thud(); PM.fx && PM.fx.shake(4); PM.fx && PM.fx.flash && PM.fx.flash(0.35);
+    S.thud && S.thud(); if (PM.fx) { PM.fx.shake(4); PM.fx.flash && PM.fx.flash(0.35); }
     table.classList.remove('slowmo');
-    if (zoomAnim) { const z = zoomAnim; zoomAnim = null; const cur = getComputedStyle(table).transform; z.cancel(); if (table.animate) table.animate([{ transform: cur === 'none' ? 'scale(1.04)' : cur }, { transform: 'none' }], { duration: 450, easing: 'ease-out' }).onfinish = () => { table.style.transformOrigin = ''; }; }
+    if (zoomAnim) { const z = zoomAnim, b = $('#board'); zoomAnim = null; z.cancel(); if (b && b.animate) b.animate([{ transform: 'translate(-50%,-50%) scale(1.1)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 450, easing: 'ease-out' }); }
   }
   /** a short physical beat from the dealer: 'deal' flick, 'nod', 'shake', 'lean' (big pot / all-in) */
   function dealerDo(kind) {
@@ -393,7 +393,7 @@
   }
   /** fold = the cards burn away (pixel effect); returns false when effects are off so the old fly-away plays instead */
   function burnCards(hc) {
-    if (!PM.fx || cfg.fx === false || cfg.speed < 0.2 || !hc.length) return false;
+    if (!fxOn() || !hc.length) return false;
     const tr = table.getBoundingClientRect(), list = hc.map(c => { const r = c.getBoundingClientRect(), m = (() => { try { return new DOMMatrix(getComputedStyle(c).transform); } catch (e) { return null; } })(); return { x: r.left + r.width / 2 - tr.left, y: r.top + r.height / 2 - tr.top, w: c.offsetWidth, h: c.offsetHeight, rot: m ? Math.atan2(m.b, m.a) : 0, up: c.classList.contains('up') }; });
     if (!PM.fx.incinerate(list)) return false; hc.forEach(c => { c.style.transition = 'none'; c.style.opacity = 0; }); return true;
   }
@@ -443,7 +443,7 @@
         else if (a.type === 'call') { txt = 'Call ' + fmt(a.amount); S.chip(3); }
         else { txt = (a.isBet ? 'Bet ' : 'Raise to ') + fmt(a.to); cls = 'raise'; if (a.allIn) { txt = 'ALL-IN ' + fmt(a.to); S.allin(); } else S.chip(4); }
         setAct(s, txt, cls); refreshSeat(s); setPot(game.pot);
-        if (a.allIn) { if (cfg.fx !== false && cfg.speed >= 0.2 && PM.fx) { const c = rectCenter($('.plate', seatEls[s.id])); PM.fx.shock(c.x, c.y); } dealerDo('lean'); dsay(PM.commentary.allIn(s, a, game), 4600); } else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
+        if (a.allIn) { if (fxOn()) { const c = rectCenter($('.plate', seatEls[s.id])); PM.fx.shock(c.x, c.y); } dealerDo('lean'); dsay(PM.commentary.allIn(s, a, game), 4600); } else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
         const line = PM.AI.chat(s, a.allIn ? 'allin' : a.type === 'fold' && game.street !== 'preflop' ? 'fold' : ''); if (line) chat(s, line);
         await sleep(a.type === 'fold' ? 300 : 520); break;
       }
@@ -570,7 +570,7 @@
   }
   /** pixel effects for how a hand ended: coins for every pot, then fireworks, confetti, storm clouds or poofs when the story calls for it */
   function fxAward(winners, bigPot, heroWin, DR) {
-    const F = PM.fx; if (!F || cfg.fx === false || cfg.speed < 0.2) return;
+    const F = PM.fx; if (!fxOn()) return;
     const at = s => rectCenter($('.plate', seatEls[s.id])), k = DR && DR.primary, wc = DR && DR.winCat != null ? DR.winCat : -1;
     winners.forEach(w => { const c = at(w); F.coins(c.x, c.y - 6, Math.round(Math.min(34, 5 + bigPot * 1.1))); });
     if (heroWin && (bigPot >= 25 || wc >= 5 || k === 'hero_call')) { F.confetti(Math.round(Math.min(110, 40 + bigPot))); }

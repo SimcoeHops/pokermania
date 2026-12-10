@@ -2,7 +2,7 @@
 const fs = require('fs'), assert = require('assert');
 let frames = [], created = 0;
 const grad = { addColorStop() { } };
-const ctx = new Proxy({}, { get: (t, k) => k === 'canvas' ? {} : k === 'createRadialGradient' ? (() => grad) : (() => { }), set: () => true });
+const ctx = new Proxy({}, { get: (t, k) => k === 'canvas' ? {} : k === 'createRadialGradient' ? (() => grad) : k === 'createImageData' ? ((w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })) : (() => { }), set: () => true });
 const canvas = { id: '', width: 0, height: 0, isConnected: true, getContext: () => ctx };
 const table = { clientWidth: 900, clientHeight: 600, appendChild: c => { created++; }, animate: () => { } };
 global.window = global; global.document = { getElementById: id => id === 'table' ? table : null, createElement: () => canvas };
@@ -22,6 +22,13 @@ F.clear(); assert.strictEqual(F.count(), 0);
 assert.strictEqual(F.incinerate([{ x: 100, y: 100, w: 30, h: 42, rot: 0.1, up: false }, { x: 160, y: 100, w: 30, h: 42, rot: -0.1, up: true }]), true, 'a fold burns');
 assert(F.count() >= 200, 'a card is a grid of pixels');
 for (let t = 1; t < 300 && frames.length; t++) { const f = frames.shift(); f(t * 16.7); }
+assert(frames.length <= 1, 'only one animation loop runs, even when effects spawn during a frame');
+F.clear(); frames.length = 0;
+F.setLevel('lite'); assert.strictEqual(F.level(), 'lite');
+for (let i = 0; i < 40; i++) F.firework(300, 200);
+for (let t = 1; t < 200 && frames.length; t++) { assert(frames.length <= 1, 'one loop'); frames.shift()(t * 16.7); }
+assert(F.count() <= 340, 'lite cap');
+F.setLevel('off'); assert.strictEqual(F.active(), false); F.poof(1, 1); assert.strictEqual(F.count(), 0, 'off means off'); F.setLevel('full'); assert.strictEqual(F.level(), 'full');
 F.clear();
 F.enable(false); F.poof(1, 1); assert.strictEqual(F.count(), 0, 'off means off');
 console.log('fx OK');
