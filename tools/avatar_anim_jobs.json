@@ -1,0 +1,962 @@
+[
+ {
+  "id": "blink_ana",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/ana.jpg"
+  ],
+  "out": "assets/source/av_ana_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_ana",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/ana.jpg"
+  ],
+  "out": "assets/source/av_ana_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_ana",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/ana.jpg"
+  ],
+  "out": "assets/source/av_ana_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_ana",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/ana.jpg"
+  ],
+  "out": "assets/source/av_ana_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_brenda",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/brenda.jpg"
+  ],
+  "out": "assets/source/av_brenda_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_brenda",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/brenda.jpg"
+  ],
+  "out": "assets/source/av_brenda_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_brenda",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/brenda.jpg"
+  ],
+  "out": "assets/source/av_brenda_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_brenda",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/brenda.jpg"
+  ],
+  "out": "assets/source/av_brenda_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_chad",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/chad.jpg"
+  ],
+  "out": "assets/source/av_chad_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_chad",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/chad.jpg"
+  ],
+  "out": "assets/source/av_chad_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_chad",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/chad.jpg"
+  ],
+  "out": "assets/source/av_chad_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_chad",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/chad.jpg"
+  ],
+  "out": "assets/source/av_chad_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_colonel",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/colonel.jpg"
+  ],
+  "out": "assets/source/av_colonel_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_colonel",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/colonel.jpg"
+  ],
+  "out": "assets/source/av_colonel_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_colonel",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/colonel.jpg"
+  ],
+  "out": "assets/source/av_colonel_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_colonel",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/colonel.jpg"
+  ],
+  "out": "assets/source/av_colonel_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_dolores",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/dolores.jpg"
+  ],
+  "out": "assets/source/av_dolores_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_dolores",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/dolores.jpg"
+  ],
+  "out": "assets/source/av_dolores_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_dolores",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/dolores.jpg"
+  ],
+  "out": "assets/source/av_dolores_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_dolores",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/dolores.jpg"
+  ],
+  "out": "assets/source/av_dolores_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_feelgood",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/feelgood.jpg"
+  ],
+  "out": "assets/source/av_feelgood_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_feelgood",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/feelgood.jpg"
+  ],
+  "out": "assets/source/av_feelgood_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_feelgood",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/feelgood.jpg"
+  ],
+  "out": "assets/source/av_feelgood_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_feelgood",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/feelgood.jpg"
+  ],
+  "out": "assets/source/av_feelgood_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_gloria",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/gloria.jpg"
+  ],
+  "out": "assets/source/av_gloria_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_gloria",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/gloria.jpg"
+  ],
+  "out": "assets/source/av_gloria_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_gloria",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/gloria.jpg"
+  ],
+  "out": "assets/source/av_gloria_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_gloria",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/gloria.jpg"
+  ],
+  "out": "assets/source/av_gloria_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_gus",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/gus.jpg"
+  ],
+  "out": "assets/source/av_gus_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_gus",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/gus.jpg"
+  ],
+  "out": "assets/source/av_gus_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_gus",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/gus.jpg"
+  ],
+  "out": "assets/source/av_gus_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_gus",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/gus.jpg"
+  ],
+  "out": "assets/source/av_gus_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_hank",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/hank.jpg"
+  ],
+  "out": "assets/source/av_hank_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_hank",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/hank.jpg"
+  ],
+  "out": "assets/source/av_hank_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_hank",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/hank.jpg"
+  ],
+  "out": "assets/source/av_hank_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_hank",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/hank.jpg"
+  ],
+  "out": "assets/source/av_hank_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_kaito",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/kaito.jpg"
+  ],
+  "out": "assets/source/av_kaito_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_kaito",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/kaito.jpg"
+  ],
+  "out": "assets/source/av_kaito_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_kaito",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/kaito.jpg"
+  ],
+  "out": "assets/source/av_kaito_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_kaito",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/kaito.jpg"
+  ],
+  "out": "assets/source/av_kaito_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_kevin",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/kevin.jpg"
+  ],
+  "out": "assets/source/av_kevin_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_kevin",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/kevin.jpg"
+  ],
+  "out": "assets/source/av_kevin_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_kevin",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/kevin.jpg"
+  ],
+  "out": "assets/source/av_kevin_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_kevin",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/kevin.jpg"
+  ],
+  "out": "assets/source/av_kevin_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_linda",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/linda.jpg"
+  ],
+  "out": "assets/source/av_linda_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_linda",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/linda.jpg"
+  ],
+  "out": "assets/source/av_linda_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_linda",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/linda.jpg"
+  ],
+  "out": "assets/source/av_linda_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_linda",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/linda.jpg"
+  ],
+  "out": "assets/source/av_linda_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_lou",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/lou.jpg"
+  ],
+  "out": "assets/source/av_lou_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_lou",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/lou.jpg"
+  ],
+  "out": "assets/source/av_lou_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_lou",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/lou.jpg"
+  ],
+  "out": "assets/source/av_lou_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_lou",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/lou.jpg"
+  ],
+  "out": "assets/source/av_lou_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_marty",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/marty.jpg"
+  ],
+  "out": "assets/source/av_marty_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_marty",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/marty.jpg"
+  ],
+  "out": "assets/source/av_marty_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_marty",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/marty.jpg"
+  ],
+  "out": "assets/source/av_marty_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_marty",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/marty.jpg"
+  ],
+  "out": "assets/source/av_marty_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_mei",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/mei.jpg"
+  ],
+  "out": "assets/source/av_mei_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_mei",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/mei.jpg"
+  ],
+  "out": "assets/source/av_mei_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_mei",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/mei.jpg"
+  ],
+  "out": "assets/source/av_mei_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_mei",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/mei.jpg"
+  ],
+  "out": "assets/source/av_mei_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_plum",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/plum.jpg"
+  ],
+  "out": "assets/source/av_plum_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_plum",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/plum.jpg"
+  ],
+  "out": "assets/source/av_plum_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_plum",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/plum.jpg"
+  ],
+  "out": "assets/source/av_plum_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_plum",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/plum.jpg"
+  ],
+  "out": "assets/source/av_plum_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_priya",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/priya.jpg"
+  ],
+  "out": "assets/source/av_priya_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_priya",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/priya.jpg"
+  ],
+  "out": "assets/source/av_priya_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_priya",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/priya.jpg"
+  ],
+  "out": "assets/source/av_priya_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_priya",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/priya.jpg"
+  ],
+  "out": "assets/source/av_priya_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_rex",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/rex.jpg"
+  ],
+  "out": "assets/source/av_rex_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_rex",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/rex.jpg"
+  ],
+  "out": "assets/source/av_rex_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_rex",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/rex.jpg"
+  ],
+  "out": "assets/source/av_rex_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_rex",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/rex.jpg"
+  ],
+  "out": "assets/source/av_rex_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_sam",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/sam.jpg"
+  ],
+  "out": "assets/source/av_sam_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_sam",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/sam.jpg"
+  ],
+  "out": "assets/source/av_sam_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_sam",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/sam.jpg"
+  ],
+  "out": "assets/source/av_sam_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_sam",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/sam.jpg"
+  ],
+  "out": "assets/source/av_sam_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_skeet",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/skeet.jpg"
+  ],
+  "out": "assets/source/av_skeet_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_skeet",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/skeet.jpg"
+  ],
+  "out": "assets/source/av_skeet_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_skeet",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/skeet.jpg"
+  ],
+  "out": "assets/source/av_skeet_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_skeet",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/skeet.jpg"
+  ],
+  "out": "assets/source/av_skeet_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_tony",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/tony.jpg"
+  ],
+  "out": "assets/source/av_tony_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_tony",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/tony.jpg"
+  ],
+  "out": "assets/source/av_tony_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_tony",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/tony.jpg"
+  ],
+  "out": "assets/source/av_tony_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_tony",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/tony.jpg"
+  ],
+  "out": "assets/source/av_tony_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_vinny",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/vinny.jpg"
+  ],
+  "out": "assets/source/av_vinny_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_vinny",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/vinny.jpg"
+  ],
+  "out": "assets/source/av_vinny_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_vinny",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/vinny.jpg"
+  ],
+  "out": "assets/source/av_vinny_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_vinny",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/vinny.jpg"
+  ],
+  "out": "assets/source/av_vinny_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_xander",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/xander.jpg"
+  ],
+  "out": "assets/source/av_xander_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_xander",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/xander.jpg"
+  ],
+  "out": "assets/source/av_xander_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_xander",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/xander.jpg"
+  ],
+  "out": "assets/source/av_xander_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_xander",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/xander.jpg"
+  ],
+  "out": "assets/source/av_xander_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "blink_zora",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/zora.jpg"
+  ],
+  "out": "assets/source/av_zora_blink_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the eyes so they are gently closed (a relaxed mid-blink, eyelids shut). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "talk_zora",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/zora.jpg"
+  ],
+  "out": "assets/source/av_zora_talk_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the mouth so the lips are naturally parted as if mid-sentence while speaking (mouth slightly open, relaxed). Keep the eyes OPEN. Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "win_zora",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/zora.jpg"
+  ],
+  "out": "assets/source/av_zora_win_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to delighted and triumphant (a big gleeful grin, brows lifted, eyes bright and open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ },
+ {
+  "id": "lose_zora",
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "1:1",
+  "refs": [
+   "assets/avatars/zora.jpg"
+  ],
+  "out": "assets/source/av_zora_lose_raw.png",
+  "prompt": "Edit this exact portrait: change ONLY the facial expression to gutted disappointment (brows pinched together, a pained wince or grimace, mouth turned down, eyes open). Keep everything else pixel-identical: same face, pose, framing, crop, clothing, colours, background and ink style (keep any hat, glasses, props or cards exactly as they are)."
+ }
+]

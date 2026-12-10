@@ -554,3 +554,19 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 #htBox .hbar:first-of-type{font-weight:700}
 #htBox .hbar.zero{opacity:.38}
 #htBox .hbar.cur{color:var(--gold)}#htBox .hbar.cur .tr{box-shadow:0 0 0 1px var(--gold)}
+
+/* ---- landscape pill: straight top and bottom, round ends ---- */
+#table.pill .rail,#table.pill .rail::after,#table.pill .felt,#table.pill .felt::after{border-radius:999px}
+
+/* ---- bigger opponent portraits with expression frames ---- */
+.seat:not(.hero){width:calc(var(--u)*13)}
+.seat:not(.hero) .plate{grid-template-columns:calc(var(--u)*5.3) 1fr}
+.seat:not(.hero) .av{width:calc(var(--u)*5.3);height:calc(var(--u)*5.3);position:relative}
+.av .af{position:absolute;inset:0;opacity:0}
+.av.m-win{border-color:#7dffb2;animation:avwin .7s cubic-bezier(.2,.9,.3,1.4)}
+.av.m-lose{border-color:#ff8a8a;animation:avlose .55s ease-out}
+@keyframes avwin{0%{transform:scale(1)}35%{transform:scale(1.2) rotate(-4deg)}65%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1)}}
+@keyframes avlose{0%,100%{transform:translateX(0)}20%{transform:translateX(-4%) rotate(-3deg)}45%{transform:translateX(4%) rotate(3deg)}70%{transform:translateX(-2%)}}
+
+/* ---- pixel effects canvas: drawn small, scaled up unsmoothed ---- */
+#fxp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:30;image-rendering:pixelated;image-rendering:crisp-edges}

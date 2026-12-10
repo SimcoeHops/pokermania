@@ -7,7 +7,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, showHand: true, handSecs: 0, stacks: true, voiceMute: false };
+  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, showHand: true, fx: true, handSecs: 0, stacks: true, voiceMute: false };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
   let compact = false, seatEls = [], betEls = [], rackEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
   /* every timer belongs to an "epoch" (one table session). init() starts a new epoch, so animations, sleeps and bubbles left over
@@ -41,13 +41,41 @@
     });
     boardEl.innerHTML = ''; for (let i = 0; i < 5; i++) boardEl.appendChild(el('div', 'slot'));
     layout(); game.seats.forEach(refreshSeat); fitAll(); setPot(0);
+    clearInterval(avT); avT = setInterval(avTick, 110); setTimeout(() => $$('#seats .av').forEach(a => avLoad(a, 'win') || avLoad(a, 'lose')), 4000);   // win/lose frames load a moment after the table appears
     if (!ro) { ro = new ResizeObserver(() => { layout(); fitAll(); }); ro.observe(table); }
   }
 
   function setAvatar(d, s, i) {
     const av = $('.av', d);
-    if (!s.isHuman && s.persona && s.persona.img) { av.innerHTML = `<img src="${s.persona.img}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:50% 18%">`; const im = av.firstChild; im.addEventListener('error', () => { av.innerHTML = G.avatar(s.persona.av, i); }); }
+    if (!s.isHuman && s.persona && s.persona.img) {
+      /* the portrait is a stack: the base photo plus eyes-shut, mouth-open, delighted and gutted frames that fade in on top (same trick as the dealer) */
+      const base = s.persona.img, st = 'width:100%;height:100%;object-fit:cover;object-position:50% 18%';
+      av.innerHTML = `<img class="a0" src="${base}" alt="" draggable="false" style="${st}">` + AVF.filter(k => (((PM.avFrames || {})[s.persona.id]) || []).includes(k)).map(k => `<img class="af a-${k}" ${k === 'blink' || k === 'talk' ? 'src' : 'data-src'}="${base.replace('.jpg', '_' + k + '.jpg')}" alt="" draggable="false" style="${st}">`).join('');
+      $('.a0', av).addEventListener('error', () => { av.innerHTML = G.avatar(s.persona.av, i); });
+      $$('.af', av).forEach(im => im.addEventListener('error', () => im.remove()));
+    }
     else av.innerHTML = s.isHuman ? G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'h' + i) : G.avatar(s.persona.av, i);
+  }
+  /* ---- opponents come alive: blink now and then, move their mouth while a speech bubble is up, grin when they win a pot, wince when they lose one ---- */
+  const AVF = ['blink', 'talk', 'win', 'lose']; let avT = 0;
+  function avLoad(av, kind) { const im = $('.a-' + kind, av); if (im && !im.src && im.dataset.src) im.src = im.dataset.src; }
+  function avMood(list, kind, ms) {
+    const now = performance.now();
+    list.forEach(sd => { const d = seatEls[sd.id], av = d && $('.av', d); if (!av || sd.isHuman || !$('.af', av)) return; avLoad(av, kind); d._mood = kind; d._moodUntil = now + ms; av.classList.remove('m-win', 'm-lose'); void av.offsetWidth; av.classList.add('m-' + kind); });
+  }
+  function avTick() {
+    if (document.hidden || !table || !table.isConnected) return; const now = performance.now();
+    seatEls.forEach(d => {
+      const av = d && $('.av', d); if (!av || !$('.af', av)) return; let f = null;
+      if (d._mood && now < d._moodUntil) f = d._mood;
+      else {
+        if (d._mood) { d._mood = null; av.classList.remove('m-win', 'm-lose'); }
+        if (d._blinkAt === undefined) d._blinkAt = now + 600 + Math.random() * 4200;
+        if (now > d._blinkAt) { d._shutUntil = now + 130; d._blinkAt = now + (Math.random() < 0.16 ? 260 : 2600 + Math.random() * 4200); }
+        if (now < (d._shutUntil || 0)) f = 'blink'; else if (d.querySelector('.bubble') && Math.random() < 0.6) f = 'talk';
+      }
+      if (f !== d._f) { d._f = f; $$('.af', av).forEach(im => { im.style.opacity = im.classList.contains('a-' + f) ? 1 : 0; }); }
+    });
   }
   /* the dealer is three stacked portraits (base, eyes shut, mouth open) so a still picture can breathe, blink and talk */
   let dTalkUntil = 0, dTick = 0, dBlinkAt = 0, dShutUntil = 0;
@@ -98,6 +126,7 @@
   function fitAll() { $$('.seat .nm').forEach(e => fit(e, 0.74)); $$('.seat .sub').forEach(e => fit(e, 0.8)); }
   /* Tidy chips: opponents get one small tower hugging their nameplate (folded players show none); you keep your full rack. Default on phones. */
   const tidy = () => !!cfg.stacks && (cfg.stackMode === 'tidy' || (cfg.stackMode !== 'full' && compact));
+  const PILL = true;   // desktop/landscape tables are a pill too (set false for the old oval)
   function layout() {
     if (!table) return;
     W = table.clientWidth; H = table.clientHeight; if (!W || !H) return;
@@ -108,18 +137,23 @@
     table.style.setProperty('--u', u + 'px'); table.style.setProperty('--dd', (u * (portrait ? 10.4 : 12.4)) + 'px');
     const cw = Math.max(32, Math.min(portrait ? W / 6.5 : W / 12, u * (portrait ? 8 : 6.8))); table.style.setProperty('--cw', cw + 'px');
     const cx = W / 2, cy = H * 0.5, rx = W * (portrait ? 0.44 : 0.425), ry = H * (portrait ? 0.385 : 0.36);
-    table.classList.toggle('stadium', portrait);
+    table.classList.toggle('stadium', portrait); table.classList.toggle('pill', !portrait && PILL);
     if (portrait) { const r = W * 0.46; table.style.setProperty('--rr', r + 'px'); table.style.setProperty('--rr2', (r - W * 0.021) + 'px'); table.style.setProperty('--rf', (r - W * 0.02) + 'px'); table.style.setProperty('--rg', (r - W * 0.094) + 'px'); }
     else ['--rr', '--rr2', '--rf', '--rg'].forEach(k => table.style.removeProperty(k));
     let ang = angles(N, portrait ? 136 : 152);
     if (portrait && N <= 7) ang = ang.map(a => { const b = a > 180 ? 360 - a : a; let nb = b; if (b > 78 && b < 112) nb = 118; else if (b >= 112) nb = Math.min(152, b + 14); return a > 180 ? 360 - nb : nb; });
-    const half = u * (portrait ? 5.8 : 5.9);
+    const half = u * (portrait ? 6.5 : 6.6);
     /* portrait: seats ride a stadium (two straight sides, round ends); a seat's angle becomes a fraction of the way round from your seat to the dealer. Landscape keeps the ellipse. */
     const rs = Math.min(rx, ry), hs = Math.max(0, ry - rs), qd = Math.PI * rs / 2, Lh = Math.PI * rs + 2 * hs;
     const onStadium = a => { const right = a > 180, s = (right ? 360 - a : a) / 180 * Lh; let x, y;
       if (s <= qd) { const f = s / rs; x = -rs * Math.sin(f); y = hs + rs * Math.cos(f); } else if (s <= qd + 2 * hs) { x = -rs; y = hs - (s - qd); } else { const f = (s - qd - 2 * hs) / rs; x = -rs * Math.cos(f); y = -hs - rs * Math.sin(f); }
       return { x: cx + (right ? -x : x), y: cy + y }; };
-    pos = ang.map(a => { if (portrait) { const p = onStadium(a); return { x: Math.max(half, Math.min(W - half, p.x)), y: p.y }; } const t = a * Math.PI / 180; return { x: Math.max(half, Math.min(W - half, cx - rx * Math.sin(t))), y: cy + ry * Math.cos(t) }; });
+    /* landscape is a pill: the same walk round, turned on its side (straight top and bottom, round ends) */
+    const hsH = Math.max(0, rx - ry), LhH = Math.PI * ry + 2 * hsH;
+    const onPill = a => { const right = a > 180, s = (right ? 360 - a : a) / 180 * LhH; let x, y;
+      if (s <= hsH) { x = -s; y = ry; } else if (s <= hsH + Math.PI * ry) { const f = (s - hsH) / ry; x = -hsH - ry * Math.sin(f); y = ry * Math.cos(f); } else { x = -hsH + (s - hsH - Math.PI * ry); y = -ry; }
+      return { x: cx + (right ? -x : x), y: cy + y }; };
+    pos = ang.map(a => { if (portrait) { const p = onStadium(a); return { x: Math.max(half, Math.min(W - half, p.x)), y: p.y }; } if (PILL) { const p = onPill(a); return { x: Math.max(half, Math.min(W - half, p.x)), y: p.y }; } const t = a * Math.PI / 180; return { x: Math.max(half, Math.min(W - half, cx - rx * Math.sin(t))), y: cy + ry * Math.cos(t) }; });
     relax();
     const cxc = cx, cyc = H * 0.46;
     seatEls.forEach((d, i) => {
@@ -355,7 +389,7 @@
     switch (type) {
       case 'hand_start': {
         parts = []; if (fx) { const x = fx.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fx.width, fx.height); x.restore(); }
-        clearHand(); clearSpot(); game.seats.forEach(refreshSeat); dealerBtn.style.opacity = 1; placeDealerBtn(true); setPot(0);
+        clearHand(); clearSpot(); PM.fx && PM.fx.clear(); game.seats.forEach(refreshSeat); dealerBtn.style.opacity = 1; placeDealerBtn(true); setPot(0);
         { if (!dsay(PM.commentary.handStart(game), 4600)) { const q = PM.dealers && PM.dealers.quip(game.dealer); say(q || 'New hand · Shuffling', q ? 2600 : 2200); } } S.shuffle(); await sleep(650); break;
       }
       case 'blinds': { game.seats.forEach(refreshSeat); S.chip(2); say(d.straddleIdx >= 0 ? `Blinds ${fmt(game.sb)} / ${fmt(game.bb)} · ${game.seats[d.straddleIdx].name} straddles ${fmt(game.bb * 2)}` : `Blinds ${fmt(game.sb)} / ${fmt(game.bb)}`, d.straddleIdx >= 0 ? 3000 : 2200); await sleep(d.straddleIdx >= 0 ? 700 : 420); break; }
@@ -388,7 +422,7 @@
         else if (a.type === 'call') { txt = 'Call ' + fmt(a.amount); S.chip(3); }
         else { txt = (a.isBet ? 'Bet ' : 'Raise to ') + fmt(a.to); cls = 'raise'; if (a.allIn) { txt = 'ALL-IN ' + fmt(a.to); S.allin(); } else S.chip(4); }
         setAct(s, txt, cls); refreshSeat(s); setPot(game.pot);
-        if (a.allIn) { dealerDo('lean'); dsay(PM.commentary.allIn(s, a, game), 4600); } else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
+        if (a.allIn) { if (cfg.fx !== false && cfg.speed >= 0.2 && PM.fx) { const c = rectCenter($('.plate', seatEls[s.id])); PM.fx.shock(c.x, c.y); } dealerDo('lean'); dsay(PM.commentary.allIn(s, a, game), 4600); } else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
         const line = PM.AI.chat(s, a.allIn ? 'allin' : a.type === 'fold' && game.street !== 'preflop' ? 'fold' : ''); if (line) chat(s, line);
         await sleep(a.type === 'fold' ? 300 : 520); break;
       }
@@ -434,6 +468,7 @@
         const heroWin = d.awards.some(a => a.seat.isHuman && a.amount > 0);
         const winners = [...new Set(d.awards.map(a => a.seat))];
         clearHighlights();
+        avMood(winners, 'win', 3400); if (d.showdown) avMood(game.seats.filter(x => !winners.includes(x) && seatEls[x.id] && !seatEls[x.id].classList.contains('folded') && !seatEls[x.id].classList.contains('out') && x.hole && x.hole.length), 'lose', 3400);
         if (!d.showdown && cfg.showWin) { for (const w of winners) if (!w.isHuman && w.hole && w.hole.length) { holeCards(w).forEach((c, k) => { G.setCard(c, w.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); } } // everyone folded: the winner may show (optional setting)
         if (d.showdown) { const top = d.awards.filter(a => a.pot === 0).map(a => a.seat); const w0 = top[0] || winners[0]; if (w0) highlightBest(w0); }
         const pc = rectCenter(potBox), bigPot = d.awards.reduce((x, a) => x + a.amount, 0) / game.bb;
@@ -461,6 +496,7 @@
         if (d.uncalled) sub += (sub ? ' · ' : '') + `uncalled ${fmt(d.uncalled.amount)} returned`;
         if (d.rake > 0) sub += (sub ? ' · ' : '') + `house rake ${fmt(d.rake)}`;
         const DR = PM.talk && PM.talk.drama ? PM.talk.drama() : null;
+        fxAward(winners, bigPot, heroWin, DR);
         const TAG = { bad_beat: 'BAD BEAT', cooler: 'COOLER', caught_bluff: 'CAUGHT BLUFFING', hero_call: 'HERO CALL', bluff_worked: 'BLUFF WORKED' };
         const tag = DR && TAG[DR.primary] ? `<em class="tag ${DR.primary}">${TAG[DR.primary]}</em>` : '';
         banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}${tag ? ' drama' : ''}">${tag}${title}<small>${sub}</small></div>`;
@@ -510,6 +546,18 @@
     const cr = $('#critique'); if (cr && cr.classList.contains('on')) { cr.classList.remove('on'); revealCbs.push(() => { cr.classList.add('on'); setTimeout(() => cr.classList.remove('on'), 6000); }); }   // the coach's note waits until the winning hand has been read
     rv.onclick = clearReveal; table.appendChild(rv); if (cfg.handSecs > 0) revealT = setTimeout(clearReveal, cfg.handSecs * 1000);   // stays up until you tap or click it, or for the number of seconds chosen in Settings
   }
+  /** pixel effects for how a hand ended: coins for every pot, then fireworks, confetti, storm clouds or poofs when the story calls for it */
+  function fxAward(winners, bigPot, heroWin, DR) {
+    const F = PM.fx; if (!F || cfg.fx === false || cfg.speed < 0.2) return;
+    const at = s => rectCenter($('.plate', seatEls[s.id])), k = DR && DR.primary, wc = DR && DR.winCat != null ? DR.winCat : -1;
+    winners.forEach(w => { const c = at(w); F.coins(c.x, c.y - 6, Math.round(Math.min(34, 5 + bigPot * 1.1))); });
+    if (heroWin && (bigPot >= 25 || wc >= 5 || k === 'hero_call')) { F.confetti(Math.round(Math.min(110, 40 + bigPot))); }
+    if (wc >= 7 || (heroWin && (wc >= 6 || bigPot >= 60))) F.fireworks(wc >= 8 ? 5 : wc >= 7 ? 3 : 2);
+    if (DR && (k === 'bad_beat' || k === 'cooler') && DR.loser) { const c = at(DR.loser); F.storm(c.x, c.y); }
+    if (DR && k === 'caught_bluff' && DR.bluffer) { const c = at(DR.bluffer); F.poof(c.x, c.y); }
+    if (DR && k === 'bluff_worked') { const c = at(game.seats[0]); F.poof(c.x, c.y - 10, '#8fe3a8'); F.sparkles(c.x, c.y, 50, 10); }
+    if (k === 'hero_call') { const c = at(game.seats[0]); F.sparkles(c.x, c.y, 70, 16); }
+  }
   /** a soft pool of light on the winner and a gentle vignette; cleared when the next hand starts */
   function spotlight(pts, big) {
     let sp = $('#spot'); if (!sp) { sp = el('div'); sp.id = 'spot'; table.appendChild(sp); }
@@ -529,5 +577,5 @@
     }; raf = requestAnimationFrame(loop);
   }
 
-  PM.UI = { revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  PM.UI = { avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);

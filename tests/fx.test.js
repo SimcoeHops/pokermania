@@ -1,0 +1,22 @@
+/* the pixel effects are decoration: they must never throw, must cap their particles, and must do nothing when switched off */
+const fs = require('fs'), assert = require('assert');
+let frames = [], created = 0;
+const ctx = new Proxy({}, { get: (t, k) => k === 'canvas' ? {} : (() => { }), set: () => true });
+const canvas = { id: '', width: 0, height: 0, isConnected: true, getContext: () => ctx };
+const table = { clientWidth: 900, clientHeight: 600, appendChild: c => { created++; }, animate: () => { } };
+global.window = global; global.document = { getElementById: id => id === 'table' ? table : null, createElement: () => canvas };
+global.requestAnimationFrame = f => { frames.push(f); return frames.length; };
+global.matchMedia = () => ({ matches: false });
+global.performance = { now: () => 0 };
+global.PM = {};
+eval(fs.readFileSync(__dirname + '/../js/fx.js', 'utf8'));
+const F = PM.fx;
+['coins', 'firework', 'fireworks', 'confetti', 'sparkles', 'storm', 'poof', 'shock', 'shake', 'clear', 'enable'].forEach(k => assert.strictEqual(typeof F[k], 'function', k));
+F.poof(100, 100); F.shock(200, 200); F.sparkles(300, 300, 50, 8); F.storm(400, 200);
+assert(F.count() > 0, 'particles spawned'); assert(created === 1, 'one canvas');
+for (let i = 0; i < 60; i++) F.firework(300, 200);   // a rocket per call
+for (let t = 1; t < 400 && frames.length; t++) { const f = frames.shift(); f(t * 16.7); }
+assert(F.count() <= 700, 'particle cap');
+F.clear(); assert.strictEqual(F.count(), 0);
+F.enable(false); F.poof(1, 1); assert.strictEqual(F.count(), 0, 'off means off');
+console.log('fx OK');
