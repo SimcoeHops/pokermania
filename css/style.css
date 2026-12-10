@@ -469,3 +469,30 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 @media (display-mode:standalone){html,body{overscroll-behavior:none;-webkit-touch-callout:none}#build{display:none}}
 /* iPhone Safari zooms the page when a field under 16px gets focus */
 @media (max-width:900px){input,select,textarea{font-size:16px!important}}
+
+/* ---- action sheet: the price is on the button, the sheet slides up on your turn, the odds line is gone on phones ---- */
+.act .lbl{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
+.act .lbl b{font:800 15px Inter}.act .lbl small{font:600 10.5px Inter;opacity:.85;letter-spacing:.02em}
+.act.pre{background:linear-gradient(#e6bd55,#a77a1e);color:#241800}
+#presets{display:none}
+#actionBar:not(.hidden){animation:sheetIn .2s ease-out}
+@keyframes sheetIn{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#actionBar:not(.hidden){animation:none}}
+#actionBar .row .act.fold{transition:flex-grow .18s ease,opacity .18s ease,box-shadow .18s ease}
+@media (max-width:900px){
+  :root{--ctlh:calc(68px + env(safe-area-inset-bottom))}
+  #actInfo{display:none!important}
+  #actionBar{justify-content:flex-end}
+  #actionBar .row .act{min-height:52px}
+  #actionBar.presets #presets{display:contents}
+  #actionBar.presets .act.raise{display:none}
+  #actionBar.presets.sizing .act.raise{display:flex}
+  #actionBar.presets.sizing #presets{display:none}
+  #actionBar.presets .raisego{gap:5px}
+  #actionBar.presets .raisego .act.pre{flex:1 1 0;min-width:0;padding:8px 2px;line-height:1.1}
+  #actionBar.presets .raisego .act.pre .lbl b{font-size:13.5px}
+  #actionBar[data-advice=fold] .row .act.fold{flex-grow:1.7;box-shadow:0 0 0 2px #ffb4ae99,0 6px 16px #0008}
+  #actionBar[data-advice=go] .row .act.fold{flex-grow:.5;opacity:.62}
+  #coachPop{bottom:calc(var(--ctlh) + 46px)}
+}
+@media (max-height:560px) and (orientation:landscape){:root{--ctlh:calc(62px + env(safe-area-inset-bottom))}}

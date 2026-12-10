@@ -301,12 +301,27 @@
       setAmt(Math.min(hi, Math.max(lo, info.currentBet === 0 ? pot * 0.6 : potTo(0.6))));
       const potEff = info.callPot;   // a bet bigger than your stack is partly returned
       const need = toCall > 0 ? toCall / (potEff + toCall) : 0;
+      $('#aCall').innerHTML = toCall === 0 ? '<span class="lbl"><b>Check</b><small>free</small></span><kbd>C</kbd>' : `<span class="lbl"><b>${callAll ? 'Call all-in ' : 'Call '}${fmt(toCall)}</b>${cfg.coach !== 'blind' ? `<small>need ${(need * 100).toFixed(0)}%</small>` : ''}</span><kbd>C</kbd>`;
+      $('#aFold').style.display = toCall === 0 ? 'none' : '';   // folding when checking is free is never right: the button steps aside
+      /* nobody has bet: Check plus three one-tap bets (the slider is still behind the arrow) */
+      const presets = $('#presets'); presets.innerHTML = ''; bar.classList.remove('presets');
+      if (toCall === 0 && canRaise) {
+        const pre = game.street === 'preflop', lim = info.limpers || 0, seen = new Set();
+        const defs = pre ? [3, 4, 5].map(m => ({ top: (m + lim) + 'bb', to: (m + lim) * bb })) : [[1 / 3, '\u2153 pot'], [2 / 3, '\u2154 pot'], [1, 'Pot']].map(([f, t]) => ({ top: t, to: potTo(f) }));
+        for (const df of defs) { const to = clampAmt(Math.round(df.to / q) * q), allin = to >= hi; if (seen.has(to)) continue; seen.add(to);
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'act pre'; b.dataset.g = 'potbet'; b.innerHTML = `<span class="lbl"><b>${allin ? 'All-in' : df.top}</b><small>${fmt(to)}</small></span>`; b.onclick = () => wrap({ type: 'raise', to }); presets.appendChild(b); if (allin) break; }
+        if (presets.children.length) bar.classList.add('presets');
+      }
       $('#actInfo').innerHTML = `Pot <b>${fmt(potEff)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(potEff / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
       const baseInfo = $('#actInfo').innerHTML;
-      PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; $('#actInfo').innerHTML = baseInfo + ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; };
+      PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; $('#actInfo').innerHTML = baseInfo + ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; cEq = c.eq; shape(); };
       const stamp = { handNo: game.handNo, street: game.street, rp: game.raisesPreflop };
+      /* the coach in the layout: Fold grows when it is the right play and shrinks when folding would be a clear mistake (full coach only; it never changes the other buttons) */
+      let adv = Pn.state.lastAdvice, cEq = null;
+      const shape = () => { let v = ''; if (cfg.coach === 'coach' && toCall > 0 && adv && adv.handNo === stamp.handNo && adv.street === stamp.street) { if (adv.cls === 'fold') v = 'fold'; else if (adv.cls === 'raise' || (adv.cls === 'call' && cEq != null && cEq >= need + 0.1)) v = 'go'; } bar.dataset.advice = v; };
+      shape(); PM.panel.onAdvice = a => { adv = a; shape(); };
       let settled = false;
-      const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); PM.panel.onCoach = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
+      const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); bar.dataset.advice = ''; PM.panel.onCoach = null; PM.panel.onAdvice = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
           Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); } resolve(a); };
       const key = e => {
         if (my !== sid) { settled = true; document.removeEventListener('keydown', key); return; }
