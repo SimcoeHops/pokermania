@@ -22,6 +22,11 @@ F.clear(); assert.strictEqual(F.count(), 0);
 assert.strictEqual(F.incinerate([{ x: 100, y: 100, w: 30, h: 42, rot: 0.1, up: false }, { x: 160, y: 100, w: 30, h: 42, rot: -0.1, up: true }]), true, 'a fold burns');
 assert(F.count() >= 200, 'a card is a grid of pixels');
 for (let t = 1; t < 300 && frames.length; t++) { const f = frames.shift(); f(t * 16.7); }
+F.clear(); frames.length = 0;
+assert.strictEqual(F.ring({ x: 100, y: 300, w: 120, h: 80 }, 2), true, 'a ring');
+for (let t = 1; t < 200 && frames.length; t++) { assert(frames.length <= 1, 'one loop (ring)'); frames.shift()(t * 16.7); }
+assert(F.count() <= 1000, 'ring stays under the cap'); F.clear(); frames.length = 0;
+F.incinerate([{ x: 100, y: 100, w: 30, h: 42, rot: 0, up: false }]);
 assert(frames.length <= 1, 'only one animation loop runs, even when effects spawn during a frame');
 F.clear(); frames.length = 0;
 F.setLevel('lite'); assert.strictEqual(F.level(), 'lite');

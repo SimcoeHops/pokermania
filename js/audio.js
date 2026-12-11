@@ -19,7 +19,7 @@
   /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
      unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
   const buffers = {}, elems = {}; let started = false;
-  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1, sizzle: 4, potpush: 0, kaching: 0, reveal: 0, knock: 0, slide: 0, street: 0, shine: 0 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
+  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1, sizzle: 4, potpush: 0, kaching: 4, reveal: 4, knock: 4, slide: 4, street: 8, shine: 4 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
   const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll', 'sizzle', 'potpush', 'kaching', 'reveal', 'knock', 'slide', 'street', 'shine'];   // a count of 0 = no recordings yet (nothing is fetched, the older sound plays instead): set it when the files are added to assets/sfx/
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name) {

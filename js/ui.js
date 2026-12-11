@@ -397,6 +397,18 @@
     const tr = table.getBoundingClientRect(), list = hc.map(c => { const r = c.getBoundingClientRect(), m = (() => { try { return new DOMMatrix(getComputedStyle(c).transform); } catch (e) { return null; } })(); return { x: r.left + r.width / 2 - tr.left, y: r.top + r.height / 2 - tr.top, w: c.offsetWidth, h: c.offsetHeight, rot: m ? Math.atan2(m.b, m.a) : 0, up: c.classList.contains('up') }; });
     if (!PM.fx.incinerate(list)) return false; try { PM.sfx.sizzle(); } catch (e) { } hc.forEach(c => { c.style.transition = 'none'; c.style.opacity = 0; }); return true;
   }
+  /** a strong starting hand (pairs from 88 up, AKs, AQs, AKo) gets a gold ring racing around it; the very best (AA, KK, QQ) add jewel-coloured comets */
+  function heroShine(hero) {
+    try {
+      if (!fxOn() || !hero || !hero.hole || hero.hole.length !== 2) return;
+      const cls = O.classKey(hero.hole[0], hero.hole[1]), pre = PM.PREFLOP[cls]; if (!pre || !(pre.rank <= 8 || cls === 'AKo')) return;
+      later(() => {
+        const cs = holeCards(hero); if (cs.length < 2) return; const tr = table.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        cs.forEach(c => { const r = c.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
+        if (PM.fx.ring({ x: x0 - tr.left, y: y0 - tr.top, w: x1 - x0, h: (y1 - y0) * 0.78 }, pre.rank <= 2 ? 2 : 1)) S.shine();
+      }, 700);
+    } catch (e) { }
+  }
   function holeCards(s) { return $$('.card', $('.hole', seatEls[s.id])); }
 
   function highlightBest(s) {
@@ -427,7 +439,7 @@
         for (const s of game.seats) if (!s.out && (s.isHuman || cfg.reveal)) {
           holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 140); }); if (s.isHuman) S.flip();
         }
-        await sleep(520); break;
+        heroShine(hero); await sleep(520); break;
       }
       case 'turn': {
         const s = d.seat; seatEls.forEach((x, i) => x.classList.toggle('turn', i === s.id)); setAct(s, '');

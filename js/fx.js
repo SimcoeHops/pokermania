@@ -59,7 +59,14 @@
       const p = ps[i];
       p.life -= dt; if (p.life <= 0) { if (p.die) p.die(p); continue; }
       if (p.drag !== 1) { const dp = fast ? p.drag : Math.pow(p.drag, dt); p.vx *= dp; p.vy *= dp; }
-      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.ph += 0.2 * dt;
+      if (p.orb) {   // a comet circling a pair of cards on a rounded track, shedding a trail; the ring swells a little as it fades
+        const o = p.orb, k0 = p.life / p.max, s = 1 + 0.3 * (1 - k0) * (1 - k0), a1 = o.a, a2 = o.a += o.w * dt;
+        const at = aa => { const c = Math.cos(aa), sn = Math.sin(aa); return [o.cx + Math.sign(c) * Math.pow(Math.abs(c), 0.7) * o.rx * s, o.cy + Math.sign(sn) * Math.pow(Math.abs(sn), 0.7) * o.ry * s]; };
+        const hd = at(a2); p.x = hd[0]; p.y = hd[1];
+        for (let q = 0; q < 3; q++) { const t = at(a1 + (a2 - a1) * q / 3); add({ x: t[0], y: t[1], life: 36 - q * 4, c: p.c, shape: 'sq', fade: 1 }); }   // three trail points per frame along the distance just covered, so the tail is unbroken
+        p.ph += 0.2 * dt;
+      } else {
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.ph += 0.2 * dt; }
       if (p.sway) p.x += Math.sin(p.ph * 0.5) * p.sway * dt;
       if (p.floor !== undefined && p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -0.42; p.vx *= 0.7; if (Math.abs(p.vy) < 0.4) { p.vy = 0; p.g = 0; p.vx = 0; } }
       if (p.trail && lv.trail && p.life % 2 < dt) add({ x: p.x, y: p.y, life: 14, c: p.trail, sz: 1, g: 0.01, vy: 0.1, shape: 'sq', fade: 1 });
@@ -197,10 +204,19 @@
     });
     return true;
   }
+  /** a gold ring (with a few jewel-coloured comets for the very best hands) races around a pair of cards, then twinkles out. `box` = {x, y, w, h} in table pixels; tier 2 = the rainbow one. */
+  function ring(box, tier) {
+    if (quiet() || !ensure()) return false;
+    const cx = px(box.x + box.w / 2), cy = px(box.y + box.h / 2), rx = px(box.w / 2) + 4, ry = px(box.h / 2) + 3;
+    const cols = tier >= 2 ? ['#fff7c2', '#ffe38a', '#ff7ae0', '#5ae1ff', '#f3b44a', '#8aff7a', '#b58cff'] : ['#fff7c2', '#ffe38a', '#f3b44a', '#ffd24a'];
+    const n = sc(10), a0 = rnd(0, 6.28);
+    for (let i = 0; i < n; i++) add({ x: cx, y: cy, life: 150, c: cols[i % cols.length], shape: 'sq', sz: 2, keep: true, orb: { cx, cy, rx, ry, a: a0 + i / n * 6.283, w: 0.062 + i * 0.0015 }, die: p => add({ x: p.x, y: p.y, life: 24, c: i % 2 ? '#fff' : p.c, shape: 'star' }) });
+    flash = Math.max(flash, 0.06); return true;
+  }
   function shake(px_) {
     const t = document.getElementById('board'); if (!t || !t.animate || quiet()) return;
     t.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${-px_}px),calc(-50% + ${px_ * 0.6}px))` }, { transform: `translate(calc(-50% + ${px_}px),calc(-50% + ${-px_ * 0.6}px))` }, { transform: 'translate(-50%,-50%)' }], { duration: 300, easing: 'ease-out' });
   }
   function clear() { timers.forEach(clearTimeout); timers = []; ps = []; flash = 0; if (ctx) ctx.clearRect(0, 0, w, h); if (dirty) clearBox(); }
-  PM.fx = { setLevel, active: () => on && !quiet(), level: () => lvName, theme: n => { FL = FLAME[n] || FLAME.vegas; flameU(); }, incinerate, coins, firework, fireworks, confetti, sparkles, storm, poof, shock, shake, clear, flash: v => { if (ensure()) { flash = Math.max(flash, v); start(); } }, enable: v => { on = !!v; if (!on) clear(); }, count: () => ps.length };
+  PM.fx = { setLevel, active: () => on && !quiet(), level: () => lvName, theme: n => { FL = FLAME[n] || FLAME.vegas; flameU(); }, incinerate, coins, firework, fireworks, confetti, sparkles, storm, poof, shock, ring, shake, clear, flash: v => { if (ensure()) { flash = Math.max(flash, v); start(); } }, enable: v => { on = !!v; if (!on) clear(); }, count: () => ps.length };
 })(window);
