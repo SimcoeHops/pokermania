@@ -3,6 +3,7 @@
    Coordinates are table pixels (the same ones the seats use). */
 (function (g) {
   const PM = g.PM = g.PM || {};
+  const SPD = 2;                                 // how fast everything plays (1 = the original pace)
   const S = 3;                                   // one effect pixel = 3 screen pixels
   const GOLD = ['#fff7c2', '#ffe38a', '#f3b44a', '#c98a1e'], CONF = ['#ff5a5a', '#5ae1ff', '#8aff7a', '#ff7ae0', '#ffd24a', '#ffffff', '#b58cff'];
   const BURSTS = [['#ff5a5a', '#ffd0a0'], ['#5ae1ff', '#e0fbff'], ['#8aff7a', '#eaffd8'], ['#ff7ae0', '#ffd9f5'], ['#ffd24a', '#fff3b0'], ['#b58cff', '#efe6ff']];
@@ -42,18 +43,18 @@
     if (!oc) { oc = document.createElement('canvas'); oc.width = w; oc.height = h; octx = oc.getContext('2d'); img = octx.createImageData(w, h); u32 = new Uint32Array(img.data.buffer); dirty = false; }
     return true;
   }
-  const later = (fn, ms) => { const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); };
+  const later = (fn, ms) => { const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms / SPD); timers.push(id); };
   function add(p) { if (ps.length > lv.cap) return; p.max = p.life; p.vx = p.vx || 0; p.vy = p.vy || 0; p.g = p.g || 0; p.drag = p.drag || 1; p.sz = p.sz || 1; p.ph = Math.random() * 6.28; ps.push(p); start(); }
   function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
   function tick(now) {
-    raf = -1; if (!ctx) { raf = 0; return; } const raw = now - last, dt = Math.min(3, raw / 16.67); last = now; curFill = null; curAlpha = -1;
+    raf = -1; if (!ctx) { raf = 0; return; } const raw = now - last, dt = Math.min(3, raw / 16.67) * SPD; last = now; curFill = null; curAlpha = -1;
     /* a governor: if the frames get slow while a lot is on screen, step down a level (and finally switch the effects off) rather than make the game stutter */
     if (!pinned && ps.length > 60) { ft = ft * 0.9 + Math.min(raw, 100) * 0.1; if (++gN > 20) { if (ft > 30 && lvName === 'full') { degrade('lite'); } else if (ft > 40 && lvName === 'lite') { raf = 0; degrade('off'); return; } } } else if (ps.length <= 60) gN = 0;
     ctx.clearRect(0, 0, w, h); if (dirty) { clearBox(); }
     if (!FU) flameU();
     if (flash > 0.02) { alpha(flash); fill('#fff'); ctx.fillRect(0, 0, w, h); flash *= Math.pow(0.86, dt); }
-    let j = 0; const fast = dt > 0.95 && dt < 1.05;
+    let j = 0; const fast = dt > 0.95 * SPD && dt < 1.05 * SPD;
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
       p.life -= dt; if (p.life <= 0) { if (p.die) p.die(p); continue; }
