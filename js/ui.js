@@ -448,7 +448,7 @@
         await sleep(a.type === 'fold' ? 300 : 520); break;
       }
       case 'street': {
-        await voiceGate(); let slow = false;
+        await voiceGate(); let slow = false; S.street();
         // sweep bets into the pot
         const pc = rectCenter(potBox);
         betEls.forEach((b, i) => { if (+b.style.opacity > 0) { const c = rectCenter(b); b.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${pc.x - c.x}px),calc(-50% + ${pc.y - c.y}px)) scale(.6)`, opacity: 0.2 }], { duration: 420, easing: 'ease-in' }); } });
@@ -479,7 +479,7 @@
       }
       case 'showdown': {
         betEls.forEach(b => b.style.opacity = 0); say(d.run ? 'Showdown · run ' + d.run + ' of 2' : 'Showdown', 1800);
-        for (const s of d.live) { holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); setAct(s, s.handName.replace(/^an? /, ''), ''); await sleep(380); }
+        for (const s of d.live) { holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.reveal(); setAct(s, s.handName.replace(/^an? /, ''), ''); await sleep(380); }
         await sleep(600); break;
       }
       case 'uncontested': { betEls.forEach(b => b.style.opacity = 0); break; }
@@ -505,7 +505,7 @@
           }
           later(() => { refreshSeat(w); const r2 = rackEls[w.id]; if (r2) settle(r2); S.chip(2); }, 560 + K * 75);
         }
-        S.chip(5); setPot(0); game.seats.forEach(s => { if (!winners.includes(s)) refreshSeat(s); });
+        S.potpush(bigPot); setPot(0); game.seats.forEach(s => { if (!winners.includes(s)) refreshSeat(s); });
         spotlight(winners.map(w => rectCenter($('.plate', seatEls[w.id]))), bigPot);
         dealerDo(heroWin ? 'nod' : bigPot > 20 ? 'shake' : 'nod');
         const lines = []; const seen = new Set();

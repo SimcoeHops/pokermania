@@ -592,3 +592,23 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .rcard.worst .rface em{color:#ffb0b0}
 .rbody{min-width:0}.ramt{display:block;font:800 22px Inter;letter-spacing:-.01em}.ramt.up{color:#7dffb2}.ramt.dn{color:#ff8a8a}
 .rbb{display:block;font:600 11px Inter;color:#9fb3a8;margin-bottom:3px}.rbody p{margin:0;font-size:12.5px;line-height:1.35}
+
+/* the action buttons are pre-rendered metal casino plates (assets/gfx/btn_*.png, made by tools/button_jobs.json): brushed-steel or brass bezel, glossy enamel face. They stretch with a nine-slice; the label stays live text */
+:is(#actionBar .row,#nextBar,#skipBar) .act.fold,:is(#actionBar .row,#nextBar,#skipBar) .act.call,:is(#actionBar .row,#nextBar,#skipBar) .act.raise{--bw:15px;background:none;border:var(--bw) solid transparent;border-radius:12px;padding:3px 8px;color:#fff;text-shadow:0 1px 1px #000a;box-shadow:0 6px 12px -2px #000b,0 2px 3px #0008;transition:transform .08s,filter .15s,box-shadow .08s}
+:is(#actionBar .row,#nextBar,#skipBar) .act.fold{border-image:url(../assets/gfx/btn_fold.png) 48 fill/var(--bw) stretch}
+:is(#actionBar .row,#nextBar,#skipBar) .act.call{border-image:url(../assets/gfx/btn_call.png) 48 fill/var(--bw) stretch}
+:is(#actionBar .row,#nextBar,#skipBar) .act.raise{border-image:url(../assets/gfx/btn_raise.png) 48 fill/var(--bw) stretch;color:#2a1a00;text-shadow:0 1px 0 #fff7;width:100%}
+:is(#actionBar .row,#nextBar,#skipBar) .act.fold:active,:is(#actionBar .row,#nextBar,#skipBar) .act.call:active,:is(#actionBar .row,#nextBar,#skipBar) .act.raise:active{transform:translateY(2px);filter:brightness(.86) saturate(1.1);box-shadow:0 2px 5px -1px #000b}
+:is(#actionBar .row,#nextBar,#skipBar) .act.fold:hover,:is(#actionBar .row,#nextBar,#skipBar) .act.call:hover,:is(#actionBar .row,#nextBar,#skipBar) .act.raise:hover{filter:brightness(1.1) saturate(1.05)}
+:is(#actionBar .row,#nextBar,#skipBar) .act kbd{border-color:#fff7;background:#0003}:is(#actionBar .row,#nextBar,#skipBar) .act.raise kbd{border-color:#2a1a0088;background:#fff3}
+@media (max-width:640px){:is(#actionBar .row,#nextBar,#skipBar) .act.fold,:is(#actionBar .row,#nextBar,#skipBar) .act.call,:is(#actionBar .row,#nextBar,#skipBar) .act.raise{--bw:11px;padding:0 2px}}
+@media (max-height:560px) and (orientation:landscape){:is(#actionBar .row,#nextBar,#skipBar) .act.fold,:is(#actionBar .row,#nextBar,#skipBar) .act.call,:is(#actionBar .row,#nextBar,#skipBar) .act.raise{--bw:10px;padding:0 4px}}
+@media (min-width:641px){#actionBar .row .act.fold,#actionBar .row .act.call{align-self:center;min-width:150px;min-height:76px}}
+
+/* the opponents breathe: a barely-there rise and settle on each portrait, out of step with each other (transform only, so it costs next to nothing; still when folded or when the device asks for less motion) */
+@keyframes avbreath{from{transform:scale(1) translateY(0)}to{transform:scale(1.045) translateY(-1.1%)}}
+.seat:not(.hero) .av img{animation:avbreath 4.4s ease-in-out infinite alternate;transform-origin:50% 70%}
+.seat:nth-child(2n):not(.hero) .av img{animation-duration:5.1s;animation-delay:-1.7s}
+.seat:nth-child(3n):not(.hero) .av img{animation-duration:3.9s;animation-delay:-2.6s}
+.seat.folded .av img,.seat.out .av img{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.seat:not(.hero) .av img{animation:none}}

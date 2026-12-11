@@ -19,8 +19,8 @@
   /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
      unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
   const buffers = {}, elems = {}; let started = false;
-  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1, sizzle: 4 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
-  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll', 'sizzle'];
+  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1, sizzle: 4, potpush: 0, kaching: 0, reveal: 0, knock: 0, slide: 0, street: 0 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
+  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll', 'sizzle', 'potpush', 'kaching', 'reveal', 'knock', 'slide', 'street'];   // a count of 0 = no recordings yet (nothing is fetched, the older sound plays instead): set it when the files are added to assets/sfx/
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name) {
     if (!on) return true;
@@ -43,8 +43,8 @@
   function preload() { // must run from a user gesture on mobile; safe to call repeatedly
     if (started) return; started = true;
     // one take of every sound right away (so the first hand is never silent); the extra variants trickle in afterwards, a few at a time
-    NAMES.forEach(n => loadOne(n, 1));
-    const rest = []; NAMES.forEach(n => { for (let i = 2; i <= (COUNT[n] || 4); i++) rest.push([n, i]); });
+    NAMES.forEach(n => { if (COUNT[n] !== 0) loadOne(n, 1); });
+    const rest = []; NAMES.forEach(n => { for (let i = 2; i <= (COUNT[n] === 0 ? 0 : COUNT[n] || 4); i++) rest.push([n, i]); });
     const pump = () => { rest.splice(0, 3).forEach(x => loadOne(x[0], x[1])); if (rest.length) setTimeout(pump, 700); };
     setTimeout(pump, 2500);
   }
@@ -58,10 +58,16 @@
     deal() { if (sample('deal')) return; noise(0.1, 1900, 700, 0.7, 0.55); },
     flip() { if (sample('flip')) return; noise(0.08, 1400, 2200, 0.8, 0.4); noise(0.05, 700, 300, 1.5, 0.35, 0.04); },
     chip(n) { n = Math.min(5, n || 2); if (sample(n > 2 ? 'chips' : 'chip')) return; for (let i = 0; i < n; i++) { const w = i * 0.06 + Math.random() * 0.02; noise(0.06, 1500 + Math.random() * 400, 800, 2.5, 0.5, w); tone(900 + Math.random() * 200, 0.05, 'triangle', 0.05, w); } },
-    check() { if (sample('check')) return; tone(150, 0.1, 'sine', 0.7, 0, 70); noise(0.06, 500, 200, 1, 0.5); },
+    check() { if (sample('knock') || sample('check')) return; tone(150, 0.1, 'sine', 0.7, 0, 70); noise(0.06, 500, 200, 1, 0.5); },
+    /** the winner's chips sweeping in (a big pot adds a ka-ching on top); falls back to the usual chip clatter */
+    potpush(big) { if (big >= 30) sample('kaching'); if (sample('potpush')) return; this.chip(5); },
+    /** a hand turned face-up at showdown (falls back to the card flip) */
+    reveal() { if (sample('reveal')) return; this.flip(); },
+    /** the dealer's soft bell as a new street is dealt (silent until there is a recording) */
+    street() { sample('street'); },
     /** a folded hand burning away (one of four takes, picked at random; silent if the files are missing) */
     sizzle() { sample('sizzle'); },
-    fold() { if (sample('fold')) return; noise(0.2, 1200, 500, 0.6, 0.35); },
+    fold() { if (sample('slide') || sample('fold')) return; noise(0.2, 1200, 500, 0.6, 0.35); },
     /** the your-turn chime: ONE sound at three pitches. mood 'hi' (coach would bet or raise) = a fifth up, 'lo' (coach would fold) = a fifth down, anything else = the plain chime (check / call) */
     turn(mood) {
       const r = mood === 'hi' ? 1.5 : mood === 'lo' ? 2 / 3 : 1, nm = mood === 'hi' ? 'turn_hi' : mood === 'lo' ? 'turn_lo' : 'turn';
