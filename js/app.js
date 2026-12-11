@@ -245,7 +245,7 @@
   /* ---------- random off-topic table banter ---------- */
   const TRIG = ['deal_hole', 'flop', 'turn', 'river', 'showdown', 'award'];
   let plan = [], lastSpeaker = -1;
-  function planBlurts() { plan = []; if (!cfg.banter) return; if (R.rand() < 0.55) { plan.push(TRIG[R.randInt(TRIG.length)]); if (R.rand() < 0.12) plan.push(TRIG[R.randInt(TRIG.length)]); } }
+  function planBlurts() { plan = []; if (!cfg.banter) return; if (R.rand() < 0.3) { plan.push(TRIG[R.randInt(TRIG.length)]); if (R.rand() < 0.05) plan.push(TRIG[R.randInt(TRIG.length)]); } }
   function maybeBlurt(key) {
     const i = plan.indexOf(key); if (i < 0 || !cfg.banter) return; plan.splice(i, 1);
     const pool = game.seats.filter(s => !s.isHuman && !s.out && s.persona && s.id !== lastSpeaker && !(PM.talk && PM.talk.has(s.persona.id))); if (!pool.length) return;

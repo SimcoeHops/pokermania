@@ -50,7 +50,8 @@
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const rnd = a => a[R.randInt(a.length)];
   const nameOf = s => (s.isHuman ? 'you' : (s.persona && s.persona.short) || s.name);
-  const chatty = s => ({ Fish: 1.3, Regular: 1, Shark: 0.7, Nit: 0.7 }[(s.persona || {}).tier] || 1);
+  const TALK = 0.5;   // overall talkativeness: 1 = the original amount of table talk
+  const chatty = s => TALK * ({ Fish: 1.3, Regular: 1, Shark: 0.7, Nit: 0.7 }[(s.persona || {}).tier] || 1);
   const bots = () => S.game ? S.game.seats.filter(s => !s.isHuman && s.persona && has(s.persona.id)) : [];
   const later = (fn, ms) => { const ep = S.epoch; const t = setTimeout(() => { if (ep === S.epoch) fn(); }, ms); S.timers.push(t); return t; };
   function baseCtx(extra) {
@@ -62,7 +63,7 @@
   function botSay(seat, moment, ctx, o) {
     o = o || {}; if (!S.game || !S.hooks || !seat || !seat.persona) return false;
     const spec = BOT[moment]; if (!spec) return false;
-    if (!o.force) { if (R.rand() > (o.p !== undefined ? o.p : spec.p) * chatty(seat)) return false; if (now() - S.lastBubble < 2600 || S.perHand >= 4) return false; }
+    if (!o.force) { if (R.rand() > (o.p !== undefined ? o.p : spec.p) * chatty(seat)) return false; if (now() - S.lastBubble < 4500 || S.perHand >= 2) return false; }
     const cd = S.cool[moment]; if (!o.force && cd && S.hands - cd < (o.cool || 3)) return false;
     const text = pick(seat.persona.id, moment, baseCtx(ctx)); if (!text) return false;
     S.cool[moment] = S.hands; S.lastBubble = now() + 600; S.perHand++;
@@ -71,7 +72,7 @@
   }
   /** somebody else at the table answers what was just said */
   function chainReply(speaker, tone) {
-    if (S.replies >= 2 || R.rand() > 0.24) return; const others = bots().filter(b => b !== speaker); if (!others.length) return;
+    if (S.replies >= 1 || R.rand() > 0.12) return; const others = bots().filter(b => b !== speaker); if (!others.length) return;
     const r = rnd(others), m = { boast: 'reply_boast', complaint: 'reply_complaint', insult: 'reply_insult' }[tone] || 'reply_joke';
     const text = pick(r.persona.id, m, baseCtx({ opp: nameOf(speaker) })); if (!text) return;
     S.replies++; later(() => { if (!S.hooks) return; S.lastBubble = now(); S.hooks.bot(r, text); if (R.rand() < 0.2) dealerChat(r); }, 1500 + R.rand() * 1500);
@@ -187,7 +188,7 @@
   }
   /** a quiet table fills the silence now and then: chatter, a story, or a word to the dealer */
   function idle() {
-    const g = S.game; if (!g || !S.hooks || now() - S.lastBubble < 22000 || R.rand() > 0.55) return false;
+    const g = S.game; if (!g || !S.hooks || now() - S.lastBubble < 45000 || R.rand() > 0.35) return false;
     const bs = bots(); if (!bs.length) return false;
     if (R.rand() < 0.14 && g.dealer && has(g.dealer.id)) { const t = dealerLine('idle'); if (t) { S.lastBubble = now(); S.hooks.dealer(t); return true; } }
     const s = rnd(bs), m = rnd(['idle_story', 'idle_complain', 'idle_brag', 'idle_question', 'idle_poker_wisdom', 'idle_story', 'dealer_chat']);
