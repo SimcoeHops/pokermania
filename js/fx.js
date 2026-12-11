@@ -3,7 +3,7 @@
    Coordinates are table pixels (the same ones the seats use). */
 (function (g) {
   const PM = g.PM = g.PM || {};
-  const SPD = 2;                                 // how fast everything plays (1 = the original pace)
+  const SPD = 4;                                 // how fast everything plays (1 = the original pace)
   const S = 3;                                   // one effect pixel = 3 screen pixels
   const GOLD = ['#fff7c2', '#ffe38a', '#f3b44a', '#c98a1e'], CONF = ['#ff5a5a', '#5ae1ff', '#8aff7a', '#ff7ae0', '#ffd24a', '#ffffff', '#b58cff'];
   const BURSTS = [['#ff5a5a', '#ffd0a0'], ['#5ae1ff', '#e0fbff'], ['#8aff7a', '#eaffd8'], ['#ff7ae0', '#ffd9f5'], ['#ffd24a', '#fff3b0'], ['#b58cff', '#efe6ff']];
