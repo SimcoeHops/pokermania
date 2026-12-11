@@ -61,7 +61,7 @@
       if (p.drag !== 1) { const dp = fast ? p.drag : Math.pow(p.drag, dt); p.vx *= dp; p.vy *= dp; }
       if (p.orb) {   // a comet circling a pair of cards on a rounded track, shedding a trail; the ring swells a little as it fades
         const o = p.orb, k0 = p.life / p.max, s = 1 + 0.3 * (1 - k0) * (1 - k0), a1 = o.a, a2 = o.a += o.w * dt;
-        const at = aa => { const c = Math.cos(aa), sn = Math.sin(aa); return [o.cx + Math.sign(c) * Math.pow(Math.abs(c), 0.7) * o.rx * s, o.cy + Math.sign(sn) * Math.pow(Math.abs(sn), 0.7) * o.ry * s]; };
+        const at = aa => { const c = Math.cos(aa), sn = Math.sin(aa); return [o.cx + Math.sign(c) * Math.pow(Math.abs(c), 0.5) * o.rx * s, o.cy + Math.sign(sn) * Math.pow(Math.abs(sn), 0.5) * o.ry * s]; };
         const hd = at(a2); p.x = hd[0]; p.y = hd[1];
         for (let q = 0; q < 3; q++) { const t = at(a1 + (a2 - a1) * q / 3); add({ x: t[0], y: t[1], life: 36 - q * 4, c: p.c, shape: 'sq', fade: 1 }); }   // three trail points per frame along the distance just covered, so the tail is unbroken
         p.ph += 0.2 * dt;
@@ -207,7 +207,7 @@
   /** a gold ring (with a few jewel-coloured comets for the very best hands) races around a pair of cards, then twinkles out. `box` = {x, y, w, h} in table pixels; tier 2 = the rainbow one. */
   function ring(box, tier) {
     if (quiet() || !ensure()) return false;
-    const cx = px(box.x + box.w / 2), cy = px(box.y + box.h / 2), rx = px(box.w / 2) + 4, ry = px(box.h / 2) + 3;
+    const cx = px(box.x + box.w / 2), cy = px(box.y + box.h / 2), rx = px(box.w / 2) * 1.1, ry = px(box.h / 2) * 1.1;   // both radii scale together, so the ring keeps the cards' own proportions as it grows
     const cols = tier >= 2 ? ['#fff7c2', '#ffe38a', '#ff7ae0', '#5ae1ff', '#f3b44a', '#8aff7a', '#b58cff'] : ['#fff7c2', '#ffe38a', '#f3b44a', '#ffd24a'];
     const n = sc(10), a0 = rnd(0, 6.28);
     for (let i = 0; i < n; i++) add({ x: cx, y: cy, life: 150, c: cols[i % cols.length], shape: 'sq', sz: 2, keep: true, orb: { cx, cy, rx, ry, a: a0 + i / n * 6.283, w: 0.062 + i * 0.0015 }, die: p => add({ x: p.x, y: p.y, life: 24, c: i % 2 ? '#fff' : p.c, shape: 'star' }) });
