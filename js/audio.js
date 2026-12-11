@@ -19,8 +19,8 @@
   /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
      unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
   const buffers = {}, elems = {}; let started = false;
-  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
-  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll'];
+  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1, sizzle: 4 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
+  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll', 'sizzle'];
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name) {
     if (!on) return true;
@@ -59,6 +59,8 @@
     flip() { if (sample('flip')) return; noise(0.08, 1400, 2200, 0.8, 0.4); noise(0.05, 700, 300, 1.5, 0.35, 0.04); },
     chip(n) { n = Math.min(5, n || 2); if (sample(n > 2 ? 'chips' : 'chip')) return; for (let i = 0; i < n; i++) { const w = i * 0.06 + Math.random() * 0.02; noise(0.06, 1500 + Math.random() * 400, 800, 2.5, 0.5, w); tone(900 + Math.random() * 200, 0.05, 'triangle', 0.05, w); } },
     check() { if (sample('check')) return; tone(150, 0.1, 'sine', 0.7, 0, 70); noise(0.06, 500, 200, 1, 0.5); },
+    /** a folded hand burning away (one of four takes, picked at random; silent if the files are missing) */
+    sizzle() { sample('sizzle'); },
     fold() { if (sample('fold')) return; noise(0.2, 1200, 500, 0.6, 0.35); },
     /** the your-turn chime: ONE sound at three pitches. mood 'hi' (coach would bet or raise) = a fifth up, 'lo' (coach would fold) = a fifth down, anything else = the plain chime (check / call) */
     turn(mood) {

@@ -395,7 +395,7 @@
   function burnCards(hc) {
     if (!fxOn() || !hc.length) return false;
     const tr = table.getBoundingClientRect(), list = hc.map(c => { const r = c.getBoundingClientRect(), m = (() => { try { return new DOMMatrix(getComputedStyle(c).transform); } catch (e) { return null; } })(); return { x: r.left + r.width / 2 - tr.left, y: r.top + r.height / 2 - tr.top, w: c.offsetWidth, h: c.offsetHeight, rot: m ? Math.atan2(m.b, m.a) : 0, up: c.classList.contains('up') }; });
-    if (!PM.fx.incinerate(list)) return false; hc.forEach(c => { c.style.transition = 'none'; c.style.opacity = 0; }); return true;
+    if (!PM.fx.incinerate(list)) return false; try { PM.sfx.sizzle(); } catch (e) { } hc.forEach(c => { c.style.transition = 'none'; c.style.opacity = 0; }); return true;
   }
   function holeCards(s) { return $$('.card', $('.hole', seatEls[s.id])); }
 
