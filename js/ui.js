@@ -401,13 +401,13 @@
   function heroShine(hero) {
     try {
       if (!fxOn() || !hero || !hero.hole || hero.hole.length !== 2) return;
-      const cls = O.classKey(hero.hole[0], hero.hole[1]), pre = PM.PREFLOP[cls]; if (!pre || !(pre.rank <= 8 || cls === 'AKo')) return;
+      const cls = PM.odds.classKey(hero.hole[0], hero.hole[1]), pre = PM.PREFLOP[cls]; if (!pre || !(pre.rank <= 8 || cls === 'AKo')) return;
       later(() => {
         const cs = holeCards(hero); if (cs.length < 2) return; const tr = table.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
         cs.forEach(c => { const r = c.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
         if (PM.fx.ring({ x: x0 - tr.left, y: y0 - tr.top, w: x1 - x0, h: (y1 - y0) * 0.78 }, pre.rank <= 2 ? 2 : 1)) S.shine();
       }, 700);
-    } catch (e) { }
+    } catch (e) { console.error('heroShine', e); }
   }
   function holeCards(s) { return $$('.card', $('.hole', seatEls[s.id])); }
 
