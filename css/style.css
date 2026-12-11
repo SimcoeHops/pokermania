@@ -241,6 +241,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:26px}
 .gl,[data-g]{-webkit-touch-callout:none}
 .gl{border-bottom:1px dotted var(--gold);cursor:help;text-decoration:none}
 button[data-g],.tag[data-g],.dbtn[data-g],.pill[data-g],.potamt[data-g],.hud[data-g]{-webkit-user-select:none;user-select:none;cursor:help}
+button[data-g]{cursor:pointer}   /* real buttons (Fold, Call, Raise, bet sizes) show the hand, even though their data-g also feeds the glossary tooltip */
 .pill[data-g]{cursor:help}
 #gtip{position:fixed;z-index:200;max-width:min(320px,calc(100vw - 16px));background:linear-gradient(#1b2a21,#0b1510);border:1px solid var(--gold);border-radius:14px;padding:11px 14px;box-shadow:0 14px 40px #000d;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;font:400 13.5px/1.45 Inter}
 #gtip.on{opacity:1;transform:none}
@@ -612,3 +613,15 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .seat:nth-child(3n):not(.hero) .av img{animation-duration:3.9s;animation-delay:-2.6s}
 .seat.folded .av img,.seat.out .av img{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.seat:not(.hero) .av img{animation:none}}
+
+/* a slimmer action bar on a desktop-sized window: the bet-size chips sit above the slider, and the slider shares a line with the Raise button, so the whole bar is about 40% shorter */
+@media (min-width:901px) and (min-height:561px){
+  :root{--ctlh:104px}
+  #actionBar .info{margin-bottom:3px;min-height:14px;font-size:11.5px}
+  #actionBar .row{gap:12px;align-items:center}
+  #actionBar .raisebox{display:grid;grid-template-columns:1fr 206px;column-gap:10px;row-gap:4px;max-width:580px;align-items:center}
+  #actionBar .sizes{grid-column:1/-1;gap:4px}#actionBar .sizes button{padding:2px 2px;font-size:10.5px;border-radius:7px}
+  #actionBar .slider{grid-column:1;grid-row:2}#actionBar .raisego .act.raise,#actionBar .raisebox .act.raise{grid-column:2;grid-row:2;width:100%}
+  #actionBar .row .act.fold,#actionBar .row .act.call{min-width:130px;min-height:58px;align-self:center}
+  #rAmt{width:78px;padding:3px 7px;font-size:13px}
+}
