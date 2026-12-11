@@ -23,8 +23,10 @@
   const speedMul = () => ({ slow: 1.5, normal: 1, fast: 0.45, turbo: 0.02 }[cfg.speed] || 1);
 
   /* beginner-friendly decision feedback: a readable card that stays 12s; tap it to dismiss */
+  const critShown = new Set();   // each kind of after-the-fact pop-up ("That was a limp." and so on) appears once per session, then stays quiet; the session critique still counts them all
   function critique(head, why) {
     if (UI.revealActive && UI.revealActive()) { UI.onRevealGone(() => critique(head, why)); return; }   // never on top of the winning hand
+    if (critShown.has(head)) return; critShown.add(head);
     let c = $('#critique'); if (!c) { c = document.createElement('div'); c.id = 'critique'; c.onclick = () => c.classList.remove('on'); document.body.appendChild(c); }
     c.innerHTML = `<b>${head}</b><span>${why}</span><i>tap to dismiss</i>`; c.classList.add('on'); clearTimeout(critique.t); critique.t = setTimeout(() => c.classList.remove('on'), 9000);
   }
@@ -91,7 +93,7 @@
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
   function describeSave(d) { const h = d.seats[0]; return `Hand #${d.handNo} · ${d.seats.length - 1} opponents · stack ${fmt(h.stack)} · ${new Date(d.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`; }
   function resumeSession(d) {
-    sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
+    sid++; critShown.clear(); const my = sid; cancelWaits(); document.body.dataset.s = my;
     Object.assign(cfg, d.cfg); save();
     const seats = d.seats.map(s => s.isHuman ? { name: 'You', isHuman: true, stack: s.stack } : { name: (A.byId[s.pid] || A.ROSTER[0]).name, persona: A.byId[s.pid] || A.ROSTER[0], stack: s.stack, face: A.byId[s.face] ? s.face : s.pid });
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
@@ -121,7 +123,7 @@
   const fxLevel = v => (v === false || v === 'false' || v === 'off' ? 'off' : v === 'full' || v === 'lite' ? v : 'auto');   // older saves stored true/false
   function startOver(d) { if (d) { readChecks(d); Object.assign(cfg, d); } save(); clearSave(); closeModal(); newSession(); }
   function newSession() {
-    sid++; const my = sid; cancelWaits(); document.body.dataset.s = my;
+    sid++; critShown.clear(); const my = sid; cancelWaits(); document.body.dataset.s = my;
     const st = STAKES[cfg.stakeIdx], n = cfg.opps;
     const ids = pickRoster(n, cfg.field, cfg.custom); const seats = [{ name: 'You', isHuman: true, stack: st.bb * cfg.buyin }];
     ids.forEach(id => { const P = A.byId[id]; seats.push({ name: P.name, persona: P, stack: stackFor(st.bb), face: id }); });
