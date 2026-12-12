@@ -69,7 +69,7 @@
   function stopScan() { if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } }
 
   /* ---------- share-a-link handshake: a small relay (Cloudflare Worker) passes the two connection messages, so a friend just taps a link ---------- */
-  const RELAY = root.PM_RELAY || 'https://pokermania-relay.workers.dev';
+  const RELAY = root.PM_RELAY || 'https://pokermania-relay.probably.workers.dev';
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function api(path, opt) {
     opt = opt || {}; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);

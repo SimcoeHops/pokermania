@@ -37,7 +37,7 @@ print('account found')
 # a TURN key for relayed connections
 turn_id = turn_secret = None
 mk = ok(call('POST', f'/accounts/{acct}/calls/turn_keys', {'name': NAME}), 'create TURN key')
-turn_id, turn_secret = mk.get('uid') or mk.get('id'), mk.get('key')
+turn_id, turn_secret = mk.get('uid') or mk.get('id'), mk.get('secret') or mk.get('key')
 print('TURN key created:', turn_id)
 
 meta = {
