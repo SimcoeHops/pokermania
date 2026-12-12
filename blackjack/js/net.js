@@ -37,7 +37,7 @@
     ch.onclose = gone; pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') gone(); };
     ch.onmessage = e => { c.last = Date.now(); if (c.away) { c.away = false; c.onaway && c.onaway(false); } let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === '_ping') return c.send({ t: '_pong' }); if (m.t === '_pong') return; c.onmsg && c.onmsg(m); };
     if (ch.readyState === 'open') { c.open = true; setTimeout(() => c.onopen && c.onopen(), 0); }
-    const ping = setInterval(() => { if (c.open) { c.send({ t: '_ping' }); const q = Date.now() - c.last; if (q > 12000 && !c.away) { c.away = true; c.onaway && c.onaway(true); } if (q > 300000) { c.close(); } } }, 5000);
+    const ping = setInterval(() => { if (c.open) { c.send({ t: '_ping' }); const q = Date.now() - c.last; if (q > 12000 && !c.away) { c.away = true; c.onaway && c.onaway(true); } if (q > 90000) { c.close(); } } }, 5000);
     return c;
   }
 
@@ -77,9 +77,9 @@
     finally { clearTimeout(t); }
   }
   let iceCache = null;
-  async function iceCfg() {   // STUN plus TURN relay credentials from the Worker, falling back to plain STUN
-    if (iceCache && Date.now() - iceCache.t < 3600000) return iceCache.v;
-    try { const { j } = await api('/ice'); if (j.iceServers && j.iceServers.length) { iceCache = { t: Date.now(), v: { iceServers: j.iceServers } }; return iceCache.v; } } catch (e) { }
+  async function iceCfg(room) {   // STUN plus TURN relay credentials from the Worker (for a live room), falling back to plain STUN
+    if (iceCache && iceCache.room === room && Date.now() - iceCache.t < 3000000) return iceCache.v;
+    try { const { j } = await api('/ice?room=' + encodeURIComponent(room || '')); if (j.iceServers && j.iceServers.length) { iceCache = { room, t: Date.now(), v: { iceServers: j.iceServers } }; return iceCache.v; } } catch (e) { }
     return ICE;
   }
   const relayUp = async () => { try { const r = await api('/'); return r.status === 200 && r.j.ok; } catch (e) { return false; } };
@@ -90,20 +90,25 @@
   async function roomOpen(name) { const r = await api('/room', { body: { name } }); if (!r.j.room) throw new Error('relay'); return { code: r.j.room, key: r.j.key, link: linkFor(r.j.room) }; }
   /* host: collect waiting guests and answer each one. onConn(conn, name) gets a live connection; the guest then sends {t:'join'} on it */
   function roomWatch(room, onConn) {
-    let stop = false; const seen = {};
+    let stop = false, busy = 0; const seen = {};
     const accept = async g => {
-      const pc = new RTCPeerConnection(await iceCfg());
-      pc.ondatachannel = e => onConn(wrap(pc, e.channel), g.name);
+      if (busy >= 4) return; busy++;   // a flood of offers never opens more than a few connections at once
+      const pc = new RTCPeerConnection(await iceCfg(room.code)); let got = false;
+      setTimeout(() => { busy--; if (!got) { try { pc.close(); } catch (e) { } } }, 25000);
+      pc.ondatachannel = e => { got = true; onConn(wrap(pc, e.channel), g.name); };
       await pc.setRemoteDescription({ type: 'offer', sdp: g.offer }); await pc.setLocalDescription(await pc.createAnswer()); await gather(pc, 3500);
       await api('/room/' + room.code + '/answer/' + g.gid + '?key=' + room.key, { body: { answer: pc.localDescription.sdp } });
     };
     (async () => { while (!stop) { try { const r = await api('/room/' + room.code + '/inbox?key=' + room.key); if (r.status === 404 || r.status === 403) { stop = true; break; } for (const g of r.j.guests || []) { if (seen[g.gid]) continue; seen[g.gid] = 1; accept(g).catch(() => { }); } } catch (e) { } await sleep(2500); } })();
-    return { stop: () => { stop = true; api('/room/' + room.code + '/close?key=' + room.key, { body: {} }).catch(() => { }); } };
+    const bye = () => { try { if (!stop) navigator.sendBeacon(RELAY + '/room/' + room.code + '/close?key=' + room.key, '{}'); } catch (e) { } };
+    addEventListener('pagehide', bye);   // closing the page closes the room, so late taps on the link say so instead of hanging
+    return { stop: () => { stop = true; removeEventListener('pagehide', bye); api('/room/' + room.code + '/close?key=' + room.key, { body: {} }).catch(() => { }); } };
   }
   /* guest: leave an offer in the room, wait for the host's answer, return the connection */
   async function roomJoin(code, name) {
     const info = await api('/room/' + code + '/info'); if (info.status !== 200) throw new Error('That table is not open any more. Ask your friend for a fresh link.');
-    const pc = new RTCPeerConnection(await iceCfg()), ch = pc.createDataChannel('bj', { ordered: true }), conn = wrap(pc, ch), gid = Math.random().toString(36).slice(2, 12).padEnd(8, 'x');
+    const rb = crypto.getRandomValues(new Uint8Array(8)), gid = Array.from(rb, x => (x % 36).toString(36)).join('');
+    const pc = new RTCPeerConnection(await iceCfg(code)), ch = pc.createDataChannel('bj', { ordered: true }), conn = wrap(pc, ch);
     await pc.setLocalDescription(await pc.createOffer()); await gather(pc, 3500);
     const j = await api('/room/' + code + '/join', { body: { gid, name, offer: pc.localDescription.sdp } }); if (j.status !== 200) { pc.close(); throw new Error(j.status === 429 ? 'The table is busy. Try again in a moment.' : 'Could not reach that table.'); }
     for (let i = 0; i < 40; i++) { const a = await api('/room/' + code + '/answer/' + gid); if (a.j.answer) { await pc.setRemoteDescription({ type: 'answer', sdp: a.j.answer }); return { conn, pc, hostName: info.j.name || '', hostLive: !!info.j.live }; } if (a.status === 404) break; await sleep(1000); }

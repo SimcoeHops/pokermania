@@ -34,7 +34,8 @@ def ok(r, what):
 acct = ok(call('GET', '/accounts'), 'list accounts')[0]['id']
 print('account found')
 
-# a TURN key for relayed connections
+# a TURN key for relayed connections (older keys of ours are removed once the new Worker is live)
+old = [k.get('uid') or k.get('id') for k in (call('GET', f'/accounts/{acct}/calls/turn_keys').get('result') or []) if k.get('name') == NAME]
 turn_id = turn_secret = None
 mk = ok(call('POST', f'/accounts/{acct}/calls/turn_keys', {'name': NAME}), 'create TURN key')
 turn_id, turn_secret = mk.get('uid') or mk.get('id'), mk.get('secret') or mk.get('key')
@@ -49,6 +50,8 @@ meta = {
     ],
     'migrations': {'new_tag': 'v1', 'new_sqlite_classes': ['Room']},
 }
+if call('GET', f'/accounts/{acct}/workers/scripts/{NAME}/settings').get('success'):
+    del meta['migrations']  # already migrated on first deploy
 b = uuid.uuid4().hex
 code = open(os.path.join(HERE, '..', 'worker', 'relay.js'), 'rb').read()
 parts = (f'--{b}\r\nContent-Disposition: form-data; name="metadata"\r\nContent-Type: application/json\r\n\r\n{json.dumps(meta)}\r\n'
@@ -63,3 +66,7 @@ if not sub.get('success') or not (sub.get('result') or {}).get('subdomain'):
 sd = ok(sub, 'workers.dev subdomain')['subdomain']
 ok(call('POST', f'/accounts/{acct}/workers/scripts/{NAME}/subdomain', {'enabled': True, 'previews_enabled': False}), 'enable workers.dev route')
 print('URL: https://%s.%s.workers.dev' % (NAME, sd))
+for k in old:
+    if k and k != turn_id:
+        call('DELETE', f'/accounts/{acct}/calls/turn_keys/{k}')
+        print('removed old TURN key', k)

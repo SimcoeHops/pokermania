@@ -148,8 +148,9 @@
     const N = game.seats.length, portrait = H > W * 0.9; if (compact !== portrait) { compact = portrait; rackEls.forEach(r => r._sig = ''); game.seats.forEach(refreshSeat); }
     let u = portrait ? Math.min(W / 42, H / 55) : Math.min(W / 88, H / 54);   // phones: a stadium table, scaled up about 10%
     u *= N > 6 ? Math.pow(6 / N, portrait ? 0.45 : 0.3) : 1;
+    if (!portrait && H < 400) u = Math.min(u * 1.12, W / 78);   // a phone on its side: the table is wide and short, so everything on it can grow
     u = Math.max(4.2, Math.min(15, u));
-    table.style.setProperty('--u', u + 'px'); table.style.setProperty('--dd', (u * (portrait ? 10.4 : 12.4)) + 'px');
+    table.style.setProperty('--u', u + 'px'); table.style.setProperty('--dd', (u * (portrait ? 10.4 : (H < 400 ? 9.4 : 12.4))) + 'px');
     const cw = Math.max(32, Math.min(portrait ? W / 6.5 : W / 12, u * (portrait ? 8 : 6.8))); table.style.setProperty('--cw', cw + 'px');
     const cx = W / 2, cy = H * 0.5, rx = W * (portrait ? 0.44 : 0.425), ry = H * (portrait ? 0.385 : 0.36);
     table.classList.toggle('stadium', portrait); table.classList.toggle('pill', !portrait && PILL);
@@ -431,12 +432,12 @@
         const from = dealerPoint(); const order = d.order;
         for (let r = 0; r < 2; r++) for (const i of order) {
           const s = game.seats[i], hole = $('.hole', seatEls[i]);
-          const c = G.cardEl((s.isHuman || cfg.reveal) ? s.hole[r] : undefined, false); hole.appendChild(c); // opponents' identities never enter the DOM until shown down
+          const c = G.cardEl((s.isHuman || (cfg.reveal && !s.remote)) ? s.hole[r] : undefined, false); hole.appendChild(c); // opponents' identities never enter the DOM until shown down
           flyIn(c, from, 380); S.deal(); await sleep(95);
         }
         await sleep(260);
         const hero = game.seats.find(s => s.isHuman);
-        for (const s of game.seats) if (!s.out && (s.isHuman || cfg.reveal)) {
+        for (const s of game.seats) if (!s.out && (s.isHuman || (cfg.reveal && !s.remote))) {
           holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 140); }); if (s.isHuman) S.flip();
         }
         heroShine(hero); await sleep(520); break;
@@ -503,7 +504,7 @@
         const winners = [...new Set(d.awards.map(a => a.seat))];
         clearHighlights();
         avMood(winners, 'win', 3400); if (d.showdown) avMood(game.seats.filter(x => !winners.includes(x) && seatEls[x.id] && !seatEls[x.id].classList.contains('folded') && !seatEls[x.id].classList.contains('out') && x.hole && x.hole.length), 'lose', 3400);
-        if (!d.showdown && cfg.showWin) { for (const w of winners) if (!w.isHuman && w.hole && w.hole.length) { holeCards(w).forEach((c, k) => { G.setCard(c, w.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); } } // everyone folded: the winner may show (optional setting)
+        if (!d.showdown && cfg.showWin) { for (const w of winners) if (!w.isHuman && !w.remote && w.hole && w.hole.length) { holeCards(w).forEach((c, k) => { G.setCard(c, w.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); } } // everyone folded: the winner may show (optional setting)
         if (d.showdown) { const top = d.awards.filter(a => a.pot === 0).map(a => a.seat); const w0 = top[0] || winners[0]; if (w0) highlightBest(w0); }
         const pc = rectCenter(potBox), bigPot = d.awards.reduce((x, a) => x + a.amount, 0) / game.bb;
         for (const w of winners) {
@@ -581,7 +582,7 @@
     if (beat.length) rv.appendChild(el('div', 'rv-beat')).textContent = 'Beat: ' + beat.map(x => (x.isHuman ? 'You' : x.name) + ' ' + x.handName.replace(/^an? /, '')).join(' · ');
     if (tops.length > 1) rv.appendChild(el('div', 'rv-beat')).textContent = 'Split with ' + tops.filter(x => x !== w).map(x => x.isHuman ? 'you' : x.name).join(' & ');
     const cr = $('#critique'); if (cr && cr.classList.contains('on')) { cr.classList.remove('on'); revealCbs.push(() => { cr.classList.add('on'); setTimeout(() => cr.classList.remove('on'), 6000); }); }   // the coach's note waits until the winning hand has been read
-    rv.onclick = clearReveal; table.appendChild(rv); if (cfg.handSecs > 0) revealT = setTimeout(clearReveal, cfg.handSecs * 1000);   // stays up until you tap or click it, or for the number of seconds chosen in Settings
+    rv.onclick = clearReveal; table.appendChild(rv); { const secs = cfg.handSecs > 0 ? cfg.handSecs : (PM.pnet && PM.pnet.role !== 'solo' ? 8 : 0); if (secs > 0) revealT = setTimeout(clearReveal, secs * 1000); }   // at a shared table the winning hand never holds everyone up   // stays up until you tap or click it, or for the number of seconds chosen in Settings
   }
   /** pixel effects for how a hand ended: coins for every pot, then fireworks, confetti, storm clouds or poofs when the story calls for it */
   function fxAward(winners, bigPot, heroWin, DR) {
@@ -614,5 +615,15 @@
     }; raf = requestAnimationFrame(loop);
   }
 
-  PM.UI = { avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  /* a table joined (or rejoined) mid-hand: put the board, the pot and the cards that are live on the felt, face up where they are yours */
+  function hydrate(g) {
+    if (!g || !g.board || g.street === 'idle') return; game = g;
+    const slots = $$('.slot', boardEl); g.board.forEach((card, i) => { if (!slots[i]) return; const c = G.cardEl(card, false); G.setCard(c, card); c.classList.add('up'); boardEl.replaceChild(c, slots[i]); });
+    for (const s of g.seats) {
+      const hole = $('.hole', seatEls[s.id]); if (!hole || hole.children.length || s.out || s.folded || !(g.handSeats || []).includes(s)) continue;
+      for (let k = 0; k < 2; k++) { const mine = s.isHuman && s.hole && s.hole[k] != null && s.hole[k] >= 0; const c = G.cardEl(mine ? s.hole[k] : undefined, false); if (mine) { G.setCard(c, s.hole[k]); c.classList.add('up'); } hole.appendChild(c); }
+    }
+    g.seats.forEach(refreshSeat); setPot(g.pot);
+  }
+  PM.UI = { hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);

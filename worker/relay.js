@@ -6,15 +6,17 @@
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' };
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json', 'cache-control': 'no-store' }, CORS) });
 const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', TTL = 6 * 3600 * 1000, MAXBODY = 24000;
+const hits = new Map();   // best-effort per-address limiter (per Worker instance): enough to blunt a loop, cheap enough to ignore
+function limited(req, kind, max) { const ip = req.headers.get('cf-connecting-ip') || 'x', k = kind + ip, now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 60000); h.push(now); hits.set(k, h); if (hits.size > 5000) hits.clear(); return h.length > max; }
 const clean = s => String(s == null ? '' : s).replace(/[<>&"'`]/g, '').slice(0, 24);
 
 function newCode() { const b = crypto.getRandomValues(new Uint8Array(6)); return Array.from(b, x => ALPH[x % ALPH.length]).join(''); }
 
-async function ice(env) {
+async function ice(env, ok) {
   const stun = { urls: ['stun:stun.cloudflare.com:3478'] };
-  if (!env.TURN_KEY_ID || !env.TURN_TOKEN) return json({ iceServers: [stun], turn: false });
+  if (!ok || !env.TURN_KEY_ID || !env.TURN_TOKEN) return json({ iceServers: [stun], turn: false });   // no live room, no relay credentials
   try {
-    const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + env.TURN_KEY_ID + '/credentials/generate-ice-servers', { method: 'POST', headers: { authorization: 'Bearer ' + env.TURN_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ ttl: 86400 }) });
+    const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + env.TURN_KEY_ID + '/credentials/generate-ice-servers', { method: 'POST', headers: { authorization: 'Bearer ' + env.TURN_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ ttl: 3600 }) });
     if (!r.ok) throw new Error('turn ' + r.status);
     const j = await r.json(), list = [].concat(j.iceServers || []);
     return json({ iceServers: list.length ? list : [stun], turn: list.length > 0 });
@@ -27,8 +29,14 @@ export default {
     const u = new URL(req.url), p = u.pathname.split('/').filter(Boolean);
     try {
       if (!p.length) return json({ ok: true, service: 'pokermania-relay' });
-      if (p[0] === 'ice') return ice(env);
+      if (p[0] === 'ice') {
+        if (limited(req, 'ice', 20)) return json({ error: 'slow down' }, 429);
+        const code = String(u.searchParams.get('room') || '').toUpperCase(); let live = false;
+        if (/^[A-Z2-9]{6}$/.test(code)) live = (await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/info')).status === 200;
+        return ice(env, live);
+      }
       if (p[0] === 'room' && p.length === 1 && req.method === 'POST') {
+        if (limited(req, 'new', 12)) return json({ error: 'slow down' }, 429);
         const body = JSON.parse((await req.text()).slice(0, 2000) || '{}');
         for (let i = 0; i < 6; i++) {
           const code = newCode(), r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/init', { method: 'POST', body: JSON.stringify({ name: clean(body.name) }) });
@@ -61,7 +69,7 @@ export class Room {
     if (!meta) return ok({ error: 'closed' }, 404);
     if (op === 'info') return ok({ ok: true, name: meta.name, live: now - this.seen < 15000 });
     if (op === 'join') {   // a guest leaves their offer
-      const gid = String(body.gid || ''), offer = String(body.offer || ''); if (!/^[a-z0-9]{6,24}$/.test(gid) || !offer) return ok({ error: 'bad' }, 400);
+      const gid = String(body.gid || ''), offer = String(body.offer || ''); if (!/^[a-z0-9]{6,24}$/.test(gid) || !offer || offer.length > 12000 || offer.indexOf('v=0') !== 0) return ok({ error: 'bad' }, 400);
       const q = await s.list({ prefix: 'in:' }); if (q.size >= 12) return ok({ error: 'busy' }, 429);
       await s.put('in:' + gid, { gid, name: clean(body.name), offer, t: now }); return ok({ ok: true });
     }
@@ -74,7 +82,7 @@ export class Room {
     if (op === 'answer' && path[1]) {
       const gid = path[1]; if (!/^[a-z0-9]{6,24}$/.test(gid)) return ok({ error: 'bad' }, 400);
       if (req.method === 'POST') { if (!authed()) return ok({ error: 'no' }, 403); await s.put('an:' + gid, String(body.answer || '')); return ok({ ok: true }); }
-      const a = await s.get('an:' + gid); return a ? ok({ answer: a }) : ok({ wait: true }, 202);
+      const a = await s.get('an:' + gid); if (a) await s.delete('an:' + gid); return a ? ok({ answer: a }) : ok({ wait: true }, 202);   // an answer is read once
     }
     if (op === 'close' && req.method === 'POST') { if (!authed()) return ok({ error: 'no' }, 403); await s.deleteAll(); return ok({ ok: true }); }
     return ok({ error: 'not found' }, 404);

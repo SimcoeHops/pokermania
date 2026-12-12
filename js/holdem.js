@@ -59,7 +59,7 @@
       if (this.opts.straddle > 0 && hs.length >= 4) { // optional UTG straddle (bots only): 2x the big blind, acts last pre-flop
         const u = this.nextIdx(bbIdx, s => !s.out), us = this.seats[u];
         const loose = us.persona ? Math.max(0.4, Math.min(1.8, us.persona.loose || 1)) : 1;
-        if (!us.isHuman && us.stack > this.bb * 4 && PM.rng.rand() < this.opts.straddle * loose) { this.post(us, this.bb * 2); us.straddled = true; this.straddleIdx = u; }
+        if (!us.isHuman && !us.remote && us.stack > this.bb * 4 && PM.rng.rand() < this.opts.straddle * loose) { this.post(us, this.bb * 2); us.straddled = true; this.straddleIdx = u; }
       }
       // the price to enter is always the full big blind (or straddle), even when a short stack could only post part of it
       this.currentBet = Math.max(this.bb, this.seats[sbIdx].bet, this.seats[bbIdx].bet, this.straddleIdx >= 0 ? this.seats[this.straddleIdx].bet : 0);
@@ -161,7 +161,8 @@
         if (to <= this.currentBet) return { type: 'call' };
         return { type: 'raise', to };
       }
-      return a;
+      if (a.type === 'fold' || a.type === 'check' || a.type === 'call') return a;
+      return info.toCall > 0 ? { type: 'fold' } : { type: 'check' };   // anything else (a forged or garbled action) is a fold, or a check when it is free
     }
 
     async apply(s, a, info) {

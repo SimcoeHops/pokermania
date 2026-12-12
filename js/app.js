@@ -49,6 +49,7 @@
   /* ---------- run it twice: bots agree ~65% of the time; you get asked when you're in the hand ---------- */
   let rtCancel = null;
   async function askRunTwice(my, live) {
+    if (live.some(s => s.remote)) return false;   // a friend cannot be asked yet, and nobody decides for them: no run-it-twice at a shared table
     const bots = live.filter(s => !s.isHuman); const refuser = bots.find(s => R.rand() > 0.65 + (s.persona ? (s.persona.station || 0) * 0.2 : 0));
     const hero = live.find(s => s.isHuman);
     if (!hero) return !refuser;
@@ -140,12 +141,12 @@
     loop(my);
   }
   /* play together: the guest's screen is the real table, driven by a copy of the host's game (see js/pnet.js) */
-  let gLook = null, gActive = false;   // while sitting at a friend's table: the host's dealer, felt and room
+  let gLook = null, gActive = false, gDirty = false;   // while sitting at a friend's table: the host's dealer, felt and room
   function guestLook(l) {
     if (!l) return; const same = gLook && gLook.th === l.th && gLook.ts === l.ts && gLook.dl === l.dl; if (same) return; gLook = l;
     if (!gActive) return;
     if (game && l.dl && PM.dealers.byId[l.dl] && (!game.dealer || game.dealer.id !== l.dl)) { game.dealer = PM.dealers.byId[l.dl]; PM.commentary.setDealer(game.dealer); }
-    applyLive(); if (game) UI.init(game);
+    applyLive(); if (game) { UI.setDealer(game.dealer); if (game.street === 'idle') UI.init(game); else gDirty = true; }   // never rebuild the felt in the middle of a hand
   }
   function guestTable(gg, dealerId) {
     gActive = true; if (gLook && gLook.dl) dealerId = gLook.dl;
@@ -154,7 +155,7 @@
     game.dealer = PM.dealers.byId[dealerId] && dealerId !== 'random' ? PM.dealers.byId[dealerId] : PM.dealers.random(); game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach); PM.session.standings.reset(game); setSessBar(); startTalk(true);
     $('#pBlinds').textContent = `$${game.sb}/$${game.bb} NLH · ${game.seats.length}-handed · together`; updatePills(); $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden'); $('#modal').classList.add('hidden');
-    return { event: (t, d) => onEvent(my, t, d).catch(e => { if (!(e instanceof Abort)) console.error(e); }), act: info => humanAct(my, info), refresh: () => UI.init(game) };
+    return { event: (t, d) => onEvent(my, t, d).catch(e => { if (!(e instanceof Abort)) console.error(e); }), act: info => humanAct(my, info), refresh: () => { gDirty = false; UI.init(game); } };
   }
   function applyLive() {
     UI.cfg.speed = speedMul(); const lkTheme = gActive && gLook ? gLook.th : cfg.theme, lkStyle = gActive && gLook ? gLook.ts : cfg.tableStyle; document.body.dataset.table = lkStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.fx = fxLevel(cfg.fx) !== 'off'; PM.fx && PM.fx.setLevel(fxLevel(cfg.fx)); UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
@@ -171,7 +172,7 @@
     try {
       while (my === sid) {
         const h = game.seats[0];
-        if (h.stack <= 0) { await heroBust(my); if (my !== sid) return; }
+        if (h.stack <= 0 || (PM.pnet && PM.pnet.role === 'host' && h.stack < game.bb)) { await heroBust(my); if (my !== sid) return; }
         if (game.seats.filter(s => s.stack > 0).length < 2) { toast('Table is empty — seating new players'); }
         if (sess && !sess.intro) { sess.intro = true; await goalsSheet(my, true); if (my !== sid) return; }
         if (PM.pnet && PM.pnet.beforeHand(game)) UI.init(game);
@@ -367,7 +368,7 @@
       shape(); coachSize(adv); PM.panel.onAdvice = a => { adv = a; shape(); coachSize(a); };
       let settled = false;
       const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); bar.dataset.advice = ''; PM.panel.onCoach = null; PM.panel.onAdvice = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
-          Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); } resolve(a); };
+          if (!a.cancel) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); } resolve(a); };
       const key = e => {
         if (my !== sid) { settled = true; document.removeEventListener('keydown', key); return; }
         if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return;
@@ -521,6 +522,6 @@
     openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`, true);
     $('#critClose').onclick = closeModal;
   }
-  PM.app = { guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
+  PM.app = { guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
   PM.sfx.preload(); openWelcome();
 })(window);
