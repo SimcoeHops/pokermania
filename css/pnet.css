@@ -6,3 +6,4 @@
 #sheet .nm{display:block;font:700 12px Inter;margin:8px 0}#sheet .nm input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #e6c36a55;background:#0b1a13;color:#fff;font:600 16px Inter}
 #sheet .who{margin:6px 0;padding-left:18px;font:600 13px Inter}#sheet .who small{color:#9db8a8}#sheet .row2{display:flex;gap:8px;margin:8px 0}#sheet .row2>button{flex:1}
 #pgClock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 168px);z-index:35;padding:3px 12px;border-radius:999px;background:#050f0acc;border:1px solid #e6c36a66;color:#f3e3a6;font:700 12px Inter,system-ui,sans-serif;pointer-events:none}#pgClock.low{color:#ff8a7d;border-color:#ff8a7d88}
+

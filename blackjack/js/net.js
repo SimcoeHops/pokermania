@@ -68,7 +68,53 @@
   }
   function stopScan() { if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } }
 
-  BJ.net = { supported, invite, join, pack, unpack, qrSvg, scan, stopScan, PREFIX };
+  /* ---------- share-a-link handshake: a small relay (Cloudflare Worker) passes the two connection messages, so a friend just taps a link ---------- */
+  const RELAY = root.PM_RELAY || 'https://pokermania-relay.workers.dev';
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function api(path, opt) {
+    opt = opt || {}; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try { const r = await fetch(RELAY + path, { method: opt.body ? 'POST' : 'GET', body: opt.body ? JSON.stringify(opt.body) : undefined, headers: opt.body ? { 'content-type': 'text/plain' } : undefined, signal: ctl.signal }); let j = {}; try { j = await r.json(); } catch (e) { } return { status: r.status, j }; }
+    finally { clearTimeout(t); }
+  }
+  let iceCache = null;
+  async function iceCfg() {   // STUN plus TURN relay credentials from the Worker, falling back to plain STUN
+    if (iceCache && Date.now() - iceCache.t < 3600000) return iceCache.v;
+    try { const { j } = await api('/ice'); if (j.iceServers && j.iceServers.length) { iceCache = { t: Date.now(), v: { iceServers: j.iceServers } }; return iceCache.v; } } catch (e) { }
+    return ICE;
+  }
+  const relayUp = async () => { try { const r = await api('/'); return r.status === 200 && r.j.ok; } catch (e) { return false; } };
+  const linkFor = code => location.href.split('#')[0].split('?')[0] + '#join=' + code;
+  const parseCode = txt => { const m = String(txt || '').match(/join=([A-Za-z2-9]{6})\b/) || String(txt || '').trim().match(/^([A-Za-z2-9]{6})$/); return m ? m[1].toUpperCase() : ''; };
+  const hashCode = () => parseCode(location.hash);
+  const clearHash = () => { try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { } };
+  async function roomOpen(name) { const r = await api('/room', { body: { name } }); if (!r.j.room) throw new Error('relay'); return { code: r.j.room, key: r.j.key, link: linkFor(r.j.room) }; }
+  /* host: collect waiting guests and answer each one. onConn(conn, name) gets a live connection; the guest then sends {t:'join'} on it */
+  function roomWatch(room, onConn) {
+    let stop = false; const seen = {};
+    const accept = async g => {
+      const pc = new RTCPeerConnection(await iceCfg());
+      pc.ondatachannel = e => onConn(wrap(pc, e.channel), g.name);
+      await pc.setRemoteDescription({ type: 'offer', sdp: g.offer }); await pc.setLocalDescription(await pc.createAnswer()); await gather(pc, 3500);
+      await api('/room/' + room.code + '/answer/' + g.gid + '?key=' + room.key, { body: { answer: pc.localDescription.sdp } });
+    };
+    (async () => { while (!stop) { try { const r = await api('/room/' + room.code + '/inbox?key=' + room.key); if (r.status === 404 || r.status === 403) { stop = true; break; } for (const g of r.j.guests || []) { if (seen[g.gid]) continue; seen[g.gid] = 1; accept(g).catch(() => { }); } } catch (e) { } await sleep(2500); } })();
+    return { stop: () => { stop = true; api('/room/' + room.code + '/close?key=' + room.key, { body: {} }).catch(() => { }); } };
+  }
+  /* guest: leave an offer in the room, wait for the host's answer, return the connection */
+  async function roomJoin(code, name) {
+    const info = await api('/room/' + code + '/info'); if (info.status !== 200) throw new Error('That table is not open any more. Ask your friend for a fresh link.');
+    const pc = new RTCPeerConnection(await iceCfg()), ch = pc.createDataChannel('bj', { ordered: true }), conn = wrap(pc, ch), gid = Math.random().toString(36).slice(2, 12).padEnd(8, 'x');
+    await pc.setLocalDescription(await pc.createOffer()); await gather(pc, 3500);
+    const j = await api('/room/' + code + '/join', { body: { gid, name, offer: pc.localDescription.sdp } }); if (j.status !== 200) { pc.close(); throw new Error(j.status === 429 ? 'The table is busy. Try again in a moment.' : 'Could not reach that table.'); }
+    for (let i = 0; i < 40; i++) { const a = await api('/room/' + code + '/answer/' + gid); if (a.j.answer) { await pc.setRemoteDescription({ type: 'answer', sdp: a.j.answer }); return { conn, pc, hostName: info.j.name || '', hostLive: !!info.j.live }; } if (a.status === 404) break; await sleep(1000); }
+    pc.close(); throw new Error('The host did not answer. Their phone must have the table open.');
+  }
+  async function share(link, text) {
+    try { if (navigator.share) { await navigator.share({ title: 'PokerMania', text, url: link }); return 'shared'; } } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+    try { await navigator.clipboard.writeText(link); return 'copied'; } catch (e) { return 'manual'; }
+  }
+
+  BJ.net = { supported, invite, join, pack, unpack, qrSvg, scan, stopScan, PREFIX, relayUp, roomOpen, roomWatch, roomJoin, share, linkFor, parseCode, hashCode, clearHash, RELAY };
 })(window);
 
 /* iPhone Safari can leave the page scrolled a little (after the keyboard, a sheet or the toolbar changes): the header slides off the top and a gap opens at the bottom. The page is locked in place and snapped back whenever that happens. */

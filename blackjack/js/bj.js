@@ -140,7 +140,7 @@
   const bcast = o => { for (const s in NETST.peers) if (NETST.peers[s] && NETST.live[s]) NETST.peers[s].send(o); };
   const bcastLive = bcast;
   const isRemote = seat => !!NETST.peers[seat] && !!NETST.live[seat] && !NETST.away[seat] && !(NETST.auto && NETST.auto[seat]);
-  function waitFor(seat, kind, fallback, ms) { if (NETST.away[seat]) return Promise.resolve(fallback); return new Promise(res => { const t = setTimeout(() => done(fallback), ms || 120000); const done = v => { clearTimeout(t); if (NETST.pend[seat] && NETST.pend[seat].res === done) delete NETST.pend[seat]; res(v); }; NETST.pend[seat] = { kind, res: done, fb: fallback }; }); }
+  function waitFor(seat, kind, fallback, ms) { if (NETST.away[seat]) return Promise.resolve(fallback); return new Promise(res => { let left = ms || 120000, last = Date.now(); const t = setInterval(() => { const n = Date.now(), d = n - last; last = n; if (document.hidden) return; left -= Math.min(d, 2000); if (left <= 0) done(fallback); }, 1000); const done = v => { clearInterval(t); if (NETST.pend[seat] && NETST.pend[seat].res === done) delete NETST.pend[seat]; res(v); }; NETST.pend[seat] = { kind, res: done, fb: fallback }; }); }
 
   async function deal() {
     if (busy) return;
@@ -456,7 +456,12 @@
   /* keep the screen awake while playing together, and say hello again when the app comes back to the front */
   let wl = null;
   async function wake() { try { if (NETST.role !== 'solo' && !wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } else if (NETST.role === 'solo' && wl) { wl.release(); wl = null; } } catch (e) { wl = null; } }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || NETST.role === 'solo') return; wake(); const c = NETST.host; if (c) c.send({ t: 'back' }); for (const k in NETST.peers) NETST.peers[k].send({ t: 'back' }); });
+  document.addEventListener('visibilitychange', () => {
+    if (NETST.role === 'host' && document.visibilityState !== 'visible') for (const k in NETST.peers) NETST.peers[k].send({ t: 'hold', on: true });   // best effort: the phone may be frozen a moment later
+    if (document.visibilityState !== 'visible' || NETST.role === 'solo') return; wake(); const c = NETST.host; if (c) c.send({ t: 'back' }); for (const k in NETST.peers) { NETST.peers[k].send({ t: 'back' }); if (NETST.role === 'host') NETST.peers[k].send({ t: 'hold', on: false }); }
+  });
+  /* the host's phone left the foreground: the table is paused, not broken */
+  function hold(on) { let h = $('#pgHold'); if (!on) { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.id = 'pgHold'; h.innerHTML = '<b>Host stepped away</b><span>The game is paused and picks up where it left off when they are back.</span>'; document.body.appendChild(h); } }
 
   /* ---------- play together: one phone hosts (runs the real engine), up to two others join over WebRTC ---------- */
   const BOTR = () => [{ name: 'Ana', bot: true }, { name: cfg.name || 'You', bot: false }, { name: 'Gus', bot: true }];
@@ -494,8 +499,9 @@
   function guestStart(conn, h) {
     NETST.role = 'guest'; wake(); NETST.host = conn; MY = h.seat; NETST.roster = h.roster; applyRules(h.preset); view = freshView(); busy = false; inRound = false; placed = false; rnd = null; TURN = null;
     const D = PM.dealers.DEALERS.find(d => d.id === h.dealer); if (D) { $('#dImg').src = D.img; $('#dName').innerHTML = D.name + '<small>Dealer</small>'; }
-    conn.onmsg = m => { gq = gq.then(() => guestMsg(m)).catch(e => { if (window.console) console.error(e); }); };
-    conn.onclose = () => { if (NETST.role === 'guest' && NETST.host === conn) { leaveMulti(); toast('Connection lost. Tap Join a table to rejoin: you keep your seat and bankroll.'); multiUI(); $('#mJoin') && $('#mJoin').click(); } };
+    conn.onmsg = m => { if (m.t === 'hold') return hold(!!m.on); gq = gq.then(() => guestMsg(m)).catch(e => { if (window.console) console.error(e); }); };
+    conn.onaway = a => hold(a);   // nothing heard from the host for a while
+    conn.onclose = () => { if (NETST.role === 'guest' && NETST.host === conn) { leaveMulti(); let last = null; try { last = JSON.parse(localStorage.getItem('pm.relay.bj') || 'null'); } catch (e) { } if (last && last.code && Date.now() - last.t < 6 * 3600 * 1000 && cfg.name) { toast('Connection lost: reconnecting…'); multiUI.start = 'auto:' + last.code; multiUI(); } else { toast('Connection lost. Tap Join a table to rejoin: you keep your seat and bankroll.'); multiUI(); $('#mJoin') && $('#mJoin').click(); } } };
     bet = Math.min(rules.minBet, bankroll); lastBet = 0; stage(); setBars('betBar'); betInfo(); toast('Joined ' + h.roster[1].name + '\'s table. Place your bet.');
   }
   async function guestMsg(m) {
@@ -540,12 +546,13 @@
       N.stopScan();
       if (NETST.role === 'guest') { s.innerHTML = `<h2>At <em>${NETST.roster[1].name}'s</em> table</h2><p class="lead">You are connected. The host deals each hand; place your bet when the bet bar shows.</p><button class="act fold wide" id="mLeave"><span>Leave the table</span></button><button class="act raise wide" id="mDone"><span>Back to the game</span></button>`; $('#mLeave').onclick = () => { close(); leaveMulti(); }; $('#mDone').onclick = close; return; }
       const guests = [0, 2].filter(x => NETST.peers[x] || NETST.held[x]).map(x => `<li>${NETST.peers[x] ? NETST.roster[x].name : NETST.held[x].name} <small>${NETST.peers[x] ? (NETST.away[x] ? 'away' : 'seat ' + (x === 0 ? 'left' : 'right')) : 'dropped: waiting to rejoin'}</small></li>`).join('');
-      s.innerHTML = `<h2>Play <em>together</em></h2><p class="lead">Play at one table from separate phones, with no account or server. Everyone should be on the same Wi-Fi. One phone hosts and runs the game; up to two friends join and sit in Ana's and Gus's seats. You each see only your own coach.</p>
+      s.innerHTML = `<h2>Play <em>together</em></h2><p class="lead">Play at one table from separate phones. Send a friend a link: they tap it, pick a name and sit down. One phone hosts and runs the game; up to two friends sit in Ana's and Gus's seats. You each see only your own coach.</p>
         <label class="nm">Your name <input id="mName" maxlength="12" value="${cfg.name || ''}" placeholder="Name" autocomplete="off"></label>
         ${guests ? `<ul class="who">${guests}</ul>` : ''}
-        <div class="row"><button class="act raise" id="mHost"><span>${guests ? 'Invite another' : 'Host a table'}</span></button><button class="act call" id="mJoin"${NETST.role === 'host' ? ' disabled' : ''}><span>Join a table</span></button></div>
+        <div class="row"><button class="act raise" id="mLink"><span>${guests ? 'Invite another' : 'Invite with a link'}</span></button><button class="act call" id="mJoin"${NETST.role === 'host' ? ' disabled' : ''}><span>Join a table</span></button></div>
+        <button class="lnk" id="mHost">Connect with codes instead (same Wi-Fi, no internet)</button>
         ${NETST.role === 'host' ? '<button class="lnk" id="mStop">Close the table to guests</button>' : ''}<button class="act fold wide" id="mDone"><span>Close</span></button>`;
-      $('#mDone').onclick = () => { nm(); close(); }; $('#mHost').onclick = () => { nm(); host(); }; $('#mJoin').onclick = () => { nm(); join(); }; const st = $('#mStop'); if (st) st.onclick = () => { leaveMulti(); home(); };
+      $('#mDone').onclick = () => { nm(); close(); }; $('#mHost').onclick = () => { nm(); host(); }; $('#mLink').onclick = () => { nm(); hostLink(); }; $('#mJoin').onclick = () => { nm(); join(); }; const st = $('#mStop'); if (st) st.onclick = () => { leaveMulti(); home(); };
     };
     const camBtn = (vid, on) => async () => { try { const stop = await N.scan(vid, c => { vid.hidden = true; on(c); }); vid.hidden = false; } catch (e) { toast('Camera not available: paste the code instead'); } };
     const host = async () => {
@@ -562,12 +569,52 @@
       const go = async code => { try { stat('Connecting…'); await inv.accept(code); setTimeout(() => { if (!inv.conn.open) stat('Still trying. Both phones need to be on the same Wi-Fi.'); }, 9000); } catch (e) { stat(e.message || 'That code did not work.'); } };
       $('#mCopy').onclick = () => copyText(inv.code); $('#mGo').onclick = () => go($('#mReply').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = () => { if (!inv.conn.open) inv.conn.close(); home(); }; setTimeout(() => { const b = $('#mScan'); if (b) b.click(); }, 400);
     };
+    /* ---- share a link: the host's phone keeps a room open on the relay, friends tap the link and are seated ---- */
+    const hostLink = async () => {
+      if (![0, 2].some(x => !NETST.peers[x])) { toast('The table is full'); return home(); }
+      s.innerHTML = '<h2>Invite a <em>player</em></h2><p class="lead">Making your invite link…</p><button class="act fold wide" id="mBack"><span>Back</span></button>'; $('#mBack').onclick = home;
+      if (!NETST.room) {
+        try {
+          NETST.room = await N.roomOpen(cfg.name || 'Host');
+          NETST.watch = N.roomWatch(NETST.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const seat = hostJoin(conn, x); if (seat >= 0 && NETST.sheet === 'link') { NETST.sheet = null; $('#modal').classList.add('hidden'); } } }; });
+        } catch (e) { NETST.room = null; s.innerHTML = '<h2>Invite a <em>player</em></h2><p class="lead">The invite service did not answer. You can still connect with codes.</p><button class="act raise wide" id="mHost"><span>Connect with codes</span></button><button class="act fold wide" id="mBack"><span>Back</span></button>'; $('#mHost').onclick = host; $('#mBack').onclick = home; return; }
+      }
+      NETST.sheet = 'link'; const link = NETST.room.link, text = (cfg.name || 'I') + ' is hosting a blackjack table. Tap to sit down:';
+      s.innerHTML = `<h2>Invite a <em>player</em></h2><p class="lead">Send this link. They tap it, type a name and sit down at the next hand. Keep this screen open while they connect.</p>
+        <button class="act raise wide" id="mShare"><span>Send the link…</span></button><div class="qr">${N.qrSvg(link)}</div><div class="mut small" style="text-align:center;word-break:break-all">${link}</div>
+        <div class="row"><button class="act call" id="mCopy"><span>Copy link</span></button><button class="act fold" id="mBack"><span>Done</span></button></div>`;
+      $('#mShare').onclick = async () => { const r = await N.share(link, text); if (r === 'copied') toast('Link copied: paste it into a message'); else if (r === 'manual') toast('Press and hold the link to copy it'); };
+      $('#mCopy').onclick = () => copyText(link); $('#mBack').onclick = () => { NETST.sheet = null; close(); };
+    };
+    /* connect to a room over the relay (a link, or the six-letter code) */
+    const relayGo = async (code, stat) => {
+      stat('Connecting…');
+      try {
+        const j = await N.roomJoin(code, cfg.name || 'Guest'), conn = j.conn; let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest' }); };
+        conn.onmsg = x => { if (x.t === 'hello') { try { localStorage.setItem('pm.relay.bj', JSON.stringify({ code, t: Date.now() })); } catch (e) { } close(); guestStart(conn, x); } else if (x.t === 'full') { stat('That table is full.'); conn.close(); } };
+        conn.onopen = send; if (conn.open) send();
+        setTimeout(() => { if (NETST.role !== 'guest' && !conn.closed) stat('Connecting is taking a while. Is the host\'s table open?'); }, 15000);
+        return true;
+      } catch (e) { stat(e.message || 'Could not connect.'); return false; }
+    };
+    const linkJoin = (code, auto) => {
+      s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead">${auto ? 'Reconnecting you to the table…' : 'You have been invited to a blackjack table. Type the name your friends will see.'}</p>
+        <label class="nm">Your name <input id="mName2" maxlength="12" value="${cfg.name || ''}" placeholder="Name" autocomplete="off"></label><button class="act raise wide" id="mGo"><span>${auto ? 'Reconnect' : 'Join'}</span></button><div class="mut small" id="mStat"></div>
+        <button class="act fold wide" id="mBack"><span>Cancel</span></button>`;
+      const stat = t => { const e = $('#mStat'); if (e) e.textContent = t; };
+      let busy = false, quit = false, tries = 0;
+      const go = async () => { if (busy) return; const v = clean($('#mName2').value); if (!v) { stat('Please type a name first.'); $('#mName2').focus(); return false; } cfg.name = v; save(); busy = true; const ok = await relayGo(code, stat); busy = false; return ok; };
+      $('#mGo').onclick = go; $('#mBack').onclick = () => { quit = true; close(); };
+      if (auto && cfg.name) { (async function loop() { while (!quit && NETST.role !== 'guest' && tries++ < 25) { if (await go()) return; await new Promise(r => setTimeout(r, 4000)); } })(); } else setTimeout(() => { const i = $('#mName2'); if (i && !i.value) i.focus(); }, 300);
+    };
+    NETST.ui = { linkJoin };
     const join = () => {
-      s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>1.</b> Scan the host's code (Host a table → code on their screen), or paste it:</p><video id="mVid" class="scan" hidden playsinline muted></video>
+      s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>1.</b> Paste the invite link or the six-letter code, or scan the host's code:</p><video id="mVid" class="scan" hidden playsinline muted></video>
         <div class="row"><button class="act call" id="mScan"><span>Scan code</span></button><button class="act raise" id="mGo"><span>Continue</span></button></div><textarea id="mCodeIn" rows="2" placeholder="Paste the table code"></textarea><div class="mut small" id="mStat"></div>
         <button class="act fold wide" id="mBack"><span>Back</span></button>`;
       const stat = t => { $('#mStat').textContent = t; }; let conn = null;
       const go = async code => {
+        const rc = N.parseCode(code); if (rc) { if (!cfg.name) { stat('Please set your name in the sheet before this one.'); return; } return relayGo(rc, stat); }
         try {
           stat('Making a reply code…'); N.stopScan(); const j = await N.join(code);
           s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>2.</b> Let the host scan this reply code (or send it to them to paste):</p><div class="qr">${N.qrSvg(j.reply)}</div><textarea readonly id="mCode" rows="2">${j.reply}</textarea><button class="lnk" id="mCopy">Copy code</button><div class="mut small" id="mStat">Waiting for the host…</div><button class="act fold wide" id="mBack"><span>Cancel</span></button>`;
@@ -578,7 +625,8 @@
       };
       $('#mGo').onclick = () => go($('#mCodeIn').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = home; setTimeout(() => { const b = $('#mScan'); if (b) b.click(); }, 400);
     };
-    home();
+    const st0 = multiUI.start; multiUI.start = null;
+    if (st0 && st0.indexOf('link:') === 0) linkJoin(st0.slice(5), false); else if (st0 && st0.indexOf('auto:') === 0) linkJoin(st0.slice(5), true); else home();
   }
 
   /* ---------- boot ---------- */
@@ -590,7 +638,7 @@
   function init() {
     document.body.insertAdjacentHTML('afterbegin', PM.gfx.DEFS); dealerInit(); buildRules(); newShoe(); V = newV(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     $('#bSound').onclick = () => { cfg.sound = !cfg.sound; PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇'; save(); };
-    $('#bSettings').onclick = settings; const bm = $('#bMulti'); if (bm) bm.onclick = multiUI; $('#bPanel').onclick = () => $('#panel').classList.toggle('open'); $('#pClose').onclick = () => $('#panel').classList.remove('open');
+    $('#bSettings').onclick = settings; const bm = $('#bMulti'); if (bm) bm.onclick = () => multiUI(); { const hc = BJ.net && BJ.net.hashCode(); if (hc) { BJ.net.clearHash(); setTimeout(() => { multiUI.start = 'link:' + hc; multiUI(); }, 700); } } $('#bPanel').onclick = () => $('#panel').classList.toggle('open'); $('#pClose').onclick = () => $('#panel').classList.remove('open');
     $$('.tabs button[data-t]').forEach(b => b.onclick = () => tab(b.dataset.t));
     $('#bDeal').onclick = deal; $('#bClear').onclick = () => { bet = 0; betInfo(); }; $('#bRebet').onclick = () => { bet = Math.min(lastBet, bankroll); sfx('chip'); betInfo(); };
     $('#aNext').onclick = newHand; $('#bHint').onclick = hint;
