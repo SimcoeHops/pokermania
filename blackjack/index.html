@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#05100b">
+<title>PokerMania Blackjack — Vegas rules + card counting trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css?v=3174503447">
+<link rel="stylesheet" href="blackjack/css/bj.css?v=3174503447">
+</head>
+<body class="bj">
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="spade">♣</span><b>BLACK<em>JACK</em></b><small>Vegas odds · card counting trainer</small></div>
+    <div class="pills">
+      <span class="pill" id="pRules" title="Table rules">6D · S17 · 3:2</span>
+      <span class="pill gold" id="pBank">$0</span>
+    </div>
+    <div class="tools">
+      <a class="ic" href="./" title="Back to poker" aria-label="Back to poker">♠</a>
+      <button class="ic wide" id="bPanel" aria-label="Open the count and coach panel">Count</button>
+      <button class="ic" id="bSound" title="Sound" aria-label="Toggle sound">🔊</button>
+      <button class="ic" id="bSettings" title="Table rules and mode" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+  <main>
+    <section id="tableWrap">
+      <div id="table">
+        <div class="rail"></div><div class="felt"><div class="feltlogo">BLACKJACK PAYS 3 TO 2</div><div class="feltline"></div></div>
+        <div id="dealerArea"><div class="plaque">DEALER <span id="dTot"></span></div><div class="hand" id="dHand"></div></div>
+        <div id="shoeBox"><div class="shoe"></div><div class="cut" id="cutBar"><i id="cutFill"></i><b id="cutMark"></b></div><small id="shoeTxt"></small></div>
+        <div id="coachLine"></div>
+        <div id="seats"></div>
+        <canvas id="fx"></canvas>
+      </div>
+      <div id="ctl">
+        <div id="betBar"><div class="info" id="betInfo"></div>
+          <div class="chips" id="chipRow"></div>
+          <div class="row"><button class="act fold" id="bClear"><span>Clear</span></button><button class="act raise" id="bDeal"><span>Deal</span></button><button class="act call" id="bRebet"><span>Rebet</span></button></div></div>
+        <div id="actionBar" class="hidden"><div class="info" id="actInfo"></div>
+          <div class="row" id="actRow">
+            <button class="act fold" data-a="stand"><span>Stand</span><kbd>S</kbd></button>
+            <button class="act call" data-a="hit"><span>Hit</span><kbd>H</kbd></button>
+            <button class="act raise" data-a="double"><span>Double</span><kbd>D</kbd></button>
+            <button class="act raise" data-a="split"><span>Split</span><kbd>P</kbd></button>
+            <button class="act fold" data-a="surrender"><span>Surrender</span><kbd>R</kbd></button>
+          </div><div class="aux"><button class="lnk" id="bHint">💡 Hint</button></div></div>
+        <div id="insBar" class="hidden"><div class="info" id="insInfo"></div><div class="row"><button class="act fold" id="insNo"><span>No thanks</span></button><button class="act raise" id="insYes"><span>Insurance</span></button></div></div>
+        <div id="nextBar" class="hidden"><button class="act call" id="aNext">Next hand <kbd>Space</kbd></button></div>
+      </div>
+    </section>
+    <aside id="panel">
+      <nav class="tabs"><button data-t="count" class="on">Count</button><button data-t="odds">Odds</button><button data-t="stats">Stats</button><button data-t="train">Train</button><button class="x" id="pClose" aria-label="Close">✕</button></nav>
+      <div class="pbody">
+        <div class="tab on" id="t-count"></div><div class="tab" id="t-odds"></div><div class="tab" id="t-stats"></div><div class="tab" id="t-train"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script src="js/core.js?v=3174503447"></script>
+<script src="js/audio.js?v=3174503447"></script>
+<script src="js/stacks.js?v=3174503447"></script>
+<script src="js/fx.js?v=3174503447"></script>
+<script src="js/cardsvg.js?v=3174503447"></script>
+<script src="blackjack/js/engine.js?v=3174503447"></script>
+<script src="blackjack/js/strategy.js?v=3174503447"></script>
+<script src="blackjack/js/bj.js?v=3174503447"></script>
+</body>
+</html>
