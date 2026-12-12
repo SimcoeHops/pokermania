@@ -29,15 +29,15 @@
 
   /* ---------- a connection: JSON messages over a data channel ---------- */
   function wrap(pc, ch) {
-    const c = { pc, ch, onmsg: null, onclose: null, onopen: null, open: false, last: Date.now(), closed: false };
+    const c = { pc, ch, away: false, onaway: null, onmsg: null, onclose: null, onopen: null, open: false, last: Date.now(), closed: false };
     c.send = o => { try { if (ch.readyState === 'open') ch.send(JSON.stringify(o)); } catch (e) { } };
     const gone = () => { if (c.closed) return; c.closed = true; c.open = false; clearInterval(ping); c.onclose && c.onclose(); };
     c.close = () => { try { ch.close(); pc.close(); } catch (e) { } gone(); };
     ch.onopen = () => { c.open = true; c.last = Date.now(); c.onopen && c.onopen(); };
     ch.onclose = gone; pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') gone(); };
-    ch.onmessage = e => { c.last = Date.now(); let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === '_ping') return c.send({ t: '_pong' }); if (m.t === '_pong') return; c.onmsg && c.onmsg(m); };
+    ch.onmessage = e => { c.last = Date.now(); if (c.away) { c.away = false; c.onaway && c.onaway(false); } let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === '_ping') return c.send({ t: '_pong' }); if (m.t === '_pong') return; c.onmsg && c.onmsg(m); };
     if (ch.readyState === 'open') { c.open = true; setTimeout(() => c.onopen && c.onopen(), 0); }
-    const ping = setInterval(() => { if (c.open) { c.send({ t: '_ping' }); if (Date.now() - c.last > 20000) { c.close(); } } }, 5000);
+    const ping = setInterval(() => { if (c.open) { c.send({ t: '_ping' }); const q = Date.now() - c.last; if (q > 12000 && !c.away) { c.away = true; c.onaway && c.onaway(true); } if (q > 300000) { c.close(); } } }, 5000);
     return c;
   }
 

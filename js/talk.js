@@ -52,7 +52,7 @@
   const nameOf = s => (s.isHuman ? 'you' : (s.persona && s.persona.short) || s.name);
   const TALK = 0.5;   // overall talkativeness: 1 = the original amount of table talk
   const chatty = s => TALK * ({ Fish: 1.3, Regular: 1, Shark: 0.7, Nit: 0.7 }[(s.persona || {}).tier] || 1);
-  const bots = () => S.game ? S.game.seats.filter(s => !s.isHuman && s.persona && has(s.persona.id)) : [];
+  const bots = () => S.game ? S.game.seats.filter(s => !s.isHuman && !s.remote && s.persona && has(s.persona.id)) : [];
   const later = (fn, ms) => { const ep = S.epoch; const t = setTimeout(() => { if (ep === S.epoch) fn(); }, ms); S.timers.push(t); return t; };
   function baseCtx(extra) {
     const g = S.game, c = { bb: fmt(g.bb), n: String(g.handNo), dealer: g.dealer ? g.dealer.name : 'dealer' };

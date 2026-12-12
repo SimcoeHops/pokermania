@@ -15,7 +15,7 @@
   const save = () => { try { localStorage.setItem(KEY + '.cfg', JSON.stringify(cfg)); localStorage.setItem(KEY + '.stats', JSON.stringify(stats)); } catch (e) { } };
   let rules, shoe, rnd = null, V = null, bankroll = cfg.bankroll, bet = 0, lastBet = 0, busy = false, view, chartCache = {}, handNo = 0, cutHit = false, userAction = null, tcAtBet = 0, edgeAtBet = 0;
   let MY = 1, placed = false, inRound = false, myBet = 0, roundBets = [0, 0, 0], TURN = null, curInfo = null;
-  const NETST = { role: 'solo', peers: {}, live: {}, roster: [{ name: 'Ana', bot: true }, { name: 'You', bot: false }, { name: 'Gus', bot: true }], bets: {}, sit: {}, auto: null, pend: {}, host: null };
+  const NETST = { role: 'solo', peers: {}, live: {}, roster: [{ name: 'Ana', bot: true }, { name: 'You', bot: false }, { name: 'Gus', bot: true }], bets: {}, sit: {}, auto: null, pend: {}, host: null, away: {}, held: {} };
   const dispOf = s => s === MY ? 1 : s === 1 ? MY : s;   // a guest sees their own seat in the middle
   const buildRules = () => { const p = E.PRESETS[cfg.preset] || E.PRESETS.strip; rules = E.makeRules(Object.assign({ name: p.name }, p.rules)); chartCache = {}; };
   const freshView = () => ({ rc: 0, n: 0, seen: new Array(13).fill(0), hist: [] });
@@ -116,7 +116,7 @@
   function setBars(w) { ['betBar', 'actionBar', 'insBar', 'nextBar'].forEach(id => $('#' + id).classList.toggle('hidden', id !== w)); }
   function committed() { const hs = V && V.seats[MY] ? V.seats[MY].hands : []; return hs.reduce((a, h) => a + h.bet * (h.dbl ? 2 : 1), 0); }
   function showBank() { $('#pBank').textContent = fmt(bankroll - (inRound ? committed() : bet)); }
-  const guestSeats = () => [0, 2].filter(s => NETST.peers[s]);
+  const guestSeats = () => [0, 2].filter(s => NETST.peers[s] && !NETST.away[s]);
   const rosterOut = () => { NETST.roster[1] = { name: cfg.name || 'Host', bot: false }; return NETST.roster; };
   function betInfo() {
     const guest = NETST.role === 'guest', ok = bet >= rules.minBet && bet <= Math.min(rules.maxBet, bankroll);
@@ -139,8 +139,8 @@
   const sendTo = (seat, o) => { const c = NETST.peers[seat]; if (c) c.send(o); };
   const bcast = o => { for (const s in NETST.peers) if (NETST.peers[s] && NETST.live[s]) NETST.peers[s].send(o); };
   const bcastLive = bcast;
-  const isRemote = seat => !!NETST.peers[seat] && !!NETST.live[seat] && !(NETST.auto && NETST.auto[seat]);
-  function waitFor(seat, kind, fallback, ms) { return new Promise(res => { const t = setTimeout(() => done(fallback), ms || 120000); const done = v => { clearTimeout(t); if (NETST.pend[seat] && NETST.pend[seat].res === done) delete NETST.pend[seat]; res(v); }; NETST.pend[seat] = { kind, res: done, fb: fallback }; }); }
+  const isRemote = seat => !!NETST.peers[seat] && !!NETST.live[seat] && !NETST.away[seat] && !(NETST.auto && NETST.auto[seat]);
+  function waitFor(seat, kind, fallback, ms) { if (NETST.away[seat]) return Promise.resolve(fallback); return new Promise(res => { const t = setTimeout(() => done(fallback), ms || 120000); const done = v => { clearTimeout(t); if (NETST.pend[seat] && NETST.pend[seat].res === done) delete NETST.pend[seat]; res(v); }; NETST.pend[seat] = { kind, res: done, fb: fallback }; }); }
 
   async function deal() {
     if (busy) return;
@@ -453,17 +453,24 @@
     };
   }
 
+  /* keep the screen awake while playing together, and say hello again when the app comes back to the front */
+  let wl = null;
+  async function wake() { try { if (NETST.role !== 'solo' && !wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } else if (NETST.role === 'solo' && wl) { wl.release(); wl = null; } } catch (e) { wl = null; } }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || NETST.role === 'solo') return; wake(); const c = NETST.host; if (c) c.send({ t: 'back' }); for (const k in NETST.peers) NETST.peers[k].send({ t: 'back' }); });
+
   /* ---------- play together: one phone hosts (runs the real engine), up to two others join over WebRTC ---------- */
   const BOTR = () => [{ name: 'Ana', bot: true }, { name: cfg.name || 'You', bot: false }, { name: 'Gus', bot: true }];
   const clean = s => String(s || '').replace(/[<>&"']/g, '').trim().slice(0, 12);
   function hostRefresh() { if (!busy) { draw(); betInfo(); } }
   function hostJoin(conn, m) {
-    const seat = [0, 2].find(s => !NETST.peers[s]);
+    const nmj = clean(m.name), now = Date.now(); [0, 2].forEach(s => { if (NETST.held[s] && NETST.held[s].until < now) delete NETST.held[s]; });
+    const seat = [0, 2].find(s => !NETST.peers[s] && NETST.held[s] && NETST.held[s].name === nmj) ?? [0, 2].find(s => !NETST.peers[s] && !NETST.held[s]) ?? [0, 2].find(s => !NETST.peers[s]);
     if (seat == null) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return -1; }
-    NETST.role = 'host'; NETST.peers[seat] = conn; NETST.roster[seat] = { name: clean(m.name) || 'Guest', bot: false };
-    conn.onmsg = x => hostMsg(seat, x); conn.onclose = () => hostDrop(seat);
+    NETST.role = 'host'; const back = !!NETST.held[seat]; delete NETST.held[seat]; delete NETST.away[seat]; wake(); NETST.peers[seat] = conn; NETST.roster[seat] = { name: clean(m.name) || 'Guest', bot: false };
+    conn.onmsg = x => hostMsg(seat, x); conn.onclose = () => hostDrop(seat, conn);
+    conn.onaway = a => hostAway(seat, a);
     conn.send({ t: 'hello', seat, preset: cfg.preset, roster: NETST.roster, dealer: cfg.dealer, inRound });
-    bcastLive({ t: 'roster', roster: NETST.roster }); toast(NETST.roster[seat].name + ' joined the table'); sfx('chips'); hostRefresh(); return seat;
+    bcastLive({ t: 'roster', roster: NETST.roster }); toast(NETST.roster[seat].name + (back ? ' is back at the table' : ' joined the table')); sfx('chips'); hostRefresh(); return seat;
   }
   function hostMsg(seat, m) {
     if (m.t === 'bet') { if (m.amt == null) delete NETST.bets[seat]; else { const a = Math.round(+m.amt); if (a >= rules.minBet && a <= rules.maxBet) NETST.bets[seat] = a; } if (!busy) betInfo(); }
@@ -471,20 +478,24 @@
     else if (m.t === 'insr') { const p = NETST.pend[seat]; if (p && p.kind === 'ins') p.res(!!m.y); }
     else if (m.t === 'bye') { const c = NETST.peers[seat]; if (c) c.close(); }
   }
-  function hostDrop(seat) {
-    const nm = NETST.roster[seat].name; delete NETST.peers[seat]; delete NETST.live[seat]; delete NETST.bets[seat]; delete NETST.sit[seat];
+  function hostAway(seat, a) {
+    if (!NETST.peers[seat]) return; if (a) NETST.away[seat] = true; else delete NETST.away[seat];
+    const p = NETST.pend[seat]; if (a && p) p.res(p.fb); toast(NETST.roster[seat].name + (a ? ' stepped away: standing for them' : ' is back')); hostRefresh();
+  }
+  function hostDrop(seat, conn) {
+    if (NETST.peers[seat] !== conn) return; const nm = NETST.roster[seat].name; NETST.held[seat] = { name: nm, until: Date.now() + 10 * 60000 }; delete NETST.away[seat]; delete NETST.peers[seat]; delete NETST.live[seat]; delete NETST.bets[seat]; delete NETST.sit[seat];
     NETST.roster[seat] = BOTR()[seat]; const p = NETST.pend[seat]; if (p) p.res(p.fb);
-    if (!Object.keys(NETST.peers).length) NETST.role = 'solo';
-    bcastLive({ t: 'roster', roster: NETST.roster }); toast(nm + ' left; a bot took the seat'); hostRefresh();
+    if (!Object.keys(NETST.peers).length) { NETST.role = 'solo'; wake(); }
+    bcastLive({ t: 'roster', roster: NETST.roster }); toast(nm + ' dropped: a bot is playing the seat, and they can rejoin'); hostRefresh();
   }
   function applyRules(p) { const old = cfg.preset; cfg.preset = p; buildRules(); cfg.preset = old; }
   /* guest side */
   let gq = Promise.resolve();
   function guestStart(conn, h) {
-    NETST.role = 'guest'; NETST.host = conn; MY = h.seat; NETST.roster = h.roster; applyRules(h.preset); view = freshView(); busy = false; inRound = false; placed = false; rnd = null; TURN = null;
+    NETST.role = 'guest'; wake(); NETST.host = conn; MY = h.seat; NETST.roster = h.roster; applyRules(h.preset); view = freshView(); busy = false; inRound = false; placed = false; rnd = null; TURN = null;
     const D = PM.dealers.DEALERS.find(d => d.id === h.dealer); if (D) { $('#dImg').src = D.img; $('#dName').innerHTML = D.name + '<small>Dealer</small>'; }
     conn.onmsg = m => { gq = gq.then(() => guestMsg(m)).catch(e => { if (window.console) console.error(e); }); };
-    conn.onclose = () => { if (NETST.role === 'guest') { toast('The host left the table'); leaveMulti(); } };
+    conn.onclose = () => { if (NETST.role === 'guest' && NETST.host === conn) { leaveMulti(); toast('Connection lost. Tap Join a table to rejoin: you keep your seat and bankroll.'); multiUI(); $('#mJoin') && $('#mJoin').click(); } };
     bet = Math.min(rules.minBet, bankroll); lastBet = 0; stage(); setBars('betBar'); betInfo(); toast('Joined ' + h.roster[1].name + '\'s table. Place your bet.');
   }
   async function guestMsg(m) {
@@ -513,7 +524,7 @@
     const wasGuest = NETST.role === 'guest';
     try { if (NETST.host) { NETST.host.send({ t: 'bye' }); NETST.host.close(); } } catch (e) { }
     Object.keys(NETST.peers).forEach(s => { try { NETST.peers[s].onclose = null; NETST.peers[s].close(); } catch (e) { } });
-    Object.assign(NETST, { role: 'solo', peers: {}, live: {}, bets: {}, sit: {}, auto: null, pend: {}, host: null, roster: BOTR() }); MY = 1;
+    Object.assign(NETST, { role: 'solo', peers: {}, live: {}, bets: {}, sit: {}, auto: null, pend: {}, host: null, away: {}, held: {}, roster: BOTR() }); MY = 1; wake();
     Object.keys(NETST.pend).forEach(k => delete NETST.pend[k]);
     if (wasGuest) { buildRules(); newShoe(); busy = false; inRound = false; placed = false; bet = Math.min(Math.max(rules.minBet, lastBet), bankroll); dealerInit(); stage(); setBars('betBar'); betInfo(); }
     else hostRefresh();
@@ -528,7 +539,7 @@
     const home = () => {
       N.stopScan();
       if (NETST.role === 'guest') { s.innerHTML = `<h2>At <em>${NETST.roster[1].name}'s</em> table</h2><p class="lead">You are connected. The host deals each hand; place your bet when the bet bar shows.</p><button class="act fold wide" id="mLeave"><span>Leave the table</span></button><button class="act raise wide" id="mDone"><span>Back to the game</span></button>`; $('#mLeave').onclick = () => { close(); leaveMulti(); }; $('#mDone').onclick = close; return; }
-      const guests = [0, 2].filter(x => NETST.peers[x]).map(x => `<li>${NETST.roster[x].name} <small>seat ${x === 0 ? 'left' : 'right'}</small></li>`).join('');
+      const guests = [0, 2].filter(x => NETST.peers[x] || NETST.held[x]).map(x => `<li>${NETST.peers[x] ? NETST.roster[x].name : NETST.held[x].name} <small>${NETST.peers[x] ? (NETST.away[x] ? 'away' : 'seat ' + (x === 0 ? 'left' : 'right')) : 'dropped: waiting to rejoin'}</small></li>`).join('');
       s.innerHTML = `<h2>Play <em>together</em></h2><p class="lead">Play at one table from separate phones, with no account or server. Everyone should be on the same Wi-Fi. One phone hosts and runs the game; up to two friends join and sit in Ana's and Gus's seats. You each see only your own coach.</p>
         <label class="nm">Your name <input id="mName" maxlength="12" value="${cfg.name || ''}" placeholder="Name" autocomplete="off"></label>
         ${guests ? `<ul class="who">${guests}</ul>` : ''}

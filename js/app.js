@@ -98,7 +98,7 @@
     const seats = d.seats.map(s => s.isHuman ? { name: 'You', isHuman: true, stack: s.stack } : { name: (A.byId[s.pid] || A.ROSTER[0]).name, persona: A.byId[s.pid] || A.ROSTER[0], stack: s.stack, face: A.byId[s.face] ? s.face : s.pid });
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
     game = new PM.Game({ sb: d.sb, bb: d.bb, seats, button: d.button, hooks: { event: (t, e) => onEvent(my, t, e), act: (s, info) => onAct(my, s, info), runTwice: (live) => askRunTwice(my, live) } });
-    game.handNo = d.handNo; game.dealer = PM.dealers.byId[d.dealer] || PM.dealers.random();
+    game.handNo = d.handNo; game.dealer = PM.dealers.byId[d.dealer] || PM.dealers.random(); if (PM.pnet) PM.pnet.onNewGame();
     game.seats.forEach((s, i) => { const o = d.seats[i]; s.stats = Object.assign(s.stats, o.stats); s.handsPlayed = o.handsPlayed; if (o.ai) s.ai = o.ai; if (o.stack0) s.stack0 = o.stack0; });
     PM.game = game; applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
     PM.session.standings.load(d.standings); PM.session.standings.update(game, true);
@@ -130,7 +130,7 @@
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
     game = new PM.Game({ sb: st.sb, bb: st.bb, seats, button: seats.length - 1, hooks: { event: (t, d) => onEvent(my, t, d), act: (s, info) => onAct(my, s, info), runTwice: (live) => askRunTwice(my, live) } });
     game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer];
-    game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
+    game.seats[0].stack0 = game.seats[0].stack; PM.game = game; if (PM.pnet) PM.pnet.onNewGame();
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
     PM.session.standings.reset(game);
     sess = cfg.session === '12' ? PM.session.start(game, { coach: cfg.coach === 'coach', soundBase: 0 }) : null; setSessBar(); startTalk(true);
@@ -156,6 +156,7 @@
         if (h.stack <= 0) { await heroBust(my); if (my !== sid) return; }
         if (game.seats.filter(s => s.stack > 0).length < 2) { toast('Table is empty — seating new players'); }
         if (sess && !sess.intro) { sess.intro = true; await goalsSheet(my, true); if (my !== sid) return; }
+        if (PM.pnet && PM.pnet.beforeHand(game)) UI.init(game);
         const res = await game.playHand(); if (my !== sid) return;
         if (sess && res && !sess.over) { PM.session.onHandEnd(sess, game, res, { decs: Pn.state.decisions.filter(d => d.hand === game.handNo), D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length, soundPost: Pn.state.decisions.filter(d => !d.bad && d.street !== 'preflop').length }); setSessBar(); }
         PM.session.standings.update(game);
@@ -211,7 +212,7 @@
     // rebuys / replacements for broke bots (returns true when something changed on the table)
     const st = STAKES[cfg.stakeIdx]; let changed = false;
     for (const s of game.seats) {
-      if (s.isHuman || s.stack >= st.bb) continue; changed = true;
+      if (s.isHuman || s.remote || s.stack >= st.bb) continue; changed = true;
       if (R.rand() < 0.5) { s.stack = stackFor(st.bb); toast(`${s.name} rebuys for ${fmt(s.stack)}`); }
       else { const taken = game.seats.map(x => x.face); const id = pickRoster(1, cfg.field === 'custom' ? 'mix' : cfg.field, [], taken)[0]; const P = A.byId[id]; toast(`${s.name} busted — ${P.name} sits down`); Object.assign(s, { name: P.name, persona: P, face: id, stack: stackFor(st.bb), ai: null, stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 } }); }
     }
@@ -250,7 +251,7 @@
   function planBlurts() { plan = []; if (!cfg.banter) return; if (R.rand() < 0.3) { plan.push(TRIG[R.randInt(TRIG.length)]); if (R.rand() < 0.05) plan.push(TRIG[R.randInt(TRIG.length)]); } }
   function maybeBlurt(key) {
     const i = plan.indexOf(key); if (i < 0 || !cfg.banter) return; plan.splice(i, 1);
-    const pool = game.seats.filter(s => !s.isHuman && !s.out && s.persona && s.id !== lastSpeaker && !(PM.talk && PM.talk.has(s.persona.id))); if (!pool.length) return;
+    const pool = game.seats.filter(s => !s.isHuman && !s.remote && !s.out && s.persona && s.id !== lastSpeaker && !(PM.talk && PM.talk.has(s.persona.id))); if (!pool.length) return;
     const sp = pool[R.randInt(pool.length)]; lastSpeaker = sp.id; const mySid = sid; setTimeout(() => { if (cfg.banter && mySid === sid) UI.blurt(sp, PM.blurts.lineFor(sp.persona.id)); }, 350 + R.randInt(900));
   }
   function setBanterBtn() { const b = $('#bChat'); b.classList.toggle('off', !cfg.banter); b.title = 'Random table banter: ' + (cfg.banter ? 'on' : 'off'); }
@@ -265,6 +266,7 @@
   async function onEvent(my, type, d) {
     if (my !== sid) throw new Abort();
     const h = game.seats[0];
+    if (PM.pnet) PM.pnet.onEvent(type, d);
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
     if (type === 'hand_start') PM.session.standings.update(game, true);
     if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
@@ -296,6 +298,7 @@
   async function onAct(my, seat, info) {
     if (my !== sid) throw new Abort();
     if (seat.isHuman) return humanAct(my, info);
+    if (seat.remote && PM.pnet) return PM.pnet.act(seat, info);
     const a = A.decide(info); const h = game.seats[0];
     let ms = Math.min(6500, A.thinkTime(info, a, speedMul() * (skipping ? 0.05 : h.folded ? 0.45 : 1))); await UI.sleep(ms); // capped: a slow persona on Relaxed could otherwise take 20s+
     if (my !== sid) throw new Abort(); return a;
@@ -381,7 +384,8 @@
       <button class="small-btn" id="wFast" style="width:100%;padding:13px;margin-bottom:4px">Free play</button>
       <div class="mut" style="margin:0 0 12px;font-size:12px">Open-ended: random stakes, a 6-handed mixed table, a 100 big blind buy-in. Coach on, opponents’ cards hidden.</div>
       ${last ? `<button class="small-btn" id="wLast" style="width:100%;padding:13px;margin-bottom:4px">Same setup as last time</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeLast(last)}</div>` : ''}
-      <button class="small-btn" id="wCustom" style="width:100%;padding:13px">Customize options…</button>`);
+      <button class="small-btn" id="wCustom" style="width:100%;padding:13px;margin-bottom:4px">Customize options…</button>
+      <button class="small-btn" id="wTogether" style="width:100%;padding:13px">👥 Play together on separate phones</button>`);
     S.unlock && $('#sheet').addEventListener('pointerdown', () => S.unlock(), { once: true });
     const rb = $('#wResume'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
     $('#w12').onclick = () => {
@@ -394,6 +398,7 @@
     };
     const lb = $('#wLast'); if (lb) lb.onclick = () => { S.unlock(); Object.assign(cfg, last); save(); closeModal(); newSession(); };
     $('#wCustom').onclick = () => openSetup(true);
+    $('#wTogether').onclick = () => { S.unlock && S.unlock(); PM.pnet.ui(); };
   }
   function openSetup(first) {
     const draft = Object.assign({}, cfg); const st = STAKES;
@@ -495,6 +500,6 @@
     openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`, true);
     $('#critClose').onclick = closeModal;
   }
-  PM.app = { toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
+  PM.app = { welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
   PM.sfx.preload(); openWelcome();
 })(window);

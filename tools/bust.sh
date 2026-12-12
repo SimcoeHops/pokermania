@@ -3,6 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 v=$(cat css/*.css js/*.js assets/lines/*.js blackjack/css/*.css blackjack/js/*.js 2>/dev/null | cksum | cut -d' ' -f1)
 sed -i -E "s#((src|href)=\"(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" index.html poker.html
+sed -i -E "s#((src|href)=\"blackjack/(js|vendor)/[^\"?]+\.js)(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" poker.html
 sed -i -E "s#((src|href)=\"blackjack/(js|css|vendor)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" blackjack/index.html
 sed -i -E "s#((src|href)=\"(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" blackjack/index.html
 sed -i -E "s#var B='[0-9a-z]*'#var B='$v'#" index.html poker.html blackjack/index.html
