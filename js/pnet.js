@@ -92,24 +92,29 @@
   }
   function hostJoin(conn, m) {
     const g = game(); let name = clean(m.name) || 'Guest';
-    if (!g) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return null; }
     if (m.proto !== PROTO) { conn.send({ t: 'bye', why: 'Your game is out of date. Reload the page (twice) and tap the link again.' }); setTimeout(() => conn.close(), 400); return null; }
-    const old = g.seats.find(s => s.remote && s.rname === name && !peerBySeat(s.id));
-    if (!old) { const taken = n => g.seats.some(s => s.remote && s.rname === n) || Object.values(S.peers).some(q => q.name === n) || /^(host|you)$/i.test(n); let base = name, k = 1; while (taken(name)) name = (base.slice(0, 10) + ' ' + (++k)); }
-    if (!old && (g.seats.filter(s => s.remote).length + Object.values(S.peers).filter(p => p.seatId == null).length >= Math.min(3, g.seats.length - 1))) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return null; }
+    const old = g && g.seats.find(s => s.remote && s.rname === name && !peerBySeat(s.id));
+    if (!old) { const taken = n => (g && g.seats.some(s => s.remote && s.rname === n)) || Object.values(S.peers).some(q => q.name === n) || /^(host|you)$/i.test(n); let base = name, k = 1; while (taken(name)) name = (base.slice(0, 10) + ' ' + (++k)); }
+    if (!old && ((g ? g.seats.filter(s => s.remote).length : 0) + Object.values(S.peers).filter(p => p.seatId == null).length >= (g ? Math.min(3, g.seats.length - 1) : 3))) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return null; }
     const p = { key: ++S.seq, conn, name, seatId: old ? old.id : null, away: false }; S.peers[p.key] = p; S.role = 'host'; wake();
     conn.onmsg = x => hostMsg(p, x); conn.onclose = () => hostDrop(p); conn.onaway = a => { p.away = a; if (a && p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].shorten(25000); toast(name + (a ? ' stepped away' : ' is back')); };   // a guest who looks away mid-turn keeps up to 25 seconds, not an instant fold
-    conn.send({ t: 'hello', proto: PROTO, rejoin: !!old, name: myName() || 'the host', dealer: g.dealer && g.dealer.id });
+    conn.send({ t: 'hello', proto: PROTO, rejoin: !!old, name: myName() || 'the host', dealer: g && g.dealer && g.dealer.id, lobby: !g });
     if (old) { conn.send({ t: 'seat', id: old.id, dealer: g.dealer && g.dealer.id }); send(p, { t: 's', ev: { t: 'sync' }, snap: snapFor(old.id) }); const q = S.pend[old.id]; if (q) send(p, { t: 'turn', info: q.info, secs: Math.ceil(q.left() / 1000), tid: q.tid }); toast(name + ' is back at the table'); }
+    else if (!g) { conn.send({ t: 'wait', msg: 'You are in the lobby.' }); toast(name + ' joined the lobby'); lobbyCast(); S.lobbyEl && S.lobbyEl(); }
     else conn.send({ t: 'wait', msg: 'You are in. You will be dealt in at the start of the next hand.' });
     return p;
+  }
+  /* the lobby: friends can join before any game exists; the host starts a game and everyone is dealt in with equal chips */
+  function lobbyCast() {
+    if (S.role !== 'host' || game()) return; const ps = Object.values(S.peers), names = [myName() || 'Host'].concat(ps.map(p => p.name));
+    ps.forEach(p => send(p, { t: 'lobby', host: myName() || 'the host', names }));
   }
   function hostMsg(p, m) {
     if (m.t === 'act' && p.seatId != null && S.pend[p.seatId] && m.a && m.tid === S.pend[p.seatId].tid && /^(fold|check|call|raise|bet)$/.test(String(m.a.type))) S.pend[p.seatId].res({ type: String(m.a.type), to: +m.a.to });
     else if (m.t === 'bye') { p.leaving = true; try { p.conn.close(); } catch (e) { } }
   }
   function hostDrop(p) {
-    if (S.peers[p.key] !== p) return; delete S.peers[p.key]; if (p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].res({ type: 'fold' });
+    if (S.peers[p.key] !== p) return; delete S.peers[p.key]; if (!game()) { lobbyCast(); if (!Object.keys(S.peers).length) { S.role = 'solo'; wake(); } return; } if (p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].res({ type: 'fold' });
     if (p.leaving && p.seatId != null) { release(p.seatId); toast(p.name + ' left: a bot took the seat'); return; }
     toast(p.name + ' dropped. Their seat is held for 5 minutes: they can rejoin.');
     if (p.seatId != null) { const id = p.seatId; setTimeout(() => { const g = game(), s = g && g.seats[id]; if (s && s.remote && s.rname === p.name && !peerBySeat(id)) { release(id); toast(p.name + ' did not come back: a bot took the seat'); } }, 300000); }
@@ -164,7 +169,8 @@
   async function guestMsg(m) {
     switch (m.t) {
       case 'wait': toast(m.msg); break;
-      case 'seat': G.id = m.id; G.dealer = m.dealer || G.dealer; toast('Seated. Good luck!'); sfx('chip', 3); break;
+      case 'lobby': lobbyShow(m); break;
+      case 'seat': lobbyShow(null); G.id = m.id; G.dealer = m.dealer || G.dealer; toast('Seated. Good luck!'); sfx('chip', 3); break;
       case 'sync': case 's': {
         const sn = m.snap, ev = m.ev; if (G.id == null) break;
         if (G.tid != null && m.t === 's') { G.tid = null; stopClock(); if (PM.app.cancelAct) PM.app.cancelAct(); }   // the host moved on without an answer (time ran out, or the hand ended): drop the stale action bar
@@ -197,12 +203,18 @@
   function clock() { stopClock(); let c = $('#pgClock'); if (!c) { c = el('div', ''); c.id = 'pgClock'; document.body.appendChild(c); } G.clock = setInterval(() => { const l = Math.max(0, Math.round((G.until - Date.now()) / 1000)); c.textContent = l + 's to act'; c.classList.toggle('low', l <= 15); }, 400); }
   function stopClock() { clearInterval(G.clock); const c = $('#pgClock'); if (c) c.remove(); }
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  function lobbyShow(m) {
+    let d = $('#pgLobby'); if (!m) { if (d) d.remove(); return; }
+    if (!d) { d = document.createElement('div'); d.id = 'pgLobby'; d.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,12,10,.94);color:#f2e6c9;text-align:center;padding:24px;font:600 17px system-ui'; document.body.appendChild(d); }
+    d.innerHTML = '<div style="font:700 26px Georgia,serif;color:#e6c36a">' + safe(m.host) + '\'s lobby</div><div style="opacity:.8">Waiting for the host to start the game.</div><div style="margin-top:6px;line-height:1.7">' + m.names.map(n => safe(n)).join('<br>') + '</div><button id="pgLobbyLeave" style="margin-top:16px;padding:10px 22px;border-radius:12px;border:1px solid #8a7a4a;background:none;color:inherit;font:inherit">Leave</button>';
+    $('#pgLobbyLeave').onclick = () => leaveGuest(true);
+  }
   function guestStart(conn, h) {
     if (h.proto !== PROTO) { toast('This table runs a newer version. Reload the page (twice) and try again.'); try { conn.close(); } catch (e) { } return; }
     try { PM.app.stopLocal && PM.app.stopLocal(); } catch (e) { }
     S.role = 'guest'; wake(); G.conn = conn; G.id = null; G.T = null; G.dealer = h.dealer; GG = null; G.q = Promise.resolve();
     document.body.classList.add('pg-on'); const mo = $('#modal'); if (mo) mo.classList.add('hidden');
-    toast((h.rejoin ? 'Welcome back' : 'Joined ' + (h.name || 'the host') + '\'s table') + '. You will be dealt in next hand.');
+    if (!h.lobby) toast((h.rejoin ? 'Welcome back' : 'Joined ' + (h.name || 'the host') + '\'s table') + '. You will be dealt in next hand.');
     conn.onmsg = m => {
       if (m.t === 'hold') return hold(!!m.on); if (m.t === 'turn_left') { G.until = Date.now() + (m.secs || 0) * 1000; return; }
       if (m.t === 'bye') { G.tid = null; if (PM.app.cancelAct) PM.app.cancelAct(); toast(m.why || 'The host closed the table.'); return leaveGuest(true, true); }
@@ -221,12 +233,12 @@
     if (!N || !N.supported) { s.innerHTML = '<h2>Play <em>together</em></h2><p class="lead">This browser cannot make direct phone-to-phone connections. Try Safari or Chrome.</p><button class="go" id="mDone">OK</button>'; $('#mDone').onclick = close; return; }
     const nameIn = () => { const i = $('#mName'); if (i) setName(i.value); return myName(); };
     const home = () => {
-      N.stopScan(); const g = game(), rows = g ? g.seats.filter(x => x.remote).map(x => { const p = peerBySeat(x.id); return `<li>${x.name} <small>${p ? (p.away ? 'away' : 'connected') : 'dropped: seat held'}</small> <button class="lnk" data-r="${x.id}">replace with bot</button></li>`; }).join('') : '';
+      N.stopScan(); const g = game(), rows = g ? g.seats.filter(x => x.remote).map(x => { const p = peerBySeat(x.id); return `<li>${x.name} <small>${p ? (p.away ? 'away' : 'connected') : 'dropped: seat held'}</small> <button class="lnk" data-r="${x.id}">replace with bot</button></li>`; }).join('') : Object.values(S.peers).map(p => `<li>${p.name} <small>in the lobby</small></li>`).join('');
       const guest = S.role === 'guest';
       if (guest) { s.innerHTML = '<h2>At a friend\'s <em>table</em></h2><p class="lead">You are connected. The host deals each hand.</p><button class="go" id="mLeave">Leave the table</button><button class="small-btn" id="mDone" style="width:100%;margin-top:8px">Back to the game</button>'; $('#mLeave').onclick = () => { close(); leaveGuest(true); }; $('#mDone').onclick = close; return; }
       s.innerHTML = `<h2>Play <em>together</em></h2><p class="lead">Play poker at one table from separate phones, with no account or server. Everyone should be on the same Wi-Fi. The host's phone runs the game; up to three friends sit in the bots' seats and see only their own cards.</p>
         <label class="nm">Your name <input id="mName" maxlength="12" value="${myName()}" placeholder="Name" autocomplete="off"></label>${rows ? `<ul class="who">${rows}</ul>` : ''}
-        <div class="row2"><button class="go" id="mLink" ${g ? '' : 'disabled'}>${rows ? 'Invite another' : 'Invite with a link'}</button><button class="small-btn" id="mJoin">Join a friend</button></div>${g ? '' : '<div class="mut" style="font-size:12px;margin:4px 0">To host, start a game first, then tap 👥.</div>'}
+        <div class="row2"><button class="go" id="mLink" ${''}>${rows ? 'Invite another' : 'Invite with a link'}</button><button class="small-btn" id="mJoin">Join a friend</button></div>
         ${g ? '<button class="lnk" id="mHost">Connect with codes instead (same Wi-Fi, no internet)</button>' : ''}<button class="small-btn" id="mDone" style="width:100%;margin-top:10px">Close</button>`;
       $('#mDone').onclick = () => { nameIn(); close(); }; $('#mLink').onclick = () => { nameIn(); hostLink(); }; $('#mJoin').onclick = () => { nameIn(); join(); }; const hb = $('#mHost'); if (hb) hb.onclick = () => { nameIn(); host(); };
       $$('[data-r]', s).forEach(b => b.onclick = () => { release(+b.dataset.r); home(); });
@@ -251,13 +263,14 @@
       if (!S.room) {
         try {
           S.room = await N.roomOpen(myName() || 'Host');
-          S.watch = N.roomWatch(S.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const p = hostJoin(conn, x); if (p && S.sheet === 'link') { S.sheet = null; $('#modal').classList.add('hidden'); sfx('chip', 3); } } }; });
+          S.watch = N.roomWatch(S.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const p = hostJoin(conn, x); if (p && S.sheet === 'link' && game()) { S.sheet = null; $('#modal').classList.add('hidden'); sfx('chip', 3); } } }; });
         } catch (e) { S.room = null; s.innerHTML = '<h2>Invite a <em>friend</em></h2><p class="lead">The invite service did not answer. You can still connect with codes.</p><button class="go" id="mHost">Connect with codes</button><button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Back</button>'; $('#mHost').onclick = host; $('#mBack').onclick = home; return; }
       }
       S.sheet = 'link'; const link = S.room.link, text = (myName() || 'I') + ' is hosting a poker table. Tap to sit down:';
       s.innerHTML = `<h2>Invite a <em>friend</em></h2><p class="lead">Send this link. They tap it, type a name and are dealt in at the next hand. Keep this screen open while they connect.</p>
         <button class="go" id="mShare">Send the link…</button><div class="qr">${N.qrSvg(link)}</div><div class="mut" style="font-size:12px;text-align:center;word-break:break-all">${link}</div>
-        <div class="row2"><button class="small-btn" id="mCopy">Copy link</button><button class="small-btn" id="mBack">Done</button></div>`;
+        <div class="row2"><button class="small-btn" id="mCopy">Copy link</button><button class="small-btn" id="mBack">Done</button></div><div class="mut" id="mLobby" style="font-size:13px;text-align:center;margin-top:6px">${game() ? '' : 'Friends who join wait in a lobby until you start a game.'}</div>`;
+      S.lobbyEl = () => { const e = $('#mLobby'); if (e && !game()) e.textContent = Object.values(S.peers).length ? 'In the lobby: ' + Object.values(S.peers).map(p => p.name).join(', ') + '. Tap Done, then start a game.' : 'Friends who join wait in a lobby until you start a game.'; };
       $('#mShare').onclick = async () => { const r = await N.share(link, text); if (r === 'copied') toast('Link copied: paste it into a message'); else if (r === 'manual') toast('Press and hold the link to copy it'); };
       $('#mCopy').onclick = () => copy(link); $('#mBack').onclick = () => { S.sheet = null; close(); };
     };
