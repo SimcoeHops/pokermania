@@ -36,13 +36,13 @@
     const board = P.game.board, cls = O.classKey(h.hole[0], h.hole[1]), pre = PM.PREFLOP[cls];
     const sc0 = board.length ? PM.eval.evalCards(h.hole.concat(board)) : 0; const made = board.length ? (O.handLabel(h.hole, board) || PM.eval.describe(sc0)) : null;
     const nOpp = P.game.inHand().length - 1;
-    return `<div class="card-b"><div class="hero-line"><div class="mini-slot"></div><div><div class="big">${made ? tg('cat:' + (sc0 >> 20), made.replace(/^a /, 'A ')) : tg('hand:' + cls, cls)}</div>
+    return `<div class="card-b feat" id="htBox"><h4>Final hand odds by the river <em></em></h4><div class="skel"></div><div class="skel"></div></div>
+      <div class="card-b"><div class="hero-line"><div class="mini-slot"></div><div><div class="big">${made ? tg('cat:' + (sc0 >> 20), made.replace(/^a /, 'A ')) : tg('hand:' + cls, cls)}</div>
       <div class="mut">${made ? tg('hand:' + cls, cls) + ' · ' : ''}${tg('toppct', 'top ' + pct(pre.pct, 1))} of starting hands · ${tg('rank169', 'rank #' + (pre.rank + 1) + '/169')}</div>
       ${board.length >= 3 ? `<div class="mut" id="strNow"></div>` : ''}</div></div></div>
       <div class="card-b" id="eqBox"><h4>${tg('equity', 'Equity')} <em id="eqNote">calculating…</em></h4><div class="skel"></div><div class="skel"></div></div>
       <div class="card-b" id="potBoxO"></div>
       <div id="advBox"></div>
-      <div class="card-b feat" id="htBox"><h4>Final hand odds by the river <em></em></h4><div class="skel"></div><div class="skel"></div></div>
       <div class="card-b" id="outBox"></div>`;
   }
   function renderOdds(info) {
