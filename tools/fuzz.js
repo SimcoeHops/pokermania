@@ -8,7 +8,7 @@ const [,, MODE = 'fast', GAMES = '3', DEC = '60'] = process.argv;
     const c = await b.newContext(gi % 2 ? { ...devices['iPhone 13'] } : { viewport: { width: 1300, height: 800 } });
     const p = await c.newPage();
     p.on('pageerror', e => note('PAGEERROR', e.message)); p.on('console', m => { if (m.type() === 'error') note('console.error', m.text().slice(0, 200)); });
-    await p.goto('http://localhost:8123/');
+    await p.goto('http://localhost:8123/poker.html');
     await p.evaluate(([m, o]) => { localStorage.setItem('pokermania.v1', JSON.stringify({ opps: o, speed: m, coach: 'coach', buyin: 100 })); }, [MODE, [3, 5, 8][gi % 3]]);
     await p.reload(); await p.waitForTimeout(300);
     await p.click('#wFast');

@@ -6,7 +6,7 @@ A fully local, no-backend **No-Limit Hold'em cash-game simulator** for getting c
 You play against 1–9 AI opponents with distinct, human-like styles and a dealer with a personality, while a coach panel shows
 live odds and plain-English advice. It's meant to be useful *and* funny.
 
-**Play:** open `index.html` in a modern browser (works from disk), or run `npm run serve` and visit http://localhost:8080.
+**Play:** open `index.html` (the lobby; poker is `poker.html`, blackjack is `blackjack/`) in a modern browser (works from disk), or run `npm run serve` and visit http://localhost:8080.
 
 **Install it like an app:** open the GitHub Pages link in Safari on an iPhone, tap Share → *Add to Home Screen*. It then opens full-screen and works offline (`sw.js` keeps the newest build, pictures and sounds; the optional dealer voice packs are kept once used). An installed copy has its own storage, so move a game over with *Download save* / *Load save file*. Icons are drawn by `tools/make_icons.js`; `tools/bust.sh` also rebuilds the offline file list (`precache.json`).
 Works on desktop and phones. No dependencies; fonts are bundled.

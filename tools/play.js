@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const [pre, W, H, opps] = [process.argv[2], +process.argv[3] || 1440, +process.argv[4] || 900, process.argv[5] || '5'];
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: W < 700 });
   const errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto('file://' + path.resolve(__dirname, '../index.html'));
+  await p.goto('file://' + path.resolve(__dirname, '../poker.html'));
   await p.evaluate(o => { localStorage.setItem('pokermania.v1', JSON.stringify({ opps: +o, speed: 'fast' })); }, opps); await p.reload();
   await p.click('#wFast'); let shots = 0, n = 0;
   for (let i = 0; i < 160 && shots < 4; i++) {

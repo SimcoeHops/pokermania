@@ -20,8 +20,8 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== self.location.origin || r.headers.has('range')) return;
   if (u.pathname.endsWith('/version.json') || u.pathname.endsWith('/sw.js') || u.pathname.endsWith('/precache.json')) return;   // freshness checks must see the network
   if (r.mode === 'navigate') {                                                           // the page itself: newest when online, last good copy offline
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(CORE).then(k => k.put('index.html', c)); } return res; })
-      .catch(async () => (await caches.match('index.html', { ignoreSearch: true })) || Response.error()));
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(CORE).then(k => k.put(u.origin + u.pathname, c)); } return res; })
+      .catch(async () => (await caches.match(u.origin + u.pathname, { ignoreSearch: true })) || Response.error()));
     return;
   }
   if (/\/assets\/(?!lines\/)/.test(u.pathname)) {                                         // art and sound: cache first, refresh quietly (the dialog banks carry the build hash, so they are core files)

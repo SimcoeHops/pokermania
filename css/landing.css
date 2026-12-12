@@ -1,0 +1,49 @@
+/* PokerMania lobby: choose poker or blackjack. Builds on css/style.css (fonts, cards). */
+html,body{overflow:auto;height:auto;min-height:100%}
+body.lobby{background:#030a07;--cw:64px}
+#bg{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(900px 600px at 50% -8%,#1b5a3acc 0,transparent 70%),
+  radial-gradient(700px 500px at 12% 100%,#6b1e1a55 0,transparent 70%),
+  radial-gradient(700px 500px at 92% 90%,#1a3a6a44 0,transparent 70%),
+  url(../assets/gfx/carpet.jpg) 0 0/340px,#030a07;filter:saturate(.85)}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 35%,#000d 100%)}
+#embers{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#table{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.wrap{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.2vh,34px);padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 22px)}
+.hero{text-align:center}
+.hero .kick{font:700 11px Inter;letter-spacing:.42em;color:#e6c36acc;text-transform:uppercase}
+.hero h1{margin:6px 0 4px;font:800 clamp(38px,9vw,92px)/1 Cinzel,serif;letter-spacing:.1em;background:linear-gradient(100deg,#8a6a22 0%,#f6dd8a 22%,#fff7d6 34%,#e6c36a 46%,#9a7424 62%,#f6dd8a 80%,#8a6a22 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite;filter:drop-shadow(0 4px 18px #000c)}
+@keyframes shimmer{to{background-position:-240% 0}}
+.hero p{margin:0;color:#b9ccc0;font:500 clamp(13px,1.7vw,16px) Inter;letter-spacing:.04em}
+.suits{display:flex;gap:14px;justify-content:center;margin:2px 0 8px;font-size:20px;color:#e6c36a99}.suits i{font-style:normal;animation:bob 3s ease-in-out infinite}.suits i:nth-child(2n){color:#e0483faa;animation-delay:-.7s}.suits i:nth-child(3){animation-delay:-1.4s}.suits i:nth-child(4){animation-delay:-2.1s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,34px);width:min(980px,100%)}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:clamp(16px,2.6vw,30px) clamp(14px,2vw,26px) 18px;border-radius:26px;text-decoration:none;color:#eef3ee;cursor:pointer;
+  background:linear-gradient(160deg,#10281dee,#07120cf2);border:1px solid #e6c36a44;box-shadow:0 30px 70px #000d,0 0 0 1px #000,inset 0 1px 0 #ffffff1c;
+  transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,box-shadow .3s,border-color .3s;overflow:hidden;isolation:isolate;-webkit-user-select:none;user-select:none}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px 320px at var(--mx,50%) var(--my,0%),#e6c36a33,transparent 60%);opacity:.9;transition:opacity .3s}
+.tile::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:260% 100%;background-position:130% 0;transition:background-position .9s}
+.tile:hover,.tile:focus-visible{border-color:#e6c36acc;box-shadow:0 36px 80px #000,0 0 40px #e6c36a30,inset 0 1px 0 #ffffff2c;outline:none}
+.tile:hover::after,.tile:focus-visible::after{background-position:-30% 0}
+.tile.bj{background:linear-gradient(160deg,#171b2cf0,#0a0c16f5);border-color:#9db4ff44}.tile.bj:hover{border-color:#b9c9ffcc;box-shadow:0 36px 80px #000,0 0 40px #7d9bff30,inset 0 1px 0 #ffffff2c}
+.tile.bj::before{background:radial-gradient(420px 320px at var(--mx,50%) var(--my,0%),#7d9bff2e,transparent 60%)}
+.art{position:relative;height:clamp(120px,19vh,176px);width:100%;display:flex;justify-content:center;align-items:flex-end;margin-bottom:2px}
+.fan{position:relative;width:100%;height:100%}
+.fan .card{position:absolute;left:50%;bottom:0;margin-left:calc(var(--cw)/-2);transform-origin:50% 130%;transform:rotate(var(--a,0deg)) translateX(var(--x,0px));transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.tile:hover .fan .card,.tile:focus-visible .fan .card{transform:rotate(calc(var(--a,0deg)*1.35)) translateX(calc(var(--x,0px)*1.25)) translateY(-8px)}
+.tile.go .fan .card{transition:transform .5s cubic-bezier(.6,0,.9,.5),opacity .5s;transform:translateY(-140px) rotate(calc(var(--a,0deg)*2)) scale(1.1);opacity:0}
+.badge21{position:absolute;right:calc(50% - 96px);top:2px;font:800 26px Cinzel,serif;color:#0b0b14;background:linear-gradient(#fff3b0,#d4a017);border-radius:50%;width:54px;height:54px;display:grid;place-items:center;box-shadow:0 0 0 3px #7a5a10,0 8px 18px #000a,0 0 24px #e6c36a88;transform:rotate(10deg);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:rotate(10deg) scale(1.08)}}
+.tile h2{margin:6px 0 0;font:800 clamp(22px,3vw,32px)/1.1 'Playfair Display',serif}.tile h2 em{font-style:normal;color:#e6c36a}
+.tile p{margin:0;color:#aebfb4;font:500 clamp(12.5px,1.4vw,14px)/1.5 Inter;max-width:36ch}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0}.tags span{font:700 10.5px Inter;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:#ffffff0f;border:1px solid #ffffff1c;color:#d9e6dd}
+.who{display:flex;margin:2px 0 0}.who img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #0b1510;margin-left:-8px;box-shadow:0 2px 6px #000a}.who img:first-child{margin-left:0}
+.cta{margin-top:auto;min-width:200px;padding:13px 30px;border-radius:14px;font:800 15px Inter;letter-spacing:.04em;color:#2a1a00;text-shadow:0 1px 0 #fff7;background:linear-gradient(#f6dd8a,#c9992f);border:1px solid #fff5;box-shadow:0 6px 18px #000a,inset 0 1px 0 #fffa;transition:transform .15s,filter .15s}
+.tile:hover .cta{filter:brightness(1.1);transform:translateY(-1px)}.tile:active .cta{transform:translateY(1px)}
+.tile.bj .cta{background:linear-gradient(#e8efff,#8fa6e6);color:#0d1530;border-color:#fff7}
+.meta{min-height:16px;font:600 11.5px Inter;color:#e6c36acc;letter-spacing:.03em}
+.foot{color:#7e968a;font:500 11.5px Inter;text-align:center}
+body.leaving .wrap{animation:leave .45s ease-in forwards}@keyframes leave{to{opacity:0;transform:scale(1.04)}}
+@media (max-width:760px){.tiles{grid-template-columns:1fr;gap:14px}.tile{padding:14px 14px 14px;gap:6px}.art{height:112px;margin-bottom:12px}body.lobby{--cw:54px}.badge21{right:calc(50% - 88px);width:46px;height:46px;font-size:22px}.tile p{display:none}.who{display:none}.hero .kick{letter-spacing:.3em}.cta{min-width:170px;padding:11px 24px}}
+@media (max-height:700px) and (min-width:761px){.art{height:112px}.tile p{display:none}}
+@media (prefers-reduced-motion:reduce){.hero h1,.suits i,.badge21{animation:none}.tile,.fan .card{transition:none}}

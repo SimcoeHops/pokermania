@@ -76,16 +76,39 @@
         case 'deal': { const h = getH(ev.seat, ev.hand); if (!h.bet) h.bet = rnd.seats[ev.seat].bet; h.cards.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(ev.seat === USER ? 330 : 230); break; }
         case 'dealer': V.dealer.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(330); break;
         case 'flip': { V.dealer[1].up = true; vsee(ev.card); sfx('flip'); draw(); updateHUD(); await sleep(700); break; }
-        case 'split': { const h = getH(ev.seat, ev.hand), k = h.cards.pop(); V.seats[ev.seat].hands.splice(ev.hand + 1, 0, { cards: [k], bet: h.bet }); sfx('chips'); draw(); await sleep(300); break; }
-        case 'double': getH(ev.seat, ev.hand).dbl = true; sfx('chips'); draw(); await sleep(250); break;
-        case 'bust': getH(ev.seat, ev.hand).msg = 'BUST'; sfx('lose'); draw(); await sleep(250); break;
+        case 'split': { const h = getH(ev.seat, ev.hand), k = h.cards.pop(); V.seats[ev.seat].hands.splice(ev.hand + 1, 0, { cards: [k], bet: h.bet }); sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'poof'); await sleep(300); break; }
+        case 'double': getH(ev.seat, ev.hand).dbl = true; sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'sparkle'); await sleep(250); break;
+        case 'bust': getH(ev.seat, ev.hand).msg = 'BUST'; sfx('lose'); draw(); await sleep(120); burnHand(ev.seat, ev.hand); await sleep(650); break;
         case 'surrender': getH(ev.seat, ev.hand).msg = 'SURRENDER'; draw(); await sleep(250); break;
         case 'peek': await sleep(300); break;
-        case 'dealerBJ': toast('Dealer has Blackjack'); await sleep(300); break;
+        case 'dealerBJ': toast('Dealer has Blackjack'); fxDealer('bj'); sfx('allin'); await sleep(500); break;
       }
     }
   }
 
+  /* ---------- particle effects (the poker game's pixel particle engine) ---------- */
+  const fxOk = () => { try { return PM.fx && PM.fx.active(); } catch (e) { return false; } };
+  const rel = el => { const t = $('#table').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - t.left, y: r.top - t.top, w: r.width, h: r.height, cx: r.left - t.left + r.width / 2, cy: r.top - t.top + r.height / 2 }; };
+  const handEl = (seat, hand) => { const hs = $('#seats').children[seat]; return hs && $$('.bjh', hs)[hand]; };
+  const cardsOf = (seat, hand) => { const h = handEl(seat, hand); return h ? $$('.card', h) : []; };
+  function burnHand(seat, hand) {   // a busted hand burns away, like a folded one in poker
+    if (!fxOk()) return; const els = cardsOf(seat, hand); if (!els.length) return;
+    const list = els.map(e => { const r = rel(e); return { x: r.cx, y: r.cy, w: r.w, h: r.h, rot: 0, up: true }; });
+    if (PM.fx.incinerate(list)) { sfx('sizzle'); els.forEach(e => { e.style.transition = 'opacity .9s ease-in .5s'; e.style.opacity = 0; }); if (seat === USER) PM.fx.shake(3); }
+  }
+  function fxHand(seat, hand, kind) {
+    if (!fxOk()) return; const h = handEl(seat, hand); if (!h) return; const r = rel(h), cs = $$('.card', h), box = cs.length ? rel(cs[cs.length - 1]) : r;
+    if (kind === 'coins') PM.fx.coins(r.cx, r.y + r.h * .55, seat === USER ? 16 : 8);
+    else if (kind === 'sparkle') PM.fx.sparkles(r.cx, r.cy, Math.max(40, r.w * .7), 26);
+    else if (kind === 'poof') PM.fx.poof(r.cx, r.cy);
+    else if (kind === 'ring') { const a = rel(cs[0] || h), b = box; PM.fx.ring({ x: a.x - 6, y: a.y - 6, w: b.x + b.w - a.x + 12, h: a.h + 12 }, 2); }
+    else if (kind === 'fire') PM.fx.firework(r.cx, r.cy - 30);
+  }
+  function fxDealer(kind) {
+    if (!fxOk()) return; const d = rel($('#dHand'));
+    if (kind === 'bust') { PM.fx.confetti(40); PM.fx.firework(d.cx, d.y); setTimeout(() => PM.fx.firework(d.cx - 80, d.y + 20), 250); setTimeout(() => PM.fx.firework(d.cx + 80, d.y + 20), 450); }
+    else if (kind === 'bj') PM.fx.shock(d.cx, d.cy);
+  }
   /* ---------- the round ---------- */
   function setBars(w) { ['betBar', 'actionBar', 'insBar', 'nextBar'].forEach(id => $('#' + id).classList.toggle('hidden', id !== w)); }
   function committed() { if (!rnd) return 0; let n = 0; const s = rnd.seats[USER]; s.hands.forEach(h => n += h.bet * (h.doubled ? 2 : 1)); return n + (s.insurance || 0); }
@@ -105,7 +128,7 @@
   async function deal() {
     if (busy) return; if (bet < rules.minBet || bet > bankroll) return; busy = true; lastBet = bet; handNo++;
     $('#coachLine').className = ''; $('#coachLine').textContent = '';
-    if (shoe.needShuffle() || cutHit) { if (!rules.csm || !handNo % 1) { } newShoe(); cutHit = false; if (!rules.csm) { toast('Shuffling a fresh ' + rules.decks + '-deck shoe: the count resets to 0'); sfx('shuffle'); await sleep(900); } }
+    if (shoe.needShuffle() || cutHit) { if (!rules.csm || !handNo % 1) { } newShoe(); cutHit = false; if (!rules.csm) { toast('Shuffling a fresh ' + rules.decks + '-deck shoe: the count resets to 0'); sfx('shuffle'); if (fxOk()) { const bb = rel($('#shoeBox')); PM.fx.sparkles(bb.cx, bb.cy, 60, 30); } await sleep(900); } }
     else if (rules.csm) { shoe.shuffle(); view = freshView(); }
     tcAtBet = tcNow(); edgeAtBet = edgeNow();
     V = newV(); elCache.clear(); $('#seats').textContent = ''; draw();
@@ -199,8 +222,10 @@
     const R = rnd.results, me = R[USER]; let net = me.net;
     V.seats.forEach((s, i) => { const r = R[i]; r.hands.forEach((hr, hi) => { const h = s.hands[hi]; if (!h) return; h.res = hr.net > 0 ? 'win' : hr.net < 0 ? 'lose' : 'push'; h.msg = { blackjack: 'BLACKJACK +' + fmt(hr.net), win: 'WIN +' + fmt(hr.net), lose: 'LOSE ' + fmt(hr.net), bust: 'BUST ' + fmt(hr.net), push: 'PUSH', surrender: 'SURRENDER ' + fmt(hr.net), evenmoney: 'EVEN MONEY +' + fmt(hr.net) }[hr.outcome] || ''; }); s.face = i === USER ? '' : (r.net > 0 ? 'win' : r.net < 0 ? 'lose' : ''); });
     $('#dTot').textContent = tot(rnd.dealer.cards); draw();
-    const anyBJ = me.hands.some(h => h.outcome === 'blackjack');
-    if (net > 0) { sfx(anyBJ || net >= bet * 2 ? 'kaching' : 'win'); sfx('potpush'); try { PM.fx.enable(true); anyBJ ? PM.fx.ring({ x: $('#seats').children[USER].getBoundingClientRect().left - $('#table').getBoundingClientRect().left + 20, y: 260, w: 150, h: 100 }, 2) : PM.fx.coins($('#table').clientWidth / 2, $('#table').clientHeight * .7, 14); } catch (e) { } } else if (net < 0) sfx('lose');
+    const anyBJ = me.hands.some(h => h.outcome === 'blackjack'), dealerBust = rnd.dealerTotal > 21;
+    if (dealerBust && !rnd.dealerBJFlag) fxDealer('bust');
+    R.forEach((r, i) => r.hands.forEach((hr, hi) => { if (hr.net > 0) { setTimeout(() => fxHand(i, hi, 'coins'), 120 + i * 140); if (i === USER && hr.outcome === 'blackjack') { fxHand(i, hi, 'ring'); setTimeout(() => fxHand(i, hi, 'fire'), 350); } } }));
+    if (net > 0) { sfx(anyBJ || net >= bet * 2 ? 'kaching' : 'win'); sfx('potpush'); if (anyBJ) sfx('shine'); } else if (net < 0) sfx('lose');
     bankroll += net; if (bankroll < rules.minBet) { bankroll = cfg.bankroll; toast('Out of chips. The pit boss comped you a fresh stack.'); }
     stats.hands++; stats.net += net; const bets = me.hands.reduce((a, h) => a + h.bet, 0); stats.wagered += bets; stats.expected += edgeAtBet * rnd.seats[USER].bet; me.hands.forEach(h => { if (h.net > 0) stats.won++; else if (h.net < 0) stats.lost++; else stats.push++; if (h.outcome === 'blackjack') stats.bj++; });
     stats.hist.push(Math.round(bankroll)); if (stats.hist.length > 400) stats.hist.shift();

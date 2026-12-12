@@ -18,7 +18,7 @@ const V = {
   const b = await chromium.launch();
   for (const [name, fn] of Object.entries(V)) {
     const c = await b.newContext({ viewport: { width: 1000, height: 800 } }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 100))); p.on('dialog', d => d.dismiss());
-    await p.goto('http://localhost:' + PORT + '/'); await p.waitForTimeout(250);
+    await p.goto('http://localhost:' + PORT + '/poker.html'); await p.waitForTimeout(250);
     await p.evaluate(s => localStorage.setItem('pokermania.save.v1', JSON.stringify(s)), fn(base())); await p.reload(); await p.waitForTimeout(400);
     let verdict = 'refused', ok = true;
     try {

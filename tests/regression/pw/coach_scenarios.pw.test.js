@@ -6,7 +6,7 @@ const check = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } else consol
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1300, height: 800 } })).newPage();
   p.on('pageerror', e => { bad++; console.log('PAGEERROR', e.message); });
-  await p.goto('http://localhost:' + PORT + '/'); await p.waitForTimeout(400); await p.addScriptTag({ path: path.join(__dirname, 'harness.js') });
+  await p.goto('http://localhost:' + PORT + '/poker.html'); await p.waitForTimeout(400); await p.addScriptTag({ path: path.join(__dirname, 'harness.js') });
   const run = (cfg) => p.evaluate(async (cfg) => { const parse = s => s.split(' ').map(PM.cards.parse); return H.run({ n: cfg.n, stacks: cfg.stacks, button: cfg.button, straddle: cfg.straddle, hole: parse(cfg.hole), board: cfg.board ? parse(cfg.board) : null, vbet: cfg.vbet, villain: cfg.fold ? (info) => ({ type: info.toCall ? 'fold' : 'check' }) : undefined, hero: (info) => ({ type: info.toCall ? 'call' : 'check' }) }); }, cfg);
 
   // 1. A live straddle is a bet to face, not a limp: the coach shows 'Call (set-mine)' / 'Call (defend)', so the grader must not call that call "a limp".

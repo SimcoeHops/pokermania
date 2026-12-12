@@ -6,7 +6,7 @@ const QUICK = process.argv[2] === "quick", VIEW = QUICK ? [[393, 659], [360, 640
   const b = await chromium.launch(); let bad = 0, n = 0;
   for (const [w, h] of VIEW) for (const o of OPPS) for (const m of MODES) {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); const p = await c.newPage();
-    await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/');
+    await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/poker.html');
     await p.evaluate(([o, m]) => localStorage.setItem('pokermania.v1', JSON.stringify({ opps: o, speed: 'turbo', stackMode: m })), [o, m]); await p.reload(); await p.waitForTimeout(250);
     await p.click('#wFast').catch(() => {}); await p.evaluate(o => PM.app.restart(o), o);
     for (let i = 0; i < 40; i++) { await p.waitForTimeout(150); if (await p.evaluate(() => PM.game && PM.game.street === 'preflop' && PM.game.seats[0].hole.length === 2)) break; }
