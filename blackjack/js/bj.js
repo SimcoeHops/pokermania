@@ -476,17 +476,17 @@
     if (m.t === 'bet') { if (m.amt == null) delete NETST.bets[seat]; else { const a = Math.round(+m.amt); if (a >= rules.minBet && a <= rules.maxBet) NETST.bets[seat] = a; } if (!busy) betInfo(); }
     else if (m.t === 'act') { const p = NETST.pend[seat]; if (p && p.kind === 'act') p.res(String(m.a)); }
     else if (m.t === 'insr') { const p = NETST.pend[seat]; if (p && p.kind === 'ins') p.res(!!m.y); }
-    else if (m.t === 'bye') { const c = NETST.peers[seat]; if (c) c.close(); }
+    else if (m.t === 'bye') { const c = NETST.peers[seat]; NETST.leaving = NETST.leaving || {}; NETST.leaving[seat] = true; if (c) c.close(); }
   }
   function hostAway(seat, a) {
     if (!NETST.peers[seat]) return; if (a) NETST.away[seat] = true; else delete NETST.away[seat];
     const p = NETST.pend[seat]; if (a && p) p.res(p.fb); toast(NETST.roster[seat].name + (a ? ' stepped away: standing for them' : ' is back')); hostRefresh();
   }
   function hostDrop(seat, conn) {
-    if (NETST.peers[seat] !== conn) return; const nm = NETST.roster[seat].name; NETST.held[seat] = { name: nm, until: Date.now() + 10 * 60000 }; delete NETST.away[seat]; delete NETST.peers[seat]; delete NETST.live[seat]; delete NETST.bets[seat]; delete NETST.sit[seat];
+    if (NETST.peers[seat] !== conn) return; const nm = NETST.roster[seat].name, left = NETST.leaving && NETST.leaving[seat]; if (NETST.leaving) delete NETST.leaving[seat]; if (!left) NETST.held[seat] = { name: nm, until: Date.now() + 10 * 60000 }; delete NETST.away[seat]; delete NETST.peers[seat]; delete NETST.live[seat]; delete NETST.bets[seat]; delete NETST.sit[seat];
     NETST.roster[seat] = BOTR()[seat]; const p = NETST.pend[seat]; if (p) p.res(p.fb);
     if (!Object.keys(NETST.peers).length) { NETST.role = 'solo'; wake(); }
-    bcastLive({ t: 'roster', roster: NETST.roster }); toast(nm + ' dropped: a bot is playing the seat, and they can rejoin'); hostRefresh();
+    bcastLive({ t: 'roster', roster: NETST.roster }); toast(left ? nm + ' left: a bot took the seat' : nm + ' dropped: a bot is playing the seat, and they can rejoin'); hostRefresh();
   }
   function applyRules(p) { const old = cfg.preset; cfg.preset = p; buildRules(); cfg.preset = old; }
   /* guest side */

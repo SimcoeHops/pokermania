@@ -55,11 +55,11 @@
     const g = game(); const s = g && g.seats[id]; if (!s || !s.remote) return; const p = peerBySeat(id); if (p) { send(p, { t: 'bye', why: 'The host replaced your seat with a bot.' }); delete S.peers[p.key]; try { p.conn.onclose = null; p.conn.close(); } catch (e) { } }
     if (s._bot) { s.name = s._bot.name; s.persona = s._bot.persona; s.face = s._bot.face; } s.remote = false; s.sittingOut = false; delete s.rname; delete s._bot;
     if (S.pend[id]) S.pend[id].res({ type: 'fold' }); if (!Object.keys(S.peers).length && !g.seats.some(x => x.remote)) { S.role = 'solo'; wake(); }
-    try { PM.UI && PM.UI.init(g); } catch (e) { }
+    try { PM.UI.refreshSeat(s); } catch (e) { } S.dirty = true;   // the name updates now; the avatar is rebuilt before the next hand
   }
   /* called by the game loop before every hand: seats waiting friends, tops up busted friends, sits out the ones who are away */
   function beforeHand(g) {
-    if (S.role !== 'host') return false; let ch = false;
+    let ch = !!S.dirty; S.dirty = false; if (S.role !== 'host') return ch;
     Object.values(S.peers).forEach(p => {
       if (p.seatId != null) return;
       const cand = g.seats.filter(s => s.id !== 0 && !s.remote); if (!cand.length) { send(p, { t: 'full' }); delete S.peers[p.key]; return; }
@@ -97,11 +97,13 @@
   }
   function hostMsg(p, m) {
     if (m.t === 'act' && p.seatId != null && S.pend[p.seatId] && m.a) S.pend[p.seatId].res({ type: String(m.a.type), to: +m.a.to });
-    else if (m.t === 'bye') { try { p.conn.close(); } catch (e) { } }
+    else if (m.t === 'bye') { p.leaving = true; try { p.conn.close(); } catch (e) { } }
   }
   function hostDrop(p) {
     if (S.peers[p.key] !== p) return; delete S.peers[p.key]; if (p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].res({ type: 'fold' });
-    toast(p.name + ' dropped. Their seat is held: they can rejoin.');
+    if (p.leaving && p.seatId != null) { release(p.seatId); toast(p.name + ' left: a bot took the seat'); return; }
+    toast(p.name + ' dropped. Their seat is held for 5 minutes: they can rejoin.');
+    if (p.seatId != null) { const id = p.seatId; setTimeout(() => { const g = game(), s = g && g.seats[id]; if (s && s.remote && s.rname === p.name && !peerBySeat(id)) { release(id); toast(p.name + ' did not come back: a bot took the seat'); } }, 300000); }
   }
 
   /* ================= guest ================= */

@@ -492,7 +492,7 @@
   $('#seats').addEventListener('click', e => {
     const d = e.target.closest('.seat'); if (!d || e.target.closest('[data-g]')) return;
     if (d.classList.contains('hero')) { if (e.target.closest('.hbadge') && !lpFired) Pn.showCoach(); return; }
-    const i = Array.from(d.parentNode.children).indexOf(d), s = game && game.seats[i]; if (!s || !s.persona) return;
+    const i = Array.from(d.parentNode.children).indexOf(d), s = game && game.seats[i]; if (!s || !s.persona) return; if (s.remote) { toast(s.name + ' (a friend at the table)'); return; }
     openModal(PM.profiles.html(s.persona, cfg.profiles) + '<button class="small-btn" style="width:100%;margin-top:12px" id="pfClose">Close</button>', true);
     $('#pfClose').onclick = closeModal;
   });
