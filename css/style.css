@@ -9,7 +9,7 @@
 :root{--bg:#05100b;--ink:#eef3ee;--mut:#8da597;--gold:#e6c36a;--gold2:#b8903a;--panel:#0b1a13;--panel2:#10241a;--line:#ffffff14;--red:#e0483f;--grn:#38c97a;--blu:#4aa3ff;--u:10px;--cw:56px;
   --felt1:#12714a;--felt2:#0a4a2f;--felt3:#052a1a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 50% -10%,#0f2a1dd9 0,#05100bf0 60%),url(../assets/gfx/carpet.jpg) 0 0/360px,#05100b;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;margin:0;height:100%;background:radial-gradient(1200px 700px at 50% -10%,#0f2a1dd9 0,#05100bf0 60%),url(../assets/gfx/carpet.jpg) 0 0/360px,#05100b;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .hidden{display:none!important}
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
