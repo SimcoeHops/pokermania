@@ -113,3 +113,24 @@ body.bj{--ctlh:172px;--dd:76px;--felttop:11%}
 #actionBar{justify-content:flex-end}
 .plaque:has(#dTot:empty){visibility:hidden}.plaque span{margin:0}
 @media (min-width:901px){#coachLine{top:47%}}
+
+/* ---- Counting 101 lesson ---- */
+.sheet.lesson{width:min(640px,100%);padding:16px 18px 18px}
+.lhead{display:flex;align-items:center;gap:10px}.lhead img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 14px #e6c36a55}
+.lhead div{flex:1}.lhead b{display:block;font:800 15px Inter}.lhead small{color:var(--mut);font:600 11px Inter}
+.lhead button{width:34px;height:34px;border-radius:10px;background:#ffffff10;border:1px solid var(--line);font-size:15px;color:#fff}
+.lbar{height:4px;border-radius:9px;background:#0006;margin:10px 0 6px;overflow:hidden}.lbar i{display:block;height:100%;background:linear-gradient(90deg,#4aa3ff,#e6c36a);transition:width .4s}
+.ltitle{margin:6px 0 4px;font:800 21px 'Playfair Display',serif;color:var(--gold)}
+.lstage{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 0;--cw:56px}
+.lsay{background:#00000050;border:1px solid #e6c36a33;border-radius:14px;padding:11px 13px;font:500 14.5px/1.55 Inter;color:#eef3ee;position:relative}
+.lfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.lfoot .act{min-width:150px;min-height:46px}.lfoot .act.pulse{animation:lpulse 1s ease-in-out infinite}
+@keyframes lpulse{50%{filter:brightness(1.35)}}
+.lrow{display:flex;gap:8px;justify-content:center;align-items:flex-end;flex-wrap:wrap}.lc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tg{font:800 18px Inter;padding:1px 10px;border-radius:99px;background:#ffffff14}.tg.pos{background:#1d8a4f77;color:#8cf5bb}.tg.neg{background:#8c2a2488;color:#ffb5af}
+.lbig{font:800 54px Inter}.lbig.dim{opacity:.35}.lcap{margin:0;color:var(--mut);font:600 12.5px Inter}
+.ltable{display:flex;gap:8px;width:100%;flex-wrap:wrap}.ltable>div{flex:1;min-width:100px;border-radius:12px;padding:10px 8px;text-align:center;font:600 13px Inter;color:#eaf3ee}.ltable b{display:block;font:800 22px Inter;margin-bottom:2px}
+.ltable .lo{background:#1d8a4f66}.ltable .mid{background:#ffffff1c}.ltable .hi{background:#8c2a2477}
+.lrc{font:700 14px Inter;color:var(--mut)}.lrc b{font:800 30px Inter;color:#fff;margin-left:6px}
+.lch{display:flex;gap:10px}.lch button{min-width:74px;height:52px;border-radius:14px;font:800 22px Inter;border:1px solid #fff3;color:#fff}.lch .lo{background:#1d8a4f}.lch .mid{background:#555}.lch .hi{background:#9b2f27}
+.lres{min-height:20px;font:600 13px Inter}
+.menu .feature{border-color:#e6c36a99;background:linear-gradient(#e6c36a22,#e6c36a0c)}

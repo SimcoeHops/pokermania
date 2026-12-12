@@ -241,17 +241,19 @@
     const el = $('#t-count'); if (!el) return; const tc = tcNow(), dl = decksLeft(), shown = cfg.mode === 'learn';
     const pen = view.n / (rules.decks * 52), cut = rules.penetration;
     $('#cutFill').style.width = (pen * 100) + '%'; $('#cutMark').style.left = (cut * 100) + '%'; $('#shoeTxt').textContent = rules.csm ? 'continuous shuffler' : Math.round(pen * 100) + '% dealt · ' + dl.toFixed(1) + ' decks left';
+    if (!localStorage.getItem('pm.bj.v1.learned') && cfg.mode !== 'casino') el.insertAdjacentHTML('beforebegin', '');
     if (cfg.mode === 'casino') { el.innerHTML = '<h3>Casino mode</h3><p class="mut">No help: you are on your own, like the real thing. Switch to Learn or Practice in ⚙ for the count dashboard.</p>'; return; }
     if (cfg.mode === 'practice') { practiceUI(el); return; }
     const un = new Array(13).fill(0); for (let r = 0; r < 13; r++) un[r] = rules.decks * 4 - view.seen[r];
     const tot = un.reduce((a, b) => a + b, 0), edge = edgeNow() * 100;
     const bars = [...Array(13).keys()].map(r => { const exp = rules.decks * 4, left = un[r], tag = r < 5 ? 1 : r >= 8 ? -1 : 0; return `<div class="rk ${tag > 0 ? 'lo' : tag < 0 ? 'hi' : 'mid'}"><i style="height:${Math.max(3, left / exp * 100)}%"></i><b>${RANKS[r] === 'T' ? '10' : RANKS[r]}</b><small>${tag > 0 ? '+1' : tag < 0 ? '−1' : '0'}</small></div>`; }).join('');
-    el.innerHTML = `<div class="big"><div><small>RUNNING COUNT</small><b class="${view.rc > 0 ? 'pos' : view.rc < 0 ? 'neg' : ''}">${sg(view.rc, 0)}</b></div><div><small>TRUE COUNT</small><b class="${tc >= 1 ? 'pos' : tc <= -1 ? 'neg' : ''}">${sg(tc, 1)}</b></div><div><small>DECKS LEFT</small><b>${dl.toFixed(1)}</b></div></div>
+    el.innerHTML = `<button class="act call wide" id="bCourse"><span>▶ New to counting? Learn with your dealer</span></button><div class="big"><div><small>RUNNING COUNT</small><b class="${view.rc > 0 ? 'pos' : view.rc < 0 ? 'neg' : ''}">${sg(view.rc, 0)}</b></div><div><small>TRUE COUNT</small><b class="${tc >= 1 ? 'pos' : tc <= -1 ? 'neg' : ''}">${sg(tc, 1)}</b></div><div><small>DECKS LEFT</small><b>${dl.toFixed(1)}</b></div></div>
       <div class="meter"><span>Your edge</span><div class="mt"><i style="left:${Math.max(0, Math.min(100, 50 + edge * 14))}%"></i><u></u></div><b class="${edge > 0 ? 'pos' : 'neg'}">${sg(edge, 2)}%</b></div>
       <p class="mut small">${rules.csm ? 'A continuous shuffler reshuffles after every hand, so there is nothing to count. This is why casinos use them.' : tc >= 2 ? '<b class="pos">The shoe is rich in tens and aces.</b> Bet more: blackjacks pay 3:2 and you double more.' : tc <= -1 ? 'The shoe is rich in small cards: the dealer busts less. Stay at the minimum.' : 'Neutral shoe. Bet the minimum and wait.'}</p>
       <h4>What is left in the shoe</h4><div class="rks">${bars}</div><p class="mut small">Bars show each rank as a share of its original count. Green low cards (+1) leaving the shoe, and tens/aces (−1) remaining, are what push the count up.</p>
       <h4>Count after each hand</h4>${spark(view.hist.concat([view.rc]), 'rc')}
       <p class="note">Running count ÷ decks left = true count. Each +1 true count is worth about +0.5% to you.</p>`;
+    const bc = $('#bCourse'); if (bc) bc.onclick = () => BJ.lesson.start();
   }
   function spark(a, cls) { if (a.length < 2) return '<div class="mut small">Play a few hands to see the trend.</div>'; const mn = Math.min(0, ...a), mx = Math.max(1, ...a), W = 300, H = 56, p = a.map((v, i) => (i / (a.length - 1) * W).toFixed(1) + ',' + (H - (v - mn) / (mx - mn) * H).toFixed(1)).join(' '), z = H - (0 - mn) / (mx - mn) * H; return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${z}" y2="${z}"/><polyline points="${p}"/></svg>`; }
   let guess = 0;
@@ -301,6 +303,7 @@
   function trainMenu() {
     tr().innerHTML = `<h3>Training room</h3><p class="mut">From zero to counting. Do them in order, or jump around.</p>
       <div class="menu">
+      <button data-d="course" class="feature"><b>▶ Counting 101 with your dealer</b><small>${(PM.dealers.byId[cfg.dealer] || { name: 'Your dealer' }).name} teaches you from zero, out loud, with practice</small></button>
       <button data-d="learn"><b>1 · How counting works</b><small>The idea in five minutes, with live examples</small></button>
       <button data-d="chart"><b>2 · Basic strategy chart</b><small>The exact odds for every hand. Tap a cell</small></button>
       <button data-d="flash"><b>3 · Strategy flashcards</b><small>Drill hands until the chart is automatic</small></button>
@@ -308,7 +311,7 @@
       <button data-d="tc"><b>5 · True count drill</b><small>Convert running count and decks left</small></button>
       <button data-d="idx"><b>6 · Deviation drill</b><small>The Illustrious 18 and Fab 4 plays</small></button>
       <button data-d="sim"><b>7 · Simulation lab</b><small>Watch flat betting vs. counting over thousands of hands</small></button></div>`;
-    $$('.menu button', tr()).forEach(b => b.onclick = () => ({ learn, chart: chartView, flash, speed, tcdrill, idx, sim })[b.dataset.d === 'tc' ? 'tcdrill' : b.dataset.d]());
+    $$('.menu button', tr()).forEach(b => b.onclick = () => ({ course: () => BJ.lesson.start(), learn, chart: chartView, flash, speed, tcdrill, idx, sim })[b.dataset.d === 'tc' ? 'tcdrill' : b.dataset.d]());
   }
   const back = '<button class="lnk back" id="tBack">← Training room</button>';
   const wire = () => { const b = $('#tBack'); if (b) b.onclick = trainMenu; };
