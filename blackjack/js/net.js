@@ -85,8 +85,8 @@
   const relayUp = async () => { try { const r = await api('/'); return r.status === 200 && r.j.ok; } catch (e) { return false; } };
   const linkFor = code => location.href.split('#')[0].split('?')[0] + '#join=' + code;
   const parseCode = txt => { const m = String(txt || '').match(/join=([A-Za-z2-9]{6})\b/) || String(txt || '').trim().match(/^([A-Za-z2-9]{6})$/); return m ? m[1].toUpperCase() : ''; };
-  const hashCode = () => parseCode(location.hash);
-  const clearHash = () => { try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { } };
+  const hashCode = () => { let c = parseCode(location.hash); try { if (c) sessionStorage.setItem('pm.joincode', c); else c = sessionStorage.getItem('pm.joincode') || null; } catch (e) { } return c; };   // kept for the tab so an update reload cannot lose it
+  const clearHash = () => { try { setTimeout(() => { try { sessionStorage.removeItem('pm.joincode'); } catch (e) { } }, 60000); } catch (e) { } try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { } };
   async function roomOpen(name) { const r = await api('/room', { body: { name } }); if (!r.j.room) throw new Error('relay'); return { code: r.j.room, key: r.j.key, link: linkFor(r.j.room) }; }
   /* host: collect waiting guests and answer each one. onConn(conn, name) gets a live connection; the guest then sends {t:'join'} on it */
   function roomWatch(room, onConn) {
