@@ -24,8 +24,8 @@
   const slim = i => ({ toCall: i.toCall, canRaise: i.canRaise, minTo: i.minTo, maxTo: i.maxTo, currentBet: i.currentBet, pot: i.pot, callPot: i.callPot, stack: i.stack, bet: i.bet, bb: i.bb, street: i.street, limpers: i.limpers || 0 });
   function snapFor(id) {
     const g = game(); if (!g) return null;
-    return { hn: g.handNo, st: g.street, b: g.board.slice(), pot: g.pot, cb: g.currentBet, bb: g.bb, sb: g.sb, btn: g.button, sbi: g.sbIdx, bbi: g.bbIdx,
-      seats: g.seats.map(s => ({ id: s.id, n: s.id === 0 ? (myName() || 'Host') : s.name, img: (s.persona && s.persona.img) || null, st: s.stack, bt: s.bet, fd: !!s.folded, ai: !!s.allIn, out: !!s.out, so: !!s.sittingOut, la: s.lastAction || null, pos: s.position || '', rm: !!s.remote,
+    return { hn: g.handNo, st: g.street, b: g.board.slice(), pot: g.pot, cb: g.currentBet, bb: g.bb, sb: g.sb, mr: g.minRaise, rp: g.raisesPreflop, pfa: g.preflopAggressor, btn: g.button, sbi: g.sbIdx, bbi: g.bbIdx,
+      seats: g.seats.map(s => ({ id: s.id, n: s.id === 0 ? (myName() || 'Host') : s.name, img: (s.persona && s.persona.img) || null, st: s.stack, bt: s.bet, tt: s.total, fd: !!s.folded, ai: !!s.allIn, out: !!s.out, so: !!s.sittingOut, la: s.lastAction || null, pos: s.position || '', rm: !!s.remote,
         h: (s.id === id || S.revealed.has(s.id)) && s.hole && s.hole.length ? s.hole.slice() : null, hnm: S.revealed.has(s.id) ? (s.handName || null) : null })) };
   }
   function send(p, o) { if (p.conn && p.conn.open) p.conn.send(o); }
@@ -34,7 +34,7 @@
     if (type === 'hand_start') S.revealed.clear();
     if (type === 'showdown') d.live.forEach(s => S.revealed.add(s.id));
     const ev = { t: type };
-    if (type === 'action') { ev.id = d.seat.id; const a = d.action; ev.a = { type: a.type, amount: a.amount, to: a.to, allIn: a.allIn, isBet: a.isBet }; }
+    if (type === 'action') { ev.id = d.seat.id; const a = d.action; ev.a = { type: a.type, amount: a.amount, to: a.to, allIn: a.allIn, isBet: a.isBet, street: a.street, pot: a.pot, toCall: a.toCall, label: a.label }; }
     else if (type === 'turn') ev.id = d.seat.id;
     else if (type === 'street') { ev.cards = d.cards; ev.run = d.run; }
     else if (type === 'uncalled') { ev.id = d.seat.id; ev.amount = d.amount; }
@@ -101,16 +101,46 @@
   }
 
   /* ================= guest ================= */
+  const LV = ['coach', 'odds', 'blind'], LVN = { coach: 'Coach', odds: 'Odds', blind: 'Vegas' }, LVK = 'pm.pnet.coach';
+  const lvGet = () => { try { const v = localStorage.getItem(LVK); if (LV.includes(v)) return v; } catch (e) { } const c = PM.app && PM.app.cfg && PM.app.cfg().coach; return LV.includes(c) ? c : 'coach'; };
+  let GG = null;
   const G = { conn: null, id: null, snap: null, turn: null, until: 0, q: Promise.resolve(), msg: '', result: null, net: 0, stack0: 0, bar: null, prevB: 0, prevH: '', tick: 0, lastHand: -1 };
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   function ensureView() {
     let v = $('#pg'); if (v) return v;
     v = el('div', ''); v.id = 'pg';
-    v.innerHTML = `<div class="pg-top"><button id="pgLeave" aria-label="Leave the table">⌂</button><b id="pgHand">Waiting…</b><span id="pgStk"></span></div>
+    v.innerHTML = `<div class="pg-fx" id="table"></div><div class="pg-top"><button id="pgLeave" aria-label="Leave the table">⌂</button><button id="pgLv" class="wide" aria-label="Coach level"></button><button id="pgOdds" class="wide" aria-label="Open the odds panel">Odds</button><b id="pgHand">Waiting…</b><span id="pgStk"></span></div>
       <div class="pg-opps" id="pgOpps"></div><div class="pg-mid"><div class="pg-pot" id="pgPot"></div><div class="pg-board" id="pgBoard"></div><div class="pg-msg" id="pgMsg"></div></div>
       <div class="pg-me" id="pgMe"></div><div class="pg-bar hidden" id="pgBar"></div><div class="pg-res hidden" id="pgRes"></div>`;
-    document.body.appendChild(v); $('#pgLeave').onclick = () => { if (confirm('Leave the table?')) leaveGuest(); }; return v;
+    document.body.appendChild(v); $('#pgLeave').onclick = () => { if (confirm('Leave the table?')) leaveGuest(); };
+    const lv = $('#pgLv'), showLv = () => { lv.textContent = LVN[lvGet()]; }; showLv();
+    lv.onclick = () => { const n = LV[(LV.indexOf(lvGet()) + 1) % LV.length]; try { localStorage.setItem(LVK, n); } catch (e) { } PM.panel.setLevel(n); PM.panel.clearBadge(); PM.panel.hideCoach(); showLv(); toast('Coach: ' + ({ coach: 'full advice', odds: 'odds only, no advice', blind: 'Vegas mode, no help (peek in the panel)' })[n]); if (G.snap && GG) PM.panel.refreshOdds(); };
+    $('#pgOdds').onclick = () => { const pn = $('#panel'); pn.classList.toggle('open'); try { document.querySelector('.tabs button[data-t=odds]').click(); } catch (e) { } };
+    let lp = 0; const me = $('#pgMe'); me.addEventListener('pointerdown', e => { if (!(e.target.closest('.card') || e.target.closest('.hbadge'))) return; clearTimeout(lp); lp = setTimeout(() => { lp = -1; try { navigator.vibrate && navigator.vibrate(15); } catch (er) { } PM.panel.showCoach(); }, 450); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => me.addEventListener(t, () => { if (lp > 0) clearTimeout(lp); }));
+    me.addEventListener('click', e => { if (lp === -1) { lp = 0; return; } if (e.target.closest('.hbadge')) PM.panel.showCoach(); }); me.addEventListener('contextmenu', e => { e.preventDefault(); PM.panel.showCoach(); });
+    return v;
   }
+  /* a quiet copy of the engine's table state, so the coach and odds panel (which read a Game) work for a guest exactly as they do for the host */
+  function syncGame(sn) {
+    if (!GG || GG.seats.length !== sn.seats.length || GG.bb !== sn.bb) {
+      GG = new PM.Game({ sb: sn.sb, bb: sn.bb, seats: sn.seats.map(x => ({ name: x.n, isHuman: x.id === G.id, stack: x.st })) }); GG.handSeats = []; PM.game = GG;
+      PM.panel.init(GG); PM.panel.setLevel(lvGet());
+    }
+    GG.handNo = sn.hn; GG.street = sn.st; GG.board = sn.b.slice(); GG.pot = sn.pot; GG.currentBet = sn.cb; GG.minRaise = sn.mr || sn.bb; GG.raisesPreflop = sn.rp || 0; GG.preflopAggressor = sn.pfa == null ? -1 : sn.pfa; GG.button = sn.btn; GG.sbIdx = sn.sbi; GG.bbIdx = sn.bbi; GG.straddleIdx = -1;
+    sn.seats.forEach(x => { const t = GG.seats[x.id]; Object.assign(t, { name: x.n, stack: x.st, bet: x.bt, total: x.tt || 0, folded: x.fd, allIn: x.ai, out: x.out, sittingOut: x.so, lastAction: x.la, position: x.pos, hole: x.h ? x.h.slice() : [], isHuman: x.id === G.id }); });
+    GG.handSeats = GG.seats.filter(x => !x.out);
+  }
+  const fxOn = () => { try { return PM.fx && PM.fx.active(); } catch (e) { return false; } };
+  const rel = e => { const t = $('#table').getBoundingClientRect(), r = e.getBoundingClientRect(); return { x: r.left - t.left, y: r.top - t.top, w: r.width, h: r.height, cx: r.left - t.left + r.width / 2, cy: r.top - t.top + r.height / 2 }; };
+  const seatBox = id => id === G.id ? $('#pgMe') : $('.pg-opp[data-id="' + id + '"]');
+  function burnSeat(id) { if (!fxOn()) return; const b = seatBox(id); if (!b) return; const els = $$('.card', b); if (!els.length) return; const list = els.map(e => { const r = rel(e); return { x: r.cx, y: r.cy, w: r.w, h: r.h, rot: 0, up: true }; }); if (PM.fx.incinerate(list)) { sfx('sizzle'); els.forEach(e => { e.style.transition = 'opacity .9s ease-in .5s'; e.style.opacity = 0; }); } }
+  function fxAward(r, bb) {
+    if (!fxOn()) return; const by = {}; r.awards.forEach(a => { by[a.id] = (by[a.id] || 0) + a.amt; });
+    Object.keys(by).forEach((id, i) => { const b = seatBox(+id); if (!b) return; const c = rel(b), mine = +id === G.id, big = by[id] / bb; setTimeout(() => { PM.fx.coins(c.cx, c.cy, Math.min(40, (mine ? 18 : 9) + big)); if (mine && r.sd) PM.fx.sparkles(c.cx, c.cy, 70, 24); if (mine && big >= 25) { PM.fx.confetti(50); PM.fx.firework(c.cx, c.cy - 40); } }, 150 + i * 180); });
+    const me = r.res.find(x => x.id === G.id); if (me && me.net > 0 && r.sd) { const h = $$('.card', $('#pgMe')); if (h.length) { const a = rel(h[0]), z = rel(h[h.length - 1]); PM.fx.ring({ x: a.x - 6, y: a.y - 6, w: z.x + z.w - a.x + 12, h: a.h + 12 }, big(me.net, bb)); } }
+  }
+  const big = (net, bb) => net / bb >= 30 ? 3 : net / bb >= 10 ? 2 : 1;
   function cardsRow(cs, cls) { const d = el('div', 'pg-cards ' + (cls || '')); cs.forEach(c => { d.appendChild(PM.gfx.cardEl(c, true)); }); return d; }
   function backs(n) { const d = el('div', 'pg-cards sm'); for (let i = 0; i < n; i++) d.appendChild(PM.gfx.cardEl(undefined, false)); return d; }
   function render() {
@@ -121,7 +151,7 @@
     const op = $('#pgOpps'); op.textContent = ''; const inHand = s => !s.fd && !s.out && !s.so;
     order.forEach(s => {
       const d = el('div', 'pg-opp' + (s.fd || s.out || s.so ? ' dim' : '') + (G.turnId === s.id ? ' turn' : '') + (s.rm ? ' friend' : ''));
-      const av = el('div', 'pg-av'); if (s.img) { const im = new Image(); im.src = s.img; im.alt = ''; av.appendChild(im); } else av.textContent = (s.n || '?').charAt(0).toUpperCase(); d.appendChild(av);
+      d.dataset.id = s.id; const av = el('div', 'pg-av'); if (s.img) { const im = new Image(); im.src = s.img; im.alt = ''; av.appendChild(im); } else av.textContent = (s.n || '?').charAt(0).toUpperCase(); d.appendChild(av);
       d.appendChild(el('b', '', s.n)); d.appendChild(el('span', 'st', s.so ? 'sitting out' : fmt(s.st)));
       if (s.h) d.appendChild(cardsRow(s.h, 'sm')); else if (inHand(s) && sn.st !== 'idle' && sn.hn > 0) d.appendChild(backs(2));
       if (s.hnm) d.appendChild(el('span', 'hn', s.hnm.replace(/^an? /, '')));
@@ -158,7 +188,7 @@
     }
     bar.appendChild(row);
   }
-  function go(a) { if (!G.turn) return; G.turn = null; clearInterval(G.tick); G.conn.send({ t: 'act', a }); sfx(a.type === 'fold' ? 'fold' : a.type === 'check' ? 'check' : 'chip', 3); render(); }
+  function go(a) { if (!G.turn) return; G.turn = null; clearInterval(G.tick); if (a.type === 'fold') burnSeat(G.id); PM.panel.state.myTurn = false; PM.panel.state.lastAdvice = null; PM.panel.hideCoach(); G.conn.send({ t: 'act', a }); sfx(a.type === 'fold' ? 'fold' : a.type === 'check' ? 'check' : 'chip', 3); render(); }
   function secs() { clearInterval(G.tick); G.tick = setInterval(() => { const s = $('#pgSecs'); if (!G.turn) { clearInterval(G.tick); return; } const l = Math.max(0, Math.round((G.until - Date.now()) / 1000)); if (s) s.textContent = l + 's'; }, 500); }
   function showResult(r) {
     const me = r.res.find(x => x.id === G.id), nm = id => G.snap.seats[id] ? (id === G.id ? 'You' : G.snap.seats[id].n) : '?';
@@ -172,13 +202,17 @@
       case 'wait': G.msg = m.msg; render(); break;
       case 'seat': G.id = m.id; G.stack0 = m.stack0; G.msg = 'Seated. Good luck!'; G.turn = null; render(); sfx('chip', 3); break;
       case 's': {
-        const ev = m.ev; G.snap = m.snap; if (ev.t === 'hand_start') { $('#pgRes').classList.add('hidden'); G.msg = ''; G.prevH = ''; G.turn = null; G.turnId = null; }
+        const ev = m.ev; G.snap = m.snap;
+        if (ev.t === 'action' && ev.a) { if (ev.a.type === 'fold') burnSeat(ev.id); else if (ev.a.allIn && fxOn()) { const b = seatBox(ev.id); if (b) { const c = rel(b); PM.fx.shock(c.cx, c.cy); } } }
+        if (GG && ev.t === 'hand_start') { GG.log = []; PM.panel.bust(); PM.panel.state.coach = null; PM.panel.state.lastAdvice = null; PM.panel.state.myTurn = false; PM.panel.hideCoach(); PM.panel.clearBadge(); }
+        syncGame(m.snap); if (ev.t === 'action' && ev.a) GG.log.push({ seat: ev.id, street: ev.a.street, type: ev.a.type, pot: ev.a.pot, toCall: ev.a.toCall, amount: ev.a.amount, to: ev.a.to, isBet: ev.a.isBet, allIn: ev.a.allIn, label: ev.a.label });
+        if (ev.t === 'hand_start') { $('#pgRes').classList.add('hidden'); G.msg = ''; G.prevH = ''; G.turn = null; G.turnId = null; }
         if (ev.t === 'turn') G.turnId = ev.id; else if (ev.t === 'action') G.turnId = null;
-        if (ev.t === 'deal_hole') { sfx('deal'); G.prevH = ''; } else if (ev.t === 'street') { sfx('deal'); await sleep(250); } else if (ev.t === 'action') { const a = ev.a; sfx(a.type === 'fold' ? 'fold' : a.type === 'check' ? 'check' : a.allIn ? 'allin' : 'chip', 3); } else if (ev.t === 'showdown') sfx('reveal');
+        if (ev.t === 'deal_hole') { sfx('deal'); G.prevH = ''; const h = GG.seats[G.id]; if (h && h.hole.length && !h.out) setTimeout(() => PM.panel.refreshOdds(), 600); } else if (ev.t === 'street') { sfx('deal'); const h = GG.seats[G.id]; if (h && !h.folded && !h.out && h.hole.length) PM.panel.refreshOdds(); await sleep(250); } else if (ev.t === 'action') { const a = ev.a; sfx(a.type === 'fold' ? 'fold' : a.type === 'check' ? 'check' : a.allIn ? 'allin' : 'chip', 3); } else if (ev.t === 'showdown') sfx('reveal');
         if (ev.t === 'turn' && ev.id === G.id) { G.msg = 'Your turn'; } else if (ev.t !== 'sync' && ev.t !== 'award' && ev.t !== 'hand_end') G.msg = G.msg === 'Your turn' ? '' : G.msg;
-        if (ev.t === 'award') { render(); showResult(ev.r); G.msg = ''; } else render(); if (ev.t === 'action') await sleep(260); break;
+        if (ev.t === 'award') { render(); showResult(ev.r); fxAward(ev.r, m.snap.bb); G.msg = ''; } else render(); if (ev.t === 'action') await sleep(260); break;
       }
-      case 'turn': G.turn = m.info; G.until = Date.now() + (m.secs || 60) * 1000; G.msg = 'Your turn'; sfx('turn'); secs(); render(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) { } break;
+      case 'turn': if (GG) { PM.panel.state.myTurn = true; PM.panel.refreshOdds(); } G.turn = m.info; G.until = Date.now() + (m.secs || 60) * 1000; G.msg = 'Your turn'; sfx('turn'); secs(); render(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) { } break;
       case 'bye': toast(m.why || 'The host closed the table.'); leaveGuest(); break;
       case 'full': toast('That table is full'); break;
     }
@@ -186,11 +220,15 @@
   function guestStart(conn, h) {
     S.role = 'guest'; wake(); G.conn = conn; G.id = null; G.snap = null; G.turn = null; G.net = 0; G.q = Promise.resolve(); G.msg = (h.rejoin ? 'Welcome back' : 'Joined ' + (h.name || 'the host') + '\'s table') + '. Waiting for the next hand…';
     try { PM.app.stopLocal && PM.app.stopLocal(); } catch (e) { }
+    try { PM.sfx.set(PM.app.cfg().sound !== false); PM.sfx.unlock(); } catch (e) { }
+    GG = null; const tb = document.getElementById('table'); if (tb && !tb.classList.contains('pg-fx')) tb.id = 'table_off';
+    try { const c = PM.app.cfg(), lvl = String(c.fx); PM.fx.enable(true); PM.fx.setLevel(lvl === 'off' || lvl === 'false' ? 'off' : lvl === 'full' || lvl === 'lite' ? lvl : 'auto'); } catch (e) { }
+    if (!PM.UI._seatEl) { PM.UI._seatEl = PM.UI.seatEl; PM.UI.seatEl = i => (S.role === 'guest' && i === 0) ? $('#pgMe') : PM.UI._seatEl(i); }
     document.body.classList.add('pg-on'); const mo = $('#modal'); if (mo) mo.classList.add('hidden'); ensureView(); $('#pgRes').classList.add('hidden'); render();
     conn.onmsg = m => { G.q = G.q.then(() => guestMsg(m)).catch(e => { if (root.console) console.error(e); }); };
     conn.onclose = () => { if (S.role !== 'guest' || G.conn !== conn) return; const nm = myName(); leaveGuest(true); toast('Connection lost: tap 👥 > Join a table to rejoin (same name = same seat).'); ui('join'); };
   }
-  function leaveGuest(keep) { try { if (G.conn) { G.conn.onclose = null; G.conn.send({ t: 'bye' }); G.conn.close(); } } catch (e) { } G.conn = null; S.role = 'solo'; wake(); document.body.classList.remove('pg-on'); const v = $('#pg'); if (v) v.remove(); if (!keep) location.reload(); }
+  function leaveGuest(keep) { try { if (G.conn) { G.conn.onclose = null; G.conn.send({ t: 'bye' }); G.conn.close(); } } catch (e) { } G.conn = null; S.role = 'solo'; wake(); document.body.classList.remove('pg-on'); GG = null; const to = document.getElementById('table_off'); if (to) to.id = 'table'; const pn = $('#panel'); if (pn) pn.classList.remove('open'); const v = $('#pg'); if (v) v.remove(); if (!keep) location.reload(); }
 
   /* ================= invite / join screens ================= */
   function copy(t) { try { navigator.clipboard.writeText(t); toast('Code copied'); } catch (e) { toast('Press and hold the code to copy it'); } }
