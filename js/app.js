@@ -12,12 +12,13 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: true, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'text', drills: false, session: 'free', showHand: true, handSecs: 0, fx: 'auto' };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: false, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'off', drills: false, session: 'free', showHand: true, handSecs: 0, fx: 'auto' };
   const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'], royal: ['Royal salon', 'Deep amethyst', '#5d3392', '#3b1c63', '#1a0b31'], jade: ['Jade lounge', 'Teal jade', '#14796d', '#0b4d46', '#04262a'] };
   let sess = null;   // the current 12-hand session, if any
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
+  { const raw = load(); if (!raw.quiet) { cfg.banter = false; cfg.commentary = 'off'; cfg.quiet = 1; save(); } }   // v2: table chatter and dealer commentary start switched off (they can be turned back on in Settings)
   const Abort = PM.Abort;
   let skipping = false;   // 'Skip to next hand' after you fold: the rest of the hand plays out instantly
   const speedMul = () => ({ slow: 1.5, normal: 1, fast: 0.45, turbo: 0.02 }[cfg.speed] || 1);
@@ -139,7 +140,15 @@
     loop(my);
   }
   /* play together: the guest's screen is the real table, driven by a copy of the host's game (see js/pnet.js) */
+  let gLook = null, gActive = false;   // while sitting at a friend's table: the host's dealer, felt and room
+  function guestLook(l) {
+    if (!l) return; const same = gLook && gLook.th === l.th && gLook.ts === l.ts && gLook.dl === l.dl; if (same) return; gLook = l;
+    if (!gActive) return;
+    if (game && l.dl && PM.dealers.byId[l.dl] && (!game.dealer || game.dealer.id !== l.dl)) { game.dealer = PM.dealers.byId[l.dl]; PM.commentary.setDealer(game.dealer); }
+    applyLive(); if (game) UI.init(game);
+  }
   function guestTable(gg, dealerId) {
+    gActive = true; if (gLook && gLook.dl) dealerId = gLook.dl;
     sid++; critShown.clear(); const my = sid; cancelWaits(); document.body.dataset.s = my; game = gg; sess = null; skipping = false;
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
     game.dealer = PM.dealers.byId[dealerId] && dealerId !== 'random' ? PM.dealers.byId[dealerId] : PM.dealers.random(); game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
@@ -148,10 +157,10 @@
     return { event: (t, d) => onEvent(my, t, d).catch(e => { if (!(e instanceof Abort)) console.error(e); }), act: info => humanAct(my, info), refresh: () => UI.init(game) };
   }
   function applyLive() {
-    UI.cfg.speed = speedMul(); document.body.dataset.table = cfg.tableStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.fx = fxLevel(cfg.fx) !== 'off'; PM.fx && PM.fx.setLevel(fxLevel(cfg.fx)); UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
+    UI.cfg.speed = speedMul(); const lkTheme = gActive && gLook ? gLook.th : cfg.theme, lkStyle = gActive && gLook ? gLook.ts : cfg.tableStyle; document.body.dataset.table = lkStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.fx = fxLevel(cfg.fx) !== 'off'; PM.fx && PM.fx.setLevel(fxLevel(cfg.fx)); UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
     if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
-    { const t = THEMES[cfg.theme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); document.body.dataset.room = THEMES[cfg.theme] ? cfg.theme : 'vegas'; } PM.fx && PM.fx.theme(cfg.tableStyle === 'hs' ? 'hs' : (THEMES[cfg.theme] ? cfg.theme : 'vegas'));
+    { const t = THEMES[lkTheme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); document.body.dataset.room = THEMES[lkTheme] ? lkTheme : 'vegas'; } PM.fx && PM.fx.theme(lkStyle === 'hs' ? 'hs' : (THEMES[lkTheme] ? lkTheme : 'vegas'));
     setBanterBtn(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     if (G.state.fourColor !== cfg.fourColor) { G.state.fourColor = cfg.fourColor; G.clearCache(); document.querySelectorAll('#table .card[data-c]').forEach(c => { if (c.dataset.c !== '' && +c.dataset.c >= 0 && c.querySelector('.front').innerHTML) G.setCard(c, +c.dataset.c); }); }   // cards already on the felt switch too
     Pn.setLevel && Pn.setLevel(cfg.coach); if (game) { game.seats.forEach(UI.refreshSeat); }
@@ -512,6 +521,6 @@
     openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`, true);
     $('#critClose').onclick = closeModal;
   }
-  PM.app = { guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
+  PM.app = { guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
   PM.sfx.preload(); openWelcome();
 })(window);

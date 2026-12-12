@@ -27,7 +27,8 @@
   const slim = i => ({ toCall: i.toCall, canRaise: i.canRaise, minTo: i.minTo, maxTo: i.maxTo, currentBet: i.currentBet, pot: i.pot, callPot: i.callPot, stack: i.stack, bet: i.bet, bb: i.bb, street: i.street, limpers: i.limpers || 0 });
   function snapFor(id) {
     const g = game(); if (!g) return null;
-    return { hn: g.handNo, st: g.street, b: g.board.slice(), pot: g.pot, cb: g.currentBet, bb: g.bb, sb: g.sb, mr: g.minRaise, rp: g.raisesPreflop, pfa: g.preflopAggressor, btn: g.button, sbi: g.sbIdx, bbi: g.bbIdx,
+    const lk = PM.app && PM.app.look ? PM.app.look() : {};
+    return { dl: g.dealer && g.dealer.id, th: lk.th, ts: lk.ts, hn: g.handNo, st: g.street, b: g.board.slice(), pot: g.pot, cb: g.currentBet, bb: g.bb, sb: g.sb, mr: g.minRaise, rp: g.raisesPreflop, pfa: g.preflopAggressor, btn: g.button, sbi: g.sbIdx, bbi: g.bbIdx,
       seats: g.seats.map(s => ({ id: s.id, n: s.id === 0 ? (myName() || 'Host') : s.name, pid: s.id === 0 ? null : (s._bot ? s._bot.persona.id : (s.persona && s.persona.id)), img: (s.persona && s.persona.img) || null, st: s.stack, bt: s.bet, tt: s.total, fd: !!s.folded, ai: !!s.allIn, out: !!s.out, so: !!s.sittingOut, la: s.lastAction || null, pos: s.position || '', rm: !!s.remote,
         h: (s.id === id || S.revealed.has(s.id)) && s.hole && s.hole.length ? s.hole.slice() : null, hnm: S.revealed.has(s.id) ? (s.handName || null) : null })) };
   }
@@ -134,6 +135,7 @@
     GG.handNo = sn.hn; GG.street = sn.st; GG.board = sn.b.slice(); GG.pot = sn.pot; GG.currentBet = sn.cb; GG.minRaise = sn.mr || sn.bb; GG.raisesPreflop = sn.rp || 0; GG.preflopAggressor = idx(sn.pfa); GG.button = idx(sn.btn); GG.sbIdx = idx(sn.sbi); GG.bbIdx = idx(sn.bbi); GG.straddleIdx = -1;
     sn.seats.forEach(x => { const t = GG.seats[idx(x.id)]; Object.assign(t, { stack: x.st, bet: x.bt, total: x.tt || 0, folded: x.fd, allIn: x.ai, out: x.out, sittingOut: x.so, lastAction: x.la, position: x.pos, hole: x.h ? x.h.slice() : [] }); if (x.hnm) { t.handName = x.hnm; t.shown = true; } else { t.handName = ''; t.shown = false; } });
     GG.handSeats = GG.seats.filter(x => !x.out);
+    if (sn.dl && PM.app && PM.app.guestLook) PM.app.guestLook({ dl: sn.dl, th: sn.th, ts: sn.ts || '' });   // the host's dealer, felt and room
     return fresh;
   }
   const seatOf = id => GG.seats[idx(id)];
