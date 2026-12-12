@@ -239,6 +239,9 @@
     });
   }
   async function heroBust(my) {
+    if (PM.pnet && PM.pnet.role === 'host') {   // friends are waiting: never hold the table on a sheet, just reload the host's chips
+      const st = STAKES[cfg.stakeIdx], h = game.seats[0]; h.stack = st.bb * cfg.buyin; h.stack0 = h.stack0 || h.stack; toast('You rebuy for ' + fmt(h.stack)); updatePills(); return;
+    }
     return new Promise(res => {
       const st = STAKES[cfg.stakeIdx];
       let rep = ''; try { const m = Pn.critiqueData(); if (m && m.hands >= 3) rep = PM.critique.html(PM.critique.build(m)); } catch (e) { console.error(e); }

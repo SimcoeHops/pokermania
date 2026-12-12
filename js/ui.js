@@ -569,7 +569,10 @@
     const who = w.isHuman ? 'You' : w.name, name = PM.eval.describe(sc).replace(/^an? /, ''), rv = el('div', w.isHuman ? 'win' : 'opp'); rv.id = 'reveal';
     const hd = el('div', 'rv-h'); if (DR && TAGS[DR.primary]) { const t = el('em', 'tag ' + DR.primary); t.textContent = TAGS[DR.primary]; hd.appendChild(t); } hd.appendChild(el('span', 'rv-who')).textContent = (w.isHuman ? 'You win ' : who + ' wins ') + fmt(won) + ' with'; hd.appendChild(el('b', 'rv-name')).textContent = name.charAt(0).toUpperCase() + name.slice(1); rv.appendChild(hd);
     const row = el('div', 'rv-cards'); five.forEach((c, i) => { const cell = el('div', 'rv-c' + (mine.has(c) ? ' mine' : '')), k = G.cardEl(c, false); G.setCard(k, c); k.classList.add('up'); if (mine.has(c)) k.classList.add('mine'); k.style.setProperty('--i', i); cell.appendChild(k); cell.appendChild(el('span', 'rv-l')).textContent = mine.has(c) ? (w.isHuman ? 'YOURS' : 'THEIRS') : 'BOARD'; row.appendChild(cell); }); rv.appendChild(row);
-    rv.appendChild(el('div', 'rv-why')).textContent = RULE[cat];
+    { const cnt = {}; five.forEach(c => { cnt[c >> 2] = (cnt[c >> 2] || 0) + 1; });
+      const grp = five.filter(c => cnt[c >> 2] > 1), kick = five.filter(c => mine.has(c) && cnt[c >> 2] === 1), RN = '23456789TJQKA';
+      const shared = cat >= 1 && cat <= 3 && grp.length && grp.every(c => !mine.has(c)) && kick.length;   // the made hand is on the board: everyone has it, so the side cards decided
+      rv.appendChild(el('div', 'rv-why')).textContent = shared ? `The ${['', 'pair', 'two pair', 'three of a kind'][cat]} is on the board, so everyone shares it. ${w.isHuman ? 'Your' : 'Their'} ${kick.map(c => RN[c >> 2]).join(' and ')} ${kick.length > 1 ? 'kickers' : 'kicker'} decided the pot.` : RULE[cat]; }
     const me = game.seats[0];
     if (!w.isHuman && me && !me.folded && me.hole && me.hole.length === 2 && !tops.includes(me)) {   // you lost at showdown: show what you were holding too
       const yh = el('div', 'rv-you'); yh.appendChild(el('span', '')).textContent = 'You held'; me.hole.forEach(c => { const k = G.cardEl(c, false); G.setCard(k, c); k.classList.add('up'); yh.appendChild(k); }); if (me.handName) yh.appendChild(el('span', '')).textContent = me.handName.replace(/^an? /, ''); rv.appendChild(yh);

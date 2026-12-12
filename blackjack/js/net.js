@@ -70,3 +70,11 @@
 
   BJ.net = { supported, invite, join, pack, unpack, qrSvg, scan, stopScan, PREFIX };
 })(window);
+
+/* iPhone Safari can leave the page scrolled a little (after the keyboard, a sheet or the toolbar changes): the header slides off the top and a gap opens at the bottom. The page is locked in place and snapped back whenever that happens. */
+(function () {
+  const fix = () => { if (window.scrollY || window.scrollX || document.documentElement.scrollTop || document.body.scrollTop) window.scrollTo(0, 0); document.documentElement.style.setProperty('--ah', (window.visualViewport ? window.visualViewport.height : window.innerHeight) + 'px'); };
+  ['scroll', 'resize', 'orientationchange', 'focusout', 'pageshow', 'visibilitychange'].forEach(e => window.addEventListener(e, () => { fix(); setTimeout(fix, 120); }));
+  if (window.visualViewport) { visualViewport.addEventListener('resize', fix); visualViewport.addEventListener('scroll', fix); }
+  fix();
+})();

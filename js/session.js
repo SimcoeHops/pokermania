@@ -125,9 +125,9 @@
   function stUpdate(game, atStart) {
     const hn = game.handNo || 0, seen = new Set();
     for (const s of game.seats) {
-      const key = s.isHuman ? 'hero' : (s.persona && s.persona.id); if (!key) continue; seen.add(key);
+      const key = s.isHuman ? 'hero' : s.remote ? 'friend:' + (s.rname || s.name) : (s.persona && s.persona.id); if (!key) continue; seen.add(key);
       let e = ST.list.find(x => x.key === key);
-      if (!e) { e = { key, name: s.isHuman ? 'You' : ((s.persona && s.persona.short) || s.name), img: s.isHuman ? '' : ((s.persona && s.persona.img) || ''), hero: !!s.isHuman, invested: s.stack, stack: s.stack, outAt: null }; ST.list.push(e); }
+      if (!e) { e = { key, name: s.isHuman ? 'You' : s.remote ? (s.rname || s.name) : ((s.persona && s.persona.short) || s.name), img: s.isHuman || s.remote ? '' : ((s.persona && s.persona.img) || ''), hero: !!s.isHuman, invested: s.stack, stack: s.stack, outAt: null }; ST.list.push(e); }
       if (atStart && s.stack > e.stack) { e.invested += s.stack - e.stack; e.outAt = null; }   // between hands chips only go up when someone rebuys; a pot won during a hand is not new money
       else if (s.stack > 0) e.outAt = null;
       e.stack = s.stack; if (s.stack <= 0 && e.outAt === null) e.outAt = hn;
