@@ -431,7 +431,7 @@
       <div class="fld"><label>Your dealer</label><div class="opts" data-seg="dealer">${[['random', 'Surprise me', 'A random dealer personality']].concat(PM.dealers.DEALERS.map(d => [d.id, d.name, d.tag])).map(([v, t, d]) => `<button class="opt ${String(draft.dealer) === v ? 'on' : ''}" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
       <div class="fld"><label>Practice assistance</label>${seg('coach', [['coach', 'Full coach', 'Odds + advice + decision grading'], ['odds', 'Odds only', 'Equity, outs, pot odds — no advice'], ['blind', 'Vegas mode', 'Nothing until you peek']], draft.coach)}</div>
       <div class="fld"><label>Table style</label>${seg('tableStyle', [['classic', 'Classic'], ['hs', 'High stakes']], draft.tableStyle || 'classic')}</div>
-      <div class="fld"><label>Game speed</label>${seg('speed', [['slow', 'Relaxed'], ['normal', 'Casino pace'], ['fast', 'Fast fold']], draft.speed)}</div>
+      <div class="fld"><label>Game speed</label>${seg('speed', [['slow', 'Relaxed', 'slower pauses and animations'], ['normal', 'Normal', 'casino pace'], ['fast', 'Fast', 'quicker pauses and animations']], draft.speed)}</div>
       <div class="fld"><label>Options</label>
         <div class="chk"><input type="checkbox" id="cFour" ${draft.fourColor ? 'checked' : ''}><label for="cFour">Four-color deck (clubs green, diamonds blue)</label></div>
         <div class="chk"><input type="checkbox" id="cBanter" ${draft.banter ? 'checked' : ''}><label for="cBanter">Random off-topic table banter (players blurt odd thoughts now and then)</label></div>
