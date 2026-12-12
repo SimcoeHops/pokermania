@@ -562,7 +562,7 @@
           s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>2.</b> Let the host scan this reply code (or send it to them to paste):</p><div class="qr">${N.qrSvg(j.reply)}</div><textarea readonly id="mCode" rows="2">${j.reply}</textarea><button class="lnk" id="mCopy">Copy code</button><div class="mut small" id="mStat">Waiting for the host…</div><button class="act fold wide" id="mBack"><span>Cancel</span></button>`;
           $('#mCopy').onclick = () => copyText(j.reply); $('#mBack').onclick = () => { try { j.pc.close(); } catch (e) { } home(); };
           conn = await j.ready; conn.onmsg = x => { if (x.t === 'hello') { close(); guestStart(conn, x); } else if (x.t === 'full') { toast('That table is full'); conn.close(); home(); } };
-          const send = () => conn.send({ t: 'join', name: nm() || 'Guest' }); if (conn.open) send(); else conn.onopen = send;
+          let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest' }); }; conn.onopen = send; if (conn.open) send();
         } catch (e) { stat(e.message || 'That code did not work.'); }
       };
       $('#mGo').onclick = () => go($('#mCodeIn').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = home;

@@ -36,6 +36,7 @@
     ch.onopen = () => { c.open = true; c.last = Date.now(); c.onopen && c.onopen(); };
     ch.onclose = gone; pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') gone(); };
     ch.onmessage = e => { c.last = Date.now(); let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === '_ping') return c.send({ t: '_pong' }); if (m.t === '_pong') return; c.onmsg && c.onmsg(m); };
+    if (ch.readyState === 'open') { c.open = true; setTimeout(() => c.onopen && c.onopen(), 0); }
     const ping = setInterval(() => { if (c.open) { c.send({ t: '_ping' }); if (Date.now() - c.last > 20000) { c.close(); } } }, 5000);
     return c;
   }
