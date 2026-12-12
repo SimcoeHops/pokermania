@@ -44,7 +44,8 @@
     return true;
   }
   const later = (fn, ms) => { const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms / SPD); timers.push(id); };
-  function add(p) { if (ps.length > lv.cap) return; p.max = p.life; p.vx = p.vx || 0; p.vy = p.vy || 0; p.g = p.g || 0; p.drag = p.drag || 1; p.sz = p.sz || 1; p.ph = Math.random() * 6.28; ps.push(p); start(); }
+  let capX = 0;   // extra particle room while cards are burning (every pixel of every card is a particle)
+  function add(p) { if (ps.length > lv.cap + capX) return; p.max = p.life; p.vx = p.vx || 0; p.vy = p.vy || 0; p.g = p.g || 0; p.drag = p.drag || 1; p.sz = p.sz || 1; p.ph = Math.random() * 6.28; ps.push(p); start(); }
   function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
   function tick(now) {
@@ -187,6 +188,8 @@
   /** a folded hand burns away, a pixel at a time: paper, a creeping white-hot edge, embers, then ash that falls and settles. `cards` = [{x, y, w, h, rot, up}] in table pixels. */
   function incinerate(cards) {
     if (quiet() || !ensure()) return false;
+    let need = 0; cards.forEach(c => { const k = lv.stride; need += Math.ceil(Math.max(4, Math.round(c.w / S)) / k) * Math.ceil(Math.max(5, Math.round(c.h / S)) / k) * 1.5; });
+    capX += need; setTimeout(() => { capX = Math.max(0, capX - need); }, 4500);
     cards.forEach(c => {
       const k = lv.stride, cw = Math.max(4, Math.round(c.w / S)), ch = Math.max(5, Math.round(c.h / S)), cx = px(c.x), cy = px(c.y), co = Math.cos(c.rot || 0), si = Math.sin(c.rot || 0);
       const ix = (Math.random() < 0.5 ? -0.5 : 0.5) * cw, iy = (Math.random() < 0.65 ? 0.5 : (Math.random() - 0.5)) * ch;   // where the flame starts: usually a bottom corner
