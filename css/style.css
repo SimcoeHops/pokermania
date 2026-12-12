@@ -625,3 +625,5 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
   #actionBar .row .act.fold,#actionBar .row .act.call{min-width:130px;min-height:58px;align-self:center}
   #rAmt{width:78px;padding:3px 7px;font-size:13px}
 }
+/* the poker header has seven buttons: on ordinary phone widths the title makes way so the settings gear never slides off the screen */
+@media (max-width:440px){body:not(.bj) .brand b{display:none}body:not(.bj) .top{min-width:0}body:not(.bj) .tools{flex:none}}
