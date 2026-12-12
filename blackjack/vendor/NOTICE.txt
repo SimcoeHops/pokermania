@@ -1,0 +1,2 @@
+qrcode.js: qrcode-generator 2.0.4 by Kazuhiko Arase, MIT license (http://www.opensource.org/licenses/mit-license.php).
+jsQR.js: jsQR 1.4.0 by Cosmo Wolfe, Apache License 2.0 (see jsQR.LICENSE.txt).

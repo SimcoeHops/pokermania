@@ -14,7 +14,9 @@
   let stats = Object.assign({ hands: 0, won: 0, lost: 0, push: 0, bj: 0, net: 0, wagered: 0, expected: 0, dec: 0, ok: 0, evLost: 0, hist: [], ranks: 0, cOk: 0, cTry: 0, cStreak: 0, cBest: 0, skill: {} }, JSON.parse(localStorage.getItem(KEY + '.stats') || '{}'));
   const save = () => { try { localStorage.setItem(KEY + '.cfg', JSON.stringify(cfg)); localStorage.setItem(KEY + '.stats', JSON.stringify(stats)); } catch (e) { } };
   let rules, shoe, rnd = null, V = null, bankroll = cfg.bankroll, bet = 0, lastBet = 0, busy = false, view, chartCache = {}, handNo = 0, cutHit = false, userAction = null, tcAtBet = 0, edgeAtBet = 0;
-  const USER = 1;
+  let MY = 1, placed = false, inRound = false, myBet = 0, roundBets = [0, 0, 0], TURN = null, curInfo = null;
+  const NETST = { role: 'solo', peers: {}, live: {}, roster: [{ name: 'Ana', bot: true }, { name: 'You', bot: false }, { name: 'Gus', bot: true }], bets: {}, sit: {}, auto: null, pend: {}, host: null };
+  const dispOf = s => s === MY ? 1 : s === 1 ? MY : s;   // a guest sees their own seat in the middle
   const buildRules = () => { const p = E.PRESETS[cfg.preset] || E.PRESETS.strip; rules = E.makeRules(Object.assign({ name: p.name }, p.rules)); chartCache = {}; };
   const freshView = () => ({ rc: 0, n: 0, seen: new Array(13).fill(0), hist: [] });
   const chart = () => chartCache.c || (chartCache.c = ST.chart(rules));
@@ -51,11 +53,11 @@
     V.dealer.forEach((k, i) => dh.appendChild(cardNode('d' + i, k.c, k.up)));
     const dv = V.dealer.filter(k => k.up).map(k => k.c); $('#dTot').textContent = dv.length ? (V.dealer.length === 1 || V.dealer.every(k => k.up) ? tot(dv) : '') : '';
     const sh = $('#seats');
-    if (!sh.children.length) { for (let i = 0; i < 3; i++) { const d = document.createElement('div'); d.className = 'bjseat' + (i === USER ? ' me' : ''); d.innerHTML = '<div class="bjhands"></div><div class="bjwho"></div>'; sh.appendChild(d); } }
+    if (!sh.children.length) { for (let i = 0; i < 3; i++) { const d = document.createElement('div'); d.className = 'bjseat' + (i === 1 ? ' me' : ''); d.innerHTML = '<div class="bjhands"></div><div class="bjwho"></div>'; sh.appendChild(d); } }
     V.seats.forEach((s, i) => {
-      const se = sh.children[i], hs = $('.bjhands', se); hs.textContent = '';
+      const se = sh.children[dispOf(i)], hs = $('.bjhands', se); hs.textContent = '';
       s.hands.forEach((h, hi) => {
-        const hd = document.createElement('div'); hd.className = 'bjh' + (rnd && rnd.turn && rnd.turn.seat === i && rnd.turn.hand === hi && rnd.phase === 'play' ? ' turn' : '') + (h.res ? ' ' + h.res : '');
+        const hd = document.createElement('div'); hd.className = 'bjh' + (TURN && TURN.seat === i && TURN.hand === hi ? ' turn' : '') + (h.res ? ' ' + h.res : '');
         const cs = document.createElement('div'); cs.className = 'bjcs' + (h.cards.length > 3 ? ' tight' : '');
         h.cards.forEach((k, ci) => cs.appendChild(cardNode(i + '.' + hi + '.' + ci, k.c, k.up)));
         hd.appendChild(cs);
@@ -63,19 +65,20 @@
         if (h.bet) { const b = document.createElement('div'); b.className = 'bjbet'; const a = document.createElement('i'); a.textContent = fmt(h.bet * (h.dbl ? 2 : 1)); b.appendChild(a); hd.appendChild(b); }
         hs.appendChild(hd);
       });
-      const w = $('.bjwho', se); const nm = i === USER ? 'You' : BOTS[i === 0 ? 0 : 1].name;
-      w.innerHTML = (i === USER ? '' : '<img src="assets/avatars/' + BOTS[i === 0 ? 0 : 1].id + (s.face ? '_' + s.face : '') + '.jpg" alt="">') + '<span>' + nm + '</span>';
+      const w = $('.bjwho', se), r = NETST.roster[i] || { bot: true, name: '' }, bt = BOTS[i === 0 ? 0 : 1];
+      if (i === MY) w.innerHTML = '<span>You</span>'; else if (r.bot) w.innerHTML = '<img src="assets/avatars/' + bt.id + (s.face ? '_' + s.face : '') + '.jpg" alt=""><span>' + bt.name + '</span>'; else w.innerHTML = '<i class="av">' + (r.name || '?').charAt(0).toUpperCase() + '</i><span>' + r.name + (NETST.auto && NETST.auto[i] && inRound ? ' (sitting out)' : '') + '</span>';
     });
   }
   function tot(cs) { const e = E.evalHand(cs); return e.bust ? 'BUST ' + e.total : (e.soft && e.total < 21 ? 'soft ' + e.total : e.total); }
   function getH(seat, hand) { const s = V.seats[seat]; while (s.hands.length <= hand) s.hands.push({ cards: [], bet: 0 }); return s.hands[hand]; }
 
   async function play(events) {
+    if (NETST.role === 'host') bcast({ t: 'ev', evs: events.map(e => e.t === 'dealer' && !e.up ? Object.assign({}, e, { card: 0 }) : e) });
     for (const ev of events) {
       switch (ev.t) {
-        case 'deal': { const h = getH(ev.seat, ev.hand); if (!h.bet) h.bet = rnd.seats[ev.seat].bet; h.cards.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(ev.seat === USER ? 330 : 230); break; }
+        case 'deal': { const h = getH(ev.seat, ev.hand); if (!h.bet) h.bet = roundBets[ev.seat]; h.cards.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(ev.seat === MY ? 330 : 230); break; }
         case 'dealer': V.dealer.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(330); break;
-        case 'flip': { V.dealer[1].up = true; vsee(ev.card); sfx('flip'); draw(); updateHUD(); await sleep(700); break; }
+        case 'flip': { V.dealer[1].c = ev.card; V.dealer[1].up = true; vsee(ev.card); sfx('flip'); draw(); updateHUD(); await sleep(700); break; }
         case 'split': { const h = getH(ev.seat, ev.hand), k = h.cards.pop(); V.seats[ev.seat].hands.splice(ev.hand + 1, 0, { cards: [k], bet: h.bet }); sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'poof'); await sleep(300); break; }
         case 'double': getH(ev.seat, ev.hand).dbl = true; sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'sparkle'); await sleep(250); break;
         case 'bust': getH(ev.seat, ev.hand).msg = 'BUST'; sfx('lose'); draw(); await sleep(120); burnHand(ev.seat, ev.hand); await sleep(650); break;
@@ -89,16 +92,16 @@
   /* ---------- particle effects (the poker game's pixel particle engine) ---------- */
   const fxOk = () => { try { return PM.fx && PM.fx.active(); } catch (e) { return false; } };
   const rel = el => { const t = $('#table').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - t.left, y: r.top - t.top, w: r.width, h: r.height, cx: r.left - t.left + r.width / 2, cy: r.top - t.top + r.height / 2 }; };
-  const handEl = (seat, hand) => { const hs = $('#seats').children[seat]; return hs && $$('.bjh', hs)[hand]; };
+  const handEl = (seat, hand) => { const hs = $('#seats').children[dispOf(seat)]; return hs && $$('.bjh', hs)[hand]; };
   const cardsOf = (seat, hand) => { const h = handEl(seat, hand); return h ? $$('.card', h) : []; };
   function burnHand(seat, hand) {   // a busted hand burns away, like a folded one in poker
     if (!fxOk()) return; const els = cardsOf(seat, hand); if (!els.length) return;
     const list = els.map(e => { const r = rel(e); return { x: r.cx, y: r.cy, w: r.w, h: r.h, rot: 0, up: true }; });
-    if (PM.fx.incinerate(list)) { sfx('sizzle'); els.forEach(e => { e.style.transition = 'opacity .9s ease-in .5s'; e.style.opacity = 0; }); if (seat === USER) PM.fx.shake(3); }
+    if (PM.fx.incinerate(list)) { sfx('sizzle'); els.forEach(e => { e.style.transition = 'opacity .9s ease-in .5s'; e.style.opacity = 0; }); if (seat === MY) PM.fx.shake(3); }
   }
   function fxHand(seat, hand, kind) {
     if (!fxOk()) return; const h = handEl(seat, hand); if (!h) return; const r = rel(h), cs = $$('.card', h), box = cs.length ? rel(cs[cs.length - 1]) : r;
-    if (kind === 'coins') PM.fx.coins(r.cx, r.y + r.h * .55, seat === USER ? 16 : 8);
+    if (kind === 'coins') PM.fx.coins(r.cx, r.y + r.h * .55, seat === MY ? 16 : 8);
     else if (kind === 'sparkle') PM.fx.sparkles(r.cx, r.cy, Math.max(40, r.w * .7), 26);
     else if (kind === 'poof') PM.fx.poof(r.cx, r.cy);
     else if (kind === 'ring') { const a = rel(cs[0] || h), b = box; PM.fx.ring({ x: a.x - 6, y: a.y - 6, w: b.x + b.w - a.x + 12, h: a.h + 12 }, 2); }
@@ -109,93 +112,129 @@
     if (kind === 'bust') { PM.fx.confetti(40); PM.fx.firework(d.cx, d.y); setTimeout(() => PM.fx.firework(d.cx - 80, d.y + 20), 250); setTimeout(() => PM.fx.firework(d.cx + 80, d.y + 20), 450); }
     else if (kind === 'bj') PM.fx.shock(d.cx, d.cy);
   }
-  /* ---------- the round ---------- */
+  /* ---------- the round (host runs the real engine; guests animate the same events) ---------- */
   function setBars(w) { ['betBar', 'actionBar', 'insBar', 'nextBar'].forEach(id => $('#' + id).classList.toggle('hidden', id !== w)); }
-  function committed() { if (!rnd) return 0; let n = 0; const s = rnd.seats[USER]; s.hands.forEach(h => n += h.bet * (h.doubled ? 2 : 1)); return n + (s.insurance || 0); }
-  function showBank() { $('#pBank').textContent = fmt(bankroll - (busy ? committed() : bet)); }
+  function committed() { const hs = V && V.seats[MY] ? V.seats[MY].hands : []; return hs.reduce((a, h) => a + h.bet * (h.dbl ? 2 : 1), 0); }
+  function showBank() { $('#pBank').textContent = fmt(bankroll - (inRound ? committed() : bet)); }
+  const guestSeats = () => [0, 2].filter(s => NETST.peers[s]);
+  const rosterOut = () => { NETST.roster[1] = { name: cfg.name || 'Host', bot: false }; return NETST.roster; };
   function betInfo() {
-    const ok = bet >= rules.minBet && bet <= Math.min(rules.maxBet, bankroll);
-    $('#bDeal').disabled = !ok; $('#bClear').disabled = !bet; $('#bRebet').disabled = !lastBet || lastBet > bankroll;
+    const guest = NETST.role === 'guest', ok = bet >= rules.minBet && bet <= Math.min(rules.maxBet, bankroll);
+    const waiting = guest ? [] : guestSeats().filter(s => NETST.bets[s] == null && !NETST.sit[s]);
+    $('#bDeal span').textContent = guest ? (placed ? 'Bet placed ✓ (change)' : 'Place bet') : 'Deal';
+    $('#bDeal').disabled = guest ? (!ok && !placed) : (!ok || waiting.length > 0); $('#bClear').disabled = !bet || (guest && placed); $('#bRebet').disabled = !lastBet || lastBet > bankroll || (guest && placed);
     let h = `Table ${fmt(rules.minBet)}–${fmt(rules.maxBet)} · your bet <b>${fmt(bet)}</b>`;
     if (cfg.mode === 'learn') { const tc = tcNow(), u = rules.csm ? 1 : ST.rampUnits(tc, cfg.sprd); h += ` · count says: <b>${u > 1 ? 'bet ' + u + ' units (' + fmt(u * rules.minBet) + ')' : 'minimum bet'}</b> <small>(${sg(edgeNow() * 100, 2)}% edge)</small>`; }
-    $('#betInfo').innerHTML = h; showBank();
+    if (waiting.length) h += `<br><small>Waiting for ${waiting.map(s => NETST.roster[s].name).join(' and ')} to bet · <button class="lnk" id="bSkipG">deal without them</button></small>`;
+    if (guest) h += placed ? `<br><small>Waiting for ${NETST.roster[1].name} to deal…</small>` : '';
+    $('#betInfo').innerHTML = h; const sk = $('#bSkipG'); if (sk) sk.onclick = () => { waiting.forEach(s => NETST.sit[s] = true); betInfo(); };
+    showBank();
   }
   const CHIPS = [10, 25, 100, 500];
   function buildChips() {
     const row = $('#chipRow'); row.textContent = '';
-    CHIPS.forEach(v => { if (v < rules.minBet) return; const b = document.createElement('button'); b.className = 'chipbtn'; b.setAttribute('aria-label', 'Add ' + v); b.appendChild(PM.gfx.chipStackEl(v, 1, { bb: 10, scale: .62 })); b.onclick = () => { if (busy) return; bet = Math.min(bet + v, rules.maxBet, bankroll); sfx('chip'); betInfo(); }; row.appendChild(b); });
+    CHIPS.forEach(v => { if (v < rules.minBet) return; const b = document.createElement('button'); b.className = 'chipbtn'; b.setAttribute('aria-label', 'Add ' + v); b.appendChild(PM.gfx.chipStackEl(v, 1, { bb: 10, scale: .62 })); b.onclick = () => { if (busy || placed) return; bet = Math.min(bet + v, rules.maxBet, bankroll); sfx('chip'); betInfo(); }; row.appendChild(b); });
   }
+  /* sending to the other phones (host) or to the host (guest) */
+  const sendTo = (seat, o) => { const c = NETST.peers[seat]; if (c) c.send(o); };
+  const bcast = o => { for (const s in NETST.peers) if (NETST.peers[s] && NETST.live[s]) NETST.peers[s].send(o); };
+  const bcastLive = bcast;
+  const isRemote = seat => !!NETST.peers[seat] && !!NETST.live[seat] && !(NETST.auto && NETST.auto[seat]);
+  function waitFor(seat, kind, fallback, ms) { return new Promise(res => { const t = setTimeout(() => done(fallback), ms || 120000); const done = v => { clearTimeout(t); if (NETST.pend[seat] && NETST.pend[seat].res === done) delete NETST.pend[seat]; res(v); }; NETST.pend[seat] = { kind, res: done, fb: fallback }; }); }
+
   async function deal() {
-    if (busy) return; if (bet < rules.minBet || bet > bankroll) return; busy = true; lastBet = bet; handNo++;
-    $('#coachLine').className = ''; $('#coachLine').textContent = '';
-    if (shoe.needShuffle() || cutHit) { if (!rules.csm || !handNo % 1) { } newShoe(); cutHit = false; if (!rules.csm) { toast('Shuffling a fresh ' + rules.decks + '-deck shoe: the count resets to 0'); sfx('shuffle'); if (fxOk()) { const bb = rel($('#shoeBox')); PM.fx.sparkles(bb.cx, bb.cy, 60, 30); } await sleep(900); } }
-    else if (rules.csm) { shoe.shuffle(); view = freshView(); }
+    if (busy) return;
+    if (NETST.role === 'guest') { if (placed) { placed = false; NETST.host.send({ t: 'bet', amt: null }); betInfo(); return; } if (inRound || bet < rules.minBet || bet > bankroll) return; placed = true; lastBet = bet; NETST.host.send({ t: 'bet', amt: bet }); sfx('chips'); betInfo(); return; }
+    if (bet < rules.minBet || bet > bankroll) return;
+    if (guestSeats().some(s => NETST.bets[s] == null && !NETST.sit[s])) return;
+    busy = true; lastBet = bet; handNo++; myBet = bet; inRound = true;
+    $('#coachLine').className = ''; $('#coachLine').textContent = ''; let shuffled = false;
+    if (shoe.needShuffle() || cutHit) { newShoe(); cutHit = false; shuffled = true; if (!rules.csm) { toast('Shuffling a fresh ' + rules.decks + '-deck shoe: the count resets to 0'); sfx('shuffle'); if (fxOk()) { const bb = rel($('#shoeBox')); PM.fx.sparkles(bb.cx, bb.cy, 60, 30); } await sleep(900); } }
+    else if (rules.csm) { shoe.shuffle(); view = freshView(); shuffled = true; }
     tcAtBet = tcNow(); edgeAtBet = edgeNow();
     V = newV(); elCache.clear(); $('#seats').textContent = ''; draw();
-    const bets = [{ bet: rules.minBet * (1 + (Math.random() < .35 ? 1 : 0)) }, { bet }, { bet: rules.minBet * (1 + (Math.random() < .25 ? 1 : 0)) }];
-    rnd = new E.Round(shoe, rules, bets); setBars('none'); showBank();
+    const mk = p => rules.minBet * (1 + (Math.random() < p ? 1 : 0));
+    const auto = [0, 1, 2].map(s => s !== MY && !(NETST.peers[s] && NETST.bets[s] != null && !NETST.sit[s]));
+    const bets = [0, 1, 2].map(s => s === MY ? bet : auto[s] ? mk(s === 0 ? .35 : .25) : NETST.bets[s]);
+    NETST.auto = auto; roundBets = bets.slice(); NETST.bets = {}; NETST.sit = {};
+    for (const s in NETST.peers) NETST.live[s] = true; bcast({ t: 'new', bets, auto, shuffled, roster: rosterOut() });
+    rnd = new E.Round(shoe, rules, bets.map(b => ({ bet: b }))); setBars('none'); showBank();
     const ev = rnd.deal(); await play(ev);
     if (rnd.phase === 'insurance') { await insurance(); }
     await playRound();
   }
-  function insurance() {
+  /* insurance (and "even money"): asked of every human seat at once */
+  function insuranceUI(bj, cost) {
     return new Promise(res => {
-      const h = rnd.seats[USER].hands[0], bj = E.evalHand(h.cards).bj, tc = tcNow();
-      $('#insInfo').innerHTML = bj ? 'Blackjack vs. an Ace: take <b>even money</b> (a sure win) or play it out?' : `Dealer shows an Ace. Insurance <b>${fmt(rnd.seats[USER].bet / 2)}</b> pays 2:1 if a ten is underneath.`;
+      const tc = tcNow();
+      $('#insInfo').innerHTML = bj ? 'Blackjack vs. an Ace: take <b>even money</b> (a sure win) or play it out?' : `Dealer shows an Ace. Insurance <b>${fmt(cost)}</b> pays 2:1 if a ten is underneath.`;
       $('#insYes span').textContent = bj ? 'Even money' : 'Insurance'; setBars('insBar');
-      const done = async yes => {
+      const done = yes => {
         $('#insYes').onclick = $('#insNo').onclick = null;
-        const good = tc >= 3; stats.dec++; if (yes === good) stats.ok++; else stats.evLost += Math.abs(edgeInsurance(tc)) * rnd.seats[USER].bet / 2;
+        const good = tc >= 3; stats.dec++; if (yes === good) stats.ok++; else stats.evLost += Math.abs(edgeInsurance(tc)) * cost;
         say(yes === good ? 'ok' : 'bad', (yes ? 'You took ' : 'You declined ') + (bj ? 'even money' : 'insurance') + '. ' + insNote(tc, yes));
-        rnd.takeInsurance(USER, yes); rnd.takeInsurance(0, false); rnd.takeInsurance(2, false);
-        setBars('none'); const ev = rnd.finishInsurance(); await play(ev); res();
+        setBars('none'); res(yes);
       };
       $('#insYes').onclick = () => done(true); $('#insNo').onclick = () => done(false);
     });
   }
+  async function insurance() {
+    const my = rnd.seats[MY], jobs = [insuranceUI(E.evalHand(my.hands[0].cards).bj, my.bet / 2).then(y => rnd.takeInsurance(MY, y))];
+    for (const s of [0, 2]) {
+      if (isRemote(s)) { const st = rnd.seats[s]; sendTo(s, { t: 'ask_ins', bj: E.evalHand(st.hands[0].cards).bj, cost: st.bet / 2 }); jobs.push(waitFor(s, 'ins', false, 60000).then(y => rnd.takeInsurance(s, y))); }
+      else rnd.takeInsurance(s, false);
+    }
+    await Promise.all(jobs); setBars('none'); const ev = rnd.finishInsurance(); await play(ev);
+  }
   /* insurance wins when ≥ 1/3 of the unseen cards are tens: 4/13 = 30.8% fresh (a losing 2:1 bet); each +1 true count adds roughly 1.7% to that */
-  function tenFrac() { const un = shoe.unseen(); let t = 0, n = 0; for (let r = 0; r < 13; r++) { n += un[r]; if (r >= 8 && r < 12) t += un[r]; } return t / n; }
+  const unseenNow = () => { const u = []; for (let r = 0; r < 13; r++) u.push(Math.max(0, rules.decks * 4 - view.seen[r])); return u; };
+  function tenFrac() { const un = unseenNow(); let t = 0, n = 0; for (let r = 0; r < 13; r++) { n += un[r]; if (r >= 8 && r < 12) t += un[r]; } return t / n; }
   function edgeInsurance(tc) { const f = tenFrac(); return 3 * f - 1; }
   function insNote(tc, yes) { const f = tenFrac(); return `Ten-cards are ${(f * 100).toFixed(1)}% of the unseen shoe; you need 33.3% to break even on insurance (it pays 2:1). ${f >= 1 / 3 ? 'Right now it IS profitable: this is the card counter\'s favorite bet.' : 'Right now it loses money in the long run.'}`; }
 
   async function playRound() {
     let guard = 0;
-    while (rnd.phase === 'play' && guard++ < 80) {
-      const t = rnd.turn; draw();
-      if (t.seat === USER) {
-        const act = await userTurn(); const before = advise(); recordDecision(act, before);
+    while (rnd.phase === 'play' && guard++ < 120) {
+      const t = rnd.turn, h = rnd.curHand(), legal = rnd.legal(); TURN = { seat: t.seat, hand: t.hand }; draw();
+      bcast({ t: 'turn', seat: t.seat, hand: t.hand, legal, fromSplit: !!h.fromSplit, bet: h.bet });
+      if (t.seat === MY) {
+        const info = { cards: h.cards.slice(), bet: h.bet, upCard: rnd.dealer.cards[0], legal, fromSplit: h.fromSplit };
+        const act = await userTurn(info); recordDecision(act, adviseFor(info)); curInfo = null;
         const ev = rnd.act(act); await play(ev);
+      } else if (isRemote(t.seat)) {
+        const a = await waitFor(t.seat, 'act', 'stand', 120000);
+        const ev = rnd.act(legal.includes(a) ? a : 'stand'); await play(ev);
       } else {
-        await sleep(280); const h = rnd.curHand(), legal = rnd.legal(); const a = chartAction(chart(), h.cards, E.val(rnd.dealer.cards[0]), legal, h.fromSplit);
+        await sleep(280); const a = chartAction(chart(), h.cards, E.val(rnd.dealer.cards[0]), legal, h.fromSplit);
         const ev = rnd.act(legal.includes(a) ? a : 'stand'); if (ev[0].t === 'deal') await sleep(100); await play(ev);
       }
     }
-    draw(); await sleep(250);
-    const ev = rnd.dealerPlay(); await play(ev); await settle();
+    TURN = null; bcast({ t: 'turn', seat: -1 }); draw(); await sleep(250);
+    const ev = rnd.dealerPlay(); await play(ev);
+    const msg = { R: rnd.results, dTot: rnd.dealerTotal, dBJ: rnd.dealerBJFlag, cut: !rules.csm && shoe.needShuffle() };
+    bcast(Object.assign({ t: 'res' }, msg)); await showResults(msg);
   }
-  function userTurn() {
+  const upLabel = c => { const r = RANKS[c >> 2]; return r === 'T' ? '10' : r; };
+  function userTurn(info) {
     return new Promise(res => {
-      const legal = rnd.legal().filter(a => {
-        if (a === 'double') return bankroll - committed() >= rnd.curHand().bet; if (a === 'split') return bankroll - committed() >= rnd.curHand().bet; return true;
-      });
-      const h = rnd.curHand(), e = E.evalHand(h.cards);
+      const legal = info.legal.filter(a => (a !== 'double' && a !== 'split') || bankroll - committed() >= info.bet);
+      const e = E.evalHand(info.cards); curInfo = info;
       $$('#actRow .act').forEach(b => { const a = b.dataset.a; b.classList.toggle('hidden', !legal.includes(a) && (a === 'surrender' || a === 'split')); b.disabled = !legal.includes(a); });
-      $('#actInfo').innerHTML = `Your ${e.soft ? 'soft ' : ''}<b>${e.total}</b> vs dealer <b>${RANKS[rnd.dealer.cards[0] >> 2] === 'T' ? '10' : RANKS[rnd.dealer.cards[0] >> 2]}</b>`;
+      $('#actInfo').innerHTML = `Your ${e.soft ? 'soft ' : ''}<b>${e.total}</b> vs dealer <b>${upLabel(info.upCard)}</b>`;
       $('#bHint').classList.toggle('hidden', cfg.mode === 'casino'); setBars('actionBar'); if (cfg.mode === 'learn') showOdds();
       userAction = a => { if (!legal.includes(a)) return; userAction = null; setBars('none'); res(a); };
     });
   }
   /* ---------- the coach ---------- */
-  function advise() {
-    const h = rnd.curHand(), up = E.val(rnd.dealer.cards[0]), legal = rnd.legal();
-    const un = shoe.unseen(); // the face-down card counts as unseen for the player
+  function adviseFor(info) {
+    const up = E.val(info.upCard), legal = info.legal, un = unseenNow();   // the face-down card counts as unseen for the player
     const sol = new ST.Solver(rules, ST.probsFromUnseen(un));
-    const d = sol.decide(h.cards, up, { fromSplit: h.fromSplit, canSplit: legal.includes('split'), noDouble: !legal.includes('double') });
+    const d = sol.decide(info.cards, up, { fromSplit: info.fromSplit, canSplit: legal.includes('split'), noDouble: !legal.includes('double') });
     const ev = {}; legal.forEach(a => { if (d.ev[a] != null) ev[a] = d.ev[a]; });
     let best = null; for (const k in ev) if (best === null || ev[k] > ev[best]) best = k;
-    const basic = chartAction(chart(), h.cards, up, legal, h.fromSplit), tc = tcNow();
-    const idx = ST.indexPlay(h.cards, up, tc, rules, legal);
-    return { ev, best, basic, idx, tc, up, hand: h, legal };
+    const basic = chartAction(chart(), info.cards, up, legal, info.fromSplit), tc = tcNow();
+    const idx = ST.indexPlay(info.cards, up, tc, rules, legal);
+    return { ev, best, basic, idx, tc, up, hand: { cards: info.cards, bet: info.bet }, legal };
   }
   const NAME = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split', surrender: 'Surrender' };
   function recordDecision(act, a) {
@@ -208,34 +247,34 @@
   }
   function say(kind, html) { const c = $('#coachLine'); c.className = 'on ' + kind; c.innerHTML = html; }
   function hint() {
-    if (!rnd || rnd.phase !== 'play' || !rnd.turn || rnd.turn.seat !== USER) return; const a = advise();
+    if (!curInfo) return; const a = adviseFor(curInfo);
     say('hint', `💡 <b>${NAME[a.basic]}</b> is the basic-strategy play. ` + (a.idx ? `With the count at ${sg(a.tc, 1)} the index play is <b>${NAME[a.idx.to]}</b> (${a.idx.name}, deviate at ${sg(a.idx.idx, 0)}).` : '') + ` Open the Odds tab for the numbers.`); showOdds(); openPanel('odds');
   }
   function showOdds() {
-    if (!rnd || !rnd.turn || rnd.turn.seat !== USER) return; const a = advise(), el = $('#t-odds'), keys = Object.keys(a.ev).sort((x, y) => a.ev[y] - a.ev[x]);
+    if (!curInfo) return; const a = adviseFor(curInfo), el = $('#t-odds'), keys = Object.keys(a.ev).sort((x, y) => a.ev[y] - a.ev[x]);
     const max = Math.max(0.6, ...keys.map(k => Math.abs(a.ev[k])));
     el.innerHTML = `<h3>Your options right now</h3><p class="mut">Expected win per $1 bet, computed exactly from the cards still in the shoe.</p>` + keys.map(k => `<div class="evrow ${k === a.best ? 'best' : ''}"><span>${NAME[k]}</span><div class="bar"><i class="${a.ev[k] < 0 ? 'neg' : ''}" style="width:${Math.abs(a.ev[k]) / max * 100}%"></i></div><b>${sg(a.ev[k] * 100, 1)}%</b></div>`).join('') +
       `<p class="note">Basic strategy: <b>${NAME[a.basic]}</b>${a.idx ? ` · Count play: <b>${NAME[a.idx.to]}</b> at TC ${sg(a.idx.idx, 0)}${a.idx.dir === 'lt' ? ' or lower' : '+'}` : ''}</p>` +
       `<p class="mut">A negative number means that play loses money on average: "Stand on 16 vs 10" feels bad, but hitting is worse.</p>`;
   }
-  async function settle() {
-    const R = rnd.results, me = R[USER]; let net = me.net;
-    V.seats.forEach((s, i) => { const r = R[i]; r.hands.forEach((hr, hi) => { const h = s.hands[hi]; if (!h) return; h.res = hr.net > 0 ? 'win' : hr.net < 0 ? 'lose' : 'push'; h.msg = { blackjack: 'BLACKJACK +' + fmt(hr.net), win: 'WIN +' + fmt(hr.net), lose: 'LOSE ' + fmt(hr.net), bust: 'BUST ' + fmt(hr.net), push: 'PUSH', surrender: 'SURRENDER ' + fmt(hr.net), evenmoney: 'EVEN MONEY +' + fmt(hr.net) }[hr.outcome] || ''; }); s.face = i === USER ? '' : (r.net > 0 ? 'win' : r.net < 0 ? 'lose' : ''); });
-    $('#dTot').textContent = tot(rnd.dealer.cards); draw();
-    const anyBJ = me.hands.some(h => h.outcome === 'blackjack'), dealerBust = rnd.dealerTotal > 21;
-    if (dealerBust && !rnd.dealerBJFlag) fxDealer('bust');
-    R.forEach((r, i) => r.hands.forEach((hr, hi) => { if (hr.net > 0) { setTimeout(() => fxHand(i, hi, 'coins'), 120 + i * 140); if (i === USER && hr.outcome === 'blackjack') { fxHand(i, hi, 'ring'); setTimeout(() => fxHand(i, hi, 'fire'), 350); } } }));
-    if (net > 0) { sfx(anyBJ || net >= bet * 2 ? 'kaching' : 'win'); sfx('potpush'); if (anyBJ) sfx('shine'); } else if (net < 0) sfx('lose');
+  async function showResults(m) {
+    const R = m.R, me = R[MY], sitting = !!(NETST.auto && NETST.auto[MY] && NETST.role === 'guest'); let net = sitting ? 0 : me.net;
+    V.seats.forEach((s, i) => { const r = R[i]; r.hands.forEach((hr, hi) => { const h = s.hands[hi]; if (!h) return; h.res = hr.net > 0 ? 'win' : hr.net < 0 ? 'lose' : 'push'; h.msg = { blackjack: 'BLACKJACK +' + fmt(hr.net), win: 'WIN +' + fmt(hr.net), lose: 'LOSE ' + fmt(hr.net), bust: 'BUST ' + fmt(hr.net), push: 'PUSH', surrender: 'SURRENDER ' + fmt(hr.net), evenmoney: 'EVEN MONEY +' + fmt(hr.net) }[hr.outcome] || ''; }); s.face = i === MY ? '' : (r.net > 0 ? 'win' : r.net < 0 ? 'lose' : ''); });
+    $('#dTot').textContent = tot(V.dealer.map(k => k.c)); draw(); TURN = null;
+    const anyBJ = me.hands.some(h => h.outcome === 'blackjack'), dealerBust = m.dTot > 21;
+    if (dealerBust && !m.dBJ) fxDealer('bust');
+    R.forEach((r, i) => r.hands.forEach((hr, hi) => { if (hr.net > 0) { setTimeout(() => fxHand(i, hi, 'coins'), 120 + dispOf(i) * 140); if (i === MY && hr.outcome === 'blackjack') { fxHand(i, hi, 'ring'); setTimeout(() => fxHand(i, hi, 'fire'), 350); } } }));
+    if (net > 0) { sfx(anyBJ || net >= myBet * 2 ? 'kaching' : 'win'); sfx('potpush'); if (anyBJ) sfx('shine'); } else if (net < 0) sfx('lose');
     bankroll += net; if (bankroll < rules.minBet) { bankroll = cfg.bankroll; toast('Out of chips. The pit boss comped you a fresh stack.'); }
-    stats.hands++; stats.net += net; const bets = me.hands.reduce((a, h) => a + h.bet, 0); stats.wagered += bets; stats.expected += edgeAtBet * rnd.seats[USER].bet; me.hands.forEach(h => { if (h.net > 0) stats.won++; else if (h.net < 0) stats.lost++; else stats.push++; if (h.outcome === 'blackjack') stats.bj++; });
-    stats.hist.push(Math.round(bankroll)); if (stats.hist.length > 400) stats.hist.shift();
+    if (!sitting) { stats.hands++; stats.net += net; stats.wagered += me.hands.reduce((a, h) => a + h.bet, 0); stats.expected += edgeAtBet * myBet; me.hands.forEach(h => { if (h.net > 0) stats.won++; else if (h.net < 0) stats.lost++; else stats.push++; if (h.outcome === 'blackjack') stats.bj++; }); stats.hist.push(Math.round(bankroll)); if (stats.hist.length > 400) stats.hist.shift(); }
     view.hist.push(view.rc); if (view.hist.length > 60) view.hist.shift();
-    if (shoe.needShuffle() && !rules.csm) { cutHit = true; toast('Cut card reached: the shoe is reshuffled next hand'); }
-    save(); showBank(); updateHUD(); renderStats();
-    const my = bet; bet = Math.min(lastBet, bankroll); busy = false; betInfo(); buildChips();
-    setBars('nextBar'); countPrompt();
+    if (m.cut) { cutHit = true; toast('Cut card reached: the shoe is reshuffled next hand'); }
+    save(); updateHUD(); renderStats();
+    bet = Math.min(lastBet || rules.minBet, bankroll); busy = false; inRound = false; placed = false; showBank(); betInfo(); buildChips();
+    setBars('nextBar');
   }
-  function newHand() { bet = Math.min(lastBet || rules.minBet * 1, bankroll); $('#coachLine').className = ''; setBars('betBar'); betInfo(); }
+  function newHand() { bet = Math.min(lastBet || rules.minBet * 1, bankroll); placed = false; $('#coachLine').className = ''; setBars('betBar'); betInfo(); }
+
   /* ---------- the count dashboard ---------- */
   function updateHUD() {
     const el = $('#t-count'); if (!el) return; const tc = tcNow(), dl = decksLeft(), shown = cfg.mode === 'learn';
@@ -414,6 +453,123 @@
     };
   }
 
+  /* ---------- play together: one phone hosts (runs the real engine), up to two others join over WebRTC ---------- */
+  const BOTR = () => [{ name: 'Ana', bot: true }, { name: cfg.name || 'You', bot: false }, { name: 'Gus', bot: true }];
+  const clean = s => String(s || '').replace(/[<>&"']/g, '').trim().slice(0, 12);
+  function hostRefresh() { if (!busy) { draw(); betInfo(); } }
+  function hostJoin(conn, m) {
+    const seat = [0, 2].find(s => !NETST.peers[s]);
+    if (seat == null) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return -1; }
+    NETST.role = 'host'; NETST.peers[seat] = conn; NETST.roster[seat] = { name: clean(m.name) || 'Guest', bot: false };
+    conn.onmsg = x => hostMsg(seat, x); conn.onclose = () => hostDrop(seat);
+    conn.send({ t: 'hello', seat, preset: cfg.preset, roster: NETST.roster, dealer: cfg.dealer, inRound });
+    bcastLive({ t: 'roster', roster: NETST.roster }); toast(NETST.roster[seat].name + ' joined the table'); sfx('chips'); hostRefresh(); return seat;
+  }
+  function hostMsg(seat, m) {
+    if (m.t === 'bet') { if (m.amt == null) delete NETST.bets[seat]; else { const a = Math.round(+m.amt); if (a >= rules.minBet && a <= rules.maxBet) NETST.bets[seat] = a; } if (!busy) betInfo(); }
+    else if (m.t === 'act') { const p = NETST.pend[seat]; if (p && p.kind === 'act') p.res(String(m.a)); }
+    else if (m.t === 'insr') { const p = NETST.pend[seat]; if (p && p.kind === 'ins') p.res(!!m.y); }
+    else if (m.t === 'bye') { const c = NETST.peers[seat]; if (c) c.close(); }
+  }
+  function hostDrop(seat) {
+    const nm = NETST.roster[seat].name; delete NETST.peers[seat]; delete NETST.live[seat]; delete NETST.bets[seat]; delete NETST.sit[seat];
+    NETST.roster[seat] = BOTR()[seat]; const p = NETST.pend[seat]; if (p) p.res(p.fb);
+    if (!Object.keys(NETST.peers).length) NETST.role = 'solo';
+    bcastLive({ t: 'roster', roster: NETST.roster }); toast(nm + ' left; a bot took the seat'); hostRefresh();
+  }
+  function applyRules(p) { const old = cfg.preset; cfg.preset = p; buildRules(); cfg.preset = old; }
+  /* guest side */
+  let gq = Promise.resolve();
+  function guestStart(conn, h) {
+    NETST.role = 'guest'; NETST.host = conn; MY = h.seat; NETST.roster = h.roster; applyRules(h.preset); view = freshView(); busy = false; inRound = false; placed = false; rnd = null; TURN = null;
+    const D = PM.dealers.DEALERS.find(d => d.id === h.dealer); if (D) { $('#dImg').src = D.img; $('#dName').innerHTML = D.name + '<small>Dealer</small>'; }
+    conn.onmsg = m => { gq = gq.then(() => guestMsg(m)).catch(e => { if (window.console) console.error(e); }); };
+    conn.onclose = () => { if (NETST.role === 'guest') { toast('The host left the table'); leaveMulti(); } };
+    bet = Math.min(rules.minBet, bankroll); lastBet = 0; stage(); setBars('betBar'); betInfo(); toast('Joined ' + h.roster[1].name + '\'s table. Place your bet.');
+  }
+  async function guestMsg(m) {
+    if (NETST.role !== 'guest') return;
+    switch (m.t) {
+      case 'roster': NETST.roster = m.roster; if (!inRound) draw(); break;
+      case 'new': {
+        NETST.roster = m.roster; NETST.auto = m.auto; roundBets = m.bets; myBet = m.bets[MY]; inRound = true; if (m.shuffled) { view = freshView(); if (!rules.csm) { toast('The dealer shuffled a fresh shoe: the count resets to 0'); sfx('shuffle'); } }
+        tcAtBet = tcNow(); edgeAtBet = edgeNow(); V = newV(); elCache.clear(); $('#seats').textContent = ''; $('#coachLine').className = ''; draw(); setBars('none'); showBank(); updateHUD();
+        if (m.auto[MY]) toast('You did not bet in time: sitting this hand out'); break;
+      }
+      case 'ev': await play(m.evs); break;
+      case 'turn': {
+        TURN = m.seat < 0 ? null : { seat: m.seat, hand: m.hand }; draw();
+        if (m.seat === MY && !(NETST.auto && NETST.auto[MY])) {
+          const h = V.seats[MY].hands[m.hand], info = { cards: h.cards.map(k => k.c), bet: m.bet || h.bet, upCard: V.dealer[0].c, legal: m.legal, fromSplit: !!m.fromSplit };
+          const act = await userTurn(info); recordDecision(act, adviseFor(info)); curInfo = null; NETST.host.send({ t: 'act', a: act });
+        }
+        break;
+      }
+      case 'ask_ins': { const y = await insuranceUI(m.bj, m.cost); NETST.host.send({ t: 'insr', y }); break; }
+      case 'res': await showResults(m); break;
+    }
+  }
+  function leaveMulti() {
+    const wasGuest = NETST.role === 'guest';
+    try { if (NETST.host) { NETST.host.send({ t: 'bye' }); NETST.host.close(); } } catch (e) { }
+    Object.keys(NETST.peers).forEach(s => { try { NETST.peers[s].onclose = null; NETST.peers[s].close(); } catch (e) { } });
+    Object.assign(NETST, { role: 'solo', peers: {}, live: {}, bets: {}, sit: {}, auto: null, pend: {}, host: null, roster: BOTR() }); MY = 1;
+    Object.keys(NETST.pend).forEach(k => delete NETST.pend[k]);
+    if (wasGuest) { buildRules(); newShoe(); busy = false; inRound = false; placed = false; bet = Math.min(Math.max(rules.minBet, lastBet), bankroll); dealerInit(); stage(); setBars('betBar'); betInfo(); }
+    else hostRefresh();
+  }
+  function copyText(t) { try { navigator.clipboard.writeText(t); toast('Code copied'); } catch (e) { toast('Press and hold the code to copy it'); } }
+  function multiUI() {
+    const m = $('#modal'), s = $('#sheet'), N = BJ.net; m.classList.remove('hidden');
+    const close = () => { N.stopScan(); m.classList.add('hidden'); }; m.onclick = e => { if (e.target === m) close(); };
+    const nm = () => { const i = $('#mName'); if (i) { cfg.name = clean(i.value); save(); } return cfg.name || ''; };
+    const bind = id => { const b = $('#' + id); return b; };
+    if (!N || !N.supported) { s.innerHTML = '<h2>Play <em>together</em></h2><p class="lead">This browser cannot make direct phone-to-phone connections. Try Safari or Chrome.</p><button class="act raise wide" id="mDone"><span>OK</span></button>'; $('#mDone').onclick = close; return; }
+    const home = () => {
+      N.stopScan();
+      if (NETST.role === 'guest') { s.innerHTML = `<h2>At <em>${NETST.roster[1].name}'s</em> table</h2><p class="lead">You are connected. The host deals each hand; place your bet when the bet bar shows.</p><button class="act fold wide" id="mLeave"><span>Leave the table</span></button><button class="act raise wide" id="mDone"><span>Back to the game</span></button>`; $('#mLeave').onclick = () => { close(); leaveMulti(); }; $('#mDone').onclick = close; return; }
+      const guests = [0, 2].filter(x => NETST.peers[x]).map(x => `<li>${NETST.roster[x].name} <small>seat ${x === 0 ? 'left' : 'right'}</small></li>`).join('');
+      s.innerHTML = `<h2>Play <em>together</em></h2><p class="lead">Play at one table from separate phones, with no account or server. Everyone should be on the same Wi-Fi. One phone hosts and runs the game; up to two friends join and sit in Ana's and Gus's seats. You each see only your own coach.</p>
+        <label class="nm">Your name <input id="mName" maxlength="12" value="${cfg.name || ''}" placeholder="Name" autocomplete="off"></label>
+        ${guests ? `<ul class="who">${guests}</ul>` : ''}
+        <div class="row"><button class="act raise" id="mHost"><span>${guests ? 'Invite another' : 'Host a table'}</span></button><button class="act call" id="mJoin"${NETST.role === 'host' ? ' disabled' : ''}><span>Join a table</span></button></div>
+        ${NETST.role === 'host' ? '<button class="lnk" id="mStop">Close the table to guests</button>' : ''}<button class="act fold wide" id="mDone"><span>Close</span></button>`;
+      $('#mDone').onclick = () => { nm(); close(); }; $('#mHost').onclick = () => { nm(); host(); }; $('#mJoin').onclick = () => { nm(); join(); }; const st = $('#mStop'); if (st) st.onclick = () => { leaveMulti(); home(); };
+    };
+    const camBtn = (vid, on) => async () => { try { const stop = await N.scan(vid, c => { vid.hidden = true; on(c); }); vid.hidden = false; } catch (e) { toast('Camera not available: paste the code instead'); } };
+    const host = async () => {
+      if (![0, 2].some(x => !NETST.peers[x])) { toast('The table is full'); return home(); }
+      s.innerHTML = '<h2>Invite a <em>player</em></h2><p class="lead">Setting up a secure connection…</p><button class="act fold wide" id="mBack"><span>Back</span></button>'; $('#mBack').onclick = home;
+      let inv; try { inv = await N.invite(); } catch (e) { s.innerHTML = '<h2>Oops</h2><p class="lead">Could not start a connection on this device.</p><button class="act raise wide" id="mBack"><span>Back</span></button>'; $('#mBack').onclick = home; return; }
+      s.innerHTML = `<h2>Invite a <em>player</em></h2><p class="lead"><b>1.</b> On their phone: open this game, tap 👥, then <b>Join a table</b>, and scan this code (or paste it).</p>
+        <div class="qr">${N.qrSvg(inv.code)}</div><textarea readonly id="mCode" rows="3">${inv.code}</textarea><button class="lnk" id="mCopy">Copy code</button>
+        <p class="lead"><b>2.</b> Their phone then shows a reply code. Scan it here or paste it:</p><video id="mVid" class="scan" hidden playsinline muted></video>
+        <div class="row"><button class="act call" id="mScan"><span>Scan reply</span></button><button class="act raise" id="mGo"><span>Connect</span></button></div><textarea id="mReply" rows="2" placeholder="Paste their reply code"></textarea><div class="mut small" id="mStat"></div>
+        <button class="act fold wide" id="mBack"><span>Back</span></button>`;
+      const stat = t => { $('#mStat').textContent = t; };
+      inv.conn.onmsg = x => { if (x.t === 'join') { const seat = hostJoin(inv.conn, x); if (seat >= 0) { close(); } } };
+      const go = async code => { try { stat('Connecting…'); await inv.accept(code); setTimeout(() => { if (!inv.conn.open) stat('Still trying. Both phones need to be on the same Wi-Fi.'); }, 9000); } catch (e) { stat(e.message || 'That code did not work.'); } };
+      $('#mCopy').onclick = () => copyText(inv.code); $('#mGo').onclick = () => go($('#mReply').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = () => { if (!inv.conn.open) inv.conn.close(); home(); };
+    };
+    const join = () => {
+      s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>1.</b> Scan the host's code (Host a table → code on their screen), or paste it:</p><video id="mVid" class="scan" hidden playsinline muted></video>
+        <div class="row"><button class="act call" id="mScan"><span>Scan code</span></button><button class="act raise" id="mGo"><span>Continue</span></button></div><textarea id="mCodeIn" rows="2" placeholder="Paste the table code"></textarea><div class="mut small" id="mStat"></div>
+        <button class="act fold wide" id="mBack"><span>Back</span></button>`;
+      const stat = t => { $('#mStat').textContent = t; }; let conn = null;
+      const go = async code => {
+        try {
+          stat('Making a reply code…'); N.stopScan(); const j = await N.join(code);
+          s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>2.</b> Let the host scan this reply code (or send it to them to paste):</p><div class="qr">${N.qrSvg(j.reply)}</div><textarea readonly id="mCode" rows="2">${j.reply}</textarea><button class="lnk" id="mCopy">Copy code</button><div class="mut small" id="mStat">Waiting for the host…</div><button class="act fold wide" id="mBack"><span>Cancel</span></button>`;
+          $('#mCopy').onclick = () => copyText(j.reply); $('#mBack').onclick = () => { try { j.pc.close(); } catch (e) { } home(); };
+          conn = await j.ready; conn.onmsg = x => { if (x.t === 'hello') { close(); guestStart(conn, x); } else if (x.t === 'full') { toast('That table is full'); conn.close(); home(); } };
+          const send = () => conn.send({ t: 'join', name: nm() || 'Guest' }); if (conn.open) send(); else conn.onopen = send;
+        } catch (e) { stat(e.message || 'That code did not work.'); }
+      };
+      $('#mGo').onclick = () => go($('#mCodeIn').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = home;
+    };
+    home();
+  }
+
   /* ---------- boot ---------- */
   function dealerInit() {
     const D = PM.dealers.DEALERS; let i = Math.max(0, D.findIndex(d => d.id === cfg.dealer)); if (i < 0) i = 0; if (!cfg.dealer) i = PM.rng.randInt(D.length);
@@ -423,16 +579,16 @@
   function init() {
     document.body.insertAdjacentHTML('afterbegin', PM.gfx.DEFS); dealerInit(); buildRules(); newShoe(); V = newV(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     $('#bSound').onclick = () => { cfg.sound = !cfg.sound; PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇'; save(); };
-    $('#bSettings').onclick = settings; $('#bPanel').onclick = () => $('#panel').classList.toggle('open'); $('#pClose').onclick = () => $('#panel').classList.remove('open');
+    $('#bSettings').onclick = settings; const bm = $('#bMulti'); if (bm) bm.onclick = multiUI; $('#bPanel').onclick = () => $('#panel').classList.toggle('open'); $('#pClose').onclick = () => $('#panel').classList.remove('open');
     $$('.tabs button[data-t]').forEach(b => b.onclick = () => tab(b.dataset.t));
     $('#bDeal').onclick = deal; $('#bClear').onclick = () => { bet = 0; betInfo(); }; $('#bRebet').onclick = () => { bet = Math.min(lastBet, bankroll); sfx('chip'); betInfo(); };
     $('#aNext').onclick = newHand; $('#bHint').onclick = hint;
     $$('#actRow .act').forEach(b => b.onclick = () => userAction && userAction(b.dataset.a));
     $('#insNo').onclick = $('#insYes').onclick = null;
-    addEventListener('keydown', e => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(), m = { h: 'hit', s: 'stand', d: 'double', p: 'split', r: 'surrender' }; if (m[k] && userAction) userAction(m[k]); if ((k === ' ' || k === 'enter') && !$('#nextBar').classList.contains('hidden')) { e.preventDefault(); newHand(); } else if (k === 'enter' && !$('#betBar').classList.contains('hidden') && !$('#bDeal').disabled) deal(); });
+    addEventListener('keydown', e => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; const k = e.key.toLowerCase(), m = { h: 'hit', s: 'stand', d: 'double', p: 'split', r: 'surrender' }; if (m[k] && userAction) userAction(m[k]); if ((k === ' ' || k === 'enter') && !$('#nextBar').classList.contains('hidden')) { e.preventDefault(); newHand(); } else if (k === 'enter' && !$('#betBar').classList.contains('hidden') && !$('#bDeal').disabled) deal(); });
     bet = Math.min(Math.max(rules.minBet, lastBet), bankroll); stage(); renderStats(); save();
     try { PM.fx.enable(true); } catch (e) { }
-    BJ.debug = { get rnd() { return rnd; }, get view() { return view; }, get shoe() { return shoe; }, deal, chartAction };
+    BJ.debug = { NETST, get V() { return V; }, get bankroll() { return bankroll; }, get rnd() { return rnd; }, get view() { return view; }, get shoe() { return shoe; }, deal, chartAction };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

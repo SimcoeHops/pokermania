@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 v=$(cat css/*.css js/*.js assets/lines/*.js blackjack/css/*.css blackjack/js/*.js 2>/dev/null | cksum | cut -d' ' -f1)
 sed -i -E "s#((src|href)=\"(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" index.html poker.html
-sed -i -E "s#((src|href)=\"blackjack/(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" blackjack/index.html
+sed -i -E "s#((src|href)=\"blackjack/(js|css|vendor)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" blackjack/index.html
 sed -i -E "s#((src|href)=\"(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" blackjack/index.html
 sed -i -E "s#var B='[0-9a-z]*'#var B='$v'#" index.html poker.html blackjack/index.html
 t=$(date -u +"%d %b %H:%M UTC")
@@ -13,7 +13,7 @@ printf '{"v":"%s","t":"%s"}\n' "$v" "$t" > version.json
 {
   printf '{"core":["index.html","poker.html"'
   for f in css/*.css js/*.js assets/lines/*.js; do printf ',"%s?v=%s"' "$f" "$v"; done
-  for f in blackjack/css/*.css blackjack/js/*.js; do printf ',"%s?v=%s"' "$f" "$v"; done
+  for f in blackjack/css/*.css blackjack/js/*.js blackjack/vendor/*.js; do printf ',"%s?v=%s"' "$f" "$v"; done
   printf ',"blackjack/index.html"'
   for f in fonts/*.woff2 assets/icons/*.png manifest.webmanifest; do printf ',"%s"' "$f"; done
   printf '],"assets":['

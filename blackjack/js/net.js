@@ -1,0 +1,71 @@
+/* PokerMania Blackjack: play together on nearby phones, with no server.
+   A browser-to-browser (WebRTC) connection is set up by swapping two short codes: the host shows a code (QR or text), the guest scans or pastes it
+   and shows a reply code back. The WebRTC handshake is squeezed to ~200 characters so it fits a small, easy-to-scan QR code. */
+(function (root) {
+  'use strict';
+  const BJ = root.BJ = root.BJ || {};
+  const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  const PREFIX = 'PMBJ1:';
+  const supported = typeof RTCPeerConnection !== 'undefined';
+
+  /* ---------- the handshake codec: SDP <-> short code ---------- */
+  const hex2b64 = h => btoa(h.match(/../g).map(x => String.fromCharCode(parseInt(x, 16))).join('')).replace(/=+$/, '');
+  const b642hex = b => atob(b).split('').map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('').toUpperCase();
+  function pack(sdp) {
+    const get = re => { const m = sdp.match(re); return m ? m[1].trim() : ''; };
+    const ufrag = get(/a=ice-ufrag:(.+)/), pwd = get(/a=ice-pwd:(.+)/), fp = get(/a=fingerprint:sha-256 (.+)/).replace(/:/g, ''), setup = get(/a=setup:(\w+)/);
+    const cands = [];
+    (sdp.match(/a=candidate:.+/g) || []).forEach(l => { const p = l.trim().split(/\s+/); if ((p[2] || '').toLowerCase() !== 'udp') return; const t = p[p.indexOf('typ') + 1]; if (t !== 'host' && t !== 'srflx') return; cands.push(p[4] + ',' + p[5] + ',' + (t === 'host' ? 'h' : 's')); });
+    return PREFIX + [ufrag, pwd, hex2b64(fp), setup === 'actpass' ? 'a' : setup === 'passive' ? 'p' : 'c', cands.join(';')].join('|');
+  }
+  function unpack(code, type) {
+    code = String(code || '').trim().replace(/\s+/g, ''); if (code.indexOf(PREFIX) !== 0) throw new Error('That is not a table code.');
+    const [ufrag, pwd, fp, s, cs] = code.slice(PREFIX.length).split('|'); if (!ufrag || !pwd || !fp) throw new Error('That table code looks incomplete.');
+    const fph = b642hex(fp).match(/../g).join(':'), setup = s === 'a' ? 'actpass' : s === 'p' ? 'passive' : 'active';
+    const cl = (cs || '').split(';').filter(Boolean).map((c, i) => { const [ip, port, t] = c.split(','); return 'a=candidate:' + (i + 1) + ' 1 udp ' + (t === 'h' ? 2113937151 - i : 1677729535 - i) + ' ' + ip + ' ' + port + ' typ ' + (t === 'h' ? 'host' : 'srflx') + (t === 's' ? ' raddr 0.0.0.0 rport 0' : ''); });
+    return { type, sdp: ['v=0', 'o=- 1 1 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0', 'a=msid-semantic: WMS', 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0', 'a=ice-ufrag:' + ufrag, 'a=ice-pwd:' + pwd, 'a=fingerprint:sha-256 ' + fph, 'a=setup:' + setup, 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144'].concat(cl, ['a=end-of-candidates']).join('\r\n') + '\r\n' };
+  }
+  const gather = (pc, ms) => new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, ms || 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); });
+
+  /* ---------- a connection: JSON messages over a data channel ---------- */
+  function wrap(pc, ch) {
+    const c = { pc, ch, onmsg: null, onclose: null, onopen: null, open: false, last: Date.now(), closed: false };
+    c.send = o => { try { if (ch.readyState === 'open') ch.send(JSON.stringify(o)); } catch (e) { } };
+    const gone = () => { if (c.closed) return; c.closed = true; c.open = false; clearInterval(ping); c.onclose && c.onclose(); };
+    c.close = () => { try { ch.close(); pc.close(); } catch (e) { } gone(); };
+    ch.onopen = () => { c.open = true; c.last = Date.now(); c.onopen && c.onopen(); };
+    ch.onclose = gone; pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') gone(); };
+    ch.onmessage = e => { c.last = Date.now(); let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === '_ping') return c.send({ t: '_pong' }); if (m.t === '_pong') return; c.onmsg && c.onmsg(m); };
+    const ping = setInterval(() => { if (c.open) { c.send({ t: '_ping' }); if (Date.now() - c.last > 20000) { c.close(); } } }, 5000);
+    return c;
+  }
+
+  /* host side: make an invitation, then accept the guest's reply code */
+  async function invite() {
+    const pc = new RTCPeerConnection(ICE), ch = pc.createDataChannel('bj', { ordered: true }), conn = wrap(pc, ch);
+    await pc.setLocalDescription(await pc.createOffer()); await gather(pc);
+    const code = pack(pc.localDescription.sdp);
+    return { code, conn, accept: async reply => { await pc.setRemoteDescription(unpack(reply, 'answer')); } };
+  }
+  /* guest side: take the host's code, return the reply code and the connection */
+  async function join(code) {
+    const pc = new RTCPeerConnection(ICE); let conn = null; const got = new Promise(res => { pc.ondatachannel = e => { conn = wrap(pc, e.channel); res(conn); }; });
+    await pc.setRemoteDescription(unpack(code, 'offer')); await pc.setLocalDescription(await pc.createAnswer()); await gather(pc);
+    return { reply: pack(pc.localDescription.sdp), ready: got, pc };
+  }
+
+  /* ---------- QR codes: show and scan ---------- */
+  function qrSvg(text, px) { if (typeof qrcode === 'undefined') return ''; const q = qrcode(0, 'L'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); }
+  let scanStream = null;
+  async function scan(videoEl, onCode) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof jsQR === 'undefined') throw new Error('no camera');
+    stopScan(); scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    videoEl.srcObject = scanStream; videoEl.setAttribute('playsinline', ''); await videoEl.play();
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }); let live = true;
+    const tick = () => { if (!live || !scanStream) return; if (videoEl.readyState >= 2 && videoEl.videoWidth) { const w = 480, h = Math.round(480 * videoEl.videoHeight / videoEl.videoWidth); cv.width = w; cv.height = h; cx.drawImage(videoEl, 0, 0, w, h); const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h); if (r && r.data.indexOf(PREFIX) === 0) { live = false; stopScan(); onCode(r.data); return; } } setTimeout(tick, 120); };
+    tick(); return () => { live = false; stopScan(); };
+  }
+  function stopScan() { if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } }
+
+  BJ.net = { supported, invite, join, pack, unpack, qrSvg, scan, stopScan, PREFIX };
+})(window);
