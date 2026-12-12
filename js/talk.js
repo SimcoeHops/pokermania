@@ -19,7 +19,7 @@
   const stamp = () => (typeof window !== 'undefined' && window.PM_V) ? '?v=' + window.PM_V : '';
   function load(ids) {
     if (typeof document === 'undefined') return Promise.resolve();
-    return Promise.all(ids.filter(id => id && !banks[id]).map(id => loading[id] || (loading[id] = new Promise(res => {
+    return Promise.all(ids.filter(id => id && !banks[id] && !/^(host|friend)/.test(id)).map(id => loading[id] || (loading[id] = new Promise(res => {
       const s = document.createElement('script'); s.src = 'assets/lines/' + id + '.js' + stamp(); s.async = true; s.onload = s.onerror = () => res(); document.head.appendChild(s);
     }))));
   }

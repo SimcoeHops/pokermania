@@ -560,7 +560,7 @@
       const stat = t => { $('#mStat').textContent = t; };
       inv.conn.onmsg = x => { if (x.t === 'join') { const seat = hostJoin(inv.conn, x); if (seat >= 0) { close(); } } };
       const go = async code => { try { stat('Connecting…'); await inv.accept(code); setTimeout(() => { if (!inv.conn.open) stat('Still trying. Both phones need to be on the same Wi-Fi.'); }, 9000); } catch (e) { stat(e.message || 'That code did not work.'); } };
-      $('#mCopy').onclick = () => copyText(inv.code); $('#mGo').onclick = () => go($('#mReply').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = () => { if (!inv.conn.open) inv.conn.close(); home(); };
+      $('#mCopy').onclick = () => copyText(inv.code); $('#mGo').onclick = () => go($('#mReply').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = () => { if (!inv.conn.open) inv.conn.close(); home(); }; setTimeout(() => { const b = $('#mScan'); if (b) b.click(); }, 400);
     };
     const join = () => {
       s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>1.</b> Scan the host's code (Host a table → code on their screen), or paste it:</p><video id="mVid" class="scan" hidden playsinline muted></video>
@@ -576,7 +576,7 @@
           let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest' }); }; conn.onopen = send; if (conn.open) send();
         } catch (e) { stat(e.message || 'That code did not work.'); }
       };
-      $('#mGo').onclick = () => go($('#mCodeIn').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = home;
+      $('#mGo').onclick = () => go($('#mCodeIn').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = home; setTimeout(() => { const b = $('#mScan'); if (b) b.click(); }, 400);
     };
     home();
   }
