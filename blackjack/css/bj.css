@@ -134,3 +134,24 @@ body.bj{--ctlh:172px;--dd:76px;--felttop:11%}
 .lch{display:flex;gap:10px}.lch button{min-width:74px;height:52px;border-radius:14px;font:800 22px Inter;border:1px solid #fff3;color:#fff}.lch .lo{background:#1d8a4f}.lch .mid{background:#555}.lch .hi{background:#9b2f27}
 .lres{min-height:20px;font:600 13px Inter}
 .menu .feature{border-color:#e6c36a99;background:linear-gradient(#e6c36a22,#e6c36a0c)}
+
+/* ---- bigger, table-relative cards (overrides the earlier fixed sizes) ---- */
+body.bj{--cwb:clamp(58px,calc((100vw - 372px)*.125),132px)}
+body.bj{--cw:var(--cwb)}
+.bjseat:not(.me) .card{--cw:calc(var(--cwb)*.8)}
+.bjseat.me .card{--cw:var(--cwb)}
+.fcards,.flashcard,.lstage{--cw:62px}
+@media (max-width:900px){body.bj{--cwb:clamp(60px,15vw,104px)}}
+@media (max-width:430px){
+  body.bj{--cwb:84px;--felttop:10%;--dd:70px}
+  .bjseat:not(.me) .card{--cw:60px}
+  .bjfelt{border-radius:16px 16px 50% 50%/16px 16px 34% 34%}
+  .bjfelt::after{border-radius:0 0 50% 50%/0 0 34% 34%}
+  #seats{top:46%}
+  .bjseat:not(.me){margin-bottom:5%}
+  #dealerArea{top:calc(var(--felttop) + var(--dd)*.55 + 24px)}
+  .bjh .bjcs .card{margin-left:calc(var(--cw)*-.5)}
+  .bjh .bjtot{font-size:12.5px}
+}
+@media (min-width:901px){.bjh .bjcs .card{margin-left:calc(var(--cw)*-.45)}.bjh .bjtot{font-size:14px}.bjwho{font-size:13px}.bjbet i{font-size:12px}}
+@media (min-width:901px){body.bj{--cwb:clamp(54px,min(calc((100vw - 372px)*.125),calc((100vh - 330px)*.2)),132px)}}
