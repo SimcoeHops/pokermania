@@ -118,7 +118,7 @@
   function insurance() {
     return new Promise(res => {
       const h = rnd.seats[USER].hands[0], bj = E.evalHand(h.cards).bj, tc = tcNow();
-      $('#insInfo').innerHTML = bj ? 'You have <b>Blackjack</b> and the dealer shows an Ace. <b>Even money</b> pays your bet now, guaranteed.' : `Dealer shows an Ace. Insurance costs <b>${fmt(rnd.seats[USER].bet / 2)}</b> and pays 2:1 if the dealer has a ten underneath.`;
+      $('#insInfo').innerHTML = bj ? 'Blackjack vs. an Ace: take <b>even money</b> (a sure win) or play it out?' : `Dealer shows an Ace. Insurance <b>${fmt(rnd.seats[USER].bet / 2)}</b> pays 2:1 if a ten is underneath.`;
       $('#insYes span').textContent = bj ? 'Even money' : 'Insurance'; setBars('insBar');
       const done = async yes => {
         $('#insYes').onclick = $('#insNo').onclick = null;
@@ -387,8 +387,13 @@
   }
 
   /* ---------- boot ---------- */
+  function dealerInit() {
+    const D = PM.dealers.DEALERS; let i = Math.max(0, D.findIndex(d => d.id === cfg.dealer)); if (i < 0) i = 0; if (!cfg.dealer) i = PM.rng.randInt(D.length);
+    const set = () => { const d = D[i]; cfg.dealer = d.id; $('#dImg').src = d.img; $('#dName').innerHTML = d.name + '<small>Dealer</small>'; save(); };
+    set(); $('#dFig').onclick = () => { i = (i + 1) % D.length; set(); sfx('shuffle'); toast('New dealer: ' + D[i].name + ', ' + D[i].tag.toLowerCase()); };
+  }
   function init() {
-    document.body.insertAdjacentHTML('afterbegin', PM.gfx.DEFS); buildRules(); newShoe(); V = newV(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
+    document.body.insertAdjacentHTML('afterbegin', PM.gfx.DEFS); dealerInit(); buildRules(); newShoe(); V = newV(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     $('#bSound').onclick = () => { cfg.sound = !cfg.sound; PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇'; save(); };
     $('#bSettings').onclick = settings; $('#bPanel').onclick = () => $('#panel').classList.toggle('open'); $('#pClose').onclick = () => $('#panel').classList.remove('open');
     $$('.tabs button[data-t]').forEach(b => b.onclick = () => tab(b.dataset.t));

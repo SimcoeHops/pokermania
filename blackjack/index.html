@@ -8,8 +8,8 @@
 <title>PokerMania Blackjack — Vegas rules + card counting trainer</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=3174503447">
-<link rel="stylesheet" href="blackjack/css/bj.css?v=3174503447">
+<link rel="stylesheet" href="css/style.css?v=4101597817">
+<link rel="stylesheet" href="blackjack/css/bj.css?v=4101597817">
 </head>
 <body class="bj">
 <div id="app">
@@ -29,8 +29,8 @@
   <main>
     <section id="tableWrap">
       <div id="table">
-        <div class="rail"></div><div class="felt"><div class="feltlogo">BLACKJACK PAYS 3 TO 2</div><div class="feltline"></div></div>
-        <div id="dealerArea"><div class="plaque">DEALER <span id="dTot"></span></div><div class="hand" id="dHand"></div></div>
+        <div id="bjTable"><div class="bjfelt"><div class="feltlogo">BLACKJACK PAYS 3 TO 2</div><div class="feltsub">INSURANCE PAYS 2 TO 1</div></div><div class="bjcut"><div class="dealerFig" id="dFig"><div class="dfx"><img id="dImg" alt="Dealer"></div><div class="dname" id="dName"></div></div></div></div>
+        <div id="dealerArea"><div class="plaque"><span id="dTot"></span></div><div class="hand" id="dHand"></div></div>
         <div id="shoeBox"><div class="shoe"></div><div class="cut" id="cutBar"><i id="cutFill"></i><b id="cutMark"></b></div><small id="shoeTxt"></small></div>
         <div id="coachLine"></div>
         <div id="seats"></div>
@@ -62,13 +62,14 @@
 </div>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
-<script src="js/core.js?v=3174503447"></script>
-<script src="js/audio.js?v=3174503447"></script>
-<script src="js/stacks.js?v=3174503447"></script>
-<script src="js/fx.js?v=3174503447"></script>
-<script src="js/cardsvg.js?v=3174503447"></script>
-<script src="blackjack/js/engine.js?v=3174503447"></script>
-<script src="blackjack/js/strategy.js?v=3174503447"></script>
-<script src="blackjack/js/bj.js?v=3174503447"></script>
+<script src="js/core.js?v=4101597817"></script>
+<script src="js/audio.js?v=4101597817"></script>
+<script src="js/stacks.js?v=4101597817"></script>
+<script src="js/fx.js?v=4101597817"></script>
+<script src="js/dealers.js?v=4101597817"></script>
+<script src="js/cardsvg.js?v=4101597817"></script>
+<script src="blackjack/js/engine.js?v=4101597817"></script>
+<script src="blackjack/js/strategy.js?v=4101597817"></script>
+<script src="blackjack/js/bj.js?v=4101597817"></script>
 </body>
 </html>
