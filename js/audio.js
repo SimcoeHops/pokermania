@@ -22,13 +22,13 @@
   const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1, sizzle: 4, potpush: 8, kaching: 4, reveal: 4, knock: 4, slide: 4, street: 8, shine: 4 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
   const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll', 'sizzle', 'potpush', 'kaching', 'reveal', 'knock', 'slide', 'street', 'shine'];   // a count of 0 = no recordings yet (nothing is fetched, the older sound plays instead): set it when the files are added to assets/sfx/
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
-  function sample(name) {
+  function sample(name, take) {
     if (!on) return true;
     const fixed = name.indexOf('turn') === 0 || name === 'drumroll';   // the your-turn tones are ONE sound at three pitches: never vary the take or the speed
     const a = ac(), bl = buffers[name];
-    if (a && bl && bl.length) { const src = a.createBufferSource(); let k = fixed ? 0 : Math.floor(Math.random() * bl.length); if (!fixed && bl.length > 1 && k === lastPick[name]) k = (k + 1 + Math.floor(Math.random() * (bl.length - 1))) % bl.length; lastPick[name] = k; src.buffer = bl[k]; if (src.playbackRate && !fixed) src.playbackRate.value = 0.96 + Math.random() * 0.08; /* never the same take twice in a row, and every play is a touch different */ const g = a.createGain(); g.gain.value = Math.min(1.5, vol * 2.2 * (fixed ? 1 : 0.9 + Math.random() * 0.2)); src.connect(g); g.connect(a.destination); src.start(0); return true; }
+    if (a && bl && bl.length) { const src = a.createBufferSource(); let k = take !== undefined ? take % bl.length : fixed ? 0 : Math.floor(Math.random() * bl.length); if (take === undefined && !fixed && bl.length > 1 && k === lastPick[name]) k = (k + 1 + Math.floor(Math.random() * (bl.length - 1))) % bl.length; lastPick[name] = k; src.buffer = bl[k]; if (src.playbackRate && !fixed) src.playbackRate.value = take !== undefined ? 1 : 0.96 + Math.random() * 0.08; /* never the same take twice in a row, and every play is a touch different */ const g = a.createGain(); g.gain.value = Math.min(1.5, vol * 2.2 * (fixed ? 1 : 0.9 + Math.random() * 0.2)); src.connect(g); g.connect(a.destination); src.start(0); return true; }
     const el = elems[name];
-    if (el && el.length) { const x = el[fixed ? 0 : Math.floor(Math.random() * el.length)].cloneNode(); x.volume = Math.min(1, vol * 1.6); x.play().catch(() => { }); return true; }
+    if (el && el.length) { const x = el[take !== undefined ? take % el.length : fixed ? 0 : Math.floor(Math.random() * el.length)].cloneNode(); x.volume = Math.min(1, vol * 1.6); x.play().catch(() => { }); return true; }
     return false;
   }
   function loadOne(n, i) {
@@ -69,6 +69,7 @@
     shine() { sample('shine'); },
     /** a folded hand burning away (one of four takes, picked at random; silent if the files are missing) */
     sizzle() { sample('sizzle'); },
+    hiss(t) { if (!sample('sizzle', t)) noise(0.5, 6000, 2500, 0.5, 0.4); },   // every fold in a hand is this same take; the next hand picks another
     fold() { if (sample('slide') || sample('fold')) return; noise(0.2, 1200, 500, 0.6, 0.35); },
     /** the your-turn chime: ONE sound at three pitches. mood 'hi' (coach would bet or raise) = a fifth up, 'lo' (coach would fold) = a fifth down, anything else = the plain chime (check / call) */
     turn(mood) {

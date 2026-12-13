@@ -72,6 +72,7 @@
       } else {
       p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.ph += 0.2 * dt; }
       if (p.sway) p.x += Math.sin(p.ph * 0.5) * p.sway * dt;
+      if (p.emit) p.emit(p, dt);
       if (p.floor !== undefined && p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -0.42; p.vx *= 0.7; if (Math.abs(p.vy) < 0.4) { p.vy = 0; p.g = 0; p.vx = 0; } }
       if (p.trail && lv.trail && p.life % 2 < dt) add({ x: p.x, y: p.y, life: 14, c: p.trail, sz: 1, g: 0.01, vy: 0.1, shape: 'sq', fade: 1 });
       if (p.shape === 'cell') { cell(p); ps[j++] = p; continue; }
@@ -261,14 +262,20 @@
     const n = big ? 3 : 2; for (let i = 0; i < n; i++) later(() => add({ x: px(box.x + box.w * rnd(0.15, 0.85)), y: px(box.y + box.h * rnd(0.12, 0.8)), life: rnd(20, 30), c: pick(['#fff', '#fff7c2', '#bff4ff']), shape: 'star' }), i * 150);
   }
 
-  /** a big raise: flame comets race round the chips while fire licks up from them. tier 1 = over a quarter of the pot, 2 = about the pot, 3 = an overbet. */
-  function flames(x, y, tier) {
+  /** a big raise: a streak of fire shoots from the player to the chips and leaves a trail of embers that drifts and fades over a second or two,
+      then flames lick up from the chips. (fx, fy) = where the player is, (x, y) = the chips. tier 1 = over a quarter of the pot, 2 = about the pot, 3 = an overbet. */
+  function flames(x, y, tier, fx, fy) {
     if (quiet() || !ensure()) return; x = px(x); y = px(y); tier = Math.max(1, Math.min(3, tier | 0));
-    const cols = [FL.w, FL.h, FL.m, FL.h, FL.m, FL.d];
-    for (let i = 0, n = sc(2 + tier * 2); i < n; i++) add({ x, y, life: 60 + tier * 26, c: cols[i % cols.length], shape: 'sq', sz: 2, keep: true, orb: { cx: x, cy: y, rx: 9 + tier * 2.5 + (i % 3) * 2, ry: 6 + tier * 1.6 + (i % 2) * 2, a: rnd(0, 6.283) + i, w: (i % 2 ? 1 : -1) * (0.12 + tier * 0.012 + i * 0.004) }, die: p => { for (let q = 0; q < 4; q++) add({ x: p.x, y: p.y, vx: rnd(-0.6, 0.6), vy: -rnd(0.3, 1.1), g: 0.02, life: rnd(14, 26), c: pick(FL.sp), shape: 'sq', fade: 1 }); } });
-    const steps = 9 + tier * 4;
-    for (let k = 0; k < steps; k++) later(() => { for (let q = 0, m = sc(3 + tier * 2); q < m; q++) add({ x: x + rnd(-8, 8), y: y + rnd(-1, 5), vx: rnd(-0.18, 0.18), vy: -rnd(0.5, 1.3 + tier * 0.25), g: -0.012, drag: 0.985, life: rnd(14, 26 + tier * 5), c: pick(cols), shape: 'sq', sz: Math.random() < 0.4 ? 2 : 1, fade: 1, twinkle: Math.random() < 0.3 }); }, k * 45);
-    add({ x, y: y + 2, r: 18 + tier * 6, life: 70 + tier * 20, c: '#000', shape: 'glow', keep: true });
+    const sx = fx === undefined ? x : px(fx), sy = fy === undefined ? y : px(fy), cols = [FL.w, FL.h, FL.m, FL.h, FL.m, FL.d], heads = tier, dist = Math.hypot(x - sx, y - sy), life = Math.max(14, Math.min(34, dist / 3.2));
+    for (let n = 0; n < heads; n++) {
+      const off = (n - (heads - 1) / 2) * 3, nx = -(y - sy) / (dist || 1), ny = (x - sx) / (dist || 1);   // side-by-side streaks for the bigger raises
+      add({ x: sx + nx * off, y: sy + ny * off, vx: (x - sx) / life, vy: (y - sy) / life, life, c: FL.w, shape: 'sq', sz: 2, keep: true,
+        emit: (p, dt) => { for (let q = 0, m = sc(3 + tier); q < m; q++) add({ x: p.x + rnd(-1.5, 1.5), y: p.y + rnd(-1.5, 1.5), vx: rnd(-0.07, 0.07), vy: -rnd(0.02, 0.16), g: -0.0015, drag: 0.992, life: rnd(110, 300), c: pick(cols), shape: 'sq', sz: Math.random() < 0.3 ? 2 : 1, fade: 1, twinkle: Math.random() < 0.5 }); },
+        die: p => { for (let q = 0, m = sc(8); q < m; q++) add({ x: p.x, y: p.y, vx: rnd(-0.9, 0.9), vy: -rnd(0.2, 1.1), g: 0.012, drag: 0.97, life: rnd(40, 110), c: pick(FL.sp), shape: 'sq', fade: 1, twinkle: true }); } });
+    }
+    const steps = 8 + tier * 4;
+    for (let k = 0; k < steps; k++) later(() => { for (let q = 0, m = sc(3 + tier * 2); q < m; q++) add({ x: x + rnd(-8, 8), y: y + rnd(-1, 5), vx: rnd(-0.18, 0.18), vy: -rnd(0.5, 1.3 + tier * 0.25), g: -0.012, drag: 0.985, life: rnd(14, 26 + tier * 5), c: pick(cols), shape: 'sq', sz: Math.random() < 0.4 ? 2 : 1, fade: 1, twinkle: Math.random() < 0.3 }); }, life * 0.9 + k * 45);
+    add({ x, y: y + 2, r: 18 + tier * 6, life: 70 + tier * 20 + life, c: '#000', shape: 'glow', keep: true });
     flash = Math.max(flash, 0.03 * tier); if (tier >= 3) shake(2);
   }
   /** a gold ring (with a few jewel-coloured comets for the very best hands) races around a pair of cards, then twinkles out. `box` = {x, y, w, h} in table pixels; tier 2 = the rainbow one. */
