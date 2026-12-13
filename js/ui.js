@@ -9,7 +9,7 @@
   const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
   const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, showHand: true, fx: true, handSecs: 0, stacks: true, voiceMute: false };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
-  let compact = false, seatEls = [], betEls = [], rackEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
+  let compact = false, seatEls = [], betEls = [], spotEls = [], rackEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
   /* every timer belongs to an "epoch" (one table session). init() starts a new epoch, so animations, sleeps and bubbles left over
      from the previous session can never draw onto the new table: sleeps reject with Abort, later() callbacks are dropped. */
   let epoch = 0;
@@ -29,7 +29,7 @@
   function init(g) {
     epoch++; bq.length = 0; clearTimeout(placeT); if (PM.voice) PM.voice.stop(); clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
     setDealer(game.dealer);
-    seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = []; rackEls.forEach(r => r.remove()); rackEls = [];
+    seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = []; spotEls.forEach(b => b.remove()); spotEls = []; rackEls.forEach(r => r.remove()); rackEls = [];
     if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.dataset.g = 'button'; dealerBtn.style.pointerEvents = 'auto'; dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
     game.seats.forEach((s, i) => {
       const d = el('div', 'seat' + (s.isHuman ? ' hero' : ''));
@@ -37,6 +37,7 @@
       setAvatar(d, s, i);
       seatsEl.appendChild(d); seatEls.push(d);
       const rk = el('div', 'rackwrap'); table.appendChild(rk); rackEls.push(rk);
+      const sp = el('div', 'betspot'); table.appendChild(sp); spotEls.push(sp);
       const b = el('div', 'bet'); b.style.opacity = 0; table.appendChild(b); betEls.push(b);
     });
     boardEl.innerHTML = ''; for (let i = 0; i < 5; i++) boardEl.appendChild(el('div', 'slot'));
@@ -212,25 +213,25 @@
     const plates = seatEls.map(d => $('.plate', d)).map(e => vis(e) ? rel(e) : null);
     const hp = plates[0], zone = hp ? { l: (hp.l + hp.r) / 2 - u * 9.7, r: (hp.l + hp.r) / 2 + u * 9.7, t: hp.t - u * 10, b: hp.t + u * 2.3 } : null;
     const fixed = []; // [rect, weight, owner seat or -1]
-    const pot = vis(potBox) ? rel(potBox) : null; if (pot) fixed.push([pot, 3, -1]);
+    const pot = vis(potBox) ? rel(potBox) : null; if (pot) fixed.push([pot, 3, -1]); { const bd = vis(boardEl) ? rel(boardEl) : null; if (bd) fixed.push([bd, 0.5, -1]); }
     if (zone) fixed.push([zone, 3, -1]);
-    seatEls.forEach((d, j) => { if (plates[j]) fixed.push([plates[j], 2, j]); const a = $('.act', d); if (a && a.textContent && vis(a)) fixed.push([rel(a), 3, -1]); });
-    const done = [];
-    const order = betEls.map((b, i) => i).filter(i => betEls[i]._v > 0);
-    order.forEach(i => {
-      const b = betEls[i], p = pos[i]; if (!p) return;
+    seatEls.forEach((d, j) => { if (plates[j]) fixed.push([plates[j], 2, j]); });
+    // Fixed painted bet spots: one per seat, found once against plates, pot and your hand zone, so a bet always lands in the same visible ring.
+    const done = [], gw = u * 5.6, gh = u * 6;
+    betEls.forEach((b, i) => {
+      const p = pos[i], sp = spotEls[i]; if (!p || !sp) return;
       const k0 = i === 0 ? 0.42 : 0.52, dy0 = i === 0 ? u * 5 : 0;
       const at = (k, off) => { const dx = cxc - p.x, dy = cyc - p.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; return [p.x + dx * k + nx * off, p.y + dy * k + ny * off - dy0]; };
       const cands = []; for (let k = 0.28; k <= 0.9; k += 0.06) for (const off of [0, 2.6, -2.6, 4.8, -4.8, 7.5, -7.5]) cands.push([k, off * u]); cands.sort((a, c) => (Math.abs(a[0] - k0) * 6 + Math.abs(a[1]) / u * 0.5) - (Math.abs(c[0] - k0) * 6 + Math.abs(c[1]) / u * 0.5));
-      let best = null; b.style.transition = 'none';
+      let best = null;
       for (const [k, off] of cands) {
-        const [x, y] = at(k, off); b.style.left = x + 'px'; b.style.top = y + 'px';
-        const r = rel(b), a = (r.r - r.l) * (r.b - r.t) || 1; let sc = 0;
-        fixed.forEach(([f, w, o]) => { if (o !== i) sc += inter(r, f) * w; }); done.forEach(d => { sc += inter(r, d) * 2; });
-        if (r.l < 2) sc += (2 - r.l) * (r.b - r.t) * 3; if (r.r > W - 2) sc += (r.r - W + 2) * (r.b - r.t) * 3;
-        sc /= a; if (!best || sc < best.sc) best = { x, y, sc, r }; if (sc < 0.02) break;
+        const [x, y] = at(k, off), r = { l: x - gw / 2, r: x + gw / 2, t: y - gh / 2, b: y + gh / 2 }; let sc = 0;
+        fixed.forEach(([f, w, o]) => { sc += inter(r, f) * w; }); done.forEach(d => { sc += inter(r, d) * 2; });
+        if (r.l < 2) sc += (2 - r.l) * gh * 3; if (r.r > W - 2) sc += (r.r - W + 2) * gh * 3;
+        sc /= gw * gh; if (!best || sc < best.sc) best = { x, y, sc, r }; if (sc < 0.02) break;
       }
-      b.style.left = best.x + 'px'; b.style.top = best.y + 'px'; done.push(best.r); void b.offsetWidth; b.style.transition = '';
+      done.push(best.r); sp.style.left = best.x + 'px'; sp.style.top = best.y + 'px'; sp.style.width = sp.style.height = (u * 5.2) + 'px';
+      b.style.transition = 'none'; b.style.left = best.x + 'px'; b.style.top = best.y + 'px'; void b.offsetWidth; b.style.transition = '';
     });
   }
   let placeQ = 0; let placeT = 0; const schedPlace = () => { clearTimeout(placeT); placeT = setTimeout(() => { if (game) { placeRacks(); placeBets(); } }, 520);   // after the pot label / tags finish their pop-in, so we measure where they really end up
