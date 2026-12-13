@@ -96,7 +96,7 @@
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
   function describeSave(d) { const h = d.seats[0]; return `Hand #${d.handNo} · ${d.seats.length - 1} opponents · stack ${fmt(h.stack)} · ${new Date(d.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`; }
   function resumeSession(d) {
-    sid++; critShown.clear(); const my = sid; cancelWaits(); document.body.dataset.s = my;
+    sid++; critShown.clear(); if (PM.handlog) PM.handlog.markSession(); const my = sid; cancelWaits(); document.body.dataset.s = my;
     Object.assign(cfg, d.cfg); save();
     const seats = d.seats.map(s => s.isHuman ? { name: 'You', isHuman: true, stack: s.stack } : { name: (A.byId[s.pid] || A.ROSTER[0]).name, persona: A.byId[s.pid] || A.ROSTER[0], stack: s.stack, face: A.byId[s.face] ? s.face : s.pid });
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
@@ -179,6 +179,7 @@
         if (sess && !sess.intro) { sess.intro = true; await goalsSheet(my, true); if (my !== sid) return; }
         if (PM.pnet && PM.pnet.beforeHand(game)) UI.init(game);
         const res = await game.playHand(); if (my !== sid) return;
+        if (res && PM.handlog) PM.handlog.endHand(Pn.state.decisions.filter(d => d.hand === game.handNo));
         if (sess && res && !sess.over) { PM.session.onHandEnd(sess, game, res, { decs: Pn.state.decisions.filter(d => d.hand === game.handNo), D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length, soundPost: Pn.state.decisions.filter(d => !d.bad && d.street !== 'preflop').length }); setSessBar(); }
         PM.session.standings.update(game);
         updatePills(); Pn.renderStats();
@@ -216,7 +217,8 @@
       const rv = A.nemesis(game); if (PM.talk) PM.talk.sessionEnd(sess.net > 0, PM.session.goalsDone(sess));
       const dl = PM.talk && PM.talk.dealer(sess.net > 0 ? 'session_end_win' : 'session_end_lose', (() => { let run = 0; for (let i = sess.hands.length - 1; i >= 0 && (sess.net > 0 ? sess.hands[i].net > 0 : sess.hands[i].net < 0); i--) run++; return run >= 2 ? { streak: String(run) } : {}; })());
       openModal(PM.session.summaryHtml(sess, { standings: standRows(), rival: rv && (rv.persona && rv.persona.short || rv.name), career: car }) + (dl ? `<p class="ss-dealer">“${dl.replace(/</g, '&lt;')}” <i>— ${game.dealer.name}</i></p>` : '') +
-        (String(cfg.drills) === 'true' ? '' : `<p class="mut ss-hint">Want a quick no-pressure warm-up between sessions? <a href="#" id="ssDrills">Turn on the Drills tab</a> (it stays off until you do).</p>`) + `<button class="go" id="ssAgain">Play another 12</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssKeep">Keep playing here</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssLeave">Change table…</button>`);
+        (String(cfg.drills) === 'true' ? '' : `<p class="mut ss-hint">Want a quick no-pressure warm-up between sessions? <a href="#" id="ssDrills">Turn on the Drills tab</a> (it stays off until you do).</p>`) + `<button class="go" id="ssAgain">Play another 12</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssKeep">Keep playing here</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssLog">Export play log for AI review…</button><button class="small-btn" style="width:100%;margin-top:8px" id="ssLeave">Change table…</button>`);
+      { const lg = $('#ssLog'); if (lg) lg.onclick = () => exportLog('session'); }
       const dr = $('#ssDrills'); if (dr) dr.onclick = e => { e.preventDefault(); cfg.drills = true; save(); applyLive(); dr.parentNode.textContent = 'Drills tab is on — find it in the Coach panel.'; };
       $('#ssAgain').onclick = () => { cfg.session = '12'; randomLook(); save(); closeModal(); newSession(); };
       $('#ssKeep').onclick = () => { sess = null; setSessBar(); closeModal(); res(); };
@@ -290,6 +292,7 @@
   async function onEvent(my, type, d) {
     if (my !== sid) throw new Abort();
     const h = game.seats[0];
+    if (PM.handlog) { let ex = null; if (type === 'action' && d.seat && d.seat.isHuman) { const c = PM.panel.state.coach; if (c && c.handNo === game.handNo && c.street === d.action.street) ex = { eq: c.eq, advice: c.advice }; } PM.handlog.onEvent(type, d, game, ex); }
     if (PM.pnet) PM.pnet.onEvent(type, d);
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
     if (type === 'hand_start') PM.session.standings.update(game, true);
@@ -393,6 +396,42 @@
   /* ---------- modal: setup / settings ---------- */
   let modalEsc = false;   // Escape / tapping outside closes only the dialogs that are safe to dismiss (not the welcome, bust or run-twice sheets)
   function openModal(html, dismissable) { $('#sheet').innerHTML = html; modalEsc = !!dismissable; $('#modal').classList.remove('hidden'); }
+
+  /* ---------- export play log: text a player can paste into any LLM ---------- */
+  function exportLog(scope0) {
+    const HL = PM.handlog; if (!HL) return;
+    const old = document.getElementById('logov'); if (old) old.remove();
+    const ov = document.createElement('div'); ov.id = 'logov'; ov.className = 'logov';
+    const nS = HL.sessionCount(), nA = HL.count(); scope0 = scope0 === 'session' && nS > 0 ? 'session' : 'last12';
+    ov.innerHTML = `<div class="box" role="dialog" aria-label="Export play log"><h2>Export play log</h2>
+      <p class="mut">Copy your hands as plain text and paste them into any AI chat (Claude, ChatGPT, Gemini…) for a deeper review than the Coach panel gives. A review request is added at the top. It stays on this device until you paste it somewhere.</p>
+      ${nA ? `<div class="lgrow"><label><input type="radio" name="lgs" value="session" ${scope0 === 'session' ? 'checked' : ''} ${nS ? '' : 'disabled'}> This session (${nS} hand${nS === 1 ? '' : 's'})</label>
+      <label><input type="radio" name="lgs" value="last12" ${scope0 === 'last12' ? 'checked' : ''}> Last 12 hands</label>
+      <label><input type="radio" name="lgs" value="last30"> Last 30 hands</label>
+      <label><input type="radio" name="lgs" value="all"> Everything saved (${nA})</label></div>
+      <div class="lgrow"><label><input type="checkbox" id="lgLost"> Only hands where I lost money</label>
+      <label><input type="checkbox" id="lgNotes" checked> Include the Coach's notes on my decisions</label>
+      <label><input type="checkbox" id="lgStyles"> Include the opponents' play-style write-ups</label>
+      <label><input type="checkbox" id="lgPrompt" checked> Add the review request at the top</label></div>
+      <div class="mut" id="lgInfo"></div>
+      <button class="go" id="lgCopy">Copy to clipboard</button><button class="small-btn" id="lgSave" style="width:100%;margin-top:8px">Save as a text file</button>` : '<p>No hands saved yet. Play a hand and it will show up here.</p>'}
+      <button class="small-btn" id="lgClose" style="width:100%;margin-top:8px">Close</button></div>`;
+    document.body.appendChild(ov);
+    const opts = () => { const v = (ov.querySelector('input[name=lgs]:checked') || {}).value || 'last12'; return { scope: v === 'session' ? 'session' : v === 'all' ? 'all' : 'last', n: v === 'last30' ? 30 : 12, onlyLost: !!(ov.querySelector('#lgLost') || {}).checked, notes: !(ov.querySelector('#lgNotes') || {}).checked === false, styles: !!(ov.querySelector('#lgStyles') || {}).checked, prompt: !(ov.querySelector('#lgPrompt') || {}).checked === false }; };
+    const upd = () => { const i = ov.querySelector('#lgInfo'); if (!i) return; const t = HL.text(opts()); i.textContent = t ? `About ${Math.round(t.length / 1000 * 10) / 10}k characters, ready to paste.` : 'No hands match those choices.'; };
+    ov.querySelectorAll('input').forEach(e => { e.onchange = upd; }); upd();
+    const close = () => ov.remove(); ov.querySelector('#lgClose').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    const cp = ov.querySelector('#lgCopy'); if (cp) cp.onclick = async () => {
+      const t = HL.text(opts()); if (!t) { toast('Nothing to copy with those choices'); return; }
+      try { await navigator.clipboard.writeText(t); toast('Copied. Paste it into your AI chat.'); } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { /* blocked */ } ta.remove(); toast(ok ? 'Copied. Paste it into your AI chat.' : 'Copy was blocked; use Save as a text file instead');
+      }
+    };
+    const sv = ov.querySelector('#lgSave'); if (sv) sv.onclick = () => {
+      const t = HL.text(opts()); if (!t) { toast('Nothing to save with those choices'); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = 'pokermania-play-log.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    };
+  }
   function closeModal() { modalEsc = false; $('#modal').classList.add('hidden'); }
   /* ---------- welcome screen: resume / fast start / last setup / customize ---------- */
   const LAST_KEY = 'pokermania.last.v1', LAST_FIELDS = ['opps', 'stakeIdx', 'buyin', 'field', 'custom', 'dealer', 'coach', 'speed', 'rake', 'straddle', 'runTwice', 'reveal', 'profiles'];
@@ -429,6 +468,7 @@
     const seg = (name, items, cur, fmtFn) => `<div class="opts" data-seg="${name}">${items.map(([v, t, d]) => `<button class="opt ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</button>`).join('')}</div>`;
     const html = () => `<h2>${first ? 'Take a seat at the table' : 'Table settings'} <em>♠</em></h2><p class="lead">A full no-limit Texas Hold’em cash game against human-like opponents with live odds, outs, equity and a card tracker. Everything runs locally in your browser.</p>
       ${(() => { const sv = readSave(); return `<div class="fld" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff08">${sv ? `<button class="go" id="resumeBtn" style="margin:0 0 6px">RESUME SAVED GAME</button><div class="mut">${describeSave(sv)}</div>` : '<div class="mut">Your game saves automatically after every hand, in this browser only.</div>'}<div style="display:flex;gap:8px;margin-top:8px"><button class="small-btn" id="dlSave" style="flex:1">Download save</button><button class="small-btn" id="ldSave" style="flex:1">Load save file</button>${sv ? '<button class="small-btn" id="rmSave" style="flex:1">Delete save</button>' : ''}</div><input type="file" id="saveFile" accept="application/json,.json" hidden></div>`; })()}
+      ${first ? '' : '<button class="small-btn" id="logBtn" style="width:100%;margin:-4px 0 8px">Export play log for AI review…</button>'}
       ${first ? '' : '<button class="small-btn" id="startOver" style="width:100%;margin:-4px 0 12px">Start over (fresh bankroll, stats and history)</button>'}
       <div class="fld"><label>Session</label>${seg('session', [['free', 'Open-ended', 'Play as long as you like'], ['12', '12-hand session', 'Three goals, a scoreboard and a summary']], draft.session || 'free')}</div>
       <div class="fld"><label>Opponents at the table <b id="oc">${draft.opps}</b></label><input type="range" id="oppN" min="1" max="9" value="${draft.opps}" style="width:100%;accent-color:#e6c36a"><div class="mut" style="font-size:12px">${draft.opps + 1}-handed with you${draft.opps <= 5 ? ' (6-max)' : draft.opps >= 8 ? ' (full ring)' : ''} · a dealer deals every hand</div></div>
@@ -480,6 +520,7 @@
         if (structural && !first && game && game.handNo > 0 && PM.pnet && PM.pnet.role === 'host' && !confirm('Changing this starts a new game: chips and standings reset for everyone at the table. Continue?')) return;
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { if (dealerChanged) { game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer]; PM.commentary.setDealer(game.dealer); UI.setDealer && UI.setDealer(game.dealer); } applyLive(); toast('Settings applied'); }
       };
+      { const lb = $('#logBtn'); if (lb) lb.onclick = () => exportLog(); }
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };
       const gb = $('#glossBtn'); if (gb) gb.onclick = () => { closeModal(); openGlossary(); };
       const c = $('#cancelBtn'); if (c) c.onclick = first ? openWelcome : closeModal;
@@ -525,6 +566,6 @@
     openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`, true);
     $('#critClose').onclick = closeModal;
   }
-  PM.app = { guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
+  PM.app = { exportLog, guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
   PM.sfx.preload(); openWelcome();
 })(window);

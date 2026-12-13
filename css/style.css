@@ -643,3 +643,9 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
   body:not(.bj) .dealerFig{transform-origin:50% 0;transition:transform .35s ease,box-shadow .3s}
   body:not(.bj) .dealerFig.talking{transform:scale(1.22)}
 }
+
+.logov{position:fixed;inset:0;z-index:80;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px}
+.logov .box{background:linear-gradient(#10261b,#0a1a12);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;max-width:420px;width:100%;max-height:92vh;overflow:auto;color:#e8f1ec;box-shadow:0 20px 60px #000}
+.logov h2{margin:0 0 6px;font-size:18px}.logov p{font-size:13px;line-height:1.4;margin:0 0 10px}
+.logov .lgrow{display:flex;flex-direction:column;gap:7px;margin:8px 0 10px;font-size:14px}.logov .lgrow label{display:flex;gap:8px;align-items:center}
+.logov #lgInfo{font-size:12px;margin-bottom:10px}
