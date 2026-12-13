@@ -151,7 +151,7 @@
     u *= N > 6 ? Math.pow(6 / N, portrait ? 0.45 : 0.3) : 1;
     if (!portrait && H < 400) u = Math.min(u * 1.12, W / 78);   // a phone on its side: the table is wide and short, so everything on it can grow
     u = Math.max(4.2, Math.min(15, u));
-    table.style.setProperty('--u', u + 'px'); table.style.setProperty('--dd', (u * (portrait ? 10.4 : (H < 400 ? 9.4 : 12.4))) + 'px');
+    table.style.setProperty('--u', u + 'px'); table.style.setProperty('--dd', (u * (portrait ? 8.8 : (H < 400 ? 9.4 : 12.4))) + 'px');
     const cw = Math.max(32, Math.min(portrait ? W / 6.5 : W / 12, u * (portrait ? 8 : 6.8))); table.style.setProperty('--cw', cw + 'px');
     const cx = W / 2, cy = H * 0.5, rx = W * (portrait ? 0.44 : 0.425), ry = H * (portrait ? 0.385 : 0.36);
     table.classList.toggle('stadium', portrait); table.classList.toggle('pill', !portrait && PILL);
