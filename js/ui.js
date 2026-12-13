@@ -213,7 +213,7 @@
     const plates = seatEls.map(d => $('.plate', d)).map(e => vis(e) ? rel(e) : null);
     const hp = plates[0], zone = hp ? { l: (hp.l + hp.r) / 2 - u * 9.7, r: (hp.l + hp.r) / 2 + u * 9.7, t: hp.t - u * 10, b: hp.t + u * 2.3 } : null;
     const fixed = []; // [rect, weight, owner seat or -1]
-    const pot = vis(potBox) ? rel(potBox) : null; if (pot) fixed.push([pot, 3, -1]); { const bd = vis(boardEl) ? rel(boardEl) : null; if (bd) fixed.push([bd, 0.5, -1]); }
+    const pot = vis(potBox) ? rel(potBox) : null; if (pot) fixed.push([pot, 3, -1]); { const df = $('.dealerFig'); if (vis(df)) { const r = rel(df); fixed.push([{ l: r.l - u, t: r.t - u, r: r.r + u, b: r.b + u }, 6, -1]); } } { const bd = vis(boardEl) ? rel(boardEl) : null; if (bd) fixed.push([bd, 0.5, -1]); }
     if (zone) fixed.push([zone, 3, -1]);
     seatEls.forEach((d, j) => { if (plates[j]) fixed.push([plates[j], 2, j]); });
     // Fixed painted bet spots: one per seat, found once against plates, pot and your hand zone, so a bet always lands in the same visible ring.
