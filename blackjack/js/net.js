@@ -100,7 +100,7 @@
       await pc.setRemoteDescription({ type: 'offer', sdp: g.offer }); await pc.setLocalDescription(await pc.createAnswer()); await gather(pc, 3500);
       await api('/room/' + room.code + '/answer/' + g.gid + '?key=' + room.key, { body: { answer: pc.localDescription.sdp } });
     };
-    (async () => { while (!stop) { try { const r = await api('/room/' + room.code + '/inbox?key=' + room.key); if (r.status === 404 || r.status === 403) { stop = true; break; } for (const g of r.j.guests || []) { if (seen[g.gid]) continue; seen[g.gid] = 1; accept(g).catch(() => { }); } } catch (e) { } await sleep(2500); } })();
+    (async () => { while (!stop) { try { const r = await api('/room/' + room.code + '/inbox?key=' + room.key); if (r.status === 404 || r.status === 403) { stop = true; break; } for (const g of r.j.guests || []) { if (seen[g.gid]) continue; if (busy >= 4) break; seen[g.gid] = 1; accept(g).catch(() => { }); } } catch (e) { } await sleep(2500); } })();
     const bye = () => { try { if (!stop) navigator.sendBeacon(RELAY + '/room/' + room.code + '/close?key=' + room.key, '{}'); } catch (e) { } };
     addEventListener('pagehide', bye);   // closing the page closes the room, so late taps on the link say so instead of hanging
     return { stop: () => { stop = true; removeEventListener('pagehide', bye); api('/room/' + room.code + '/close?key=' + room.key, { body: {} }).catch(() => { }); } };

@@ -473,6 +473,7 @@
   const clean = s => String(s || '').replace(/[<>&"']/g, '').trim().slice(0, 12);
   function hostRefresh() { if (!busy) { draw(); betInfo(); } }
   function hostJoin(conn, m) {
+    if (m.game && m.game !== 'bj') { conn.send({ t: 'bye', why: 'That link is for a different game.' }); setTimeout(() => conn.close(), 400); return -1; }
     if (m.proto !== PROTO) { conn.send({ t: 'bye', why: 'Your game is out of date. Reload the page (twice) and tap the link again.' }); setTimeout(() => conn.close(), 400); return -1; }
     let nmj = clean(m.name) || 'Guest', now = Date.now(); const tok = String(m.tok || '').slice(0, 24).replace(/[^a-z0-9]/gi, '');
     const dup = tok && [0, 2].find(s => NETST.peers[s] && NETST.toks[s] === tok);   // the same phone again: the new connection takes the seat over
@@ -602,7 +603,7 @@
     const relayGo = async (code, stat) => {
       stat('Connecting…');
       try {
-        const j = await N.roomJoin(code, cfg.name || 'Guest'), conn = j.conn; let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest', proto: PROTO, tok: BJ.net.token() }); };
+        const j = await N.roomJoin(code, cfg.name || 'Guest'), conn = j.conn; let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', game: 'bj', name: cfg.name || 'Guest', proto: PROTO, tok: BJ.net.token() }); };
         conn.onmsg = x => { if (x.t === 'hello') { try { localStorage.setItem('pm.relay.bj', JSON.stringify({ code, t: Date.now() })); } catch (e) { } close(); guestStart(conn, x); } else if (x.t === 'full') { stat('That table is full.'); conn.close(); } else if (x.t === 'bye') { stat(x.why || 'The host could not seat you.'); conn.close(); } };
         conn.onopen = send; if (conn.open) send();
         setTimeout(() => { if (NETST.role !== 'guest' && !conn.closed) stat('Connecting is taking a while. Is the host\'s table open?'); }, 15000);
@@ -617,7 +618,7 @@
       let busy = false, quit = false, tries = 0;
       const go = async () => { if (busy) return; const v = clean($('#mName2').value); if (!v) { stat('Please type a name first.'); $('#mName2').focus(); return false; } cfg.name = v; save(); busy = true; const ok = await relayGo(code, stat); busy = false; return ok; };
       $('#mGo').onclick = go; $('#mBack').onclick = () => { quit = true; close(); };
-      if (auto && cfg.name) { (async function loop() { while (!quit && NETST.role !== 'guest' && tries++ < 25) { if (await go()) return; await new Promise(r => setTimeout(r, 4000)); } })(); } else setTimeout(() => { const i = $('#mName2'); if (i && !i.value) i.focus(); }, 300);
+      if (auto && cfg.name) { (async function loop() { while (!quit && NETST.role !== 'guest' && tries++ < 25) { if (await go()) return; await new Promise(r => setTimeout(r, 4000)); } if (!quit && NETST.role !== 'guest') { stat('The host has not come back. Their table may be closed. Tap to try again.'); const b = $('#mGo span'); if (b) b.textContent = 'Try again'; } })(); } else setTimeout(() => { const i = $('#mName2'); if (i && !i.value) i.focus(); }, 300);
     };
     NETST.ui = { linkJoin };
     const join = () => {
@@ -632,7 +633,7 @@
           s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>2.</b> Let the host scan this reply code (or send it to them to paste):</p><div class="qr">${N.qrSvg(j.reply)}</div><textarea readonly id="mCode" rows="2">${j.reply}</textarea><button class="lnk" id="mCopy">Copy code</button><div class="mut small" id="mStat">Waiting for the host…</div><button class="act fold wide" id="mBack"><span>Cancel</span></button>`;
           $('#mCopy').onclick = () => copyText(j.reply); $('#mBack').onclick = () => { try { j.pc.close(); } catch (e) { } home(); };
           conn = await j.ready; conn.onmsg = x => { if (x.t === 'hello') { close(); guestStart(conn, x); } else if (x.t === 'full') { toast('That table is full'); conn.close(); home(); } else if (x.t === 'bye') { toast(x.why || 'The host could not seat you.'); conn.close(); home(); } };
-          let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest', proto: PROTO, tok: BJ.net.token() }); }; conn.onopen = send; if (conn.open) send();
+          let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', game: 'bj', name: cfg.name || 'Guest', proto: PROTO, tok: BJ.net.token() }); }; conn.onopen = send; if (conn.open) send();
         } catch (e) { stat(e.message || 'That code did not work.'); }
       };
       $('#mGo').onclick = () => go($('#mCodeIn').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = home; setTimeout(() => { const b = $('#mScan'); if (b) b.click(); }, 400);
@@ -658,7 +659,7 @@
     $('#insNo').onclick = $('#insYes').onclick = null;
     addEventListener('keydown', e => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; const k = e.key.toLowerCase(), m = { h: 'hit', s: 'stand', d: 'double', p: 'split', r: 'surrender' }; if (m[k] && userAction) userAction(m[k]); if ((k === ' ' || k === 'enter') && !$('#nextBar').classList.contains('hidden')) { e.preventDefault(); newHand(); } else if (k === 'enter' && !$('#betBar').classList.contains('hidden') && !$('#bDeal').disabled) deal(); });
     bet = Math.min(Math.max(rules.minBet, lastBet), bankroll); stage(); renderStats(); save();
-    try { PM.fx.enable(true); } catch (e) { }
+    try { PM.fx.setLevel('auto'); } catch (e) { }
     BJ.debug = { NETST, get V() { return V; }, get bankroll() { return bankroll; }, get rnd() { return rnd; }, get view() { return view; }, get shoe() { return shoe; }, deal, chartAction };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

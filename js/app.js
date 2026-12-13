@@ -88,6 +88,11 @@
       Object.keys(DEF).concat(['stackMode', 'showWin', 'haptics', 'chimeHint', 'stacks']).forEach(k => { const v = c0[k], t = k in DEF ? DEF[k] : v;
         if (k === 'custom') { if (Array.isArray(v)) d.cfg.custom = v.slice(0, 10).filter(x => typeof x === 'string' && own(A.byId, x)); }
         else if (typeof v === typeof t && v !== null && !Array.isArray(v) && (typeof v !== 'number' || (isFinite(v) && Math.abs(v) <= 1000)) && (typeof v !== 'string' || /^[\w .+-]{0,30}$/.test(v))) d.cfg[k] = v; });
+      { const E = { speed: ['slow', 'normal', 'fast', 'turbo'], session: ['free', '12'], rake: ['off', 'light', 'vegas'], straddle: ['off', 'sometimes'], runTwice: ['off', 'ask'], commentary: ['text', 'voice', 'off'], coach: ['coach', 'odds', 'blind'], fx: ['auto', 'full', 'lite', 'off'], tableStyle: ['classic', 'hs'] }, c = d.cfg;
+        Object.keys(E).forEach(k => { if (k in c && !E[k].includes(c[k])) delete c[k]; });
+        if ('field' in c && !own(FIELDS, c.field)) delete c.field; if ('theme' in c && !own(THEMES, c.theme)) delete c.theme;
+        if ('opps' in c && !(Number.isInteger(c.opps) && c.opps >= 1 && c.opps <= 9)) delete c.opps;
+        if ('stakeIdx' in c && !(Number.isInteger(c.stakeIdx) && c.stakeIdx >= 0 && c.stakeIdx < STAKES.length)) delete c.stakeIdx; }
       d.dealer = typeof d.dealer === 'string' && own(PM.dealers.byId, d.dealer) ? d.dealer : null;
       d.seats.forEach(s => { s.face = typeof s.face === 'string' && own(A.byId, s.face) ? s.face : s.pid || null; }); }
     { const a = p.audit, ok = (v, n) => Array.isArray(v) && v.length === n && v.every(x => typeof x === 'number' && isFinite(x) && x >= 0 && x <= 1e9); p.audit = a && typeof a === 'object' && ok(a.rank, 13) && ok(a.suit, 4) && num(a.n, 0, 1e9) ? { rank: a.rank.slice(), suit: a.suit.slice(), n: a.n } : undefined; } d.sess = PM.session.clean(d.sess); return d;

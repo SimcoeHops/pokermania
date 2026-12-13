@@ -112,9 +112,10 @@
     await sleepRaw(1500); return true;   // the card is dealt for the last 0.7 s of the roll, so the cut and the thud land as it arrives
   }
   function riverImpact() {
-    S.thud && S.thud(); if (PM.fx) { PM.fx.shake(4); PM.fx.flash && PM.fx.flash(0.35); }
+    S.thud && S.thud(); if (PM.fx) { PM.fx.flash && PM.fx.flash(0.35); }
     table.classList.remove('slowmo');
     if (zoomAnim) { const z = zoomAnim, b = $('#board'); zoomAnim = null; z.cancel(); if (b && b.animate) b.animate([{ transform: 'translate(-50%,-50%) scale(1.1)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 450, easing: 'ease-out' }); }
+    if (PM.fx) PM.fx.shake(4);
   }
   /** a short physical beat from the dealer: 'deal' flick, 'nod', 'shake', 'lean' (big pot / all-in) */
   function dealerDo(kind) {
@@ -429,7 +430,7 @@
   }
   /* a folded hand leaves one of five ways, picked at random (never the same twice running); the burn is the original and comes up most often */
   let lastFold = '', foldTake = 0;
-  function pickFold() { const bag = ['burn', 'burn', 'explode', 'mist', 'stardust', 'vortex'].filter(m => m !== lastFold); return lastFold = bag[Math.floor(Math.random() * bag.length)]; }
+  function pickFold() { const bag = ['burn', 'burn', 'explode', 'mist', 'stardust'].filter(m => m !== lastFold); return lastFold = bag[Math.floor(Math.random() * bag.length)]; }
   /** fold = the cards burn away (pixel effect); returns false when effects are off so the old fly-away plays instead */
   function burnCards(hc) {
     if (!fxOn() || !hc.length) return false;
@@ -647,7 +648,7 @@
   }
   function clearSpot() { const sp = $('#spot'); if (sp) sp.classList.remove('on'); }
   function burst(x, y, n) {
-    const cv = fx; const dpr = window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    n = Math.min(n, 60); const cv = fx; const dpr = 1; cv.width = W * dpr; cv.height = H * dpr; const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
     const wipe = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); };
     for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 6; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 1, c: ['#ffe38a', '#f3b44a', '#fff', '#ffd24a'][i % 4], r: 2 + Math.random() * 3, star: i % 3 === 0 }); }
     if (raf) return; const loop = () => {

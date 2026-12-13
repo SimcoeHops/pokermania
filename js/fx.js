@@ -45,7 +45,7 @@
   }
   const later = (fn, ms) => { const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms / SPD); timers.push(id); };
   let capX = 0;   // extra particle room while cards are burning (every pixel of every card is a particle)
-  function add(p) { if (ps.length > lv.cap + capX) return; p.max = p.life; p.vx = p.vx || 0; p.vy = p.vy || 0; p.g = p.g || 0; p.drag = p.drag || 1; p.sz = p.sz || 1; p.ph = Math.random() * 6.28; ps.push(p); start(); }
+  function add(p) { if (ps.length > lv.cap + Math.min(capX, lv.cap * 4)) return; p.max = p.life; p.vx = p.vx || 0; p.vy = p.vy || 0; p.g = p.g || 0; p.drag = p.drag || 1; p.sz = p.sz || 1; p.ph = Math.random() * 6.28; ps.push(p); start(); }
   function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
   function tick(now) {
@@ -55,12 +55,12 @@
     ctx.clearRect(0, 0, w, h); if (dirty) { clearBox(); }
     if (!FU) flameU();
     if (flash > 0.02) { alpha(flash); fill('#fff'); ctx.fillRect(0, 0, w, h); flash *= Math.pow(0.86, dt); }
-    let j = 0; const fast = dt > 0.95 * SPD && dt < 1.05 * SPD;
+    let j = 0;
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
       if (p.hold > 0) { p.hold -= dt; sq(p, 1, p.base); ps[j++] = p; continue; }   // a card pixel waiting its turn to scatter: it just sits there as paper
       p.life -= dt; if (p.life <= 0) { if (p.die) p.die(p); continue; }
-      if (p.drag !== 1) { const dp = fast ? p.drag : Math.pow(p.drag, dt); p.vx *= dp; p.vy *= dp; }
+      if (p.drag !== 1) { const dp = Math.pow(p.drag, dt / SPD); p.vx *= dp; p.vy *= dp; }
       if (p.orb) {   // a comet circling a pair of cards on a rounded track, shedding a trail; the ring swells a little as it fades
         const o = p.orb, k0 = p.life / p.max, s = 1 + 0.3 * (1 - k0) * (1 - k0), a1 = o.a, a2 = o.a += o.w * dt;
         const at = aa => { const c = Math.cos(aa), sn = Math.sin(aa); return [o.cx + Math.sign(c) * Math.pow(Math.abs(c), 0.5) * o.rx * s, o.cy + Math.sign(sn) * Math.pow(Math.abs(sn), 0.5) * o.ry * s]; };

@@ -658,7 +658,7 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .pp .seat:not(.hero) .hole{position:absolute;right:calc(var(--u)*.8);top:50%;margin:0;height:auto;transform:translateY(-50%);z-index:3;--cw:calc(var(--u)*3.1);pointer-events:none}
 .pp .seat:not(.hero) .hole:has(.card.up){top:auto;bottom:calc(100% - var(--u)*.8);right:auto;left:50%;transform:translateX(-50%);--cw:calc(var(--u)*5.6);height:calc(var(--cw)*.74*1.4);z-index:7}
 .pp .seat.hero .hole{margin-bottom:calc(var(--u)*.5)}
-.pp .seat .tag{top:auto;right:auto;left:calc(var(--u)*-.5);bottom:calc(var(--u)*-.5);font-size:calc(var(--u)*.8)}
+.pp .seat .tag{top:auto;right:auto;left:calc(var(--u)*-.5);bottom:calc(var(--u)*-.5);font-size:max(9px,calc(var(--u)*.8))}
 .pp .seat.isbtn .tag{background:#e6c36a;color:#2a1b00;border-color:#fff}
 .pp .dbtn{display:none}
 .pp .seat:not(.hero) .act{min-width:0;display:block;box-shadow:none;left:calc(var(--u)*5.7);bottom:calc(var(--u)*.7);transform:none;max-width:calc(100% - var(--u)*10);overflow:hidden;text-overflow:ellipsis;font-size:calc(var(--u)*.88);letter-spacing:0;line-height:1.2;padding:calc(var(--u)*.15) calc(var(--u)*.7);background:#10261b}

@@ -10,7 +10,8 @@
   const ok = id => HEROES.some(h => h[0] === id);
   const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
-  const hero = () => { const v = get(HK); return ok(v) ? v : ''; };
+  const random = () => HEROES[Math.floor(Math.random() * HEROES.length)][0];
+  const hero = () => { const v = get(HK); if (ok(v)) return v; const n = random(); put(HK, n); return n; };
   const name = () => get(NK);
   const img = id => { id = id === undefined ? hero() : id; return ok(id) ? 'assets/avatars/hero_' + id + '.jpg' : ''; };
   const label = id => (HEROES.find(h => h[0] === id) || [0, ''])[1];
@@ -35,5 +36,5 @@
       grid.hidden = true; chip.setAttribute('aria-expanded', 'false');
     });
   }
-  PM.me = { HEROES, hero, name, img, label, setName, setHero, fieldHTML, wire, onHero: f => listeners.push(f), valid: ok };
+  PM.me = { HEROES, random, hero, name, img, label, setName, setHero, fieldHTML, wire, onHero: f => listeners.push(f), valid: ok };
 })(window);
