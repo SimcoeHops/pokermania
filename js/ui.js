@@ -146,7 +146,7 @@
   function layout() {
     if (!table) return;
     W = table.clientWidth; H = table.clientHeight; if (!W || !H) return;
-    const N = game.seats.length, portrait = H > W * 0.9; if (compact !== portrait) { compact = portrait; rackEls.forEach(r => r._sig = ''); game.seats.forEach(refreshSeat); }
+    const N = game.seats.length, portrait = H > W * 0.9; document.body.classList.toggle('pp', portrait && W <= 560); if (compact !== portrait) { compact = portrait; rackEls.forEach(r => r._sig = ''); game.seats.forEach(refreshSeat); }
     let u = portrait ? Math.min(W / 42, H / 55) : Math.min(W / 88, H / 54);   // phones: a stadium table, scaled up about 10%
     u *= N > 6 ? Math.pow(6 / N, portrait ? 0.45 : 0.3) : 1;
     if (!portrait && H < 400) u = Math.min(u * 1.12, W / 78);   // a phone on its side: the table is wide and short, so everything on it can grow
@@ -210,6 +210,7 @@
     const rel = e => { const r = e.getBoundingClientRect(); return { l: r.left - tr.left, t: r.top - tr.top, r: r.right - tr.left, b: r.bottom - tr.top }; };
     const inter = (a, c) => Math.max(0, Math.min(a.r, c.r) - Math.max(a.l, c.l)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t));
     const vis = e => e && e.getBoundingClientRect().width > 0;
+    if (document.body.classList.contains('pp') && vis(boardEl)) { const kids = [...boardEl.children].filter(vis), bb = kids.length ? Math.max(...kids.map(k => rel(k).b)) : rel(boardEl).b; table.style.setProperty('--lane', Math.round(bb + u * 0.9) + 'px'); }
     const plates = seatEls.map(d => $('.plate', d)).map(e => vis(e) ? rel(e) : null);
     const hp = plates[0], zone = hp ? { l: (hp.l + hp.r) / 2 - u * 9.7, r: (hp.l + hp.r) / 2 + u * 9.7, t: hp.t - u * 10, b: hp.t + u * 2.3 } : null;
     const fixed = []; // [rect, weight, owner seat or -1]
@@ -282,7 +283,7 @@
     $('.nm', d).textContent = s.isHuman ? 'You' : (s.persona && s.persona.name) || s.name;
     $('.stk', d).textContent = s.out && s.stack <= 0 ? 'Sitting out' : fmt(s.stack);
     $('.sub', d).textContent = s.isHuman ? '' : (cfg.profiles && s.persona ? s.persona.style.replace(/-/g, '\u2011') : '');
-    d.classList.toggle('folded', !!s.folded && !s.out); d.classList.toggle('out', !!s.sittingOut);
+    d.classList.toggle('folded', !!s.folded && !s.out); d.classList.toggle('out', !!s.sittingOut); if (spotEls[s.id]) spotEls[s.id].classList.toggle('on', s.bet > 0 && !s.out); d.classList.toggle('isbtn', game.button === s.id && !!game.handSeats && game.handSeats.includes(s));
     { const tg = $('.tag', d); tg.textContent = s.position && game.handSeats && game.handSeats.includes(s) ? s.position : ''; if (tg.textContent) tg.dataset.g = 'pos:' + s.position; else delete tg.dataset.g; }
     const st = s.stats; $('.hud', d).dataset.g = 'vpip'; $('.hud', d).textContent = st.hands > 3 ? `${Math.round(100 * st.vpip / st.hands)}/${Math.round(100 * st.pfr / st.hands)}` : '';
     document.body.classList.toggle('showhud', cfg.hud);
@@ -299,7 +300,7 @@
       const lead = Math.max.apply(null, game.seats.map(x => x.stack)) || 1, f = Math.max(0, Math.min(1, s.stack / lead)); $('.rf', r).style.strokeDasharray = (f * 100) + ' 100'; r.classList.toggle('low', s.stack < game.bb * 30); } }   // how deep this stack is next to the chip leader
     fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }
-  function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); schedPlace(); }
+  function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); if (text && document.body.classList.contains('pp')) text = String(text).replace(/^raise to /i, 'Raise ').replace(/^bet to /i, 'Bet '); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); schedPlace(); }
   function setPot(n, extra) {
     const pb = $('.potamt'), pc = $('.potchips'); pc.innerHTML = '';
     if (n > 0) { pc.appendChild(G.chipStackEl(n, 1, { bb: n / game.bb, style: 'neat', pot: true, seed: 'pot', scale: 1.1 })); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); if (n > (setPot._n || 0)) settle(pc); } else pb.classList.remove('on');

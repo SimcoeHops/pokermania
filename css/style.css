@@ -649,3 +649,29 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .logov h2{margin:0 0 6px;font-size:18px}.logov p{font-size:13px;line-height:1.4;margin:0 0 10px}
 .logov .lgrow{display:flex;flex-direction:column;gap:7px;margin:8px 0 10px;font-size:14px}.logov .lgrow label{display:flex;gap:8px;align-items:center}
 .logov #lgInfo{font-size:12px;margin-bottom:10px}
+
+/* ---- phone portrait declutter (body.pp): cards live in the plate, position badge on the avatar, last action in the plate, one message lane, bets as ring + amount ---- */
+.pp .seat:not(.hero){width:calc(var(--u)*16.6)}
+.pp .seat:not(.hero) .plate{padding-right:calc(var(--u)*4.4);grid-template-columns:calc(var(--u)*4.5) 1fr}
+.pp .seat:not(.hero) .av{width:calc(var(--u)*4.5);height:calc(var(--u)*4.5)}
+.pp .seat:not(.hero) .stk{font-size:calc(var(--u)*1.45)}
+.pp .seat:not(.hero) .hole{position:absolute;right:calc(var(--u)*.8);top:50%;margin:0;height:auto;transform:translateY(-50%);z-index:3;--cw:calc(var(--u)*3.1);pointer-events:none}
+.pp .seat:not(.hero) .hole:has(.card.up){top:auto;bottom:calc(100% - var(--u)*.8);right:auto;left:50%;transform:translateX(-50%);--cw:calc(var(--u)*5.6);height:calc(var(--cw)*.74*1.4);z-index:7}
+.pp .seat.hero .hole{margin-bottom:calc(var(--u)*.5)}
+.pp .seat .tag{top:auto;right:auto;left:calc(var(--u)*-.5);bottom:calc(var(--u)*-.5);font-size:calc(var(--u)*.8)}
+.pp .seat.isbtn .tag{background:#e6c36a;color:#2a1b00;border-color:#fff}
+.pp .dbtn{display:none}
+.pp .seat:not(.hero) .act{min-width:0;display:block;box-shadow:none;left:calc(var(--u)*5.7);bottom:calc(var(--u)*.7);transform:none;max-width:calc(100% - var(--u)*10);overflow:hidden;text-overflow:ellipsis;font-size:calc(var(--u)*.88);letter-spacing:0;line-height:1.2;padding:calc(var(--u)*.15) calc(var(--u)*.7);background:#10261b}
+.pp .seat:not(.hero) .act.on{background:#173a27}.pp .seat:not(.hero) .act.on.fold{background:#3a1616}.pp .seat:not(.hero) .act.on.raise{background:#3b2f0c}
+.pp .seat:not(.hero):has(.act.on) .stk{visibility:hidden}
+.pp .seat.turn .stk{visibility:visible}
+.pp .betspot:not(.on){opacity:0}
+.pp .bet>:not(.amt){display:none}
+.pp .bet .amt{font-size:calc(var(--u)*1.15);background:#000c;border:1.5px solid #e6c36a;padding:calc(var(--u)*.45) calc(var(--u)*.8);box-shadow:0 2px 6px #000b}
+.pp #dealerSay{top:var(--lane,60%);bottom:auto;white-space:normal;text-align:center;width:calc(100% - var(--u)*3);max-width:none;z-index:7}
+.pp #banner{top:var(--lane,60%);width:calc(100% - var(--u)*3)}
+.pp #banner .b{font-size:calc(var(--u)*1.35)}
+.pp .seat.hero{width:calc(var(--u)*22.5)}
+.pp .hbadge{top:auto;bottom:calc(var(--u)*.75);left:auto;right:calc(var(--u)*.9);transform:none;padding:calc(var(--u)*.15) calc(var(--u)*.8);gap:calc(var(--u)*.45);font-size:calc(var(--u)*1)}
+.pp .hbadge b{font-size:calc(var(--u)*1.35)}.pp .hbadge .hw{display:none}.pp .hbadge .hn{max-width:calc(var(--u)*7.4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp .seat:not(.hero):has(.card.up) .act{max-width:calc(100% - var(--u)*6.4)}
