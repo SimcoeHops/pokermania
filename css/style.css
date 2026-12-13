@@ -697,3 +697,32 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .hg span{position:absolute;left:0;right:0;bottom:0;font:700 10px Inter,sans-serif;color:#fff;background:linear-gradient(transparent,#000d);padding:10px 2px 2px;text-align:center}
 .hg.on{border-color:#e6c36a;box-shadow:0 0 0 2px #e6c36a66,0 4px 12px #000a}
 .hg:active{transform:scale(.96)}
+
+/* ---- phone portrait: opponents become badge seats (avatar + a small name/stack pill, cards peeking out behind) so the board always has room ---- */
+.pp .seat:not(.hero){width:calc(var(--u)*8.8)}
+.pp .seat:not(.hero) .plate{display:flex;flex-direction:column;align-items:center;gap:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0;grid-template-columns:none;z-index:2}
+.pp .seat:not(.hero) .av{width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);flex:none;box-shadow:0 3px 8px #000c}
+.pp .seat:not(.hero) .who{position:relative;z-index:3;margin-top:calc(var(--u)*-1);min-width:calc(var(--u)*6.4);max-width:100%;padding:calc(var(--u)*.25) calc(var(--u)*.7) calc(var(--u)*.3);text-align:center;border-radius:calc(var(--u)*1.3);background:linear-gradient(#18281fee,#0a130ef2);border:1px solid #e6c36a55;box-shadow:0 3px 8px #000b}
+.pp .seat:not(.hero) .nm{font-size:calc(var(--u)*1.05);line-height:1.15;text-align:center}
+.pp .seat:not(.hero) .stk{font-size:calc(var(--u)*1.3);line-height:1.15}
+.pp .seat:not(.hero) .sub{text-align:center;line-height:1.1}
+.pp .seat:not(.hero) .hole:not(:has(.card.up)){left:calc(50% + var(--u)*.9);right:auto;top:calc(var(--u)*.7);transform:none;z-index:1;--cw:calc(var(--u)*3.3)}
+.pp .seat:not(.hero) .tag{top:calc(var(--u)*-.2);left:calc(var(--u)*-.2);bottom:auto;right:auto;z-index:6}
+.pp .seat:not(.hero) .act{left:50%;transform:translateX(-50%);bottom:calc(var(--u)*.35);max-width:none;overflow:visible;z-index:6}
+.pp .seat:not(.hero):has(.act.on) .stk{visibility:hidden}
+.pp .seat.turn:not(.hero) .plate,.pp .seat.winner:not(.hero) .plate{box-shadow:none}
+.pp .seat.turn:not(.hero) .av{border-color:#ffe38a;box-shadow:0 0 0 2px #ffe38a99,0 0 calc(var(--u)*2) #ffd24a88}
+.pp .seat.turn:not(.hero) .who{border-color:#ffe38a}
+.pp .seat.winner:not(.hero) .av{border-color:#7dffb2;box-shadow:0 0 0 2px #7dffb2aa,0 0 calc(var(--u)*2.4) #3dff90aa}
+.pp .seat.winner:not(.hero) .who{border-color:#7dffb2}
+.pp .seat:not(.hero) .think{bottom:calc(var(--u)*-1)}
+.pp .seat.rs:not(.hero) .hole:not(:has(.card.up)){left:auto;right:calc(50% + var(--u)*.9)}
+.pp .seat.rs:not(.hero) .tag{left:auto;right:calc(var(--u)*-.2)}
+/* phone portrait: folded players step back (smaller, dimmer) and those still in the hand come forward */
+.pp .seat:not(.hero){transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .4s}
+.pp .seat:not(.hero).folded{transform:translate(-50%,-50%) scale(.62);opacity:.8}
+.pp .seat:not(.hero):not(.folded):not(.out){transform:translate(-50%,-50%) scale(1.08)}
+.pp .seat:not(.hero).folded .plate{opacity:.55}
+.pp .seat:not(.hero).folded{transform:translate(-50%,-50%) scale(.72)}
+.pp .seat:not(.hero).folded .act{display:none}
+.pp .seat:not(.hero).folded:has(.act.on) .stk{visibility:visible}

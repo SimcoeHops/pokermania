@@ -164,7 +164,7 @@
     else ['--rr', '--rr2', '--rf', '--rg'].forEach(k => table.style.removeProperty(k));
     let ang = angles(N, portrait ? 136 : 152);
     if (portrait && N <= 7) ang = ang.map(a => { const b = a > 180 ? 360 - a : a; let nb = b; if (b > 78 && b < 112) nb = 118; else if (b >= 112) nb = Math.min(152, b + 14); return a > 180 ? 360 - nb : nb; });
-    const half = u * (portrait ? 6.5 : 6.6);
+    const half = u * (portrait ? (W <= 560 ? 4.6 : 6.5) : 6.6);
     /* portrait: seats ride a stadium (two straight sides, round ends); a seat's angle becomes a fraction of the way round from your seat to the dealer. Landscape keeps the ellipse. */
     const rs = Math.min(rx, ry), hs = Math.max(0, ry - rs), qd = Math.PI * rs / 2, Lh = Math.PI * rs + 2 * hs;
     const onStadium = a => { const right = a > 180, s = (right ? 360 - a : a) / 180 * Lh; let x, y;
@@ -179,7 +179,7 @@
     relax();
     const cxc = cx, cyc = H * 0.46;
     seatEls.forEach((d, i) => {
-      d.style.left = pos[i].x + 'px'; d.style.top = pos[i].y + 'px';
+      d.style.left = pos[i].x + 'px'; d.style.top = pos[i].y + 'px'; d.classList.toggle('rs', pos[i].x > W / 2);
       const b = betEls[i], k = i === 0 ? 0.42 : 0.52;
       b.style.left = (pos[i].x + (cxc - pos[i].x) * k) + 'px'; b.style.top = (pos[i].y + (cyc - pos[i].y) * k - (i === 0 ? u * 5 : 0)) + 'px'; b.style.transform = 'translate(-50%,-50%)';
     });
@@ -192,7 +192,7 @@
     const sz = seatEls.map(d => ({ w: d.offsetWidth, h: d.offsetHeight })), obs = [rel($('.dealerFig')), rel($('#board')), rel($('#potBox'))].filter(Boolean).map(o => ({ l: o.l - 4, t: o.t - 3, r: o.r + 4, b: o.b + 3 }));
     const box = i => ({ l: pos[i].x - sz[i].w / 2, r: pos[i].x + sz[i].w / 2, t: pos[i].y - sz[i].h / 2, b: pos[i].y + sz[i].h / 2 });
     const pen = (a, b) => ({ x: Math.min(a.r, b.r) - Math.max(a.l, b.l), y: Math.min(a.b, b.b) - Math.max(a.t, b.t) });
-    pos[0].y = Math.min(pos[0].y, H - sz[0].h / 2 - 2);   // you stay on the table even on a short screen
+    pos[0].y = Math.min(pos[0].y, H - sz[0].h / 2 - 2 - (document.body.classList.contains('pp') ? (parseFloat(table.style.getPropertyValue('--u')) || 8) * 0.9 : 0));   // you stay on the table even on a short screen
     for (let it = 0; it < 80; it++) {
       let moved = false;
       for (let i = 1; i < N; i++) {
