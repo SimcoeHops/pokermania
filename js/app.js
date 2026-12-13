@@ -209,7 +209,7 @@
     });
   }
   function standRows() {
-    return PM.session.standings.rank().map(r => Object.assign(r, { av: r.img ? `<img src="${r.img}" alt="" draggable="false">` : G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'rk') }));
+    return PM.session.standings.rank().map(r => Object.assign(r, { av: r.img ? `<img src="${r.img}" alt="" draggable="false">` : PM.me.img() ? `<img src="${PM.me.img()}" alt="" draggable="false">` : G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'rk') }));
   }
   function endSession(my) {
     return new Promise(res => {
@@ -441,6 +441,7 @@
   function openWelcome() {
     const sv = readSave(), last = readLast();
     openModal(`<h2>PokerMania <em>♠</em></h2><p class="lead">A practice room for Texas Hold’em: live odds, a coach, and opponents with personalities. Everything runs in your browser.</p>
+      ${PM.me.fieldHTML('wName', { ph: 'Your name' })}
       ${sv ? `<button class="go" id="wResume" style="margin:0 0 4px">Resume saved game</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeSave(sv)}</div>` : ''}
       <button class="${sv ? 'small-btn' : 'go'}" id="w12" style="width:100%;${sv ? 'padding:13px;margin-bottom:4px' : 'margin:0 0 4px'}">Play a 12-hand session</button>
       <div class="mut" style="margin:0 0 12px;font-size:12px">Three goals, a scoreboard and a summary at the end. A different table look every time. About ten minutes. ${(() => { const c = PM.session.career(); return c.sessions ? `You’ve played ${c.sessions} · best ${c.bestBB > 0 ? '+' : ''}${c.bestBB} bb.` : 'Coach on, a 6-handed mixed table.'; })()}</div>
@@ -449,6 +450,7 @@
       ${last ? `<button class="small-btn" id="wLast" style="width:100%;padding:13px;margin-bottom:4px">Same setup as last time</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeLast(last)}</div>` : ''}
       <button class="small-btn" id="wCustom" style="width:100%;padding:13px;margin-bottom:4px">Customize options…</button>
       <button class="small-btn" id="wTogether" style="width:100%;padding:13px">👥 Play together on separate phones</button>`);
+    PM.me.wire($('#sheet'));
     S.unlock && $('#sheet').addEventListener('pointerdown', () => S.unlock(), { once: true });
     const rb = $('#wResume'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
     $('#w12').onclick = () => {
@@ -470,6 +472,7 @@
       ${(() => { const sv = readSave(); return `<div class="fld" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff08">${sv ? `<button class="go" id="resumeBtn" style="margin:0 0 6px">RESUME SAVED GAME</button><div class="mut">${describeSave(sv)}</div>` : '<div class="mut">Your game saves automatically after every hand, in this browser only.</div>'}<div style="display:flex;gap:8px;margin-top:8px"><button class="small-btn" id="dlSave" style="flex:1">Download save</button><button class="small-btn" id="ldSave" style="flex:1">Load save file</button>${sv ? '<button class="small-btn" id="rmSave" style="flex:1">Delete save</button>' : ''}</div><input type="file" id="saveFile" accept="application/json,.json" hidden></div>`; })()}
       ${first ? '' : '<button class="small-btn" id="logBtn" style="width:100%;margin:-4px 0 8px">Export play log for AI review…</button>'}
       ${first ? '' : '<button class="small-btn" id="startOver" style="width:100%;margin:-4px 0 12px">Start over (fresh bankroll, stats and history)</button>'}
+      <div class="fld"><label>Your player</label>${PM.me.fieldHTML('sName')}</div>
       <div class="fld"><label>Session</label>${seg('session', [['free', 'Open-ended', 'Play as long as you like'], ['12', '12-hand session', 'Three goals, a scoreboard and a summary']], draft.session || 'free')}</div>
       <div class="fld"><label>Opponents at the table <b id="oc">${draft.opps}</b></label><input type="range" id="oppN" min="1" max="9" value="${draft.opps}" style="width:100%;accent-color:#e6c36a"><div class="mut" style="font-size:12px">${draft.opps + 1}-handed with you${draft.opps <= 5 ? ' (6-max)' : draft.opps >= 8 ? ' (full ring)' : ''} · a dealer deals every hand</div></div>
       <div class="fld"><label>Stakes</label>${seg('stake', st.map((s, i) => [i, s.n, 'Blinds ' + fmt(s.sb) + '/' + fmt(s.bb)]), draft.stakeIdx)}</div>
@@ -520,6 +523,7 @@
         if (structural && !first && game && game.handNo > 0 && PM.pnet && PM.pnet.role === 'host' && !confirm('Changing this starts a new game: chips and standings reset for everyone at the table. Continue?')) return;
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { if (dealerChanged) { game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer]; PM.commentary.setDealer(game.dealer); UI.setDealer && UI.setDealer(game.dealer); } applyLive(); toast('Settings applied'); }
       };
+      PM.me.wire($('#sheet'));
       { const lb = $('#logBtn'); if (lb) lb.onclick = () => exportLog(); }
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };
       const gb = $('#glossBtn'); if (gb) gb.onclick = () => { closeModal(); openGlossary(); };

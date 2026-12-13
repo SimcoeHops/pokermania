@@ -55,8 +55,12 @@
       $('.a0', av).addEventListener('error', () => { av.innerHTML = G.avatar(s.persona.av, i); });
       $$('.af', av).forEach(im => im.addEventListener('error', () => im.remove()));
     }
+    else if (s.isHuman && PM.me && PM.me.img()) { const HD = { skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }; av.innerHTML = `<img class="a0" src="${PM.me.img()}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:50% 18%">`; $('.a0', av).addEventListener('error', () => { av.innerHTML = G.avatar(HD, 'h' + i); }); }
     else av.innerHTML = s.isHuman ? G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'h' + i) : G.avatar(s.persona.av, i);
   }
+  /* picking a new character mid-game changes the portrait on the table straight away */
+  function setHero() { try { if (game && game.seats[0] && seatEls[0]) setAvatar(seatEls[0], game.seats[0], 0); } catch (e) { } }
+  if (PM.me) PM.me.onHero(() => setHero());
   /* ---- opponents come alive: blink now and then, move their mouth while a speech bubble is up, grin when they win a pot, wince when they lose one ---- */
   const AVF = ['blink', 'talk', 'win', 'lose']; let avT = 0;
   function avLoad(av, kind) { const im = $('.a-' + kind, av); if (im && !im.src && im.dataset.src) im.src = im.dataset.src; }

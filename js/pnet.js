@@ -30,7 +30,7 @@
     const g = game(); if (!g) return null;
     const lk = PM.app && PM.app.look ? PM.app.look() : {};
     return { dl: g.dealer && g.dealer.id, th: lk.th, ts: lk.ts, hn: g.handNo, st: g.street, b: g.board.slice(), pot: g.pot, cb: g.currentBet, bb: g.bb, sb: g.sb, mr: g.minRaise, rp: g.raisesPreflop, pfa: g.preflopAggressor, btn: g.button, sbi: g.sbIdx, bbi: g.bbIdx,
-      seats: g.seats.map(s => ({ id: s.id, n: s.id === 0 ? (myName() || 'Host') : s.name, pid: s.id === 0 ? null : (s._bot ? s._bot.persona.id : (s.persona && s.persona.id)), img: (s.persona && s.persona.img) || null, st: s.stack, bt: s.bet, tt: s.total, fd: !!s.folded, ai: !!s.allIn, out: !!s.out, so: !!s.sittingOut, la: s.lastAction || null, pos: s.position || '', rm: !!s.remote,
+      seats: g.seats.map(s => ({ id: s.id, n: s.id === 0 ? (myName() || 'Host') : s.name, pid: s.id === 0 ? null : (s._bot ? s._bot.persona.id : (s.persona && s.persona.id)), img: (s.persona && s.persona.img) || null, hi: s.id === 0 ? (PM.me.hero() || null) : (s.remote && s.hero) || null, st: s.stack, bt: s.bet, tt: s.total, fd: !!s.folded, ai: !!s.allIn, out: !!s.out, so: !!s.sittingOut, la: s.lastAction || null, pos: s.position || '', rm: !!s.remote,
         h: (s.id === id || S.revealed.has(s.id)) && s.hole && s.hole.length ? s.hole.slice() : null, hnm: S.revealed.has(s.id) ? (s.handName || null) : null })) };
   }
   function send(p, o) { if (p.conn && p.conn.open) p.conn.send(o); }
@@ -53,7 +53,7 @@
   }
   function convert(g, seat, p) {
     seat._bot = { name: seat.name, persona: seat.persona, face: seat.face };
-    seat.remote = true; seat.tok = p.tok; seat.rname = p.name; seat.name = p.name; seat.persona = Object.assign({}, seat.persona, { name: p.name, style: 'a friend at the table' });
+    seat.remote = true; seat.tok = p.tok; seat.rname = p.name; seat.name = p.name; seat.persona = Object.assign({}, seat.persona, { name: p.name, style: 'a friend at the table' }, p.hero ? { id: 'friend' + seat.id, img: PM.me.img(p.hero) } : {}); seat.hero = p.hero || '';
     seat.stack = (g.seats[0] && g.seats[0].stack0) || g.bb * 100; seat.stats && (seat.stats.net = 0); p.seatId = seat.id;
   }
   function release(id) {
@@ -99,8 +99,8 @@
     if (dup) { delete S.peers[dup.key]; try { dup.conn.onclose = null; dup.conn.close(); } catch (e) { } if (dup.seatId != null) name = (g.seats[dup.seatId] || {}).rname || name; }
     const old = g && g.seats.find(s => s.remote && s.rname === name && !peerBySeat(s.id) && (!s.tok || s.tok === tok));
     if (!old) { const taken = n => (g && g.seats.some(s => s.remote && s.rname === n)) || Object.values(S.peers).some(q => q.name === n) || /^(host|you)$/i.test(n); let base = name, k = 1; while (taken(name)) name = (base.slice(0, 10) + ' ' + (++k)); }
-    if (!old && ((g ? g.seats.filter(s => s.remote).length : 0) + Object.values(S.peers).filter(p => p.seatId == null).length >= (g ? Math.min(3, g.seats.length - 1) : 3))) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return null; }
-    const p = { key: ++S.seq, conn, name, tok, seatId: old ? old.id : null, away: false }; S.peers[p.key] = p; S.role = 'host'; wake();
+    if (!old && ((g ? g.seats.filter(s => s.remote).length : 0) + Object.values(S.peers).filter(p => p.seatId == null).length >= (g ? Math.min(5, g.seats.length - 1) : 5))) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return null; }
+    const p = { key: ++S.seq, conn, name, tok, seatId: old ? old.id : null, away: false, hero: PM.me.valid(m.hero) ? m.hero : '' }; S.peers[p.key] = p; S.role = 'host'; wake();
     conn.onmsg = x => hostMsg(p, x); conn.onclose = () => hostDrop(p); conn.onaway = a => { p.away = a; if (a && p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].shorten(25000); if (!a && p.seatId != null && S.pend[p.seatId]) send(p, { t: 'turn_left', secs: Math.ceil(S.pend[p.seatId].left() / 1000) }); toast(name + (a ? ' stepped away' : ' is back')); };   // a guest who looks away mid-turn keeps up to 25 seconds, not an instant fold
     conn.send({ t: 'hello', proto: PROTO, rejoin: !!old, name: myName() || 'the host', dealer: g && g.dealer && g.dealer.id, lobby: !g, you: name });
     if (old) { conn.send({ t: 'seat', id: old.id, dealer: g.dealer && g.dealer.id }); send(p, { t: 's', ev: { t: 'sync' }, snap: snapFor(old.id) }); const q = S.pend[old.id]; if (q) send(p, { t: 'turn', info: q.info, secs: Math.ceil(q.left() / 1000), tid: q.tid }); toast(name + ' is back at the table'); }
@@ -145,12 +145,12 @@
   function personaFor(x) {
     const base = x.pid && AI().byId[x.pid];
     if (x.pid && base && !x.rm) return Object.assign({}, base, { name: x.n });
-    if (x.rm) return Object.assign({}, base || AI().ROSTER[0], { id: 'friend' + x.id, name: x.n, style: 'a friend at the table' });   // a person: no scripted bot banter
-    return { id: 'host', name: x.n, img: null, av: { skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, style: 'the host', loose: 1, tilt: 0, aggr: 1 };
+    if (x.rm) return Object.assign({}, base || AI().ROSTER[0], { id: 'friend' + x.id, name: x.n, style: 'a friend at the table' }, x.hi && PM.me.valid(x.hi) ? { img: PM.me.img(x.hi) } : {});   // a person: no scripted bot banter
+    return { id: 'host', name: x.n, img: x.hi && PM.me.valid(x.hi) ? PM.me.img(x.hi) : null, av: { skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, style: 'the host', loose: 1, tilt: 0, aggr: 1 };
   }
   function syncGame(sn, dealer) {
     sn.seats.forEach(x => { x.n = safe(x.n); });
-    const n = sn.seats.length, rot = i => sn.seats[(G.id + i) % n], sig = sn.seats.map(x => x.id + ':' + x.n + ':' + (x.pid || '') + ':' + (x.rm ? 1 : 0)).join('|');
+    const n = sn.seats.length, rot = i => sn.seats[(G.id + i) % n], sig = sn.seats.map(x => x.id + ':' + x.n + ':' + (x.pid || '') + ':' + (x.rm ? 1 : 0) + ':' + (x.hi || '')).join('|');
     G.n = n; let fresh = false;
     if (!GG || GG.seats.length !== n || GG.bb !== sn.bb) {
       GG = new PM.Game({ sb: sn.sb, bb: sn.bb, seats: sn.seats.map((x, i) => { const r = rot(i); return i === 0 ? { name: 'You', isHuman: true, stack: r.st } : { name: r.n, persona: personaFor(r), face: r.pid || null, stack: r.st }; }), button: idx(sn.btn) });
@@ -252,11 +252,11 @@
       N.stopScan(); const g = game(), rows = g ? g.seats.filter(x => x.remote).map(x => { const p = peerBySeat(x.id); return `<li>${x.name} <small>${p ? (p.away ? 'away' : 'connected') : 'dropped: seat held'}</small> <button class="lnk" data-r="${x.id}">replace with bot</button></li>`; }).join('') : Object.values(S.peers).map(p => `<li>${p.name} <small>in the lobby</small></li>`).join('');
       const guest = S.role === 'guest';
       if (guest) { s.innerHTML = '<h2>At a friend\'s <em>table</em></h2><p class="lead">You are connected. The host deals each hand.</p><button class="go" id="mLeave">Leave the table</button><button class="small-btn" id="mDone" style="width:100%;margin-top:8px">Back to the game</button>'; $('#mLeave').onclick = () => { close(); leaveGuest(true); }; $('#mDone').onclick = close; return; }
-      s.innerHTML = `<h2>Play <em>together</em></h2><p class="lead">Play poker at one table from separate phones, with no account or server. Everyone should be on the same Wi-Fi. The host's phone runs the game; up to three friends sit in the bots' seats and see only their own cards.</p>
-        <label class="nm">Your name <input id="mName" maxlength="12" value="${myName()}" placeholder="Name" autocomplete="off"></label>${rows ? `<ul class="who">${rows}</ul>` : ''}
+      s.innerHTML = `<h2>Play <em>together</em></h2><p class="lead">Play poker at one table from separate phones, with no account or server. Everyone should be on the same Wi-Fi. The host's phone runs the game; up to five friends sit in the bots' seats and see only their own cards.</p>
+        ${PM.me.fieldHTML('mName')}${rows ? `<ul class="who">${rows}</ul>` : ''}
         <div class="row2"><button class="go" id="mLink" ${''}>${rows ? 'Invite another' : 'Invite with a link'}</button><button class="small-btn" id="mJoin">Join a friend</button></div>
         ${g ? '<button class="lnk" id="mHost">Connect with codes instead (same Wi-Fi, no internet)</button>' : ''}<button class="small-btn" id="mDone" style="width:100%;margin-top:10px">Close</button>`;
-      $('#mDone').onclick = () => { nameIn(); close(); }; $('#mLink').onclick = () => { nameIn(); hostLink(); }; $('#mJoin').onclick = () => { nameIn(); join(); }; const hb = $('#mHost'); if (hb) hb.onclick = () => { nameIn(); host(); };
+      PM.me.wire(s); $('#mDone').onclick = () => { nameIn(); close(); }; $('#mLink').onclick = () => { nameIn(); hostLink(); }; $('#mJoin').onclick = () => { nameIn(); join(); }; const hb = $('#mHost'); if (hb) hb.onclick = () => { nameIn(); host(); };
       $$('[data-r]', s).forEach(b => b.onclick = () => { release(+b.dataset.r); home(); });
     };
     const camBtn = (vid, on) => async () => { try { await N.scan(vid, c => { vid.hidden = true; on(c); }); vid.hidden = false; } catch (e) { toast('Camera not available: paste the code instead'); } };
@@ -268,7 +268,7 @@
         <p class="lead"><b>2.</b> Their phone then shows a reply code. Scan it here or paste it:</p><video id="mVid" class="scan" hidden playsinline muted></video>
         <div class="row2"><button class="small-btn" id="mScan">Scan reply</button><button class="go" id="mGo">Connect</button></div><textarea id="mReply" rows="2" placeholder="Paste their reply code"></textarea><div class="mut" style="font-size:12px" id="mStat"></div>
         <button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Back</button>`;
-      const stat = t => { $('#mStat').textContent = t; };
+      PM.me.wire(s); const stat = t => { $('#mStat').textContent = t; };
       inv.conn.onmsg = x => { if (x.t === 'join') { const p = hostJoin(inv.conn, x); if (p) { close(); sfx('chip', 3); } } };
       const goC = async code => { try { stat('Connecting…'); await inv.accept(code); setTimeout(() => { if (!inv.conn.open) stat('Still trying. Both phones need to be on the same Wi-Fi.'); }, 9000); } catch (e) { stat(e.message || 'That code did not work.'); } };
       $('#mCopy').onclick = () => copy(inv.code); $('#mGo').onclick = () => goC($('#mReply').value); $('#mScan').onclick = camBtn($('#mVid'), goC); $('#mBack').onclick = () => { if (!inv.conn.open) inv.conn.close(); home(); }; setTimeout(() => { const b = $('#mScan'); if (b) b.click(); }, 400);
@@ -294,7 +294,7 @@
     const relayGo = async (code, stat) => {
       stat('Connecting…');
       try {
-        const j = await N.roomJoin(code, myName() || 'Guest'), conn = j.conn; let sent = false; const sendJ = () => { if (sent) return; sent = true; conn.send({ t: 'join', proto: PROTO, tok: NET().token(), name: myName() || 'Guest' }); };
+        const j = await N.roomJoin(code, myName() || 'Guest'), conn = j.conn; let sent = false; const sendJ = () => { if (sent) return; sent = true; conn.send({ t: 'join', proto: PROTO, tok: NET().token(), name: myName() || 'Guest', hero: PM.me.hero() }); };
         conn.onmsg = x => { if (x.t === 'bye') { stat(x.why || 'The host could not seat you.'); conn.close(); return; } if (x.t === 'hello') { try { localStorage.setItem('pm.relay', JSON.stringify({ code, t: Date.now() })); } catch (e) { } guestStart(conn, x); close(); } else if (x.t === 'full') { stat('That table is full.'); conn.close(); } };
         conn.onopen = sendJ; if (conn.open) sendJ();
         setTimeout(() => { if (S.role !== 'guest' && !conn.closed) stat('Connecting is taking a while. Is the host\'s table open?'); }, 15000);
@@ -303,9 +303,9 @@
     };
     const linkJoin = (code, auto) => {
       s.innerHTML = `<h2>Join a <em>friend</em></h2><p class="lead" id="mLead">${auto ? 'Reconnecting you to the table…' : 'You have been invited to a poker table. Type the name your friends will see.'}</p>
-        <label class="nm">Your name <input id="mName2" maxlength="12" value="${myName()}" placeholder="Name" autocomplete="off"></label><button class="go" id="mGo">${auto ? 'Reconnect' : 'Join'}</button><div class="mut" style="font-size:12px;margin:6px 0" id="mStat"></div>
+        ${PM.me.fieldHTML('mName2')}<button class="go" id="mGo">${auto ? 'Reconnect' : 'Join'}</button><div class="mut" style="font-size:12px;margin:6px 0" id="mStat"></div>
         <button class="small-btn" id="mBack" style="width:100%">Cancel</button>`;
-      const stat = t => { const e = $('#mStat'); if (e) e.textContent = t; };
+      PM.me.wire(s); const stat = t => { const e = $('#mStat'); if (e) e.textContent = t; };
       let busy = false, quit = false, tries = 0;
       const go = async () => { if (busy) return; const v = ($('#mName2').value || '').trim(); if (!v) { stat('Please type a name first.'); $('#mName2').focus(); return false; } setName(v); busy = true; const ok = await relayGo(code, stat); busy = false; return ok; };
       $('#mGo').onclick = go; $('#mBack').onclick = () => { quit = true; close(); };
@@ -313,17 +313,17 @@
     };
     const join = () => {
       s.innerHTML = `<h2>Join a <em>friend</em></h2><p class="lead"><b>1.</b> Paste the invite link or the six-letter code, or scan the host's code:</p><video id="mVid" class="scan" hidden playsinline muted></video>
-        <label class="nm">Your name <input id="mName2" maxlength="12" value="${myName()}" placeholder="Name" autocomplete="off"></label>
+        ${PM.me.fieldHTML('mName2')}
         <div class="row2"><button class="small-btn" id="mScan">Scan code</button><button class="go" id="mGo">Continue</button></div><textarea id="mCodeIn" rows="2" placeholder="Paste the table code"></textarea><div class="mut" style="font-size:12px" id="mStat"></div>
         <button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Back</button>`;
-      const stat = t => { $('#mStat').textContent = t; };
+      PM.me.wire(s); const stat = t => { $('#mStat').textContent = t; };
       const goJ = async code => {
         const rc = N.parseCode(code); if (rc) { setName($('#mName2').value); if (!myName()) { stat('Please type a name first.'); return; } return relayGo(rc, stat); }
         try {
           setName($('#mName2').value); stat('Making a reply code…'); N.stopScan(); const j = await N.join(code);
           s.innerHTML = `<h2>Join a <em>friend</em></h2><p class="lead"><b>2.</b> Let the host scan this reply code (or send it to them to paste):</p><div class="qr">${N.qrSvg(j.reply)}</div><textarea readonly id="mCode" rows="2">${j.reply}</textarea><button class="lnk" id="mCopy">Copy code</button><div class="mut" style="font-size:12px" id="mStat">Waiting for the host…</div><button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Cancel</button>`;
           $('#mCopy').onclick = () => copy(j.reply); $('#mBack').onclick = () => { try { j.pc.close(); } catch (e) { } home(); };
-          const conn = await j.ready; let sent = false; const sendJ = () => { if (sent) return; sent = true; conn.send({ t: 'join', proto: PROTO, tok: NET().token(), name: myName() || 'Guest' }); };
+          const conn = await j.ready; let sent = false; const sendJ = () => { if (sent) return; sent = true; conn.send({ t: 'join', proto: PROTO, tok: NET().token(), name: myName() || 'Guest', hero: PM.me.hero() }); };
           conn.onmsg = x => { if (x.t === 'hello') { guestStart(conn, x); close(); } else if (x.t === 'full') { toast('That table is full'); conn.close(); home(); } };
           conn.onopen = sendJ; if (conn.open) sendJ();
         } catch (e) { stat(e.message || 'That code did not work.'); }
