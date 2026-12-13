@@ -6,7 +6,7 @@
   const fmt = UI.fmt, R = PM.rng;
   const STAKES = [{ sb: 1, bb: 2, n: '$1 / $2' }, { sb: 2, bb: 5, n: '$2 / $5' }, { sb: 5, bb: 10, n: '$5 / $10' }, { sb: 25, bb: 50, n: '$25 / $50' }];
   const FIELDS = {
-    mix: { n: 'Vegas low-stakes mix', d: 'Tourists, locals and a couple of grinders — the classic $1/$2 table.', w: { Fish: .4, Regular: .45, Nit: .05, Shark: .1 } },
+    mix: { n: 'Vegas low-stakes mix', d: 'Tourists, locals and a couple of grinders — the classic $1/$2 table.', w: { Fish: .55, Regular: .33, Nit: .07, Shark: .05 } },
     weak: { n: 'Soft game', d: 'Mostly recreational players. Practise value-betting and exploiting.', w: { Fish: .7, Regular: .25, Nit: .05, Shark: 0 } },
     regs: { n: 'Tough regulars', d: 'Solid, position-aware opponents. Few mistakes to exploit.', w: { Fish: .1, Regular: .7, Nit: 0, Shark: .2 } },
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
@@ -40,7 +40,7 @@
     if (field === 'custom') { const out = []; for (let i = 0; i < n; i++) out.push(custom[i] && A.byId[custom[i]] ? custom[i] : null); return out.map(id => id || ids.splice(R.randInt(ids.length), 1)[0]); }
     const w = FIELDS[field].w, out = [];
     for (let i = 0; i < n; i++) {
-      const pool = ids.filter(id => !out.includes(id)); const weights = pool.map(id => { const t = A.byId[id].tier; const tier = t === 'Nit' ? 'Nit' : t; return (w[tier] || 0.02) + 0.01; });
+      const pool = ids.filter(id => !out.includes(id)); const weights = pool.map(id => { const t = A.byId[id].tier; const tier = t === 'Nit' ? 'Nit' : t; return ((w[tier] || 0.02) + 0.01) * (tier === 'Fish' && A.byId[id].aggr > 0.7 ? 0.5 : 1); });
       let r = R.rand() * weights.reduce((a, b) => a + b, 0), k = 0; while (k < pool.length - 1 && (r -= weights[k]) > 0) k++; out.push(pool[k]);
     }
     return out;

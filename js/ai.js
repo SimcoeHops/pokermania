@@ -104,7 +104,7 @@
     const pct = clamp(pct0 + noise, 0, 1);
     const suited = (a & 3) === (b & 3), hi = Math.max(a >> 2, b >> 2), lo = Math.min(a >> 2, b >> 2);
     const pos = info.position, ringAdj = (info.game.handSeats.length > 7) ? 0.88 : 1;
-    const L = P.loose * (1 + tilt * 0.5) * ringAdj;
+    const L = P.loose * (1 + tilt * 0.5) * ringAdj * (P.tier === 'Fish' ? 0.86 : (P.tier === 'Regular' && P.aggr > 0.65 ? 0.92 : 1));
     const width = (BASE_WIDTH[pos] || 0.2) * L;
     const mystack = info.stack + info.bet, effBB = mystack / bb;
     const q = chipQ(bb), raiseOpt = (frac) => sizeTo(info, frac);
@@ -118,17 +118,17 @@
     // ---- unopened ----
     if (info.raisesPreflop === 0) {
       if (info.toCall === 0) { // a free option: the big blind, or a straddler nobody raised
-        if (pct < width0(P, 'BTN') * 0.35 * L && R.rand() < 0.7 + P.aggr * 0.25) return openRaise();
+        if (pct < width0(P, 'BTN') * 0.35 * L && R.rand() < (0.7 + P.aggr * 0.25) * (fishy(P) ? 0.5 : 1)) return openRaise();
         return { type: 'check' };
       }
       const inR = pct < width;
       if (inR) {
-        const limpy = R.rand() < P.limp * (pct > width * 0.45 ? 1 : 0.35);
+        const limpy = R.rand() < limpEff(P) * (pct > Math.min(width * 0.45, 0.1) ? 1 : (fishy(P) ? 0.85 : 0.35));
         if (limpy) return { type: 'call' };
         if (effBB < 14 && pct < width * 0.8) return { type: 'raise', to: info.maxTo };
         return openRaise();
       }
-      if (info.limpers > 0 && R.rand() < P.limp * 0.9 && pct < width * 1.7) return { type: 'call' };
+      if (R.rand() < limpEff(P) * (info.limpers > 0 ? 0.9 : 0.6) && pct < width * (fishy(P) ? 1.45 : 1.7)) return { type: 'call' };   // speculative hands: see a cheap flop (the first limp is what starts a limped pot)
       if (pos === 'SB' && pct < width * 1.35 && R.rand() < 0.55) return { type: 'call' };
       if (pos === 'BB') return info.toCall === 0 ? { type: 'check' } : { type: 'fold' };
       return { type: 'fold' };
@@ -139,15 +139,15 @@
     const inPos = (pos === 'BTN' || pos === 'CO') ? 1.25 : (pos === 'BB' ? 1.3 : (pos === 'SB' ? 0.75 : 1));
     const allIn = info.toCall >= info.stack;
     if (info.raisesPreflop === 1) {
-      const strong = (0.035 + 0.035 * P.aggr) * Math.sqrt(L) * (1 + 0.5 * (P.skill)) ;
-      const bluff3 = suited && pct0 < 0.33 && R.rand() < P.bluff * 0.22 * inPos && effBB > 25;
+      const strong = (0.035 + 0.035 * P.aggr) * Math.sqrt(L) * (1 + 0.5 * (P.skill)) * (fishy(P) ? 0.4 : 1);
+      const bluff3 = suited && pct0 < 0.33 && R.rand() < P.bluff * 0.22 * inPos * (fishy(P) ? 0.4 : 1) && effBB > 25;
       if (!allIn && (pct < strong || bluff3) && info.canRaise) {
         if (pct < strong * 0.45 && R.rand() < P.trap * 0.5 && info.limpers === 0) return { type: 'call' };
         const mult = inPos > 1 ? 3 : 4; return { type: 'raise', to: raiseOpt(roundTo(info.currentBet * mult + info.limpers * bb, q)) };
       }
       let cont = 0.2 * L * inPos * clamp(Math.pow(3 / Math.max(2, raiseSize), 0.9), 0.35, 1.25);
       if (pos === 'BB') cont *= 1 + clamp(1 - potOdds * 2.2, 0, 0.5); // pot odds in BB
-      cont += P.station * 0.22; cont *= (1 - P.fold2 * 0.25 * clamp(raiseSize / 8, 0, 1));
+      cont += P.station * 0.16; cont *= (1 - P.fold2 * 0.25 * clamp(raiseSize / 8, 0, 1));
       if (allIn) cont = Math.min(cont, 0.06 * L + P.station * 0.06);   // even a station thinks twice about a whole stack
       if (pct < cont) return { type: 'call' };
       return { type: 'fold' };
@@ -166,6 +166,9 @@
     return { type: 'fold' };
   }
   const width0 = (P, pos) => (BASE_WIDTH[pos] || 0.2) * P.loose;
+  /* how often this player limps instead of raising when they enter an unopened pot. Live $1/$2 averages roughly 35 VPIP / 6 PFR, so recreational players mostly limp. */
+  const limpEff = P => P.tier === 'Fish' ? Math.max(P.limp, 0.9 * Math.pow(1 - P.aggr, 0.8)) : P.tier === 'Nit' ? Math.max(P.limp, 0.2) : P.limp;
+  const fishy = P => P.tier === 'Fish';
 
   /* ================= postflop ================= */
   function postflop(info, P, st, hero) {
@@ -178,7 +181,7 @@
     if (H.drawChaser && info.board.length < 5) peq += Math.min(0.25, O.outs(info.hole, info.board).count * 0.022 * H.drawChaser);   // sees every draw as a likely hit
     peq = clamp(peq, 0, 1); st.lastPeq = peq;
     const tex = O.texture(info.board), toCall = info.toCall, street = info.street;
-    let aggr = clamp(P.aggr + tilt * 0.2, 0, 1), bluff = clamp(P.bluff * (1 + tilt * 0.6), 0, 1);
+    let aggr = clamp(P.aggr + tilt * 0.2, 0, 1), bluff = clamp(P.bluff * (1 + tilt * 0.6), 0, 1) * (fishy(P) ? 0.7 : 1);
     const covers = nOpp > 0 && info.opponents.every(o => o.stack + o.bet < info.stack + info.bet);
     if (H.bully && covers) { aggr = clamp(aggr + 0.15, 0, 1); bluff = clamp(bluff * 1.4, 0, 1); }   // the big stack bullies everyone it covers
     const stackAfter = info.stack - toCall;
@@ -237,11 +240,11 @@
       }
       return { type: 'check' };
     }
-    if (iAmAggr && street === 'flop' && nOpp <= 2 && R.rand() < P.cbet * (1 - tex.wet * 0.45) * (1 + tilt * 0.3) * (nOpp === 2 ? 0.6 : 1) * (heroOpp && hero.fold2bet > 0.6 && P.skill > 0.5 ? 1.2 : 1)) {
+    if (iAmAggr && street === 'flop' && nOpp <= 2 && R.rand() < P.cbet * (fishy(P) ? 0.65 : 1) * (1 - tex.wet * 0.45) * (1 + tilt * 0.3) * (nOpp === 2 ? 0.6 : 1) * (heroOpp && hero.fold2bet > 0.6 && P.skill > 0.5 ? 1.2 : 1)) {
       return { type: 'raise', to: sizeBet(pick([0.33, 0.4, 0.5, 0.5, 0.66])) };
     }
     if (peq > 0.28 && street !== 'river' && R.rand() < aggr * 0.28 * (1 - multi * 0.3)) return { type: 'raise', to: sizeBet(0.5 + R.rand() * 0.25) }; // semi-bluff / protection
-    if (lastToAct && street !== 'preflop' && peq < 0.5 && R.rand() < bluff * 0.28 * bluffBoost * (multi ? 0.4 : 1)) return { type: 'raise', to: sizeBet(pick([0.4, 0.5, 0.66])) }; // stab when checked to
+    if (lastToAct && street !== 'preflop' && (street !== 'river' || P.skill > 0.8) && peq < 0.5 && R.rand() < bluff * 0.28 * bluffBoost * (multi ? 0.4 : 1)) return { type: 'raise', to: sizeBet(pick([0.4, 0.5, 0.66])) }; // stab when checked to
     if (street === 'river' && peq < 0.15 && R.rand() < bluff * 0.2 * bluffBoost * (multi ? 0.3 : 1)) return { type: 'raise', to: sizeBet(pick([0.5, 0.66, 0.8, 1])) };
     return { type: 'check' };
   }
