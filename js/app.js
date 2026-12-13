@@ -475,6 +475,7 @@
       $('#goBtn').onclick = () => {
         S.unlock(); const dealerChanged = !first && game && draft.dealer !== cfg.dealer; const structural = first || !game || ['opps', 'stakeIdx', 'buyin', 'field', 'session'].some(k => draft[k] !== cfg[k]) || (draft.field === 'custom' && JSON.stringify(draft.custom) !== JSON.stringify(cfg.custom));
         readChecks(draft);
+        if (structural && !first && game && game.handNo > 0 && PM.pnet && PM.pnet.role === 'host' && !confirm('Changing this starts a new game: chips and standings reset for everyone at the table. Continue?')) return;
         Object.assign(cfg, draft); save(); closeModal(); if (structural) newSession(); else { if (dealerChanged) { game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer]; PM.commentary.setDealer(game.dealer); UI.setDealer && UI.setDealer(game.dealer); } applyLive(); toast('Settings applied'); }
       };
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };

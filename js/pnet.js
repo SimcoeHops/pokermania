@@ -53,12 +53,12 @@
   }
   function convert(g, seat, p) {
     seat._bot = { name: seat.name, persona: seat.persona, face: seat.face };
-    seat.remote = true; seat.rname = p.name; seat.name = p.name; seat.persona = Object.assign({}, seat.persona, { name: p.name, style: 'a friend at the table' });
+    seat.remote = true; seat.tok = p.tok; seat.rname = p.name; seat.name = p.name; seat.persona = Object.assign({}, seat.persona, { name: p.name, style: 'a friend at the table' });
     seat.stack = (g.seats[0] && g.seats[0].stack0) || g.bb * 100; seat.stats && (seat.stats.net = 0); p.seatId = seat.id;
   }
   function release(id) {
     const g = game(); const s = g && g.seats[id]; if (!s || !s.remote) return; const p = peerBySeat(id); if (p) { send(p, { t: 'bye', why: 'The host replaced your seat with a bot.' }); delete S.peers[p.key]; try { p.conn.onclose = null; p.conn.close(); } catch (e) { } }
-    if (s._bot) { s.name = s._bot.name; s.persona = s._bot.persona; s.face = s._bot.face; } s.remote = false; s.sittingOut = false; delete s.rname; delete s._bot;
+    if (s._bot) { s.name = s._bot.name; s.persona = s._bot.persona; s.face = s._bot.face; } s.remote = false; s.sittingOut = false; delete s.rname; delete s.tok; delete s._bot;
     if (S.pend[id]) S.pend[id].res({ type: 'fold' }); if (!Object.keys(S.peers).length && !g.seats.some(x => x.remote)) { S.role = 'solo'; wake(); }
     try { PM.UI.refreshSeat(s); } catch (e) { } S.dirty = true;   // the name updates now; the avatar is rebuilt before the next hand
   }
@@ -81,24 +81,28 @@
     if (S.role !== 'host') return; Object.values(S.peers).forEach(p => { p.seatId = null; send(p, { t: 'wait', msg: 'The host started a new game. You will be dealt in next hand.' }); });
   }
   function act(seat, info) {
-    const p = peerBySeat(seat.id); if (!p || p.away || !p.conn.open) return Promise.resolve({ type: 'fold' });
+    const p = peerBySeat(seat.id); if (!p || !p.conn.open) return Promise.resolve({ type: 'fold' });
     return new Promise(res => {   // the 75 seconds only run while this screen is on: if the host switches apps the table waits instead of folding anyone
       let left = 75000, last = Date.now(); const tid = ++S.turnSeq;
       const done = a => { clearInterval(iv); delete S.pend[seat.id]; res(a); };
       const iv = setInterval(() => { const n = Date.now(), d = n - last; last = n; if (document.hidden) return; left -= Math.min(d, 2000); if (left <= 0) done({ type: 'fold' }); }, 1000);
       S.pend[seat.id] = { res: done, left: () => left, tid, info: slim(info), shorten: ms => { left = Math.min(left, ms); } };
-      send(p, { t: 'turn', info: slim(info), secs: 75, tid });
+      if (p.away) S.pend[seat.id].shorten(25000);   // looked away before their turn came: the same short grace, not an instant fold
+      send(p, { t: 'turn', info: slim(info), secs: p.away ? 25 : 75, tid });
     });
   }
   function hostJoin(conn, m) {
     const g = game(); let name = clean(m.name) || 'Guest';
     if (m.proto !== PROTO) { conn.send({ t: 'bye', why: 'Your game is out of date. Reload the page (twice) and tap the link again.' }); setTimeout(() => conn.close(), 400); return null; }
-    const old = g && g.seats.find(s => s.remote && s.rname === name && !peerBySeat(s.id));
+    const tok = String(m.tok || '').slice(0, 24).replace(/[^a-z0-9]/gi, '');
+    const dup = tok && Object.values(S.peers).find(q => q.tok === tok);   // the same phone joining again (a retry or a reconnect): the new connection takes over
+    if (dup) { delete S.peers[dup.key]; try { dup.conn.onclose = null; dup.conn.close(); } catch (e) { } if (dup.seatId != null) name = (g.seats[dup.seatId] || {}).rname || name; }
+    const old = g && g.seats.find(s => s.remote && s.rname === name && !peerBySeat(s.id) && (!s.tok || s.tok === tok));
     if (!old) { const taken = n => (g && g.seats.some(s => s.remote && s.rname === n)) || Object.values(S.peers).some(q => q.name === n) || /^(host|you)$/i.test(n); let base = name, k = 1; while (taken(name)) name = (base.slice(0, 10) + ' ' + (++k)); }
     if (!old && ((g ? g.seats.filter(s => s.remote).length : 0) + Object.values(S.peers).filter(p => p.seatId == null).length >= (g ? Math.min(3, g.seats.length - 1) : 3))) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return null; }
-    const p = { key: ++S.seq, conn, name, seatId: old ? old.id : null, away: false }; S.peers[p.key] = p; S.role = 'host'; wake();
-    conn.onmsg = x => hostMsg(p, x); conn.onclose = () => hostDrop(p); conn.onaway = a => { p.away = a; if (a && p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].shorten(25000); toast(name + (a ? ' stepped away' : ' is back')); };   // a guest who looks away mid-turn keeps up to 25 seconds, not an instant fold
-    conn.send({ t: 'hello', proto: PROTO, rejoin: !!old, name: myName() || 'the host', dealer: g && g.dealer && g.dealer.id, lobby: !g });
+    const p = { key: ++S.seq, conn, name, tok, seatId: old ? old.id : null, away: false }; S.peers[p.key] = p; S.role = 'host'; wake();
+    conn.onmsg = x => hostMsg(p, x); conn.onclose = () => hostDrop(p); conn.onaway = a => { p.away = a; if (a && p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].shorten(25000); if (!a && p.seatId != null && S.pend[p.seatId]) send(p, { t: 'turn_left', secs: Math.ceil(S.pend[p.seatId].left() / 1000) }); toast(name + (a ? ' stepped away' : ' is back')); };   // a guest who looks away mid-turn keeps up to 25 seconds, not an instant fold
+    conn.send({ t: 'hello', proto: PROTO, rejoin: !!old, name: myName() || 'the host', dealer: g && g.dealer && g.dealer.id, lobby: !g, you: name });
     if (old) { conn.send({ t: 'seat', id: old.id, dealer: g.dealer && g.dealer.id }); send(p, { t: 's', ev: { t: 'sync' }, snap: snapFor(old.id) }); const q = S.pend[old.id]; if (q) send(p, { t: 'turn', info: q.info, secs: Math.ceil(q.left() / 1000), tid: q.tid }); toast(name + ' is back at the table'); }
     else if (!g) { conn.send({ t: 'wait', msg: 'You are in the lobby.' }); toast(name + ' joined the lobby'); lobbyCast(); S.lobbyEl && S.lobbyEl(); }
     else conn.send({ t: 'wait', msg: 'You are in. You will be dealt in at the start of the next hand.' });
@@ -212,6 +216,7 @@
   function guestStart(conn, h) {
     if (h.proto !== PROTO) { toast('This table runs a newer version. Reload the page (twice) and try again.'); try { conn.close(); } catch (e) { } return; }
     try { PM.app.stopLocal && PM.app.stopLocal(); } catch (e) { }
+    if (h.you) setName(h.you);   // the host may have numbered a duplicate name: keep the one the seat is held under
     S.role = 'guest'; wake(); G.conn = conn; G.id = null; G.T = null; G.dealer = h.dealer; GG = null; G.q = Promise.resolve();
     document.body.classList.add('pg-on'); const mo = $('#modal'); if (mo) mo.classList.add('hidden');
     if (!h.lobby) toast((h.rejoin ? 'Welcome back' : 'Joined ' + (h.name || 'the host') + '\'s table') + '. You will be dealt in next hand.');
@@ -278,7 +283,7 @@
     const relayGo = async (code, stat) => {
       stat('Connecting…');
       try {
-        const j = await N.roomJoin(code, myName() || 'Guest'), conn = j.conn; let sent = false; const sendJ = () => { if (sent) return; sent = true; conn.send({ t: 'join', proto: PROTO, name: myName() || 'Guest' }); };
+        const j = await N.roomJoin(code, myName() || 'Guest'), conn = j.conn; let sent = false; const sendJ = () => { if (sent) return; sent = true; conn.send({ t: 'join', proto: PROTO, tok: NET().token(), name: myName() || 'Guest' }); };
         conn.onmsg = x => { if (x.t === 'bye') { stat(x.why || 'The host could not seat you.'); conn.close(); return; } if (x.t === 'hello') { try { localStorage.setItem('pm.relay', JSON.stringify({ code, t: Date.now() })); } catch (e) { } guestStart(conn, x); close(); } else if (x.t === 'full') { stat('That table is full.'); conn.close(); } };
         conn.onopen = sendJ; if (conn.open) sendJ();
         setTimeout(() => { if (S.role !== 'guest' && !conn.closed) stat('Connecting is taking a while. Is the host\'s table open?'); }, 15000);
@@ -307,7 +312,7 @@
           setName($('#mName2').value); stat('Making a reply code…'); N.stopScan(); const j = await N.join(code);
           s.innerHTML = `<h2>Join a <em>friend</em></h2><p class="lead"><b>2.</b> Let the host scan this reply code (or send it to them to paste):</p><div class="qr">${N.qrSvg(j.reply)}</div><textarea readonly id="mCode" rows="2">${j.reply}</textarea><button class="lnk" id="mCopy">Copy code</button><div class="mut" style="font-size:12px" id="mStat">Waiting for the host…</div><button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Cancel</button>`;
           $('#mCopy').onclick = () => copy(j.reply); $('#mBack').onclick = () => { try { j.pc.close(); } catch (e) { } home(); };
-          const conn = await j.ready; let sent = false; const sendJ = () => { if (sent) return; sent = true; conn.send({ t: 'join', proto: PROTO, name: myName() || 'Guest' }); };
+          const conn = await j.ready; let sent = false; const sendJ = () => { if (sent) return; sent = true; conn.send({ t: 'join', proto: PROTO, tok: NET().token(), name: myName() || 'Guest' }); };
           conn.onmsg = x => { if (x.t === 'hello') { guestStart(conn, x); close(); } else if (x.t === 'full') { toast('That table is full'); conn.close(); home(); } };
           conn.onopen = sendJ; if (conn.open) sendJ();
         } catch (e) { stat(e.message || 'That code did not work.'); }

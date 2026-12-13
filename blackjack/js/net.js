@@ -85,6 +85,7 @@
   const relayUp = async () => { try { const r = await api('/'); return r.status === 200 && r.j.ok; } catch (e) { return false; } };
   const linkFor = code => location.href.split('#')[0].split('?')[0] + '#join=' + code;
   const parseCode = txt => { const m = String(txt || '').match(/join=([A-Za-z2-9]{6})\b/) || String(txt || '').trim().match(/^([A-Za-z2-9]{6})$/); return m ? m[1].toUpperCase() : ''; };
+  const token = () => { try { let t = localStorage.getItem('pm.tok'); if (!t || t.length < 12) { t = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join(''); localStorage.setItem('pm.tok', t); } return t; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } };   // who this phone is: a name is not a credential
   const hashCode = () => { let c = parseCode(location.hash); try { if (c) sessionStorage.setItem('pm.joincode', c); else c = sessionStorage.getItem('pm.joincode') || null; } catch (e) { } return c; };   // kept for the tab so an update reload cannot lose it
   const clearHash = () => { try { setTimeout(() => { try { sessionStorage.removeItem('pm.joincode'); } catch (e) { } }, 60000); } catch (e) { } try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { } };
   async function roomOpen(name) { const r = await api('/room', { body: { name } }); if (!r.j.room) throw new Error('relay'); return { code: r.j.room, key: r.j.key, link: linkFor(r.j.room) }; }
@@ -119,7 +120,7 @@
     try { await navigator.clipboard.writeText(link); return 'copied'; } catch (e) { return 'manual'; }
   }
 
-  BJ.net = { supported, invite, join, pack, unpack, qrSvg, scan, stopScan, PREFIX, relayUp, roomOpen, roomWatch, roomJoin, share, linkFor, parseCode, hashCode, clearHash, RELAY };
+  BJ.net = { supported, invite, join, pack, unpack, qrSvg, scan, stopScan, PREFIX, relayUp, roomOpen, roomWatch, roomJoin, share, linkFor, parseCode, hashCode, clearHash, token, RELAY };
 })(window);
 
 /* iPhone Safari can leave the page scrolled a little (after the keyboard, a sheet or the toolbar changes): the header slides off the top and a gap opens at the bottom. The page is locked in place and snapped back whenever that happens. */

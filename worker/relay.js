@@ -7,19 +7,22 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json', 'cache-control': 'no-store' }, CORS) });
 const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', TTL = 6 * 3600 * 1000, MAXBODY = 24000;
 const hits = new Map();   // best-effort per-address limiter (per Worker instance): enough to blunt a loop, cheap enough to ignore
-function limited(req, kind, max) { const ip = req.headers.get('cf-connecting-ip') || 'x', k = kind + ip, now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 60000); h.push(now); hits.set(k, h); if (hits.size > 5000) hits.clear(); return h.length > max; }
+function limited(req, kind, max) { const ip = req.headers.get('cf-connecting-ip') || 'x', k = kind + ip, now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 60000); h.push(now); hits.set(k, h); if (hits.size > 5000) { let n = 0; for (const key of hits.keys()) { hits.delete(key); if (++n > 1250) break; } } return h.length > max; }
 const clean = s => String(s == null ? '' : s).replace(/[<>&"'`]/g, '').slice(0, 24);
 
 function newCode() { const b = crypto.getRandomValues(new Uint8Array(6)); return Array.from(b, x => ALPH[x % ALPH.length]).join(''); }
 
-async function ice(env, ok) {
+const turnCache = new Map();   // room code -> { j, exp }: one credential mint per room per 20 minutes, whoever asks
+async function ice(env, ok, code) {
   const stun = { urls: ['stun:stun.cloudflare.com:3478'] };
   if (!ok || !env.TURN_KEY_ID || !env.TURN_TOKEN) return json({ iceServers: [stun], turn: false });   // no live room, no relay credentials
+  const hit = turnCache.get(code); if (hit && hit.exp > Date.now()) return json(hit.j);
   try {
-    const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + env.TURN_KEY_ID + '/credentials/generate-ice-servers', { method: 'POST', headers: { authorization: 'Bearer ' + env.TURN_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ ttl: 3600 }) });
+    const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + env.TURN_KEY_ID + '/credentials/generate-ice-servers', { method: 'POST', headers: { authorization: 'Bearer ' + env.TURN_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ ttl: 1800 }) });
     if (!r.ok) throw new Error('turn ' + r.status);
     const j = await r.json(), list = [].concat(j.iceServers || []);
-    return json({ iceServers: list.length ? list : [stun], turn: list.length > 0 });
+    const out = { iceServers: list.length ? list : [stun], turn: list.length > 0 }; if (list.length) { if (turnCache.size > 500) turnCache.clear(); turnCache.set(code, { j: out, exp: Date.now() + 20 * 60000 }); }
+    return json(out);
   } catch (e) { return json({ iceServers: [stun], turn: false }); }
 }
 
@@ -33,7 +36,7 @@ export default {
         if (limited(req, 'ice', 20)) return json({ error: 'slow down' }, 429);
         const code = String(u.searchParams.get('room') || '').toUpperCase(); let live = false;
         if (/^[A-Z2-9]{6}$/.test(code)) live = (await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/info')).status === 200;
-        return ice(env, live);
+        return ice(env, live, code);
       }
       if (p[0] === 'room' && p.length === 1 && req.method === 'POST') {
         if (limited(req, 'new', 12)) return json({ error: 'slow down' }, 429);
@@ -46,6 +49,7 @@ export default {
       }
       if (p[0] === 'room' && p.length >= 2) {
         const code = p[1].toUpperCase(); if (!/^[A-Z2-9]{6}$/.test(code)) return json({ error: 'bad code' }, 400);
+        if (limited(req, 'roomfwd', 150)) return json({ error: 'slow down' }, 429);
         let body; if (req.method === 'POST') { body = await req.text(); if (body.length > MAXBODY) return json({ error: 'too big' }, 413); }
         const r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/' + p.slice(2).join('/') + u.search, { method: req.method, body });
         return new Response(r.body, { status: r.status, headers: Object.assign({ 'content-type': 'application/json', 'cache-control': 'no-store' }, CORS) });
@@ -76,13 +80,13 @@ export class Room {
     if (op === 'inbox') {   // the host collects waiting guests
       if (!authed()) return ok({ error: 'no' }, 403); this.seen = now;
       const q = await s.list({ prefix: 'in:' }), out = []; const dead = [];
-      q.forEach((v, k) => { dead.push(k); if (now - v.t < 120000) out.push(v); }); if (dead.length) await s.delete(dead);
+      q.forEach((v, k) => { if (now - v.t < 120000) out.push(v); else dead.push(k); }); if (dead.length) await s.delete(dead);   // an offer is removed when it is answered or goes stale, not when it is read
       return ok({ guests: out });
     }
     if (op === 'answer' && path[1]) {
       const gid = path[1]; if (!/^[a-z0-9]{6,24}$/.test(gid)) return ok({ error: 'bad' }, 400);
-      if (req.method === 'POST') { if (!authed()) return ok({ error: 'no' }, 403); await s.put('an:' + gid, String(body.answer || '')); return ok({ ok: true }); }
-      const a = await s.get('an:' + gid); if (a) await s.delete('an:' + gid); return a ? ok({ answer: a }) : ok({ wait: true }, 202);   // an answer is read once
+      if (req.method === 'POST') { if (!authed()) return ok({ error: 'no' }, 403); await s.put('an:' + gid, String(body.answer || '')); await s.delete('in:' + gid); return ok({ ok: true }); }
+      const a = await s.get('an:' + gid); return a ? ok({ answer: a }) : ok({ wait: true }, 202);   // an answer can be fetched again if the first response was lost
     }
     if (op === 'close' && req.method === 'POST') { if (!authed()) return ok({ error: 'no' }, 403); await s.deleteAll(); return ok({ ok: true }); }
     return ok({ error: 'not found' }, 404);

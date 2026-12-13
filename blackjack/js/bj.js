@@ -16,9 +16,12 @@
   let rules, shoe, rnd = null, V = null, bankroll = cfg.bankroll, bet = 0, lastBet = 0, busy = false, view, chartCache = {}, handNo = 0, cutHit = false, userAction = null, tcAtBet = 0, edgeAtBet = 0;
   let MY = 1, placed = false, inRound = false, myBet = 0, roundBets = [0, 0, 0], TURN = null, curInfo = null;
   const PROTO = 2;
-  const NETST = { tid: 0, role: 'solo', peers: {}, live: {}, roster: [{ name: 'Ana', bot: true }, { name: 'You', bot: false }, { name: 'Gus', bot: true }], bets: {}, sit: {}, auto: null, pend: {}, host: null, away: {}, held: {} };
+  const NETST = { tid: 0, toks: {}, late: {}, role: 'solo', peers: {}, live: {}, roster: [{ name: 'Ana', bot: true }, { name: 'You', bot: false }, { name: 'Gus', bot: true }], bets: {}, sit: {}, auto: null, pend: {}, host: null, away: {}, held: {} };
   const dispOf = s => s === MY ? 1 : s === 1 ? MY : s;   // a guest sees their own seat in the middle
   const buildRules = () => { const p = E.PRESETS[cfg.preset] || E.PRESETS.strip; rules = E.makeRules(Object.assign({ name: p.name }, p.rules)); chartCache = {}; };
+  const viewOut = () => ({ rc: view.rc, n: view.n, seen: view.seen.slice(), hist: view.hist.slice(-60) });
+  const sanView = v => { const f = freshView(); if (!v || !Array.isArray(v.seen) || v.seen.length !== 13) return f; return { rc: +v.rc || 0, n: +v.n || 0, seen: v.seen.map(x => +x || 0), hist: (Array.isArray(v.hist) ? v.hist : []).slice(-60).map(x => +x || 0) }; };
+  const sanR = a => (Array.isArray(a) ? a : []).slice(0, 3).map(r => Object.assign({}, r, { name: clean(r && r.name) || '?' }));
   const freshView = () => ({ rc: 0, n: 0, seen: new Array(13).fill(0), hist: [] });
   const chart = () => chartCache.c || (chartCache.c = ST.chart(rules));
   function newShoe() { shoe = new E.Shoe(rules, PM.rng); view = freshView(); }
@@ -140,8 +143,8 @@
   const sendTo = (seat, o) => { const c = NETST.peers[seat]; if (c) c.send(o); };
   const bcast = o => { for (const s in NETST.peers) if (NETST.peers[s] && NETST.live[s]) NETST.peers[s].send(o); };
   const bcastLive = bcast;
-  const isRemote = seat => !!NETST.peers[seat] && !!NETST.live[seat] && !NETST.away[seat] && !(NETST.auto && NETST.auto[seat]);
-  function waitFor(seat, kind, fallback, ms) { if (NETST.away[seat]) return Promise.resolve(fallback); return new Promise(res => { let left = ms || 120000, last = Date.now(); const t = setInterval(() => { const n = Date.now(), d = n - last; last = n; if (document.hidden) return; left -= Math.min(d, 2000); if (left <= 0) done(fallback); }, 1000); const done = v => { clearInterval(t); if (NETST.pend[seat] && NETST.pend[seat].res === done) delete NETST.pend[seat]; res(v); }; NETST.pend[seat] = { kind, res: done, fb: fallback, tid: NETST.tid, shorten: ms => { left = Math.min(left, ms); } }; }); }
+  const isRemote = seat => !!NETST.peers[seat] && !!NETST.live[seat] && !(NETST.auto && NETST.auto[seat]);
+  function waitFor(seat, kind, fallback, ms) { return new Promise(res => { let left = NETST.away[seat] ? 25000 : (ms || 120000), last = Date.now(); const t = setInterval(() => { const n = Date.now(), d = n - last; last = n; if (document.hidden) return; left -= Math.min(d, 2000); if (left <= 0) done(fallback); }, 1000); const done = v => { clearInterval(t); if (NETST.pend[seat] && NETST.pend[seat].res === done) delete NETST.pend[seat]; res(v); }; NETST.pend[seat] = { kind, res: done, fb: fallback, tid: NETST.tid, shorten: ms => { left = Math.min(left, ms); } }; }); }
 
   async function deal() {
     if (busy) return;
@@ -214,6 +217,7 @@
     const ev = rnd.dealerPlay(); await play(ev);
     const msg = { R: rnd.results, dTot: rnd.dealerTotal, dBJ: rnd.dealerBJFlag, cut: !rules.csm && shoe.needShuffle() };
     bcast(Object.assign({ t: 'res' }, msg)); await showResults(msg);
+    for (const s in NETST.late) { try { if (NETST.peers[s]) { NETST.live[s] = true; NETST.peers[s].send({ t: 'ready', view: viewOut() }); } } catch (e) { } } NETST.late = {};
   }
   const upLabel = c => { const r = RANKS[c >> 2]; return r === 'T' ? '10' : r; };
   function userTurn(info) {
@@ -470,14 +474,16 @@
   function hostRefresh() { if (!busy) { draw(); betInfo(); } }
   function hostJoin(conn, m) {
     if (m.proto !== PROTO) { conn.send({ t: 'bye', why: 'Your game is out of date. Reload the page (twice) and tap the link again.' }); setTimeout(() => conn.close(), 400); return -1; }
-    let nmj = clean(m.name) || 'Guest', now = Date.now(); [0, 2].forEach(s => { if (NETST.held[s] && NETST.held[s].until < now) delete NETST.held[s]; });
-    const seat = [0, 2].find(s => !NETST.peers[s] && NETST.held[s] && NETST.held[s].name === nmj) ?? [0, 2].find(s => !NETST.peers[s] && !NETST.held[s]) ?? [0, 2].find(s => !NETST.peers[s]);
+    let nmj = clean(m.name) || 'Guest', now = Date.now(); const tok = String(m.tok || '').slice(0, 24).replace(/[^a-z0-9]/gi, '');
+    const dup = tok && [0, 2].find(s => NETST.peers[s] && NETST.toks[s] === tok);   // the same phone again: the new connection takes the seat over
+    if (typeof dup === 'number') { const c = NETST.peers[dup], pd = NETST.pend[dup]; NETST.held[dup] = { name: NETST.roster[dup].name, until: now + 600000, tok }; delete NETST.peers[dup]; delete NETST.live[dup]; delete NETST.away[dup]; if (pd) pd.res(pd.fb); try { c.onclose = null; c.close(); } catch (e) { } } [0, 2].forEach(s => { if (NETST.held[s] && NETST.held[s].until < now) delete NETST.held[s]; });
+    const seat = [0, 2].find(s => !NETST.peers[s] && NETST.held[s] && (NETST.held[s].tok ? NETST.held[s].tok === tok : NETST.held[s].name === nmj)) ?? [0, 2].find(s => !NETST.peers[s] && !NETST.held[s]) ?? [0, 2].find(s => !NETST.peers[s] && NETST.held[s].until - now < 8 * 60000);   // a seat held for someone else stays theirs for the first two minutes
     if (seat == null) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return -1; }
     const back = !!NETST.held[seat]; if (!back) { const base = nmj; let k = 1; while (NETST.roster.some((r, i) => i !== seat && r.name === nmj) || /^(host|you)$/i.test(nmj)) nmj = base.slice(0, 9) + ' ' + (++k); }
-    NETST.role = 'host'; delete NETST.held[seat]; delete NETST.away[seat]; wake(); NETST.peers[seat] = conn; NETST.roster[seat] = { name: nmj, bot: false };
+    NETST.role = 'host'; delete NETST.held[seat]; delete NETST.away[seat]; wake(); NETST.peers[seat] = conn; NETST.roster[seat] = { name: nmj, bot: false }; NETST.toks[seat] = tok; if (inRound) NETST.late[seat] = true; else delete NETST.late[seat];
     conn.onmsg = x => hostMsg(seat, x); conn.onclose = () => hostDrop(seat, conn);
     conn.onaway = a => hostAway(seat, a);
-    conn.send({ t: 'hello', proto: PROTO, seat, preset: cfg.preset, roster: NETST.roster, dealer: cfg.dealer, inRound });
+    conn.send({ t: 'hello', proto: PROTO, seat, you: nmj, preset: cfg.preset, roster: NETST.roster, dealer: cfg.dealer, inRound, view: inRound ? null : viewOut() });
     bcastLive({ t: 'roster', roster: NETST.roster }); toast(NETST.roster[seat].name + (back ? ' is back at the table' : ' joined the table')); sfx('chips'); hostRefresh(); return seat;
   }
   function hostMsg(seat, m) {
@@ -491,7 +497,7 @@
     const p = NETST.pend[seat]; if (a && p && p.shorten) p.shorten(25000); toast(NETST.roster[seat].name + (a ? ' stepped away: they have a few seconds, then the dealer stands for them' : ' is back')); hostRefresh();
   }
   function hostDrop(seat, conn) {
-    if (NETST.peers[seat] !== conn) return; const nm = NETST.roster[seat].name, left = NETST.leaving && NETST.leaving[seat]; if (NETST.leaving) delete NETST.leaving[seat]; if (!left) NETST.held[seat] = { name: nm, until: Date.now() + 10 * 60000 }; delete NETST.away[seat]; delete NETST.peers[seat]; delete NETST.live[seat]; delete NETST.bets[seat]; delete NETST.sit[seat];
+    if (NETST.peers[seat] !== conn) return; const nm = NETST.roster[seat].name, left = NETST.leaving && NETST.leaving[seat]; if (NETST.leaving) delete NETST.leaving[seat]; if (!left) NETST.held[seat] = { name: nm, until: Date.now() + 10 * 60000, tok: NETST.toks[seat] }; delete NETST.away[seat]; delete NETST.peers[seat]; delete NETST.live[seat]; delete NETST.bets[seat]; delete NETST.sit[seat];
     NETST.roster[seat] = BOTR()[seat]; const p = NETST.pend[seat]; if (p) p.res(p.fb);
     if (!Object.keys(NETST.peers).length) { NETST.role = 'solo'; wake(); }
     bcastLive({ t: 'roster', roster: NETST.roster }); toast(left ? nm + ' left: a bot took the seat' : nm + ' dropped: a bot is playing the seat, and they can rejoin'); hostRefresh();
@@ -501,19 +507,21 @@
   let gq = Promise.resolve();
   function guestStart(conn, h) {
     if (h.proto !== PROTO) { toast('This table runs a newer version. Reload the page (twice) and try again.'); try { conn.close(); } catch (e) { } return; }
-    NETST.role = 'guest'; wake(); NETST.host = conn; MY = h.seat; NETST.roster = h.roster; applyRules(h.preset); view = freshView(); busy = false; inRound = false; placed = false; rnd = null; TURN = null;
+    NETST.role = 'guest'; wake(); NETST.host = conn; MY = h.seat; NETST.roster = sanR(h.roster); applyRules(h.preset); view = sanView(h.view); if (h.you) { cfg.name = clean(h.you); save(); } busy = false; inRound = !!h.inRound; placed = false; rnd = null; TURN = null;
     const D = PM.dealers.DEALERS.find(d => d.id === h.dealer); if (D) { $('#dImg').src = D.img; $('#dName').innerHTML = D.name + '<small>Dealer</small>'; }
     conn.onmsg = m => { if (m.t === 'hold') return hold(!!m.on); if (m.t === 'bye') { toast(m.why || 'The host closed the table.'); return leaveMulti(true); } gq = gq.then(() => guestMsg(m)).catch(e => { if (window.console) console.error(e); }); };
     conn.onaway = a => hold(a);   // nothing heard from the host for a while
     conn.onclose = () => { if (NETST.role === 'guest' && NETST.host === conn) { leaveMulti(); let last = null; try { last = JSON.parse(localStorage.getItem('pm.relay.bj') || 'null'); } catch (e) { } if (last && last.code && Date.now() - last.t < 6 * 3600 * 1000 && cfg.name) { toast('Connection lost: reconnecting…'); multiUI.start = 'auto:' + last.code; multiUI(); } else { toast('Connection lost. Tap Join a table to rejoin: you keep your seat and bankroll.'); multiUI(); $('#mJoin') && $('#mJoin').click(); } } };
-    bet = Math.min(rules.minBet, bankroll); lastBet = 0; stage(); setBars('betBar'); betInfo(); toast('Joined ' + h.roster[1].name + '\'s table. Place your bet.');
+    bet = Math.min(rules.minBet, bankroll); lastBet = 0; stage();
+    if (h.inRound) { setBars('none'); toast('A round is in progress. You will be dealt in the next round.'); } else { setBars('betBar'); betInfo(); toast('Joined ' + NETST.roster[1].name + '\'s table. Place your bet.'); }
   }
   async function guestMsg(m) {
     if (NETST.role !== 'guest') return;
     switch (m.t) {
-      case 'roster': NETST.roster = m.roster; if (!inRound) draw(); break;
+      case 'ready': view = sanView(m.view); inRound = false; placed = false; bet = Math.min(Math.max(rules.minBet, lastBet), bankroll); stage(); setBars('betBar'); betInfo(); toast('New round: place your bet.'); break;
+      case 'roster': NETST.roster = sanR(m.roster); if (!inRound) draw(); break;
       case 'new': {
-        NETST.roster = m.roster; NETST.auto = m.auto; roundBets = m.bets; myBet = m.bets[MY]; inRound = true; if (m.shuffled) { view = freshView(); if (!rules.csm) { toast('The dealer shuffled a fresh shoe: the count resets to 0'); sfx('shuffle'); } }
+        NETST.roster = sanR(m.roster); NETST.auto = m.auto; roundBets = m.bets; myBet = m.bets[MY]; inRound = true; if (m.shuffled) { view = freshView(); if (!rules.csm) { toast('The dealer shuffled a fresh shoe: the count resets to 0'); sfx('shuffle'); } }
         tcAtBet = tcNow(); edgeAtBet = edgeNow(); V = newV(); elCache.clear(); $('#seats').textContent = ''; $('#coachLine').className = ''; draw(); setBars('none'); showBank(); updateHUD();
         if (m.auto[MY]) toast('You did not bet in time: sitting this hand out'); break;
       }
@@ -534,7 +542,7 @@
     const wasGuest = NETST.role === 'guest'; try { if (NETST.watch) NETST.watch.stop(); } catch (e) { } NETST.watch = null; NETST.room = null;
     try { if (NETST.host) { NETST.host.onclose = null; if (!quiet) NETST.host.send({ t: 'bye' }); NETST.host.close(); } } catch (e) { }
     Object.keys(NETST.peers).forEach(s => { try { NETST.peers[s].onclose = null; NETST.peers[s].close(); } catch (e) { } });
-    Object.assign(NETST, { role: 'solo', peers: {}, live: {}, bets: {}, sit: {}, auto: null, pend: {}, host: null, away: {}, held: {}, roster: BOTR() }); MY = 1; wake();
+    Object.assign(NETST, { toks: {}, late: {}, role: 'solo', peers: {}, live: {}, bets: {}, sit: {}, auto: null, pend: {}, host: null, away: {}, held: {}, roster: BOTR() }); MY = 1; wake();
     Object.keys(NETST.pend).forEach(k => delete NETST.pend[k]);
     if (wasGuest) { buildRules(); newShoe(); busy = false; inRound = false; placed = false; bet = Math.min(Math.max(rules.minBet, lastBet), bankroll); dealerInit(); stage(); setBars('betBar'); betInfo(); }
     else hostRefresh();
@@ -594,7 +602,7 @@
     const relayGo = async (code, stat) => {
       stat('Connecting…');
       try {
-        const j = await N.roomJoin(code, cfg.name || 'Guest'), conn = j.conn; let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest', proto: PROTO }); };
+        const j = await N.roomJoin(code, cfg.name || 'Guest'), conn = j.conn; let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest', proto: PROTO, tok: BJ.net.token() }); };
         conn.onmsg = x => { if (x.t === 'hello') { try { localStorage.setItem('pm.relay.bj', JSON.stringify({ code, t: Date.now() })); } catch (e) { } close(); guestStart(conn, x); } else if (x.t === 'full') { stat('That table is full.'); conn.close(); } else if (x.t === 'bye') { stat(x.why || 'The host could not seat you.'); conn.close(); } };
         conn.onopen = send; if (conn.open) send();
         setTimeout(() => { if (NETST.role !== 'guest' && !conn.closed) stat('Connecting is taking a while. Is the host\'s table open?'); }, 15000);
@@ -624,7 +632,7 @@
           s.innerHTML = `<h2>Join a <em>table</em></h2><p class="lead"><b>2.</b> Let the host scan this reply code (or send it to them to paste):</p><div class="qr">${N.qrSvg(j.reply)}</div><textarea readonly id="mCode" rows="2">${j.reply}</textarea><button class="lnk" id="mCopy">Copy code</button><div class="mut small" id="mStat">Waiting for the host…</div><button class="act fold wide" id="mBack"><span>Cancel</span></button>`;
           $('#mCopy').onclick = () => copyText(j.reply); $('#mBack').onclick = () => { try { j.pc.close(); } catch (e) { } home(); };
           conn = await j.ready; conn.onmsg = x => { if (x.t === 'hello') { close(); guestStart(conn, x); } else if (x.t === 'full') { toast('That table is full'); conn.close(); home(); } else if (x.t === 'bye') { toast(x.why || 'The host could not seat you.'); conn.close(); home(); } };
-          let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest', proto: PROTO }); }; conn.onopen = send; if (conn.open) send();
+          let sent = false; const send = () => { if (sent) return; sent = true; conn.send({ t: 'join', name: cfg.name || 'Guest', proto: PROTO, tok: BJ.net.token() }); }; conn.onopen = send; if (conn.open) send();
         } catch (e) { stat(e.message || 'That code did not work.'); }
       };
       $('#mGo').onclick = () => go($('#mCodeIn').value); $('#mScan').onclick = camBtn($('#mVid'), go); $('#mBack').onclick = home; setTimeout(() => { const b = $('#mScan'); if (b) b.click(); }, 400);
