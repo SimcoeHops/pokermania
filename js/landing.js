@@ -28,7 +28,7 @@
   $$('.tile').forEach(t => {
     const art = $('.art', t), tier = t.classList.contains('bj') ? 2 : 1;
     const move = e => { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; t.style.setProperty('--ry', ((x - .5) * 10).toFixed(2) + 'deg'); t.style.setProperty('--rx', ((.5 - y) * 8).toFixed(2) + 'deg'); t.style.setProperty('--mx', (x * 100) + '%'); t.style.setProperty('--my', (y * 100) + '%'); };
-    const enter = () => { const now = Date.now(); if (reduce || now - (lastRing.get(t) || 0) < 2600) return; lastRing.set(t, now); try { const r = $('.fan', t).getBoundingClientRect(); PM.fx.ring({ x: r.left + r.width / 2, y: r.top + r.height * .55, w: Math.min(r.width * .8, 260), h: r.height * .85 }, tier); PM.sfx.shine(); } catch (e) { } };
+    const enter = () => { const now = Date.now(); if (reduce || now - (lastRing.get(t) || 0) < 2600) return; lastRing.set(t, now); try { const r = $('.cta', t).getBoundingClientRect(); const w = r.width * 1.05, h = r.height * 1.5; PM.fx.ring({ x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2, w, h }, tier); PM.sfx.shine(); } catch (e) { } };
     if (!reduce) { t.addEventListener('pointermove', move); t.addEventListener('pointerleave', () => { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); }); }
     t.addEventListener('pointerenter', enter); t.addEventListener('focus', enter);
     t.addEventListener('click', e => {
