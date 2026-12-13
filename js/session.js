@@ -114,7 +114,7 @@
     return `<div class="sess-sum"><h2>${esc(pg.label || grade(s))} <em>♠</em></h2>${pg.label ? `<div class="ss-play"><b>${pg.good} of ${pg.graded}</b> decisions the coach calls sound</div>` : ''}
       <div class="ss-net ${s.net > 0 ? 'up' : s.net < 0 ? 'dn' : ''}"><b>${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</b><span>${bbs(s.net, s.bb)} over ${played} hands</span></div>${pg.note ? `<p class="ss-note">${esc(pg.note)}</p>` : pg.label ? '<p class="mut">Chips swing a lot over a short session, so the play score matters more.</p>' : ''}
       ${reelHtml(s)}
-      <h4>Goals · ${done}/3</h4><ul class="ss-goals">${s.goals.map(g => `<li class="${g.done ? 'ok' : 'no'}"><span>${g.done ? '✓' : '✗'}</span> ${esc(POOL[g.id].text(s))}${g.need > 1 ? ` <i>(${g.have}/${g.need})</i>` : ''}</li>`).join('')}</ul>
+      ${s.goals.length ? `<h4>Goals · ${done}/3</h4>` : ''}<ul class="ss-goals">${s.goals.map(g => `<li class="${g.done ? 'ok' : 'no'}"><span>${g.done ? '✓' : '✗'}</span> ${esc(POOL[g.id].text(s))}${g.need > 1 ? ` <i>(${g.have}/${g.need})</i>` : ''}</li>`).join('')}</ul>
       ${standingsHtml(extra.standings)}
       <h4>How it went</h4><ul class="ss-stats">${pg.top ? `<li><b>Work on next:</b> ${esc(pg.top.t)} ${esc(pg.top.w)}${pg.top.n > 1 ? ` <i>(${pg.top.n} times)</i>` : ''}</li>` : ''}<li>Played ${vp} of ${played} hands (folded ${played - vp} before the flop)</li>${vp <= 3 ? '<li>Folding this much is normal: a solid player folds about three hands in four before the flop.</li>' : ''}<li>Showdowns: won ${sdw} of ${sd}</li>${best && best.net > 0 ? `<li>Best hand: ${bbs(best.net, s.bb)} (hand ${best.no}${best.hand ? ', ' + esc(best.hand) : ''})</li>` : ''}${worst && worst.net < 0 ? `<li>Toughest hand: ${bbs(worst.net, s.bb)} (hand ${worst.no})</li>` : ''}${extra.rival ? `<li>Your rival: <b>${esc(extra.rival)}</b> hasn't forgotten you</li>` : ''}</ul>
       ${mom ? `<h4>Moments</h4><ul class="ss-mom">${mom}</ul>` : ''}${extra.career ? `<div class="mut ss-car">Sessions played: ${extra.career.sessions} · goals cleared: ${extra.career.goals} · best session: ${extra.career.bestBB > 0 ? '+' : ''}${extra.career.bestBB} bb</div>` : ''}</div>`;
@@ -127,7 +127,7 @@
     for (const s of game.seats) {
       const key = s.isHuman ? 'hero' : s.remote ? 'friend:' + (s.rname || s.name) : (s.persona && s.persona.id); if (!key) continue; seen.add(key);
       let e = ST.list.find(x => x.key === key);
-      if (!e) { e = { key, name: s.isHuman ? 'You' : s.remote ? (s.rname || s.name) : ((s.persona && s.persona.short) || s.name), img: s.isHuman || s.remote ? '' : ((s.persona && s.persona.img) || ''), hero: !!s.isHuman, invested: s.stack, stack: s.stack, outAt: null }; ST.list.push(e); }
+      if (!e) { e = { key, name: s.isHuman ? 'You' : s.remote ? (s.rname || s.name) : ((s.persona && s.persona.short) || s.name), img: s.isHuman ? '' : ((s.persona && s.persona.img) || ''), hero: !!s.isHuman, invested: s.stack, stack: s.stack, outAt: null }; ST.list.push(e); }
       if (atStart && s.stack > e.stack) { e.invested += s.stack - e.stack; e.outAt = null; }   // between hands chips only go up when someone rebuys; a pot won during a hand is not new money
       else if (s.stack > 0) e.outAt = null;
       e.stack = s.stack; if (s.stack <= 0 && e.outAt === null) e.outAt = hn;

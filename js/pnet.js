@@ -51,6 +51,14 @@
     else if (type === 'showdown') { ev.live = d.live.map(s => s.id); ev.run = d.run; }
     Object.values(S.peers).forEach(p => { if (p.seatId != null) send(p, { t: 's', ev, snap: snapFor(p.seatId) }); });
   }
+  /* the host's 12-hand session just ended: every seated friend gets the standings, ranked, with themselves marked */
+  function sessionEnd(rows) {
+    const g = game(); if (S.role !== 'host' || !g || !rows) return;
+    Object.values(S.peers).forEach(p => {
+      if (p.seatId == null || !p.conn || !p.conn.open) return; const me = 'friend:' + ((g.seats[p.seatId] || {}).rname || '');
+      send(p, { t: 'fin', rows: rows.map(r => ({ name: r.key === 'hero' ? (myName() || 'Host') : r.name, img: r.key === 'hero' ? (PM.me.img() || '') : (r.img || ''), me: r.key === me, rank: r.rank, stack: r.stack, net: r.net, outAt: r.outAt })) });
+    });
+  }
   function convert(g, seat, p) {
     seat._bot = { name: seat.name, persona: seat.persona, face: seat.face };
     seat.remote = true; seat.tok = p.tok; seat.rname = p.name; seat.name = p.name; seat.persona = Object.assign({}, seat.persona, { name: p.name, style: 'a friend at the table' }, { id: 'friend' + seat.id, img: PM.me.img(p.hero) }); seat.hero = p.hero || '';
@@ -185,6 +193,7 @@
   async function guestMsg(m) {
     switch (m.t) {
       case 'wait': toast(m.msg); break;
+      case 'fin': if (PM.app.guestSummary) PM.app.guestSummary(m.rows); break;
       case 'lobby': lobbyShow(m); break;
       case 'seat': lobbyShow(null); G.id = m.id; G.dealer = m.dealer || G.dealer; toast('Seated. Good luck!'); sfx('chip', 3); break;
       case 'sync': case 's': {
@@ -335,7 +344,7 @@
     if (start && start.indexOf('link:') === 0) linkJoin(start.slice(5), false); else if (start && start.indexOf('auto:') === 0) linkJoin(start.slice(5), true); else if (start === 'join') join(); else home();
   }
 
-  PM.pnet = { ui, gate, onEvent, beforeHand, onNewGame, act, release, get role() { return S.role; }, state: S };
+  PM.pnet = { sessionEnd, ui, gate, onEvent, beforeHand, onNewGame, act, release, get role() { return S.role; }, state: S };
   const b = $('#bMulti'); if (b) b.onclick = () => ui();
   try {
     const N0 = NET(), hc = N0 && N0.hashCode();

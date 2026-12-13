@@ -148,7 +148,7 @@
     loop(my);
   }
   /* play together: the guest's screen is the real table, driven by a copy of the host's game (see js/pnet.js) */
-  let gLook = null, gActive = false, gDirty = false;   // while sitting at a friend's table: the host's dealer, felt and room
+  let gLook = null, gActive = false, gDirty = false, gSess = null;   // while sitting at a friend's table: the host's dealer, felt and room
   function guestLook(l) {
     if (!l) return; const same = gLook && gLook.th === l.th && gLook.ts === l.ts && gLook.dl === l.dl; if (same) return; gLook = l;
     if (!gActive) return;
@@ -157,7 +157,7 @@
   }
   function guestTable(gg, dealerId) {
     gActive = true; if (gLook && gLook.dl) dealerId = gLook.dl;
-    sid++; critShown.clear(); const my = sid; cancelWaits(); document.body.dataset.s = my; game = gg; sess = null; skipping = false;
+    sid++; critShown.clear(); const my = sid; cancelWaits(); document.body.dataset.s = my; game = gg; sess = null; skipping = false; if (!gSess || gSess.bb !== gg.bb) gSess = { v: 1, total: 12, played: 0, startStack: gg.seats[0].stack, bb: gg.bb, net: 0, hands: [], goals: [], moments: [], reel: { best: null, worst: null }, rivalId: null, soundBase: 0 };
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
     game.dealer = PM.dealers.byId[dealerId] && dealerId !== 'random' ? PM.dealers.byId[dealerId] : PM.dealers.random(); game.seats[0].stack0 = game.seats[0].stack; PM.game = game;
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach); PM.session.standings.reset(game); setSessBar(); startTalk(true);
@@ -223,6 +223,7 @@
   }
   function endSession(my) {
     return new Promise(res => {
+      if (PM.pnet && PM.pnet.sessionEnd) { try { PM.pnet.sessionEnd(PM.session.standings.rank()); } catch (e) { console.error(e); } }
       PM.session.finish(sess); const car = PM.session.record(sess); sess.over = true; setSessBar(); saveNow();
       const rv = A.nemesis(game); if (PM.talk) PM.talk.sessionEnd(sess.net > 0, PM.session.goalsDone(sess));
       const dl = PM.talk && PM.talk.dealer(sess.net > 0 ? 'session_end_win' : 'session_end_lose', (() => { let run = 0; for (let i = sess.hands.length - 1; i >= 0 && (sess.net > 0 ? sess.hands[i].net > 0 : sess.hands[i].net < 0); i--) run++; return run >= 2 ? { streak: String(run) } : {}; })());
@@ -234,6 +235,16 @@
       $('#ssKeep').onclick = () => { sess = null; setSessBar(); closeModal(); res(); };
       $('#ssLeave').onclick = () => { closeModal(); openSetup(false); const mo = new MutationObserver(() => { if ($('#modal').classList.contains('hidden')) { mo.disconnect(); sess = null; setSessBar(); if (my === sid) res(); } }); mo.observe($('#modal'), { attributes: true, attributeFilter: ['class'] }); };
     });
+  }
+  /* a friend at the host's table gets the same end-of-session screen: their own result and play grade, plus the table's standings */
+  function guestSummary(rows) {
+    if (!gActive || !gSess || !gSess.hands.length || !Array.isArray(rows)) return;
+    const n = v => (typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e12 ? v : 0), t = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 40);
+    const rk = rows.slice(0, 12).map(r => { const img = /^assets\/avatars\/[a-z0-9_]+\.jpg$/.test(r && r.img) ? r.img : '';
+      return { name: r.me ? 'You' : t(r.name), hero: !!r.me, rank: n(r.rank), stack: n(r.stack), net: n(r.net), outAt: r.outAt == null ? null : n(r.outAt), av: img ? `<img src="${img}" alt="" draggable="false">` : G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'rk') }; });
+    const s = gSess; s.played = s.hands.length; s.hands = s.hands.slice(-12);
+    openModal(PM.session.summaryHtml(s, { standings: rk }) + '<button class="go" id="gsClose">Back to the table</button>');
+    $('#gsClose').onclick = closeModal;
   }
   function startTalk(announce) {
     const my = sid; if (!PM.talk) return;
@@ -319,6 +330,7 @@
     if (type === 'hand_start' && sess && !sess.over) { sess.live = true; setSessBar(); }   // the counter names the hand being played, like the Hand # pill
     if (type === 'hand_start' && sess && !sess.over && (sess.played === 5 || sess.played === 11)) { const t = PM.talk && PM.talk.dealer(sess.played === 5 ? 'session_halfway' : 'session_last_hand', { n: String(sess.played + 1) }); if (t && cfg.commentary !== 'off') setTimeout(() => { if (my === sid) UI.dsay(t, 5500); }, 2400); }
     if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
+    if (type === 'award' && gActive && gSess) { try { PM.session.onHandEnd(gSess, game, d, { decs: Pn.state.decisions.filter(x => x.hand === game.handNo) }); } catch (e) { console.error('gsum', e); } }   // a friend's own session record
     switch (type) {
       case 'deal_hole': Pn.renderCards(); if (!h.out) Pn.refreshOdds(); break;
       case 'turn': if (d.seat.isHuman) { Pn.state.myTurn = true; turnChime(my, Pn.refreshOdds()); } break;
@@ -583,6 +595,6 @@
     openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`, true);
     $('#critClose').onclick = closeModal;
   }
-  PM.app = { exportLog, guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
+  PM.app = { guestSummary, exportLog, guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
   PM.sfx.preload(); openWelcome();
 })(window);
