@@ -105,20 +105,31 @@
     conn.send({ t: 'hello', proto: PROTO, rejoin: !!old, name: myName() || 'the host', dealer: g && g.dealer && g.dealer.id, lobby: !g, you: name });
     if (old) { conn.send({ t: 'seat', id: old.id, dealer: g.dealer && g.dealer.id }); send(p, { t: 's', ev: { t: 'sync' }, snap: snapFor(old.id) }); const q = S.pend[old.id]; if (q) send(p, { t: 'turn', info: q.info, secs: Math.ceil(q.left() / 1000), tid: q.tid }); toast(name + ' is back at the table'); }
     else if (!g) { conn.send({ t: 'wait', msg: 'You are in the lobby.' }); toast(name + ' joined the lobby'); lobbyCast(); S.lobbyEl && S.lobbyEl(); }
+    else if (S.gateRender) { conn.send({ t: 'wait', msg: 'You are in the lobby.' }); toast(name + ' joined'); lobbyCast(); }
     else conn.send({ t: 'wait', msg: 'You are in. You will be dealt in at the start of the next hand.' });
     return p;
   }
   /* the lobby: friends can join before any game exists; the host starts a game and everyone is dealt in with equal chips */
+  /* the start gate: when friends are waiting, the first hand is held until the host taps Deal me in */
+  function gate() {
+    const waiting = () => Object.values(S.peers).filter(p => p.seatId == null);
+    if (S.role !== 'host' || !waiting().length) return Promise.resolve();
+    return new Promise(res => {
+      const d = document.createElement('div'); d.id = 'pgGate'; d.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,12,10,.92);color:#f2e6c9;text-align:center;padding:24px;font:600 17px system-ui'; document.body.appendChild(d);
+      const render = () => { const ns = waiting().map(p => safe(p.name)); d.innerHTML = '<div style="font:700 26px Georgia,serif;color:#e6c36a">Waiting for friends</div><div style="opacity:.8">Everyone is seated at the same chips when you deal.</div><div style="margin:6px 0;line-height:1.7">' + [safe(myName() || 'You') + ' (host)'].concat(ns).join('<br>') + '</div><button id="pgGo" style="padding:14px 34px;border-radius:14px;border:0;background:#e6c36a;color:#1a1305;font:800 18px system-ui">Deal me in</button><button id="pgMore" style="padding:8px 18px;border-radius:12px;border:1px solid #8a7a4a;background:none;color:inherit;font:inherit;font-size:15px">Invite another</button>'; $('#pgGo').onclick = () => { S.gateRender = null; d.remove(); res(); }; $('#pgMore').onclick = () => ui(); };
+      S.gateRender = render; render();
+    });
+  }
   function lobbyCast() {
-    if (S.role !== 'host' || game()) return; const ps = Object.values(S.peers), names = [myName() || 'Host'].concat(ps.map(p => p.name));
-    ps.forEach(p => send(p, { t: 'lobby', host: myName() || 'the host', names }));
+    if (S.role !== 'host' || (game() && !S.gateRender)) return; const ps = Object.values(S.peers), names = [myName() || 'Host'].concat(ps.map(p => p.name));
+    ps.forEach(p => send(p, { t: 'lobby', host: myName() || 'the host', names })); S.gateRender && S.gateRender();
   }
   function hostMsg(p, m) {
     if (m.t === 'act' && p.seatId != null && S.pend[p.seatId] && m.a && m.tid === S.pend[p.seatId].tid && /^(fold|check|call|raise|bet)$/.test(String(m.a.type))) S.pend[p.seatId].res({ type: String(m.a.type), to: +m.a.to });
     else if (m.t === 'bye') { p.leaving = true; try { p.conn.close(); } catch (e) { } }
   }
   function hostDrop(p) {
-    if (S.peers[p.key] !== p) return; delete S.peers[p.key]; if (!game()) { lobbyCast(); if (!Object.keys(S.peers).length) { S.role = 'solo'; wake(); } return; } if (p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].res({ type: 'fold' });
+    if (S.peers[p.key] !== p) return; delete S.peers[p.key]; if (S.gateRender) { lobbyCast(); S.gateRender(); } if (!game()) { lobbyCast(); if (!Object.keys(S.peers).length) { S.role = 'solo'; wake(); } return; } if (p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].res({ type: 'fold' });
     if (p.leaving && p.seatId != null) { release(p.seatId); toast(p.name + ' left: a bot took the seat'); return; }
     toast(p.name + ' dropped. Their seat is held for 5 minutes: they can rejoin.');
     if (p.seatId != null) { const id = p.seatId; setTimeout(() => { const g = game(), s = g && g.seats[id]; if (s && s.remote && s.rname === p.name && !peerBySeat(id)) { release(id); toast(p.name + ' did not come back: a bot took the seat'); } }, 300000); }
@@ -322,7 +333,7 @@
     if (start && start.indexOf('link:') === 0) linkJoin(start.slice(5), false); else if (start && start.indexOf('auto:') === 0) linkJoin(start.slice(5), true); else if (start === 'join') join(); else home();
   }
 
-  PM.pnet = { ui, onEvent, beforeHand, onNewGame, act, release, get role() { return S.role; }, state: S };
+  PM.pnet = { ui, gate, onEvent, beforeHand, onNewGame, act, release, get role() { return S.role; }, state: S };
   const b = $('#bMulti'); if (b) b.onclick = () => ui();
   try {
     const N0 = NET(), hc = N0 && N0.hashCode();

@@ -174,6 +174,7 @@
         const h = game.seats[0];
         if (h.stack <= 0 || (PM.pnet && PM.pnet.role === 'host' && h.stack < game.bb)) { await heroBust(my); if (my !== sid) return; }
         if (game.seats.filter(s => s.stack > 0).length < 2) { toast('Table is empty — seating new players'); }
+        if (!game._gated) { game._gated = true; if (PM.pnet && PM.pnet.gate) { await PM.pnet.gate(); if (my !== sid) return; } }   // friends in the lobby: the first hand waits for the host
         if (sess && !sess.intro) { sess.intro = true; await goalsSheet(my, true); if (my !== sid) return; }
         if (PM.pnet && PM.pnet.beforeHand(game)) UI.init(game);
         const res = await game.playHand(); if (my !== sid) return;
