@@ -190,7 +190,11 @@
         updatePills(); Pn.renderStats();
         saveNow();
         await waitNext(my); if (my !== sid) return;
-        if (reseat()) { UI.init(game); saveNow(); }   // broke bots rebuy or get replaced only after you've had time to read the result
+        if (reseat()) {   // broke bots
+          const swaps = lastSwaps; lastSwaps = [];
+          if (swaps.length && UI.seatLeave && !skipping) await UI.seatLeave(swaps); if (my !== sid) return;
+          UI.init(game); saveNow(); if (swaps.length && UI.seatArrive && !skipping) UI.seatArrive(swaps);
+        }   //  rebuy or get replaced only after you've had time to read the result
         if (sess && !sess.over && sess.played >= sess.total) { await endSession(my); if (my !== sid) return; }
       }
     } catch (e) { if (!(e instanceof Abort)) { console.error(e); toast('Error: ' + e.message); } }
@@ -236,13 +240,15 @@
   }
   function cancelWaits() { clearTimeout(autoTimer); if (rtCancel) rtCancel(); if (humanResolve) humanResolve({ type: 'fold' }); /* wrap() tears down its own key handler */ if (nextResolve) { const r = nextResolve; nextResolve = null; r(); } }
 
+  let lastSwaps = [];
   function reseat() {
+    lastSwaps = [];
     // rebuys / replacements for broke bots (returns true when something changed on the table)
     const st = STAKES[cfg.stakeIdx]; let changed = false;
     for (const s of game.seats) {
       if (s.isHuman || s.remote || s.stack >= st.bb) continue; changed = true;
-      if (R.rand() < 0.5) { s.stack = stackFor(st.bb); toast(`${s.name} rebuys for ${fmt(s.stack)}`); }
-      else { const taken = game.seats.map(x => x.face); const id = pickRoster(1, cfg.field === 'custom' ? 'mix' : cfg.field, [], taken)[0]; const P = A.byId[id]; toast(`${s.name} busted — ${P.name} sits down`); Object.assign(s, { name: P.name, persona: P, face: id, stack: stackFor(st.bb), ai: null, stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 } }); }
+      if (R.rand() < 0.5) { s.stack = stackFor(st.bb); toast(`${s.name} rebuys for ${fmt(s.stack)}`); lastSwaps.push({ id: s.id, old: s.name, kind: 'rebuy' }); }
+      else { const taken = game.seats.map(x => x.face); const id = pickRoster(1, cfg.field === 'custom' ? 'mix' : cfg.field, [], taken)[0]; const P = A.byId[id]; if (skipping) toast(`${s.name} busted — ${P.name} sits down`); lastSwaps.push({ id: s.id, old: s.name, name: P.name, kind: 'new' }); Object.assign(s, { name: P.name, persona: P, face: id, stack: stackFor(st.bb), ai: null, stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 } }); }
     }
     return changed;
   }

@@ -726,3 +726,6 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .pp .seat:not(.hero).folded{transform:translate(-50%,-50%) scale(.72)}
 .pp .seat:not(.hero).folded .act{display:none}
 .pp .seat:not(.hero).folded:has(.act.on) .stk{visibility:visible}
+
+.openseat{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font:800 calc(var(--u)*.9) Inter;letter-spacing:.06em;text-transform:uppercase;color:#e6c36a;white-space:nowrap;padding:calc(var(--u)*.5) calc(var(--u)*1.1);border:1.5px dashed #e6c36a99;border-radius:999px;background:#0008;animation:osIn .35s ease-out both}
+@keyframes osIn{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}}

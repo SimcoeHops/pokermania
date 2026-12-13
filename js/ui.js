@@ -668,5 +668,33 @@
     }
     g.seats.forEach(refreshSeat); setPot(g.pot);
   }
-  PM.UI = { hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+
+  /* a broke bot leaves and a new player sits down: the old seat shuffles off toward the rail, an "Open seat" tag holds the spot, then the newcomer drops in with a sparkle and the dealer says hello */
+  const BYE = ['{o} is out of chips.', '{o} is tapped out. Seat\'s open.', '{o} racks up and heads for the door.'], HELLO = ['{n} takes the open seat.', 'Fresh blood. Welcome, {n}.', 'Seat\'s open. {n}, you\'re up.', 'New player: {n}. Be gentle, folks.'];
+  const pickOf = (a, o) => a[Math.floor(Math.random() * a.length)].replace('{o}', o.old || '').replace('{n}', o.name || '');
+  const UI_FAST = () => !(cfg.speed > 0.1);
+  async function seatLeave(list) {
+    const gone = list.filter(x => x.kind === 'new'); if (!gone.length || !table || UI_FAST()) return;
+    gone.forEach(x => {
+      const el = seatEls[x.id]; if (!el || !pos[x.id]) return; const dir = pos[x.id].x < W / 2 ? -1 : 1, u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8;
+      if (el.animate) el.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(-50%,-50%) translateX(${dir * u * 5}px) scale(.55)` }], { duration: 650, easing: 'ease-in', fill: 'forwards' });
+      const g = document.createElement('div'); g.className = 'openseat'; g.textContent = 'Open seat'; g.style.left = pos[x.id].x + 'px'; g.style.top = pos[x.id].y + 'px'; table.appendChild(g);
+    });
+    const t = pickOf(BYE, gone[0]); if (!dsay(t, 2400)) say(t, 2200);
+    await sleepRaw(900);
+  }
+  function seatArrive(list) {
+    $$('.openseat', table).forEach(g => g.remove());
+    list.forEach((x, k) => {
+      const el = seatEls[x.id]; if (!el) return;
+      if (x.kind === 'new' && el.animate && !UI_FAST()) {
+        el.animate([{ opacity: 0, transform: 'translate(-50%,-50%) translateY(-60px) scale(.5)' }, { offset: .65, opacity: 1, transform: 'translate(-50%,-50%) translateY(6px) scale(1.07)' }], { duration: 620, delay: k * 120, easing: 'cubic-bezier(.3,.8,.4,1)', fill: 'backwards' });
+        setTimeout(() => { try { const r = el.getBoundingClientRect(); PM.fx.sparkles(r.left + r.width / 2, r.top + r.height / 2, Math.max(30, r.width * .45), 26); S.chip && S.chip(2); } catch (e) { } }, 380 + k * 120);
+      } else if (x.kind === 'rebuy') {
+        setTimeout(() => { try { const r = el.getBoundingClientRect(); PM.fx.coins(r.left + r.width / 2, r.top + r.height / 2, 8); } catch (e) { } }, 150 + k * 120);
+      }
+    });
+    const n = list.find(x => x.kind === 'new'); if (n) { const t = pickOf(HELLO, n); if (!dsay(t, 3000)) say(t, 2800); }
+  }
+  PM.UI = { seatLeave, seatArrive, hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);
