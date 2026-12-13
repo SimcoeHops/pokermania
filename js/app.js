@@ -45,7 +45,7 @@
     }
     return out;
   }
-  const stackFor = (bb) => Math.round(bb * (40 + Math.min(160, Math.abs(R.rand() + R.rand() + R.rand() - 1.5) * 90 + 55)) / 1);
+  const stackFor = (bb, rebuy) => cfg.session === '12' && rebuy ? bb * cfg.buyin : Math.round(bb * (40 + Math.min(160, Math.abs(R.rand() + R.rand() + R.rand() - 1.5) * 90 + 55)) / 1);
 
   /* ---------- run it twice: bots agree ~65% of the time; you get asked when you're in the hand ---------- */
   let rtCancel = null;
@@ -134,7 +134,8 @@
     sid++; critShown.clear(); const my = sid; cancelWaits(); document.body.dataset.s = my;
     const st = STAKES[cfg.stakeIdx], n = cfg.opps;
     const ids = pickRoster(n, cfg.field, cfg.custom); const seats = [{ name: 'You', isHuman: true, stack: st.bb * cfg.buyin }];
-    ids.forEach(id => { const P = A.byId[id]; seats.push({ name: P.name, persona: P, stack: stackFor(st.bb), face: id }); });
+    const even = cfg.session === '12';   // 12-hand sessions: everyone starts level
+    ids.forEach(id => { const P = A.byId[id]; seats.push({ name: P.name, persona: P, stack: even ? st.bb * cfg.buyin : stackFor(st.bb), face: id }); });
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
     game = new PM.Game({ sb: st.sb, bb: st.bb, seats, button: seats.length - 1, hooks: { event: (t, d) => onEvent(my, t, d), act: (s, info) => onAct(my, s, info), runTwice: (live) => askRunTwice(my, live) } });
     game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer];
@@ -185,7 +186,7 @@
         if (PM.pnet && PM.pnet.beforeHand(game)) UI.init(game);
         const res = await game.playHand(); if (my !== sid) return;
         if (res && PM.handlog) PM.handlog.endHand(Pn.state.decisions.filter(d => d.hand === game.handNo));
-        if (sess && res && !sess.over) { PM.session.onHandEnd(sess, game, res, { decs: Pn.state.decisions.filter(d => d.hand === game.handNo), D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length, soundPost: Pn.state.decisions.filter(d => !d.bad && d.street !== 'preflop').length }); setSessBar(); }
+        if (sess && res && !sess.over) { sess.live = false; PM.session.onHandEnd(sess, game, res, { decs: Pn.state.decisions.filter(d => d.hand === game.handNo), D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length, soundPost: Pn.state.decisions.filter(d => !d.bad && d.street !== 'preflop').length }); setSessBar(); }
         PM.session.standings.update(game);
         updatePills(); Pn.renderStats();
         saveNow();
@@ -203,7 +204,7 @@
   function setSessBar() {
     const b = $('#sessBar'); if (!b) return; if (!sess || sess.over) { b.classList.add('hidden'); document.body.classList.remove('sess'); return; }
     const done = PM.session.goalsDone(sess); b.classList.remove('hidden'); document.body.classList.add('sess');
-    b.innerHTML = `<b>Session</b> <span>${sess.played}/${sess.total}</span><i class="sdots">${sess.goals.map(g => `<u class="${g.done ? 'on' : ''}"></u>`).join('')}</i><span class="sg">Goals ${done}/3 ▸</span>`;
+    b.innerHTML = `<b>Session</b> <span>${Math.min(sess.total, sess.played + (sess.live ? 1 : 0))}/${sess.total}</span><i class="sdots">${sess.goals.map(g => `<u class="${g.done ? 'on' : ''}"></u>`).join('')}</i><span class="sg">Goals ${done}/3 ▸</span>`;
     b.onclick = () => goalsSheet(sid, false);
   }
   function goalsSheet(my, first) {
@@ -247,8 +248,8 @@
     const st = STAKES[cfg.stakeIdx]; let changed = false;
     for (const s of game.seats) {
       if (s.isHuman || s.remote || s.stack >= st.bb) continue; changed = true;
-      if (R.rand() < 0.5) { s.stack = stackFor(st.bb); toast(`${s.name} rebuys for ${fmt(s.stack)}`); lastSwaps.push({ id: s.id, old: s.name, kind: 'rebuy' }); }
-      else { const taken = game.seats.map(x => x.face); const id = pickRoster(1, cfg.field === 'custom' ? 'mix' : cfg.field, [], taken)[0]; const P = A.byId[id]; if (skipping) toast(`${s.name} busted — ${P.name} sits down`); lastSwaps.push({ id: s.id, old: s.name, name: P.name, kind: 'new' }); Object.assign(s, { name: P.name, persona: P, face: id, stack: stackFor(st.bb), ai: null, stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 } }); }
+      if (R.rand() < 0.5) { s.stack = stackFor(st.bb, true); toast(`${s.name} rebuys for ${fmt(s.stack)}`); lastSwaps.push({ id: s.id, old: s.name, kind: 'rebuy' }); }
+      else { const taken = game.seats.map(x => x.face); const id = pickRoster(1, cfg.field === 'custom' ? 'mix' : cfg.field, [], taken)[0]; const P = A.byId[id]; if (skipping) toast(`${s.name} busted — ${P.name} sits down`); lastSwaps.push({ id: s.id, old: s.name, name: P.name, kind: 'new' }); Object.assign(s, { name: P.name, persona: P, face: id, stack: stackFor(st.bb, true), ai: null, stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 } }); }
     }
     return changed;
   }
@@ -315,6 +316,7 @@
     await UI.onEvent(type, d);
     if (my !== sid) throw new Abort();
     if (PM.talk) PM.talk.onEvent(type, d);
+    if (type === 'hand_start' && sess && !sess.over) { sess.live = true; setSessBar(); }   // the counter names the hand being played, like the Hand # pill
     if (type === 'hand_start' && sess && !sess.over && (sess.played === 5 || sess.played === 11)) { const t = PM.talk && PM.talk.dealer(sess.played === 5 ? 'session_halfway' : 'session_last_hand', { n: String(sess.played + 1) }); if (t && cfg.commentary !== 'off') setTimeout(() => { if (my === sid) UI.dsay(t, 5500); }, 2400); }
     if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
     switch (type) {
