@@ -13,7 +13,7 @@
     { id: 'dolores', name: 'Dolores', age: 67, from: 'Boise, ID', tier: 'Nit', style: 'Tight / Passive', skill: 0.45, loose: 0.55, aggr: 0.2, bluff: 0.02, station: 0.2, optimism: -0.06, fold2: 0.8, limp: 0.15, cbet: 0.35, trap: 0.4, tilt: 0.1, speed: 1.3, openX: 3, note: 'Waits for premium hands. A big bet from her means it.', av: { skin: '#f0c9a8', hair: 'bun', hc: '#d8d8d8', acc: 'glasses', shirt: '#6b4c8a' } },
     { id: 'vinny', name: 'Vinny', age: 34, from: 'Brooklyn, NY', tier: 'Fish', style: 'Maniac', skill: 0.28, loose: 1.7, aggr: 0.95, bluff: 0.75, station: 0.4, optimism: 0.05, fold2: 0.2, limp: 0.0, cbet: 0.9, trap: 0.0, tilt: 0.6, speed: 0.7, openX: 4, note: 'Raises everything, bets big, tilts hard after bad beats.', av: { skin: '#d9a07a', hair: 'slick', hc: '#1c1c1c', acc: 'chain', shirt: '#b3262c', beard: '#222' } },
     { id: 'sam', name: 'Sam', age: 41, from: 'Henderson, NV', tier: 'Regular', style: 'Tight-Aggressive', skill: 0.68, loose: 0.95, aggr: 0.7, bluff: 0.35, station: 0.15, optimism: 0, fold2: 0.45, limp: 0.03, cbet: 0.65, trap: 0.15, tilt: 0.2, speed: 1.0, openX: 2.5, note: 'Solid grinder. Position-aware, c-bets often, folds to heat.', av: { skin: '#c68b62', hair: 'short', hc: '#3a2a1a', acc: 'none', shirt: '#2f6a4f' } },
-    { id: 'kaito', name: 'Kaito', age: 29, from: 'Osaka, JP', tier: 'Shark', style: 'Loose-Aggressive Pro', skill: 0.92, loose: 1.3, aggr: 0.82, bluff: 0.55, station: 0.1, optimism: 0, fold2: 0.4, limp: 0.0, cbet: 0.7, trap: 0.2, tilt: 0.05, speed: 0.9, openX: 2.3, note: 'Balanced, creative, adjusts to you. Will bluff the river.', av: { skin: '#e8c19a', hair: 'spiky', hc: '#111', acc: 'headphones', shirt: '#1d2a44' } },
+    { id: 'kaito', name: 'Kaito', age: 29, from: 'Osaka, JP', tier: 'Shark', style: 'Loose-Aggressive Pro', skill: 0.92, loose: 1.12, aggr: 0.78, bluff: 0.55, station: 0.1, optimism: 0, fold2: 0.4, limp: 0.0, cbet: 0.7, trap: 0.2, tilt: 0.05, speed: 0.9, openX: 2.3, note: 'Balanced, creative, adjusts to you. Will bluff the river.', av: { skin: '#e8c19a', hair: 'spiky', hc: '#111', acc: 'headphones', shirt: '#1d2a44' } },
     { id: 'gus', name: 'Gus', age: 72, from: 'Reno, NV', tier: 'Regular', style: 'Old-School Trapper', skill: 0.6, loose: 0.8, aggr: 0.4, bluff: 0.15, station: 0.3, optimism: 0, fold2: 0.55, limp: 0.35, cbet: 0.4, trap: 0.7, tilt: 0.1, speed: 1.4, openX: 3, note: 'Slow-plays monsters, limps with pairs, takes forever to act.', av: { skin: '#e0b090', hair: 'bald', hc: '#bbb', acc: 'hat', shirt: '#8a6a2f', beard: '#ccc' } },
     { id: 'priya', name: 'Priya', age: 31, from: 'San Jose, CA', tier: 'Shark', style: 'Solver-Trained Reg', skill: 0.95, loose: 1.1, aggr: 0.65, bluff: 0.45, station: 0.1, optimism: 0, fold2: 0.4, limp: 0.0, cbet: 0.55, trap: 0.1, tilt: 0.02, speed: 0.95, openX: 2.2, note: 'Mixed strategies, sizes with purpose, very hard to read.', av: { skin: '#b9825a', hair: 'long', hc: '#1a1210', acc: 'glasses', shirt: '#0f5c63' } },
     { id: 'chad', name: 'Chad', age: 23, from: 'Austin, TX', tier: 'Regular', style: 'Tilt-Prone Online Kid', skill: 0.55, loose: 1.35, aggr: 0.85, bluff: 0.6, station: 0.25, optimism: 0.03, fold2: 0.35, limp: 0.0, cbet: 0.85, trap: 0.05, tilt: 0.9, speed: 0.6, openX: 3, note: 'Aggressive and fast, but a bad beat sends him on tilt.', av: { skin: '#f1cba7', hair: 'cap', hc: '#6a4a2a', acc: 'cap', shirt: '#0a84a6' } },
@@ -110,9 +110,10 @@
     const q = chipQ(bb), raiseOpt = (frac) => sizeTo(info, frac);
     const facing = info.currentBet - info.bet; // chips beyond what I've posted
     const openRaise = () => {
-      const base = P.openX * bb + info.limpers * bb;
+      const liveX = bb <= 2 ? 1.85 : bb <= 5 ? 1.35 : 1;   // live rooms open far bigger than online: 5-7x at $1/$2, 4x at $2/$5
+      const base = P.openX * bb * liveX + info.limpers * bb;
       const jitter = pick([0, 0, 0.5, -0.5, 1]) * (bb / 2) * (R.rand() < 0.6 ? 1 : 0);
-      let size = roundTo(base + jitter, q); if (P.skill > 0.7) size = roundTo(bb * (2.1 + R.rand() * 0.8) + info.limpers * bb, q);
+      let size = roundTo(base + jitter, q); if (P.skill > 0.7) size = roundTo(bb * (2.1 + R.rand() * 0.8) * liveX + info.limpers * bb, q);
       return { type: 'raise', to: raiseOpt(size) };
     };
     // ---- unopened ----
@@ -128,6 +129,7 @@
         if (effBB < 14 && pct < width * 0.8) return { type: 'raise', to: info.maxTo };
         return openRaise();
       }
+      if (info.limpers > 0 && P.skill > 0.6 && ['BTN', 'CO', 'HJ'].includes(pos) && pct < width * 1.3 && R.rand() < 0.55) return openRaise();   // isolate the limpers with position
       if (R.rand() < limpEff(P) * (info.limpers > 0 ? 0.9 : 0.6) && pct < width * (fishy(P) ? 1.45 : 1.7)) return { type: 'call' };   // speculative hands: see a cheap flop (the first limp is what starts a limped pot)
       if (pos === 'SB' && pct < width * 1.35 && R.rand() < 0.55) return { type: 'call' };
       if (pos === 'BB') return info.toCall === 0 ? { type: 'check' } : { type: 'fold' };

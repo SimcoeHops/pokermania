@@ -73,13 +73,13 @@
     if (!board.length) { const e = PM.PREFLOP[O.classKey(hole[0], hole[1])].eq; vsRand = { eq: e, win: null, exact: true, note: 'all-in equity vs one random hand (250k-run table)' }; }
     else { const ex = await O.exactHU(hole, board, () => my === P.token); if (!ex || my !== P.token) return; vsRand = Object.assign(ex, { note: 'exact enumeration of every opposing hand & runout' }); }
     if (my !== P.token) return;
-    setBadge(vsRand.eq, hole, board, folded);
+    setBadge(vsRand.eq, hole, board, folded, 'random');
     let vsTable = null; if (nOpp > 1) { vsTable = O.equityMC(hole, board, nOpp, 9000, null); }
     await O.tick(); if (my !== P.token) return;
     let limits = null, vsRange = null;
     if (info) { limits = PM.AI.coachLimits(info); vsRange = O.equityMC(hole, board, nOpp, 6000, limits); }
     else if (!folded) { vsRange = null; }
-    setBadge((vsRange || vsTable || vsRand).eq, hole, board, folded);
+    setBadge((vsRange || vsTable || vsRand).eq, hole, board, folded, vsRange ? 'range' : vsTable ? 'table' : 'random');
     const rows = [];
     const row = (lbl, r, sub) => `<div class="eqrow"><span class="lbl">${lbl}</span><span class="val">${pct(r.eq)}</span><div class="bar"><i class="w" style="width:${r.eq * 100}%"></i></div><span class="sm">${sub}</span></div>`;
     rows.push(row(tg('vsrandom', 'vs 1 random hand'), vsRand, vsRand.note + (vsRand.win != null ? ` · win ${pct(vsRand.win)} · tie ${pct(vsRand.tie)}` : '')));
@@ -122,14 +122,15 @@
   }
 
   /* ---------- on-table equity badge + coach pop-up ---------- */
-  function setBadge(eq, hole, board, folded) {
+  const BASIS = { range: ['vs range', 'Your chance to win against the hands that would bet like this (their likely range), not against a random hand.'], table: ['vs field', 'Your chance to win against random hands from the players still in.'], random: ['vs random', 'Your chance to win against one random hand.'] };
+  function setBadge(eq, hole, board, folded, basis) {
     const seat = PM.UI && PM.UI.seatEl(0); if (!seat) return;
     let b = seat.querySelector('.hbadge'); const show = !folded && P.level !== 'blind' || P.peek;
     if (!show) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.className = 'hbadge'; seat.appendChild(b); }
     const cls = O.classKey(hole[0], hole[1]), made = board.length ? (O.handLabel(hole, board) || PM.eval.describe(PM.eval.evalCards(hole.concat(board)))).replace(/^a /, '') : cls;
     b.className = 'hbadge ' + (eq >= 0.6 ? 'hi' : eq >= 0.4 ? 'mid' : 'lo');
-    b.innerHTML = `<span class="hn">${made}</span><b>${Math.round(eq * 100)}%</b><span class="hw">to win</span>`; b.title = 'Your chance to win this hand against the players still in. Tap for coach advice.';
+    b.innerHTML = `<span class="hn">${made}</span><b>${Math.round(eq * 100)}%</b><span class="hw">${(BASIS[basis] || BASIS.table)[0]}</span>`; b.title = (BASIS[basis] || BASIS.table)[1] + ' Tap for coach advice.';
   }
   function clearBadge() { const seat = PM.UI && PM.UI.seatEl(0); const b = seat && seat.querySelector('.hbadge'); if (b) b.remove(); }
   let popT = null;
