@@ -18,6 +18,7 @@
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
   function load() { try { return JSON.parse(localStorage.getItem('pokermania.v1') || '{}'); } catch (e) { return {}; } }
   function save() { try { localStorage.setItem('pokermania.v1', JSON.stringify(cfg)); } catch (e) { } }
+  { const raw = load(); if (!raw.look2) { cfg.stackMode = 'off'; cfg.look2 = 1; save(); } }   // v3: the table shows stack numbers and depth rings instead of loose chip piles (Settings > Chip stacks brings the piles back)
   { const raw = load(); if (!raw.quiet) { cfg.banter = false; cfg.commentary = 'off'; cfg.quiet = 1; save(); } }   // v2: table chatter and dealer commentary start switched off (they can be turned back on in Settings)
   const Abort = PM.Abort;
   let skipping = false;   // 'Skip to next hand' after you fold: the rest of the hand plays out instantly

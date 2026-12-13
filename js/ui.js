@@ -174,7 +174,7 @@
     const cxc = cx, cyc = H * 0.46;
     seatEls.forEach((d, i) => {
       d.style.left = pos[i].x + 'px'; d.style.top = pos[i].y + 'px';
-      const b = betEls[i], k = i === 0 ? 0.42 : (cfg.stacks ? 0.52 : 0.4);
+      const b = betEls[i], k = i === 0 ? 0.42 : 0.52;
       b.style.left = (pos[i].x + (cxc - pos[i].x) * k) + 'px'; b.style.top = (pos[i].y + (cyc - pos[i].y) * k - (i === 0 ? u * 5 : 0)) + 'px'; b.style.transform = 'translate(-50%,-50%)';
     });
     placeRacks(); placeBets(); placeDealerBtn(false);
@@ -219,7 +219,7 @@
     const order = betEls.map((b, i) => i).filter(i => betEls[i]._v > 0);
     order.forEach(i => {
       const b = betEls[i], p = pos[i]; if (!p) return;
-      const k0 = i === 0 ? 0.42 : (cfg.stacks ? 0.52 : 0.4), dy0 = i === 0 ? u * 5 : 0;
+      const k0 = i === 0 ? 0.42 : 0.52, dy0 = i === 0 ? u * 5 : 0;
       const at = (k, off) => { const dx = cxc - p.x, dy = cyc - p.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; return [p.x + dx * k + nx * off, p.y + dy * k + ny * off - dy0]; };
       const cands = []; for (let k = 0.28; k <= 0.9; k += 0.06) for (const off of [0, 2.6, -2.6, 4.8, -4.8, 7.5, -7.5]) cands.push([k, off * u]); cands.sort((a, c) => (Math.abs(a[0] - k0) * 6 + Math.abs(a[1]) / u * 0.5) - (Math.abs(c[0] - k0) * 6 + Math.abs(c[1]) / u * 0.5));
       let best = null; b.style.transition = 'none';
@@ -294,12 +294,14 @@
       const style = s.isHuman || tidy() ? 'neat' : S.styleFor(s.persona), sig = s.stack + '|' + style + '|' + game.bb + '|' + (cfg.stacks ? 1 : 0) + '|' + (compact ? 1 : 0) + '|' + (tidy() ? 1 : 0) + '|' + game.seats.length;
       if (rw._sig !== sig) { const grew = rw._sig && s.stack > (rw._stk || 0); rw._sig = sig; rw._stk = s.stack; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : tidy() ? (game.seats.length > 7 ? 0.56 : 0.64) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: s.isHuman ? (compact ? 4 : 6) : tidy() ? 3 : compact ? 4 : 6, away: rw._away })); if (grew) settle(rw); schedPlace(); }
       rw.classList.toggle('out', !!s.sittingOut); rw.classList.toggle('folded', !!s.folded && !s.out); rw.classList.toggle('tidy', tidy() && !s.isHuman); } }
+    { const av = $('.av', d); if (av) { let r = $('.ring', av); if (!r) { av.insertAdjacentHTML('beforeend', '<svg class="ring" viewBox="0 0 100 100"><circle class="rb" cx="50" cy="50" r="46"/><circle class="rf" cx="50" cy="50" r="46" pathLength="100"/></svg>'); r = $('.ring', av); }
+      const lead = Math.max.apply(null, game.seats.map(x => x.stack)) || 1, f = Math.max(0, Math.min(1, s.stack / lead)); $('.rf', r).style.strokeDasharray = (f * 100) + ' 100'; r.classList.toggle('low', s.stack < game.bb * 30); } }   // how deep this stack is next to the chip leader
     fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }
   function setAct(s, text, cls) { const a = $('.act', seatEls[s.id]); a.textContent = text || ''; a.className = 'act' + (text ? ' on ' + (cls || '') : ''); schedPlace(); }
   function setPot(n, extra) {
     const pb = $('.potamt'), pc = $('.potchips'); pc.innerHTML = '';
-    if (n > 0) { pc.appendChild(G.chipStackEl(n, 1, { bb: n / game.bb, style: 'heap', pot: true, seed: 'pot', scale: 1.1 })); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); if (n > (setPot._n || 0)) settle(pc); } else pb.classList.remove('on');
+    if (n > 0) { pc.appendChild(G.chipStackEl(n, 1, { bb: n / game.bb, style: 'neat', pot: true, seed: 'pot', scale: 1.1 })); pb.textContent = 'Pot ' + fmt(n); pb.classList.add('on'); if (n > (setPot._n || 0)) settle(pc); } else pb.classList.remove('on');
     setPot._n = n; schedPlace();
   }
   /* dealer commentary (helpful + funny); returns true if it spoke */
