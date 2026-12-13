@@ -58,6 +58,7 @@
     let j = 0; const fast = dt > 0.95 * SPD && dt < 1.05 * SPD;
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
+      if (p.hold > 0) { p.hold -= dt; sq(p, 1, p.base); ps[j++] = p; continue; }   // a card pixel waiting its turn to scatter: it just sits there as paper
       p.life -= dt; if (p.life <= 0) { if (p.die) p.die(p); continue; }
       if (p.drag !== 1) { const dp = fast ? p.drag : Math.pow(p.drag, dt); p.vx *= dp; p.vy *= dp; }
       if (p.orb) {   // a comet circling a pair of cards on a rounded track, shedding a trail; the ring swells a little as it fades
@@ -66,6 +67,8 @@
         const hd = at(a2); p.x = hd[0]; p.y = hd[1];
         for (let q = 0; q < 3; q++) { const t = at(a1 + (a2 - a1) * q / 3); add({ x: t[0], y: t[1], life: 36 - q * 4, c: p.c, shape: 'sq', fade: 1 }); }   // three trail points per frame along the distance just covered, so the tail is unbroken
         p.ph += 0.2 * dt;
+      } else if (p.sw) {   // sucked in a spiral toward a point (the pot): the radius shrinks while the angle winds up
+        const o = p.sw, k0 = 1 - p.life / p.max; o.a += o.w * (0.5 + k0 * 1.6) * dt; o.r = o.r0 * Math.pow(1 - k0, 1.25); p.x = o.cx + Math.cos(o.a) * o.r; p.y = o.cy + Math.sin(o.a) * o.r * 0.8;
       } else {
       p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.ph += 0.2 * dt; }
       if (p.sway) p.x += Math.sin(p.ph * 0.5) * p.sway * dt;
@@ -108,10 +111,10 @@
   }
   /* sparks, embers and ash are the bulk of the particles: also written into the pixel buffer, with their fade as the pixel's alpha */
   function clearBox() { for (let y = by0; y < by1; y++) u32.fill(0, y * w + bx0, y * w + bx1); dirty = false; }
-  function sq(p, a) {
+  function sq(p, a, cc) {
     const z = Math.max(1, Math.round(p.sz)), x = Math.round(p.x), y = Math.round(p.y);
     if (x < 0 || y < 0 || x + z > w || y + z > h) return;
-    const col = ((rgba(p.c) & 0xffffff) | ((a * 255) << 24)) >>> 0; mark(x, y, z);
+    const col = ((rgba(cc || p.c) & 0xffffff) | ((a * 255) << 24)) >>> 0; mark(x, y, z);
     for (let yy = 0; yy < z; yy++) { const o = (y + yy) * w + x; for (let xx = 0; xx < z; xx++) u32[o + xx] = col; }
   }
   function draw(p, k) {
@@ -207,6 +210,67 @@
     });
     return true;
   }
+
+  /* ---------- other ways to lose a hand ----------
+     Each takes the same card list as incinerate() and turns the card into its own pixels first (so it never just blinks out), then scatters them in its own way. */
+  const cardBase = up => up ? (Math.random() < 0.07 ? '#c8323c' : Math.random() < 0.06 ? '#2a2a2a' : pick(['#f4f0e6', '#ece6d6', '#f4f0e6'])) : (Math.random() < 0.1 ? '#c9a24a' : pick(['#322f2f', '#3b342e', '#3f3932']));
+  const MIST = ['#f2f5fa', '#dfe5ee', '#c8d0de', '#b3bccd'];
+  /** mode: 'explode' | 'mist' | 'stardust' | 'vortex'. `to` = {x, y} (the pot, in table pixels) for the vortex. */
+  function scatter(cards, mode, to) {
+    if (quiet() || !ensure()) return false;
+    let need = 0; cards.forEach(c => { const k = lv.stride; need += Math.ceil(Math.max(4, Math.round(c.w / S)) / k) * Math.ceil(Math.max(5, Math.round(c.h / S)) / k) * 2.2; });
+    capX += need; setTimeout(() => { capX = Math.max(0, capX - need); }, 5200);
+    cards.forEach(c => {
+      const k = lv.stride, cw = Math.max(4, Math.round(c.w / S)), ch = Math.max(5, Math.round(c.h / S)), cx = px(c.x), cy = px(c.y), co = Math.cos(c.rot || 0), si = Math.sin(c.rot || 0);
+      const tx = to ? px(to.x) : w / 2, ty = to ? px(to.y) : h / 2;
+      if (mode === 'explode') { add({ x: cx, y: cy, r: 14, life: 16, c: '#fff', shape: 'ring', fade: 1 }); add({ x: cx, y: cy, r: 24, life: 22, c: FL.em, shape: 'ring', fade: 1 }); flash = Math.max(flash, 0.1); }
+      for (let i = 0; i < cw; i += k) for (let j = 0; j < ch; j += k) {
+        const lx = (i + k / 2) - cw / 2, ly = (j + k / 2) - ch / 2, x0 = cx + lx * co - ly * si - (k > 1 ? 1 : 0), y0 = cy + lx * si + ly * co - (k > 1 ? 1 : 0), base = cardBase(c.up);
+        const o = { x: x0, y: y0, sz: k, base, keep: true, shape: 'sq' }, d = Math.hypot(lx, ly) || 1, ang = Math.atan2(y0 - cy, x0 - cx);
+        if (mode === 'explode') {            // a blast from the middle of the card: the paper goes outward fast, falls, and the bits closest to the centre turn to fire
+          const v = rnd(0.9, 3.1) * (1.15 - Math.min(0.5, d / (cw + ch)));
+          Object.assign(o, { hold: d * 0.12, vx: Math.cos(ang) * v + rnd(-0.3, 0.3), vy: Math.sin(ang) * v - rnd(0.2, 1.2), g: 0.07, drag: 0.968, life: rnd(46, 90), c: Math.random() < 0.28 ? pick(FL.sp) : base, fade: 1, floor: y0 + rnd(10, 46), twinkle: Math.random() < 0.3 });
+        } else if (mode === 'mist') {        // the card goes pale and lifts off as steam, drifting a long way across the table before it is gone
+          const dir = tx > cx ? 1 : -1;
+          Object.assign(o, { hold: rnd(0, 7) + (ch / 2 - ly) * 0.18, vx: dir * rnd(0.2, 0.7), vy: -rnd(0.1, 0.5), g: -0.0025, drag: 0.992, sway: rnd(0.12, 0.4), life: rnd(210, 400), c: pick(MIST), fade: 1, sz: k * (Math.random() < 0.3 ? 2 : 1) });
+        } else if (mode === 'stardust') {    // glittering motes in the table's own colours that curl up and wink out
+          Object.assign(o, { hold: rnd(0, 10), vx: rnd(-0.25, 0.25), vy: -rnd(0.3, 0.9), g: -0.006, drag: 0.985, sway: rnd(0.2, 0.7), life: rnd(70, 140), c: Math.random() < 0.5 ? pick(FL.sp) : pick(['#fff', '#fff7c2', '#bff4ff']), fade: 1, twinkle: true });
+        } else {                              // vortex: a spiral that winds the whole hand into the pot
+          const dx = x0 - tx, dy = (y0 - ty) / 0.8;
+          Object.assign(o, { hold: rnd(0, 9), c: Math.random() < 0.55 ? base : pick(FL.sp), life: rnd(46, 70), fade: 0, sw: { cx: tx, cy: ty, a: Math.atan2(dy, dx), r0: Math.hypot(dx, dy), r: Math.hypot(dx, dy), w: (Math.random() < 0.5 ? 1 : 1) * 0.1 } });
+          o.die = p => add({ x: p.x, y: p.y, life: 14, c: '#ffe38a', shape: 'sq', fade: 1 });
+        }
+        add(o);
+      }
+      if (mode === 'explode') for (let i = 0, m = sc(10); i < m; i++) { const a = rnd(0, 6.283), v = rnd(1.4, 3.2); add({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.6, g: 0.06, drag: 0.97, life: rnd(20, 40), c: pick(FL.sp), shape: 'sq', fade: 1, hold: 0 }); }
+    });
+    if (mode === 'explode') shake(3);
+    return true;
+  }
+  /** a card hits the board: a shock ring along the table, dust that rolls out sideways, a few sparks. strength 1 = a street card, 2 = the river. */
+  function impact(x, y, strength) {
+    if (quiet() || !ensure()) return; x = px(x); y = px(y); const st = strength || 1;
+    add({ x, y, r: 14 * st, life: 14, c: '#fff', shape: 'ring', fade: 1 });
+    for (let i = 0, m = sc(8 * st); i < m; i++) { const side = i % 2 ? 1 : -1; add({ x: x + side * rnd(2, 8), y: y + rnd(2, 8), vx: side * rnd(0.5, 1.5), vy: -rnd(0, 0.3), drag: 0.95, life: rnd(22, 36), c: pick(['#e9edf2', '#cfd6e0', '#b9c2d0']), shape: 'puff', sz: rnd(1.2, 2) * (st > 1 ? 1.3 : 1) }); }
+    for (let i = 0, m = sc(6 * st); i < m; i++) { const a = -rnd(0.2, 2.9); add({ x, y, vx: Math.cos(a) * rnd(0.8, 2), vy: Math.sin(a) * rnd(0.8, 2), g: 0.08, drag: 0.97, life: rnd(14, 26), c: pick(GOLD), shape: 'sq', fade: 1 }); }
+    flash = Math.max(flash, 0.04 * st);
+  }
+  /** a quick glint across a high card: a couple of stars on its face, and a bigger one for aces */
+  function glint(box, big) {
+    if (quiet() || !ensure()) return;
+    const n = big ? 3 : 2; for (let i = 0; i < n; i++) later(() => add({ x: px(box.x + box.w * rnd(0.15, 0.85)), y: px(box.y + box.h * rnd(0.12, 0.8)), life: rnd(20, 30), c: pick(['#fff', '#fff7c2', '#bff4ff']), shape: 'star' }), i * 150);
+  }
+
+  /** a big raise: flame comets race round the chips while fire licks up from them. tier 1 = over a quarter of the pot, 2 = about the pot, 3 = an overbet. */
+  function flames(x, y, tier) {
+    if (quiet() || !ensure()) return; x = px(x); y = px(y); tier = Math.max(1, Math.min(3, tier | 0));
+    const cols = [FL.w, FL.h, FL.m, FL.h, FL.m, FL.d];
+    for (let i = 0, n = sc(2 + tier * 2); i < n; i++) add({ x, y, life: 60 + tier * 26, c: cols[i % cols.length], shape: 'sq', sz: 2, keep: true, orb: { cx: x, cy: y, rx: 9 + tier * 2.5 + (i % 3) * 2, ry: 6 + tier * 1.6 + (i % 2) * 2, a: rnd(0, 6.283) + i, w: (i % 2 ? 1 : -1) * (0.12 + tier * 0.012 + i * 0.004) }, die: p => { for (let q = 0; q < 4; q++) add({ x: p.x, y: p.y, vx: rnd(-0.6, 0.6), vy: -rnd(0.3, 1.1), g: 0.02, life: rnd(14, 26), c: pick(FL.sp), shape: 'sq', fade: 1 }); } });
+    const steps = 9 + tier * 4;
+    for (let k = 0; k < steps; k++) later(() => { for (let q = 0, m = sc(3 + tier * 2); q < m; q++) add({ x: x + rnd(-8, 8), y: y + rnd(-1, 5), vx: rnd(-0.18, 0.18), vy: -rnd(0.5, 1.3 + tier * 0.25), g: -0.012, drag: 0.985, life: rnd(14, 26 + tier * 5), c: pick(cols), shape: 'sq', sz: Math.random() < 0.4 ? 2 : 1, fade: 1, twinkle: Math.random() < 0.3 }); }, k * 45);
+    add({ x, y: y + 2, r: 18 + tier * 6, life: 70 + tier * 20, c: '#000', shape: 'glow', keep: true });
+    flash = Math.max(flash, 0.03 * tier); if (tier >= 3) shake(2);
+  }
   /** a gold ring (with a few jewel-coloured comets for the very best hands) races around a pair of cards, then twinkles out. `box` = {x, y, w, h} in table pixels; tier 2 = the rainbow one. */
   function ring(box, tier) {
     if (quiet() || !ensure()) return false;
@@ -221,5 +285,5 @@
     t.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${-px_}px),calc(-50% + ${px_ * 0.6}px))` }, { transform: `translate(calc(-50% + ${px_}px),calc(-50% + ${-px_ * 0.6}px))` }, { transform: 'translate(-50%,-50%)' }], { duration: 300, easing: 'ease-out' });
   }
   function clear() { timers.forEach(clearTimeout); timers = []; ps = []; flash = 0; if (ctx) ctx.clearRect(0, 0, w, h); if (dirty) clearBox(); }
-  PM.fx = { setLevel, active: () => on && !quiet(), level: () => lvName, theme: n => { FL = FLAME[n] || FLAME.vegas; flameU(); }, incinerate, coins, firework, fireworks, confetti, sparkles, storm, poof, shock, ring, shake, clear, flash: v => { if (ensure()) { flash = Math.max(flash, v); start(); } }, enable: v => { on = !!v; if (!on) clear(); }, count: () => ps.length };
+  PM.fx = { setLevel, active: () => on && !quiet(), level: () => lvName, theme: n => { FL = FLAME[n] || FLAME.vegas; flameU(); }, incinerate, scatter, flames, impact, glint, coins, firework, fireworks, confetti, sparkles, storm, poof, shock, ring, shake, clear, flash: v => { if (ensure()) { flash = Math.max(flash, v); start(); } }, enable: v => { on = !!v; if (!on) clear(); }, count: () => ps.length };
 })(window);

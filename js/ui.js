@@ -375,6 +375,33 @@
 
   function rectCenter(e) { const r = e.getBoundingClientRect(), t = table.getBoundingClientRect(); return { x: r.left + r.width / 2 - t.left, y: r.top + r.height / 2 - t.top }; }
   function dealerPoint() { const t = table.getBoundingClientRect(), u = parseFloat(getComputedStyle(table).getPropertyValue('--u')) || 8; return { x: W / 2, y: u * 7.2 }; }
+  /** flop, turn and river cards are thrown from high above and slam into the felt: a hard drop, a squash on landing, dust and a shake */
+  function slamIn(card, from, str) {
+    if (!fxOn()) return flyIn(card, from, 460);
+    const to = rectCenter(card), dx = from.x - to.x, dy = from.y - to.y, spin = Math.random() * 50 - 25, hi = Math.min(120, W * 0.3), dur = 520;
+    dealerDo('deal');
+    const a = card.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(.4) rotate(${spin * 3}deg)`, opacity: .15, offset: 0 },
+      { transform: `translate(${dx * 0.3}px,${dy * 0.3 - hi}px) scale(1.5) rotate(${spin}deg)`, opacity: 1, offset: .42, easing: 'cubic-bezier(.55,0,.9,.4)' },
+      { transform: 'translate(0,0) scale(.94,1.1) rotate(0deg)', opacity: 1, offset: .72 },
+      { transform: 'translate(0,2px) scale(1.12,.86)', opacity: 1, offset: .8 },
+      { transform: 'scale(.98,1.03)', offset: .9 },
+      { transform: 'none', opacity: 1, offset: 1 }], { duration: dur, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'backwards' });
+    later(() => { try { const c = rectCenter(card); PM.fx.impact(c.x, c.y + card.offsetHeight * 0.35, str); PM.fx.shake(str > 1 ? 4 : 2.2); if (str > 1 && S.thud) S.thud(); } catch (e) { } }, dur * 0.74);
+    return a;
+  }
+  /** now and then a high card (J, Q, K, A) on the board or in a hand glints */
+  let glintT = 0;
+  function glintLoop() {
+    if (glintT) return; glintT = setInterval(() => {
+      try {
+        if (!fxOn() || document.hidden) return;
+        const hi = $$('#board .card.up, .seat .hole .card.up').filter(c => c.dataset.c !== undefined && (c.dataset.c >> 2) >= 9); if (!hi.length || Math.random() < 0.35) return;
+        const c = hi[Math.floor(Math.random() * hi.length)], r = c.getBoundingClientRect(), tr = table.getBoundingClientRect();
+        PM.fx.glint({ x: r.left - tr.left, y: r.top - tr.top, w: r.width, h: r.height }, (c.dataset.c >> 2) === 12);
+      } catch (e) { }
+    }, 1500);
+  }
   function flyIn(card, from, dur, delay) {
     const to = rectCenter(card), dx = from.x - to.x, dy = from.y - to.y, spin = Math.random() * 120 - 60, lift = Math.min(40, Math.hypot(dx, dy) * 0.12) * (dx > 0 ? -1 : 1);
     dealerDo('deal');
@@ -396,11 +423,16 @@
     $$('.slot,.card', boardEl).forEach(e => e.remove()); for (let i = 0; i < 5; i++) boardEl.appendChild(el('div', 'slot'));
     banner.innerHTML = ''; clearReveal(); game.seats.forEach(s => { setAct(s, ''); });
   }
+  /* a folded hand leaves one of five ways, picked at random (never the same twice running); the burn is the original and comes up most often */
+  let lastFold = '';
+  function pickFold() { const bag = ['burn', 'burn', 'explode', 'mist', 'stardust', 'vortex'].filter(m => m !== lastFold); return lastFold = bag[Math.floor(Math.random() * bag.length)]; }
   /** fold = the cards burn away (pixel effect); returns false when effects are off so the old fly-away plays instead */
   function burnCards(hc) {
     if (!fxOn() || !hc.length) return false;
     const tr = table.getBoundingClientRect(), list = hc.map(c => { const r = c.getBoundingClientRect(), m = (() => { try { return new DOMMatrix(getComputedStyle(c).transform); } catch (e) { return null; } })(); return { x: r.left + r.width / 2 - tr.left, y: r.top + r.height / 2 - tr.top, w: c.offsetWidth, h: c.offsetHeight, rot: m ? Math.atan2(m.b, m.a) : 0, up: c.classList.contains('up') }; });
-    if (!PM.fx.incinerate(list)) return false; try { PM.sfx.sizzle(); } catch (e) { } hc.forEach(c => { c.style.transition = 'none'; c.style.opacity = 0; }); return true;
+    const mode = pickFold(), pr = potBox.getBoundingClientRect(); let ok;
+    if (mode === 'burn') ok = PM.fx.incinerate(list); else ok = PM.fx.scatter(list, mode, { x: pr.left + pr.width / 2 - tr.left, y: pr.top + pr.height / 2 - tr.top });
+    if (!ok) return false; try { const f = { burn: S.sizzle, explode: S.thud, mist: S.slide, stardust: S.shine, vortex: S.slide }[mode]; f && f.call(S); } catch (e) { } hc.forEach(c => { c.style.transition = 'none'; c.style.opacity = 0; }); return true;
   }
   /** a strong starting hand (the top ~8%: pairs from 66 up, AJs+, ATs, AQo+, KQs...) gets a gold ring racing around it; the very best (AA, KK, QQ) add jewel-coloured comets */
   function heroShine(hero) {
@@ -444,7 +476,7 @@
         for (const s of game.seats) if (!s.out && (s.isHuman || (cfg.reveal && !s.remote))) {
           holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 140); }); if (s.isHuman) S.flip();
         }
-        heroShine(hero); await sleep(520); break;
+        glintLoop(); heroShine(hero); await sleep(520); break;
       }
       case 'turn': {
         const s = d.seat; seatEls.forEach((x, i) => x.classList.toggle('turn', i === s.id)); setAct(s, '');
@@ -460,6 +492,7 @@
         else if (a.type === 'call') { txt = 'Call ' + fmt(a.amount); S.chip(3); }
         else { txt = (a.isBet ? 'Bet ' : 'Raise to ') + fmt(a.to); cls = 'raise'; if (a.allIn) { txt = 'ALL-IN ' + fmt(a.to); S.allin(); } else S.chip(4); }
         setAct(s, txt, cls); refreshSeat(s); setPot(game.pot);
+        if (cls === 'raise' && !a.allIn && fxOn()) { const add = a.amount || 0, before = game.pot - add; if (before >= game.bb * 4 && add > before * 0.25) { const tier = add >= before * 1.5 ? 3 : add >= before * 0.75 ? 2 : 1, b = betEls[s.id]; later(() => { try { const c = rectCenter(b); PM.fx.flames(c.x, c.y, tier); b.classList.add('hot'); later(() => b.classList.remove('hot'), 1900); if (tier >= 2 && S.sizzle) S.sizzle(); } catch (e) { } }, 90); } }
         if (a.allIn) { if (fxOn()) { const c = rectCenter($('.plate', seatEls[s.id])); PM.fx.shock(c.x, c.y); } dealerDo('lean'); dsay(PM.commentary.allIn(s, a, game), 4600); } else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
         const line = PM.AI.chat(s, a.allIn ? 'allin' : a.type === 'fold' && game.street !== 'preflop' ? 'fold' : ''); if (line) chat(s, line);
         await sleep(a.type === 'fold' ? 300 : 520); break;
@@ -481,7 +514,7 @@
           const target = $$('.slot', boardEl)[0];
           const c = G.cardEl(d.cards[k], false); G.setCard(c, d.cards[k]); boardEl.replaceChild(c, target);
           if (slow) { c.classList.add('slowflip'); flyIn(c, from, 600); S.deal(); await sleepRaw(150); later(() => { c.classList.add('up'); S.flip(); }, 560); later(riverImpact, 700); await sleepRaw(1500); continue; }
-          flyIn(c, from, 460); S.deal(); await sleep(150);
+          slamIn(c, from, d.street === 'river' ? 2 : 1); S.deal(); await sleep(150);
           later(() => { c.classList.add('up'); S.flip(); }, 380 + k * 40);
         }
         const names = d.cards.map(c => PM.cards.RANKS[c >> 2].replace('T', '10') + PM.cards.SUIT_SYM[c & 3]).join(' ');

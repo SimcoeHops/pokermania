@@ -675,3 +675,8 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .pp .hbadge{top:auto;bottom:calc(var(--u)*.75);left:auto;right:calc(var(--u)*.9);transform:none;padding:calc(var(--u)*.15) calc(var(--u)*.8);gap:calc(var(--u)*.45);font-size:calc(var(--u)*1)}
 .pp .hbadge b{font-size:calc(var(--u)*1.35)}.pp .hbadge .hw{display:none}.pp .hbadge .hn{max-width:calc(var(--u)*7.4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pp .seat:not(.hero):has(.card.up) .act{max-width:calc(100% - var(--u)*6.4)}
+
+/* a big raise: the amount flares like it is on fire for a couple of seconds */
+.bet.hot .amt{animation:hotAmt .42s ease-in-out 4;border-color:#ffb347;color:#fff3c4;text-shadow:0 0 6px #ff8a2a}
+@keyframes hotAmt{0%,100%{box-shadow:0 0 6px 1px #ff8a2a88,0 0 14px 3px #ff5a1a44}50%{box-shadow:0 0 12px 4px #ffb347cc,0 0 26px 8px #ff5a1a88}}
+@media (prefers-reduced-motion:reduce){.bet.hot .amt{animation:none}}
