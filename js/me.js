@@ -1,10 +1,10 @@
-/* The player's own profile: a name and one of twelve painted characters. Stored on this device only.
+/* The player's own profile: a name and one of 32 painted characters. Stored on this device only.
    The name is the same one the multiplayer screens already used (pm.pnet.name); the character is new (pm.me.hero).
    fieldHTML() is one compact control (portrait chip + name box, tap the portrait to open the character grid) that every screen shares:
    the welcome screen, table settings, the host screen and both join screens. */
 (function (g) {
   const PM = g.PM = g.PM || {};
-  const HEROES = [['cowboy', 'Dusty'], ['professor', 'Prof'], ['boxer', 'Rocky'], ['dog', 'Duke'], ['hustler', 'Hustler'], ['kid', 'Lucky'], ['showgirl', 'Vegas Vi'], ['biker', 'Tank'], ['sweats', 'Sweats'], ['shades', 'Cool Kid'], ['gent', 'The Gent'], ['tiki', 'Mahalo']];
+  const HEROES = [['cowboy', 'Dusty'], ['professor', 'Prof'], ['boxer', 'Rocky'], ['dog', 'Duke'], ['hustler', 'Hustler'], ['kid', 'Lucky'], ['showgirl', 'Vegas Vi'], ['biker', 'Tank'], ['sweats', 'Sweats'], ['shades', 'Cool Kid'], ['gent', 'The Gent'], ['tiki', 'Mahalo'], ['rookie', 'Rookie'], ['roller', 'High Roller'], ['fisher', 'Grandpa'], ['magician', 'Magica'], ['tourist', 'Tourist'], ['pro', 'The Pro'], ['nana', 'Nana'], ['bartender', 'Bartender'], ['astro', 'Astro'], ['salesman', 'Slick'], ['capkid', 'Cap'], ['teen', 'Bubbles'], ['thinker', 'Thinker'], ['sheriff', 'Sheriff'], ['bossl', 'Boss Lady'], ['bulldog', 'Bruno'], ['persian', 'Duchess'], ['tabby', 'Ginger'], ['retriever', 'Sir Biscuit'], ['blackcat', 'Shadow']];
   const NK = 'pm.pnet.name', HK = 'pm.me.hero', listeners = [];
   const clean = s => String(s || '').replace(/[<>&"'`]/g, '').trim().slice(0, 12);
   const ok = id => HEROES.some(h => h[0] === id);
