@@ -806,3 +806,7 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 @keyframes foFl{0%{filter:brightness(3.2) saturate(0)}100%{filter:none}}
 @keyframes foStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(3.5)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
 @keyframes foWin{0%{transform:scale(.94)}60%{transform:scale(1.07) rotate(1deg)}100%{transform:scale(1.03)}}
+
+.advice .cwhy{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:7px;font-size:calc(var(--u,10px)*1.25);line-height:1.38}
+.advice .cwhy li{padding-left:2px}
+.advice .cwhy b{color:#f0d78c}

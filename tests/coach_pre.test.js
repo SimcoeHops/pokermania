@@ -1,0 +1,13 @@
+global.window = global; ['core', 'preflop', 'odds', 'coach_rules', 'ranges', 'coach_pre'].forEach(f => require('../js/' + f + '.js')); const PM = global.PM;
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } else console.log('ok  ', m); };
+const fmt = n => '$' + n;
+const rd = (cls, pos, rp, behind, toCall = 8, pot = 11) => PM.coachPre.read({ cls, pc: PM.PREFLOP[cls].pct, pos, raiserPos: rp, raiserName: 'Gloria', behind, callers: 0, nPl: 6, toCall, pot, bb: 2, eff: 200, need: toCall / (pot + toCall), fmt });
+const a = rd('ATo', 'BTN', 'CO', ['SB', 'BB']), b = rd('ATo', 'BTN', 'UTG', ['SB', 'BB']);
+ok(a.act === 'call' && a.close, 'ATo on the button vs a cutoff raise is a close call');
+ok(b.act === 'fold', 'the same hand vs an under-the-gun raise is a fold');
+ok(/under the gun/.test(a.points.find(p => p[0] === 'Putting it together')[1]), 'the verdict explains how an earlier-position raise would change it');
+ok(a.points.some(p => p[0] === 'Behind you' && /SB and BB/.test(p[1])), 'it names who is still to act behind you');
+ok(a.points.some(p => p[0] === 'Your seat' && /on the button/.test(p[1])), 'it explains acting last after the flop');
+ok(rd('KJo', 'CO', 'UTG', ['BTN', 'SB', 'BB']).act === 'fold', 'KJo out of the cutoff folds to an early raise');
+ok(rd('T9s', 'BTN', 'CO', ['SB', 'BB']).act === 'call', 'T9s on the button calls a cutoff raise');
+console.log(bad ? bad + ' FAILED' : 'coach_pre OK'); process.exit(bad ? 1 : 0);
