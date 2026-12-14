@@ -20,7 +20,9 @@
     let t = open * (inPos ? 0.62 : 0.42);                                   // in position you realise more of your equity, so continue wider
     const behind = (x.behind || []).length; t *= Math.max(0.6, 1 - 0.12 * behind);   // every player still to act can squeeze you
     t += 0.025 * Math.min(2, x.callers || 0);                               // callers in front: bigger pot, better implied odds
-    if (x.raiseBB > 5) t *= 0.85; else if (x.raiseBB <= 3) t *= 1.1;      // the bigger the raise, the less you can afford to see a flop
+    if (x.pair) { /* a pair's price is judged by stack depth below */ } else if (x.raiseBB >= 8) t *= 0.6; else if (x.raiseBB > 6) t *= 0.75; else if (x.raiseBB > 5) t *= 0.85; else if (x.raiseBB <= 3) t *= 1.1;   // a huge raise is a real hand
+    if (x.need > 0.35) t *= 0.85;                                           // a poor price on top of that
+    if (x.pair) t *= 1 + 0.2 * Math.min(2, x.callers || 0);                 // set-mining multiway: more players pay you off when you hit      // the bigger the raise, the less you can afford to see a flop
     if (x.deep) t *= 1.1; else if (x.short) t *= 0.8;
     if (x.dominated) t *= 0.85;
     if (x.pos === 'BB' && x.need <= 0.3) t *= 1.3;                          // a blind already in, and a discount on the call
@@ -32,7 +34,7 @@
     const gap = Math.abs(r1 - r2), conn = !pair && gap <= 2 && r2 <= 9;
     const dominated = !pair && !suited && (hi === 'A' || hi === 'K' || hi === 'Q') && r2 >= 3 && !(hi === 'A' && lo === 'K') && !(hi === 'A' && lo === 'Q');   // e.g. ATo, KJo, QTo: often beaten by the same card with a better kicker
     const effBB = x.eff / x.bb, raiseBB = (x.toCall + (x.myBet || 0)) / x.bb;
-    const sit = Object.assign({}, x, { raiseBB, dominated, deep: effBB >= 70, short: effBB < 30, suitedish: suited || pair || conn });
+    const sit = Object.assign({}, x, { pair, raiseBB, dominated, deep: effBB >= 70, short: effBB < 30, suitedish: suited || pair || conn });
     // the 'top X%' ranking comes from raw equity, which undersells suited and connected hands that win big pots, so credit them
     const ratio = x.toCall > 0 ? x.eff / x.toCall : 99, adj = pair ? (ratio >= 15 ? 0.6 : ratio >= 10 ? 0.85 : 1.6) : suited && conn ? 0.3 : suited ? 0.72 : conn ? 0.85 : 1, pcE = x.pc * adj;
     const T = threshold(sit), score = pcE > 0 ? T.t / pcE : 9;

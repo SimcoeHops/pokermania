@@ -21,10 +21,10 @@
     for (let lo = 0; lo <= 9; lo++) { let n = 0, mine = false; for (let k = 0; k < 5; k++) if (has[lo + k]) { n++; if (rk(a) + 1 === lo + k || rk(b) + 1 === lo + k || (rk(a) === 12 && lo + k === 0) || (rk(b) === 12 && lo + k === 0)) mine = true; } if (n >= 4 && mine) return true; }
     return false;
   }
-  /** how strong the two cards are on this board right now (draws count as about two pair before the river) */
+  /** how strong the two cards are on this board right now (a draw counts as about a middling pair before the river) */
   function strength(a, b, board) {
     const cs = [a, b].concat(board); let s = E.evalCards(cs, cs.length);
-    if (board.length < 5 && isDraw(a, b, board)) s = Math.max(s, (2 << 20) | 0x1000);
+    if (board.length < 5 && isDraw(a, b, board)) s = Math.max(s, (1 << 20) | (9 << 16));   // a draw ranks about like a middling pair: it bets and raises less than made hands do
     return s;
   }
 
@@ -38,7 +38,7 @@
       const k = st === 'flop' ? 0.3 : st === 'turn' ? 0.55 : 0.7;   // how hard a bet narrows the range on each street
       for (const a of info.log.filter(x => x.seat === o.id && x.street === st)) {
         const frac = clamp((a.amount || 0) / Math.max(1, a.pot || 1), 0.15, 1.5);
-        if (a.type === 'raise') { hi *= a.isBet ? 1 - k * Math.min(1, frac) : 0.5; barrels++; last = 'bet'; }
+        if (a.type === 'raise') { hi *= a.isBet ? 1 - Math.min(0.8, k * 1.35 * Math.min(1, frac)) : 0.5; barrels++; last = 'bet'; }   // a big bet narrows more than a small one: live players bet big with real hands
         else if (a.type === 'call') { lo = Math.max(lo, 0.06); hi *= 0.8; last = 'call'; }   // a call: rarely the nuts, never the trash
         else if (a.type === 'check') { lo = Math.max(lo, 0.15); last = 'check'; }            // a check: the top of the range would have bet
       }
@@ -84,7 +84,7 @@
     const range = equityVs(hole, board, lists(), sims);
     let bet = range, weak = null;
     if (facing) {   // the bettor is not only value: some of their bets are bluffs from the weak end of their starting hands
-      const bs = barrels >= 2 ? 0.08 : info.street === 'river' ? 0.2 : 0.28;   // starting values
+      const bigBet = info.toCall / Math.max(1, (info.callPot || 0) - info.toCall) >= 0.8, bs = (barrels >= 2 ? 0.08 : info.street === 'river' ? 0.2 : 0.28) * (bigBet ? 0.55 : 1);   // starting values; pot-sized bets are bluffed less
       weak = equityVs(hole, board, lists(w => ({ lo: 0.55, hi: 1 })), Math.round(sims * 0.7)); bet = (1 - bs) * range + bs * weak;
     }
     const nOpp = opps.length, callShare = clamp(0.5 - 0.08 * (nOpp - 1), 0.25, 0.5);

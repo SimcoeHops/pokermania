@@ -14,7 +14,7 @@ const mkCtx = (info, hole, board, an, extra) => {
   const log = [{ seat: 1, street: 'flop', type: 'check', pot: 25 }, { seat: 2, street: 'flop', type: 'check', pot: 25 }];
   const info = { street: 'flop', toCall: 0, callPot: 25, preflopAggressor: -1, raisesPreflop: 0, log, opponents: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }] };
   const an = CC.analyze(info, hole, board, { sims: 3000 }), rec = CC.decide(mkCtx(info, hole, board, an));
-  console.log('   A2o/AK10 4-way: range', pct(an.range), 'call', pct(an.call), '->', rec.head);
+  console.log('   A2o/AK10 4-way: range', pct(an.range), 'call', pct(an.call), '->', rec.head, '|', rec.plain);
   ok(an.range > 0.2 && !/unlikely to be ahead/.test(rec.plain), 'multiway top pair is judged against a fair share, not "unlikely to be ahead"');
 }
 // 2) river, tight preflop raiser bets flop, turn and jams river; hero has second pair
