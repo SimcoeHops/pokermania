@@ -72,8 +72,42 @@
     return { act: call ? 'call' : 'fold', close, score, thr: T.t, points: pts, dominated };
   }
 
+
+  const FROM = ['UTG', 'HJ', 'CO', 'BTN'];
+  /** nobody has raised yet (open / limped pot): explain the seat, who is left to act, the chart and the sizing */
+  function readOpen(x) {
+    const cls = x.cls, pair = cls[0] === cls[1], suited = cls[2] === 's', n = x.nPl, pos = x.pos, behind = x.behind || [], limpers = x.limpers || 0;
+    const inChart = PM.ranges.open(pos, cls, n), width = PM.ranges.width(pos, n), pts = [];
+    const nb = behind.length, S = SEAT[pos] || pos;
+    pts.push(['Your seat', pos === 'BTN' ? 'You’re on the button: the best seat. Only the two blinds are left to act, and after the flop you act last on every street. That’s why the button opens the most hands.'
+      : pos === 'CO' ? 'You’re in the cutoff, right before the button. Only the button and the blinds are left to act, and you’ll usually have position after the flop, so you can open fairly wide.'
+      : pos === 'SB' ? 'You’re in the small blind: you already paid half a blind, but you’ll act first after the flop against whoever calls, which is a real handicap. Raise or fold is usually better than just completing.'
+      : pos === 'BB' ? 'You’re in the big blind: you already posted a full blind, and you close the preflop action, but you act first after the flop.'
+      : `You’re ${S}. ${nb} players are still to act behind you, so there’s a good chance one of them has a real hand. That’s why early seats open only strong hands.`]);
+    if (pos !== 'BB' && nb) pts.push(['Behind you', `${nb === 1 ? behind[0] + ' is' : behind.slice(0, -1).join(', ') + ' and ' + behind[nb - 1] + ' are'} still to act. ${nb <= 3 ? 'Few players behind means it’s likely everyone folds and you win the blinds, or you play a small pot against one or two opponents.' : 'With this many players behind, you’re more likely to get called or re-raised, so you need a hand that holds up.'}`]);
+    if (limpers) pts.push(['Limpers', `${limpers} player${limpers > 1 ? 's' : ''} limped in. Limpers show weak or uncertain hands, so raising takes the initiative and isolates you against fewer, weaker players. Add one big blind to your raise for each limper.`]);
+    const top = pc(x.pc), trait = pair ? 'a pair' : suited ? 'suited' : 'offsuit';
+    pts.push(['Your hand', `${cls} is in the top ${top} of starting hands (${trait}).`]);
+    const earliest = FROM.find(p => PM.ranges.open(p, cls, n)), wid = pc(width);
+    const where = inChart ? (earliest && earliest !== pos ? ` It’s also a raise from as early as ${SEAT[earliest].replace(/ \(.*/, '')}.` : earliest === pos ? ` This is about as early as you can open it: from a seat earlier than this, it’s a fold.` : '')
+      : (earliest ? ` It becomes a raise from ${SEAT[earliest].replace(/ \(.*/, '')} and later, but not from here.` : ' It’s too weak to open from any seat.');
+    pts.push(['Putting it together', `A standard opening range from ${pos === 'BTN' ? 'the button' : pos} is roughly the top ${wid} of hands. ${cls} is ${inChart ? 'inside that' : 'outside that'}.${where}`]);
+    if (inChart && x.canRaise) pts.push(['Sizing', `Raise to ${x.fmt(x.openTo)} (${(x.openTo / x.bb).toFixed(1)}x). At low-stakes live tables callers come cheap, so a bigger raise (about 4–5 big blinds, plus one per limper) thins the field and builds the pot when you’re ahead. Limping just invites cheap callers and takes away your initiative.`]);
+    return pts;
+  }
+  /** a re-raise or more is in front of you: the range, the price relative to your stack, and position */
+  function readReraise(x) {
+    const cls = x.cls, effBB = Math.round(x.eff / x.bb), pts = [];
+    pts.push(['What a re-raise means', x.raises >= 3 ? 'A re-raise of a re-raise is almost always aces, kings or ace-king at low-stakes tables. It’s the strongest signal in poker.' : 'A re-raise after an open usually shows a strong hand (queens or better, ace-king, sometimes ace-queen). Most players at this level don’t bluff here.']);
+    const commit = x.toCall / Math.max(1, x.eff), spr = (x.pot + x.toCall) > 0 ? (x.eff - x.toCall) / (x.pot + x.toCall) : 0;
+    pts.push(['The price', `Calling costs ${x.fmt(x.toCall)}, about ${Math.round(commit * 100)}% of your ~${effBB} big-blind stack, to win ${x.fmt(x.pot)}. ${commit > 0.3 ? 'That’s a big piece of your stack, so you’re close to committed if you call.' : 'You’d still have room to play after the flop, which matters for hands that win by hitting.'} Stack to pot after calling is about ${spr.toFixed(1)}.`]);
+    pts.push(['Your hand', `${cls} is in the top ${pc(x.pc)}. ${x.pc <= 0.03 ? 'It’s one of the very best hands, so you want the chips in.' : x.pc <= 0.06 ? 'It’s strong, but against a re-raising range it’s often behind or flipping.' : 'It’s a hand that plays well against weak ranges, not against one that re-raises.'}`]);
+    pts.push(['Position', x.inPos ? 'You act last after the flop, which helps you get to showdown cheaply.' : 'You’ll act first after the flop, which makes it harder to continue without a strong hand.']);
+    return pts;
+  }
+
   function html(points, extra) {
     return `<ul class="cwhy">${points.map(p => `<li><b>${p[0]}.</b> ${p[1]}</li>`).join('')}</ul>${extra || ''}`;
   }
-  PM.coachPre = { read, html, threshold };
+  PM.coachPre = { read, readOpen, readReraise, html, threshold };
 })(typeof window !== 'undefined' ? window : globalThis);

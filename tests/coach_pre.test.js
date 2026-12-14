@@ -10,4 +10,11 @@ ok(a.points.some(p => p[0] === 'Behind you' && /SB and BB/.test(p[1])), 'it name
 ok(a.points.some(p => p[0] === 'Your seat' && /on the button/.test(p[1])), 'it explains acting last after the flop');
 ok(rd('KJo', 'CO', 'UTG', ['BTN', 'SB', 'BB']).act === 'fold', 'KJo out of the cutoff folds to an early raise');
 ok(rd('T9s', 'BTN', 'CO', ['SB', 'BB']).act === 'call', 'T9s on the button calls a cutoff raise');
+{ const o = PM.coachPre.readOpen({ cls: 'KJo', pc: PM.PREFLOP.KJo.pct, pos: 'UTG', nPl: 6, behind: ['HJ', 'CO', 'BTN', 'SB', 'BB'], limpers: 0, canRaise: true, fmt, openTo: 9, bb: 2 });
+  ok(o.some(p => p[0] === 'Behind you' && /HJ, CO, BTN, SB and BB/.test(p[1])), 'an open spot names who is left to act');
+  ok(/outside that/.test(o.find(p => p[0] === 'Putting it together')[1]) && /raise from/.test(o.find(p => p[0] === 'Putting it together')[1]), 'KJo from UTG is outside the chart and says from where it becomes a raise');
+  const b = PM.coachPre.readOpen({ cls: 'KJo', pc: PM.PREFLOP.KJo.pct, pos: 'BTN', nPl: 6, behind: ['SB', 'BB'], limpers: 1, canRaise: true, fmt, openTo: 11, bb: 2 });
+  ok(b.some(p => p[0] === 'Sizing') && b.some(p => p[0] === 'Limpers'), 'a button open vs a limper explains sizing and isolation');
+  const r = PM.coachPre.readReraise({ cls: 'AQo', pc: PM.PREFLOP.AQo.pct, raises: 2, toCall: 24, eff: 200, bb: 2, pot: 40, fmt, inPos: true });
+  ok(r.length === 4 && /strong hand/.test(r[0][1]), 'a re-raise spot explains what the re-raise means and the stack commitment'); }
 console.log(bad ? bad + ' FAILED' : 'coach_pre OK'); process.exit(bad ? 1 : 0);
