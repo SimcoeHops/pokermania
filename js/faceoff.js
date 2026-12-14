@@ -46,8 +46,9 @@
   function start(game, a, b, keep) {
     if (reduced() || typeof document === 'undefined' || !a || !b) return false;
     end(true); pair = [a, b]; keepFn = keep || null;
+    const more = game && game.seats ? game.seats.filter(q => !q.folded && !q.out && q !== a && q !== b).length : 0;
     el = document.createElement('div'); el.id = 'fo'; el.dataset.lvl = '0'; el.setAttribute('role', 'presentation');
-    el.innerHTML = `${side(a, 'L')}${side(b, 'R')}<div class="fo-zone"><div class="fo-vs">VS</div><div class="fo-ban"><b>ALL&nbsp;IN!!</b></div></div><div class="fo-skip">tap a face to skip</div>`;
+    el.innerHTML = `${side(a, 'L')}${side(b, 'R')}<div class="fo-zone"><div class="fo-vs">VS</div><div class="fo-ban"><b>ALL&nbsp;IN!!</b></div></div><div class="fo-skip">${more ? `+${more} more in the pot · ` : ''}tap a face to skip</div>`;
     document.body.appendChild(el);
     if (!layout()) { el.remove(); el = null; pair = null; return false; }
     el.querySelectorAll('.fo-p').forEach(p => { p.onclick = () => end(false); });
@@ -77,6 +78,8 @@
   function verdict(winners) {
     if (!el || !pair) return;
     const won = pair.map(s => winners.indexOf(s) >= 0), chop = won[0] && won[1];
+    const third = !won[0] && !won[1] ? winners.find(w => w && w.name) : null;   // someone outside the face-off took the pot
+    if (third) { const ban = el.querySelector('.fo-ban b'); if (ban) ban.textContent = (third.name + ' TAKES IT!').toUpperCase(); }
     el.dataset.lvl = '5'; flash(); el.classList.add('done'); try { if (PM.sfx && PM.sfx.reveal) PM.sfx.reveal(); } catch (e) { /* silent */ }
     pair.forEach((s, i) => {
       const p = el.querySelector('.fo-p.' + (i ? 'R' : 'L')), img = p.querySelector('.fo-pic img'), st = p.querySelector('.fo-stamp'), w = won[i];
