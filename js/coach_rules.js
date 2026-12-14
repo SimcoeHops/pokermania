@@ -84,18 +84,20 @@
       return F(`A re-raise shows a strong hand, and ${cls} isn’t strong enough to pay it. Let this one go.`);
     }
     // one raise in front of you
+    if (pair && (r1 === 3 || r1 === 4) && !(x.raiserPos === 'UTG' || x.raiserPos === 'HJ') ) return R('3-bet for value', `${cls} is ahead of most raising ranges, so re-raise for value. Calling just lets weaker hands see a cheap flop and outdraw you.`);
+    if (pair && (r1 === 3 || r1 === 4) && (x.pos === 'BTN' || x.pos === 'CO') && tc * 8 <= eff) return Cl('Call', `${cls} is strong, but an early-position raiser is usually tight. Call with position and see a flop; re-raising mostly gets called by better hands.`);
     if (big || ak || (hi === 'A' && lo === 'K')) return R('3-bet for value', `${cls} is among the best starting hands, so re-raise. Build the pot now while you’re the favorite.`);
     if (pair && tc * 15 <= eff) return Cl('Call (set-mine)', `${cls} is a small or medium pair. Call the raise cheaply and hope to flop a set (about 1 time in 8), which wins a big pot. The raise is small enough, compared with your stack, to make that pay.`);
     if (pair && r1 >= 3 && r1 <= 7 && late && tc * 10 <= eff) return Cl('Call', `${cls} is a good pair and you have ${x.pos === 'BB' ? 'a discount' : 'position'}, so call the raise and see a flop.`);
     if (pair && !(tc * 15 <= eff)) return F(`The raise is too big compared with your stack to chase a set with ${cls}. You’d win too little on the times you hit. Let this one go.`);
-    const strong = ['AQs', 'AJs', 'ATs', 'KQs', 'KJs', 'QJs', 'JTs', 'T9s', '98s', 'AQo'].includes(cls);
+    const strong = ['AQs', 'AJs', 'ATs', 'KQs', 'KJs', 'QJs', 'JTs', 'T9s', '98s', 'AQo'].includes(cls) || ((x.pos === 'BTN' || x.pos === 'CO') && ['KQo', 'KTs', 'QTs', 'A5s', '87s', '76s'].includes(cls));
     if (strong && late) return Cl('Call', `${cls} plays well after a raise, especially with ${x.pos === 'BB' ? 'a discount from the big blind' : 'position'}. Call and see a flop; re-raising here just folds out the hands you beat.`);
     if (x.pos === 'BB' && x.need <= 0.3) {
       const diff = Math.abs(r1 - r2), conn = diff <= 2 && Math.max(r1, r2) <= 10 && Math.min(r1, r2) <= 10 && RK.indexOf(lo) <= 9;   // low card 5 or better
       const t = [hi, lo].every(c => 'AKQJT'.includes(c));
       if (suited || t || conn) return Cl('Call (defend)', `You already have a blind in, so the price is cheap (only ${Math.round(x.need * 100)}% to call). ${cls} is playable enough to see a flop.`);
     }
-    return F(`Someone raised, which shows a real hand, and ${cls} isn’t strong enough to pay for out of position. Fold and wait for a better spot.`);
+    return F(x.pos === 'BTN' || x.pos === 'CO' ? `Someone raised, which shows a real hand, and ${cls} isn’t strong enough to call even with position. Fold and wait for a better spot.` : `Someone raised, which shows a real hand, and ${cls} isn’t strong enough to pay for out of position. Fold and wait for a better spot.`);
   }
 
   /* ---------- how much to bet when you are ahead ----------
