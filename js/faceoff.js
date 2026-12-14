@@ -89,11 +89,15 @@
     });
     later(() => end(false), 3600);
   }
+  let afterCbs = [];
+  /** run `f` once the face-off has finished on its own (dropped if the hand is cut short) */
+  function onEnd(f) { if (!el) f(); else afterCbs.push(f); }
   function end(instant) {
+    const cbs = instant ? [] : afterCbs; afterCbs = [];
     timers.forEach(clearTimeout); timers = []; if (drops) { clearInterval(drops); drops = null; } try { root.removeEventListener('resize', relayout); } catch (e) { /* ignore */ }
     const e = el; el = null; pair = null; keepFn = null; if (!e) return;
     if (instant) { e.remove(); return; }
-    e.classList.add('out'); setTimeout(() => e.remove(), 450);
+    e.classList.add('out'); setTimeout(() => { e.remove(); cbs.forEach(f => { try { f(); } catch (err) { /* a listener must not break the table */ } }); }, 450);
   }
-  PM.faceoff = { start, street, hands, verdict, end, active };
+  PM.faceoff = { start, street, hands, verdict, end, active, onEnd };
 })(typeof window !== 'undefined' ? window : globalThis);

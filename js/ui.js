@@ -593,7 +593,7 @@
         const TAG = { bad_beat: 'BAD BEAT', cooler: 'COOLER', caught_bluff: 'CAUGHT BLUFFING', hero_call: 'HERO CALL', bluff_worked: 'BLUFF WORKED' };
         const tag = DR && TAG[DR.primary] ? `<em class="tag ${DR.primary}">${TAG[DR.primary]}</em>` : '';
         banner.innerHTML = `<div class="b ${heroWin ? '' : 'lose'}${tag ? ' drama' : ''}">${tag}${title}<small>${sub}</small></div>`;
-        showReveal(d);
+        if (PM.faceoff && PM.faceoff.active()) PM.faceoff.onEnd(() => showReveal(d)); else showReveal(d);   // the winning-hand card waits until the portraits leave, so it is never covered
         if (!dsay(PM.commentary.award(d, game), 5200)) say(heroWin ? 'Pot to you — nicely played' : `${main[0].name} takes the pot`, 2600);
         for (const w of winners) { const c = rectCenter($('.plate', seatEls[w.id])), amt = sumBy[w.id] || 0; burst(c.x, c.y, Math.min(130, (w.isHuman ? 34 : 14) + amt / game.bb * 1.2)); }
         if (heroWin) { S.win(); buzz([24, 50, 36]); } else if (!game.seats[0].folded) { S.lose(); if (d.awards.length) buzz(46); }   // no sad sound for a hand you correctly folded
