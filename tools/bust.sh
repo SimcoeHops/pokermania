@@ -18,7 +18,7 @@ printf '{"v":"%s","t":"%s"}\n' "$v" "$t" > version.json
   printf ',"blackjack/index.html"'
   for f in fonts/*.woff2 assets/icons/*.png manifest.webmanifest; do printf ',"%s"' "$f"; done
   printf '],"assets":['
-  first=1; for f in assets/avatars/* assets/gfx/* assets/sfx/*.mp3; do [ -f "$f" ] || continue; [ $first = 1 ] || printf ','; first=0; printf '"%s"' "$f"; done
+  first=1; for f in assets/avatars/* assets/gfx/* assets/relics/* assets/sfx/*.mp3; do [ -f "$f" ] || continue; [ $first = 1 ] || printf ','; first=0; printf '"%s"' "$f"; done
   printf ']}\n'
 } > precache.json
 echo "stamped v=$v"
