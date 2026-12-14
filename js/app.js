@@ -327,6 +327,7 @@
     await UI.onEvent(type, d);
     if (my !== sid) throw new Abort();
     if (PM.talk) PM.talk.onEvent(type, d);
+    if (PM.relics) PM.relics.onEvent(type, d, game);
     if (type === 'hand_start' && sess && !sess.over) { sess.live = true; setSessBar(); }   // the counter names the hand being played, like the Hand # pill
     if (type === 'hand_start' && sess && !sess.over && (sess.played === 5 || sess.played === 11)) { const t = PM.talk && PM.talk.dealer(sess.played === 5 ? 'session_halfway' : 'session_last_hand', { n: String(sess.played + 1) }); if (t && cfg.commentary !== 'off') setTimeout(() => { if (my === sid) UI.dsay(t, 5500); }, 2400); }
     if (type === 'deal_hole' || type === 'showdown' || type === 'award') maybeBlurt(type); else if (type === 'street') maybeBlurt(d.street);
@@ -495,6 +496,7 @@
     const seg = (name, items, cur, fmtFn) => `<div class="opts" data-seg="${name}">${items.map(([v, t, d]) => `<button class="opt ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</button>`).join('')}</div>`;
     const html = () => `<h2>${first ? 'Take a seat at the table' : 'Table settings'} <em>♠</em></h2><p class="lead">A full no-limit Texas Hold’em cash game against human-like opponents with live odds, outs, equity and a card tracker. Everything runs locally in your browser.</p>
       ${(() => { const sv = readSave(); return `<div class="fld" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff08">${sv ? `<button class="go" id="resumeBtn" style="margin:0 0 6px">RESUME SAVED GAME</button><div class="mut">${describeSave(sv)}</div>` : '<div class="mut">Your game saves automatically after every hand, in this browser only.</div>'}<div style="display:flex;gap:8px;margin-top:8px"><button class="small-btn" id="dlSave" style="flex:1">Download save</button><button class="small-btn" id="ldSave" style="flex:1">Load save file</button>${sv ? '<button class="small-btn" id="rmSave" style="flex:1">Delete save</button>' : ''}</div><input type="file" id="saveFile" accept="application/json,.json" hidden></div>`; })()}
+      ${first ? '' : `<button class="small-btn" id="relicBtn" style="width:100%;margin:-4px 0 8px">Relics ${PM.relics ? PM.relics.count() : 0}/20 ▸</button>`}
       ${first ? '' : '<button class="small-btn" id="logBtn" style="width:100%;margin:-4px 0 8px">Export play log for AI review…</button>'}
       ${first ? '' : '<button class="small-btn" id="startOver" style="width:100%;margin:-4px 0 12px">Start over (fresh bankroll, stats and history)</button>'}
       <div class="fld"><label>Your player</label>${PM.me.fieldHTML('sName')}</div>
@@ -550,6 +552,7 @@
       };
       PM.me.wire($('#sheet'));
       { const lb = $('#logBtn'); if (lb) lb.onclick = () => exportLog(); }
+      { const rb = $('#relicBtn'); if (rb) rb.onclick = () => { openModal(PM.relics.shelfHtml() + '<button class="go" id="rlClose">Back</button>'); PM.relics.wireShelf($('#modal')); $('#rlClose').onclick = () => { closeModal(); openSetup(false); }; }; }
       const so = $('#startOver'); if (so) so.onclick = () => { if (confirm('Start over? This resets your bankroll, stats and hand history.')) startOver(draft); };
       const gb = $('#glossBtn'); if (gb) gb.onclick = () => { closeModal(); openGlossary(); };
       const c = $('#cancelBtn'); if (c) c.onclick = first ? openWelcome : closeModal;
