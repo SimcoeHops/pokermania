@@ -38,4 +38,36 @@ const mkCtx = (info, hole, board, an, extra) => {
   console.log('   TT on A72: unknown', pct(a.range), 'after villain checks', pct(b.range));
   ok(b.range > a.range, 'a check lowers what the opponent can have, so your equity goes up');
 }
+// 4) set on a dry flop facing a bet: never folds
+{
+  const hole = [C(7, 0), C(7, 1)], board = [C(7, 2), C(11, 1), C(1, 3)];
+  const info = { street: 'flop', toCall: 20, callPot: 60, preflopAggressor: 1, raisesPreflop: 1, log: [{ seat: 1, street: 'flop', type: 'raise', amount: 20, pot: 40, isBet: true }], opponents: [{ id: 1 }] };
+  const an = CC.analyze(info, hole, board, { sims: 3000 }), rec = CC.decide(mkCtx(info, hole, board, an));
+  console.log('   set facing a bet ->', rec.head);
+  ok(rec.action !== 'fold', 'a set facing a flop bet is not folded');
+}
+// 5) pure air, big river bet: fold
+{
+  const hole = [C(1, 0), C(2, 1)], board = [C(12, 2), C(10, 1), C(6, 3), C(8, 0), C(11, 2)];
+  const info = { street: 'river', toCall: 90, callPot: 190, preflopAggressor: 1, raisesPreflop: 1, log: [{ seat: 1, street: 'river', type: 'raise', amount: 90, pot: 100, isBet: true }], opponents: [{ id: 1 }] };
+  const an = CC.analyze(info, hole, board, { sims: 3000 }), rec = CC.decide(mkCtx(info, hole, board, an));
+  console.log('   air vs river bet ->', rec.head);
+  ok(rec.action === 'fold', 'a missed hand facing a big river bet folds');
+}
+// 6) heads-up, checked to, top pair good kicker: bets for value
+{
+  const hole = [C(12, 0), C(11, 1)], board = [C(12, 2), C(5, 1), C(0, 3)];
+  const info = { street: 'flop', toCall: 0, callPot: 20, preflopAggressor: 0, raisesPreflop: 1, log: [{ seat: 1, street: 'flop', type: 'check', pot: 20 }], opponents: [{ id: 1 }] };
+  const an = CC.analyze(info, hole, board, { sims: 3000 }), rec = CC.decide(mkCtx(info, hole, board, an, { initiative: true, villainChecked: true }));
+  console.log('   AK on A72 checked to ->', rec.head);
+  ok(rec.action === 'bet' || rec.action === 'raise', 'top pair top kicker heads-up bets when checked to');
+}
+// 7) the four-way spot never calls multiway air a value bet
+{
+  const hole = [C(1, 0), C(2, 1)], board = [C(12, 2), C(10, 1), C(6, 3)];
+  const info = { street: 'flop', toCall: 0, callPot: 25, preflopAggressor: -1, raisesPreflop: 0, log: [], opponents: [{ id: 1 }, { id: 2 }, { id: 3 }] };
+  const an = CC.analyze(info, hole, board, { sims: 2500 }), rec = CC.decide(mkCtx(info, hole, board, an));
+  console.log('   air four-way unopened ->', rec.head);
+  ok(rec.action === 'check', 'multiway air checks');
+}
 console.log(bad ? bad + ' FAILED' : 'coach_core OK'); process.exit(bad ? 1 : 0);

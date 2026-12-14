@@ -188,7 +188,6 @@
           const r = PM.coachRules.preVsRaise({ cls: c, pos, raises: Math.max(1, g.raisesPreflop), toCall, effStack, bb, need, canRaise: true, raiserPos });
           cls = r.act; head = r.head; plain = r.why; body = r.act === 'fold' ? `${c} (top ${pct(pc, 0)}) is not strong enough to continue against a raise from here. Folding is correct.` : r.act === 'raise' ? `${c} is a premium hand (top ${pct(pc, 1)}). Re-raise; against a short stack, getting it in is fine.` : `You need ${pct(need, 0)} equity and have about ${pct(eq, 0)}. ${r.head}.`;
         }
-        else if (need <= 0.15 && toCall <= bb * 1.5 && eq > need + 0.08) { cls = 'call'; head = 'Call (cheap)'; plain = `It only costs ${fmt(toCall)} to win ${fmt(pot + toCall)}: you need about ${pct(need, 0)} and ${c} has about ${pct(eq, 0)}. At that price calling is right even with a weak hand. Just be ready to let it go if the flop misses you.`; body = `You need ${pct(need, 0)} equity (${(1 / Math.max(0.01, need) - 1).toFixed(1)}-to-1 pot odds) and have about ${pct(eq, 0)}.`; }
         else if (eq > need + 0.04 && (pc < 0.2 || (pos === 'BB' && need < 0.3 && pc < 0.45))) { cls = 'call'; head = 'Call'; plain = `The raise isn’t scary enough to fold ${c} to: you need ${pct(need, 0)} and have about ${pct(eq, 0)}, so call ${fmt(toCall)} and see a flop. Don’t get fancy; just don’t bleed chips out of position.`; body = `You need ${pct(need, 0)} equity and have about ${pct(eq, 0)} against a raising range. ${pos === 'BB' || pos === 'BTN' || pos === 'CO' ? 'Position/pot odds make this a reasonable continue.' : 'Prefer 3-betting or folding from out of position when possible.'}`; }
         else { cls = 'fold'; head = 'Fold'; plain = eq > need ? `The price (${pct(need, 0)} needed, about ${pct(eq, 0)} to win) looks fine on paper, but ${c} is a weak hand that is usually dominated and awkward to play out of position, so the equity is hard to realise. Let this one go.` : `Someone raised, which usually means a real hand, and ${c} only wins about ${pct(eq, 0)} against that range when you need ${pct(need, 0)}. Let this one go and wait for a better spot.`; body = `Needing ${pct(need, 0)} equity against a raise range, ${c} (top ${pct(pc, 0)}) is usually a fold.`; }
       }
@@ -213,7 +212,8 @@
       const mv = CI.move(head, { street: g.street, toCall, limpers: info.limpers, premium: pcls < 0.06, size: cls === 'raise' ? sizeTo : null, fmt });
       if (board.length || !unopened) rem = { them: W != null ? CI.theirHands({ w: W, nOpp, unopened }) : null, odds: CI.yourOdds({ toCall, eq, need: needV, street: g.street }), move: mv };
       const tier = board.length >= 3 && PM.coachRules ? PM.coachRules.madeTier(hole, board) : 'nothing';
-      const bluffArg = head === 'Semi-bluff or check' ? { pot, bet: clampTo(Math.max(bb, pot * 0.6)), outs: outs ? outs.count : 0, fmt } : null;
+      const cleanOuts = outs && PM.coachRules ? PM.coachRules.drawOuts(outs) : 0;
+      const bluffArg = head === 'Semi-bluff or check' ? { pot, bet: clampTo(Math.max(bb, pot * 0.6)), outs: cleanOuts, fmt } : null;
       const pk = CI.pick({ hole, board, street: g.street, head, toCall, bluffCatch: head === 'Fold (bluff-catcher)', nOpp, effBB, tier, bluff: bluffArg });
       if (pk && CI.teach(pk.id, g.handNo + ':' + g.street)) aha = pk;
     }
@@ -221,11 +221,11 @@
     // "Bluff ideas": only in spots where a bluff is reasonable; opponent-specific warnings use hidden play styles only when you have revealed them
     try {
       const live = g.seats.filter(s => !s.out && !s.folded && !s.isHuman), cls0 = hole.length === 2 ? O.classKey(hole[0], hole[1]) : '';
-      const bl = PM.bluff && PM.bluff.suggest({ street: g.street, pos, board, toCall, pot, eq, outsCount: outs ? outs.count : 0, nOpp: live.length, hasInitiative: g.preflopAggressor === 0,
+      const bl = PM.bluff && PM.bluff.suggest({ street: g.street, pos, board, toCall, pot, eq, outsCount: outs && PM.coachRules ? PM.coachRules.drawOuts(outs) : 0, nOpp: live.length, hasInitiative: g.preflopAggressor === 0,
         unopened: !board.length && g.raisesPreflop === 0, inRange: !board.length ? PM.ranges.open(pos, cls0, g.seats.filter(s => !s.out).length) : false, bb, opps: UI.cfg.profiles ? live.map(s => s.persona).filter(Boolean) : [] });
-      if (bl) {
+      if (bl && !(board.length && (cls === 'raise' || /value/i.test(head) || eq >= 0.5))) {
         const adv = ab.querySelector('.advice'), box = document.createElement('div'); box.className = 'bluffbox';
-        let bmath = ''; if (PM.coachInsight && bl.kind !== 'dont' && toCall === 0) { const bet = board.length ? clampTo(Math.max(bb, pot * 0.6)) : openTo; const bt = PM.coachInsight.bluffLine({ pot, bet, outs: outs ? outs.count : 0, street: g.street, nOpp: live.length, fmt }); if (bt) bmath = `<p class="bmath"><b>The math.</b> ${bt}</p>`; }
+        let bmath = ''; if (PM.coachInsight && bl.kind !== 'dont' && toCall === 0) { const bet = board.length ? clampTo(Math.max(bb, pot * 0.6)) : openTo; const bt = PM.coachInsight.bluffLine({ pot, bet, outs: outs && PM.coachRules ? PM.coachRules.drawOuts(outs) : 0, street: g.street, nOpp: live.length, fmt }); if (bt) bmath = `<p class="bmath"><b>The math.</b> ${bt}</p>`; }
         box.innerHTML = `<button type="button" class="bluff-link">${bl.kind === 'dont' ? '🙅 Bluff ideas: maybe not' : '🎭 Bluff ideas'} ▸</button><div class="bluff-body hidden"><b>${bl.title}</b><p>${bl.text}</p>${bmath}${bl.sign ? `<small>${bl.sign}</small>` : ''}</div>`;
         box.querySelector('.bluff-link').onclick = () => { const bd = box.querySelector('.bluff-body'); bd.classList.toggle('hidden'); box.querySelector('.bluff-link').textContent = (bd.classList.contains('hidden') ? (bl.kind === 'dont' ? '🙅 Bluff ideas: maybe not' : '🎭 Bluff ideas') : 'Hide bluff ideas') + (bd.classList.contains('hidden') ? ' ▸' : ' ▾'); };
         if (adv) adv.appendChild(box);
