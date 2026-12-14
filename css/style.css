@@ -748,3 +748,61 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .rl u{position:absolute;right:4px;bottom:3px;font:700 10px Inter;color:#ffe9a8;text-decoration:none;text-shadow:0 1px 2px #000}
 .rl-cap{margin-top:10px;min-height:42px;font:500 13px/1.4 Inter;color:#d6e4da}.rl-cap b{color:#ffcf6e}
 @media (max-width:480px){.rl-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* ---------- face-off: the all-in versus screen (portraits fill the space AROUND the board and your cards) ---------- */
+#fo{position:fixed;inset:0;z-index:57;pointer-events:none;--shk:1.5;--spd:1}
+#fo[data-lvl="1"]{--shk:3;--spd:1.2}#fo[data-lvl="2"]{--shk:5;--spd:1.5}#fo[data-lvl="3"]{--shk:8;--spd:2}#fo[data-lvl="4"]{--shk:10;--spd:2.4}#fo[data-lvl="5"]{--shk:0}
+#fo.out{opacity:0;transition:opacity .4s}
+.fo-p{position:absolute;overflow:hidden;pointer-events:auto;cursor:pointer;background:#100304;transition:transform .55s cubic-bezier(.2,1.35,.4,1)}
+.fo-p.L{--c1:#ff3b2f;--c2:#3b0606;clip-path:polygon(0 0,100% 0,91% 100%,0 100%);transform:translateX(-115%)}
+.fo-p.R{--c1:#2f86ff;--c2:#04143c;background:#030a18;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);transform:translateX(115%)}
+#fo.tall .fo-p.L,#fo.tall .fo-p.R{transform:translateY(-115%)}
+#fo.on .fo-p,#fo.on.tall .fo-p.L,#fo.on.tall .fo-p.R{transform:none}
+.fo-rays{position:absolute;inset:-70%;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--c1) 0 4deg,var(--c2) 4deg 9deg);animation:foSpin calc(7s / var(--spd)) linear infinite;opacity:.85}
+.fo-p::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(#0007 1.2px,transparent 1.7px) 0 0/7px 7px,radial-gradient(ellipse at 50% 45%,transparent 45%,#000b 100%)}
+.fo-menace{position:absolute;top:2%;bottom:2%;right:3%;writing-mode:vertical-rl;font:900 clamp(30px,8vmin,90px)/1 "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:#fff3;letter-spacing:.04em;white-space:nowrap;animation:foMenace calc(2.6s / var(--spd)) ease-in-out infinite alternate}
+.fo-p.R .fo-menace{right:auto;left:3%}
+.fo-pic{position:absolute;inset:5% 7% 17% 7%;z-index:1;border:4px solid #fff;border-radius:6px;overflow:hidden;box-shadow:0 0 0 4px #000,0 0 34px #000a,0 0 40px var(--c1);background:#222;animation:foShake .13s steps(2) infinite}
+.fo-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;filter:contrast(1.18) saturate(1.35);animation:foBeat calc(1.1s / var(--spd)) ease-in-out infinite}
+.fo-ini{display:grid;place-items:center;height:100%;font:900 30vmin Impact,sans-serif;color:#fff}
+.fo-vein{position:absolute;z-index:2;top:7%;font-style:normal;font-size:clamp(30px,8vmin,80px);animation:foBeat calc(.8s / var(--spd)) ease-in-out infinite;filter:drop-shadow(0 2px 0 #000)}
+.fo-p.L .fo-vein{left:9%}.fo-p.R .fo-vein{right:9%}
+.fo-nm{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:6px 10px 7px;text-align:center;background:linear-gradient(transparent,#000d 55%)}
+.fo-nm b{display:block;font:900 clamp(22px,5.2vmin,52px)/1 Impact,"Arial Black",sans-serif;color:#fff;letter-spacing:.03em;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,0 0 14px var(--c1);transform:skew(-8deg)}
+.fo-nm span{font:700 clamp(10px,1.9vmin,15px) Inter;color:#ffe9a8;letter-spacing:.08em;text-transform:uppercase}
+.fo-hole{position:absolute;z-index:3;left:50%;bottom:clamp(40px,9vmin,84px);transform:translateX(-50%);display:flex;gap:5px;align-items:flex-end}
+.fo-hole .card{--cw:clamp(34px,6.4vmin,56px)}
+.fo-hole em{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;font:800 clamp(11px,2.2vmin,17px) Inter;font-style:normal;color:#fff;background:#000b;padding:2px 8px;border-radius:99px}
+.fo-zone{position:absolute;pointer-events:none;display:grid;place-items:center}
+.fo-vs{grid-area:1/1;font:900 clamp(54px,13vmin,130px)/1 Impact,"Arial Black",sans-serif;color:#ffe14d;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 0 26px #ff7a00,6px 6px 0 #000;transform:skew(-8deg) rotate(-6deg);animation:foSlam .55s .4s both,foThrob calc(.7s / var(--spd)) 1s ease-in-out infinite}
+.fo-ban{grid-area:1/1;align-self:end;transform:translateY(30%) rotate(-4deg) skew(-10deg);background:#e0001b;padding:2px 14px;border:3px solid #fff;box-shadow:4px 4px 0 #000;animation:foSlam .45s .75s both}
+.fo-ban b{font:900 clamp(14px,3.2vmin,30px) Impact,sans-serif;color:#fff;letter-spacing:.06em}
+.fo-hit{grid-area:1/1;font:900 clamp(34px,9vmin,92px)/1 Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 0 24px #e0001b,5px 5px 0 #000;transform:rotate(-5deg);animation:foHit 1.1s ease-out forwards;white-space:nowrap}
+.fo-zone:has(.fo-hit) .fo-vs{opacity:0}
+.fo-fx{position:absolute;z-index:4;font-style:normal;font-size:clamp(18px,4.4vmin,38px);pointer-events:none;animation:foFloat 1.4s ease-out forwards;filter:drop-shadow(0 2px 0 #0008)}
+.fo-fx.don{font:900 clamp(22px,5vmin,46px) Impact,sans-serif;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill}
+.fo-fx.spk{font-size:clamp(22px,5vmin,44px);animation:foSpark 1.2s ease-out forwards}
+#fo.fl .fo-p{animation:foFl .32s ease-out}
+.fo-skip{position:fixed;top:calc(env(safe-area-inset-top) + 3px);left:50%;transform:translateX(-50%);font:600 10px Inter;color:#fffb;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 2px #000;pointer-events:none}
+.fo-stamp{position:absolute;z-index:5;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-12deg) scale(0);opacity:0;font:900 clamp(26px,6.2vmin,72px)/1 Impact,"Arial Black",sans-serif;padding:2px 12px;border:5px solid currentColor;max-width:96%;color:#ffe14d;background:#000a;text-shadow:3px 3px 0 #000;white-space:nowrap}
+.fo-p.win .fo-stamp,.fo-p.chop .fo-stamp,.fo-p.lose .fo-stamp{animation:foStamp .5s .1s cubic-bezier(.2,1.7,.4,1) forwards}
+.fo-p.lose .fo-stamp{color:#ff3b30}
+.fo-p.win .fo-pic{animation:foWin .7s both;box-shadow:0 0 0 4px #000,0 0 60px #ffd24a,0 0 120px #ffd24a88}
+.fo-p.win{filter:saturate(1.25) brightness(1.08)}
+.fo-p.lose .fo-pic{animation:none;transform:rotate(-4deg) translateY(3%);filter:grayscale(1) contrast(1.25) brightness(.78);transition:transform .6s,filter .6s}
+.fo-p.lose .fo-pic img,.fo-p.lose .fo-vein{animation:none}.fo-p.lose .fo-vein{opacity:0}
+.fo-p.lose .fo-rays{animation-play-state:paused;filter:grayscale(1) brightness(.35)}
+.fo-crack{position:absolute;inset:0;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M52 0 46 18 58 30 44 46 60 58 48 74 56 100M44 46 20 52 8 70M58 30 84 26 100 40M60 58 82 66 94 90' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linejoin='bevel'/%3E%3C/svg%3E") center/100% 100%}
+.fo-p.lose .fo-crack{opacity:.9;transition:opacity .15s .1s}
+@keyframes foSpin{to{transform:rotate(360deg)}}
+@keyframes foShake{0%{transform:translate(0,0)}50%{transform:translate(calc(var(--shk)*1px),calc(var(--shk)*-.7px)) rotate(calc(var(--shk)*.12deg))}100%{transform:translate(calc(var(--shk)*-1px),calc(var(--shk)*.8px)) rotate(calc(var(--shk)*-.12deg))}}
+@keyframes foBeat{50%{transform:scale(1.06)}}
+@keyframes foMenace{from{transform:translateY(-3%)}to{transform:translateY(3%)}}
+@keyframes foSlam{0%{opacity:0;transform:scale(3.4) skew(-8deg) rotate(-6deg)}70%{transform:scale(.92) skew(-8deg) rotate(-6deg)}100%{opacity:1}}
+@keyframes foThrob{50%{filter:brightness(1.3)}}
+@keyframes foHit{0%{opacity:0;transform:scale(2.6) rotate(-5deg)}18%{opacity:1;transform:scale(1) rotate(-5deg)}80%{opacity:1}100%{opacity:0;transform:scale(1.15) rotate(-5deg)}}
+@keyframes foFloat{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(60px) scale(1.15)}}
+@keyframes foSpark{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:translateY(-50px) scale(1.4) rotate(40deg)}}
+@keyframes foFl{0%{filter:brightness(3.2) saturate(0)}100%{filter:none}}
+@keyframes foStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(3.5)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+@keyframes foWin{0%{transform:scale(.94)}60%{transform:scale(1.07) rotate(1deg)}100%{transform:scale(1.03)}}

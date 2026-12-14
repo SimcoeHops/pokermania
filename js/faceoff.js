@@ -1,0 +1,96 @@
+/* PokerMania face-off: when two players are all in, their portraits blow up to fill most of the screen in a loud, over-the-top "versus" sequence
+   (spinning speed lines, sweat, veins, menacing katakana, screen flashes) while the board is dealt and a winner and loser are declared.
+   The portraits are laid out AROUND the real board and the player's own cards, never on top of them: ui.js passes a `keep()` function that
+   returns the rectangles to leave clear. Pure DOM + CSS transforms, nothing downloaded. A tap anywhere on a portrait skips it. */
+(function (root) {
+  'use strict';
+  const PM = root.PM = root.PM || {};
+  let el = null, timers = [], drops = null, pair = null, keepFn = null;
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const faceOf = s => (s.isHuman ? (PM.me && PM.me.img && PM.me.img()) : s.persona && s.persona.img) || '';
+  const nameOf = s => s.isHuman ? 'YOU' : String((s.persona && s.persona.short) || s.name || '?').toUpperCase();
+  const mood = (s, kind) => { const img = faceOf(s), id = s.persona && s.persona.id; return !s.isHuman && img && /\.jpg$/.test(img) && ((PM.avFrames || {})[id] || []).indexOf(kind) >= 0 ? img.replace(/\.jpg$/, '_' + kind + '.jpg') : img; };
+  const fmt = n => (PM.fmt ? PM.fmt(n) : '$' + Math.round(n).toLocaleString());
+  const reduced = () => { try { return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+  function side(s, k) {
+    const img = faceOf(s);
+    return `<div class="fo-p ${k}"><div class="fo-rays"></div><div class="fo-menace">ゴゴゴゴゴゴゴゴゴゴ</div>
+      <div class="fo-pic">${img ? `<img src="${esc(img)}" alt="" draggable="false">` : `<span class="fo-ini">${esc(nameOf(s)[0])}</span>`}<div class="fo-crack"></div></div><i class="fo-vein">💢</i>
+      <div class="fo-nm"><b>${esc(nameOf(s))}</b><span>${fmt(s.total || 0)} in</span></div><div class="fo-hole"></div><div class="fo-stamp"></div></div>`;
+  }
+  function puff(txt, cls, x, y, box) { const host = box || el; if (!host) return; const n = document.createElement('i'); n.className = 'fo-fx ' + (cls || ''); n.textContent = txt; n.style.left = x + '%'; n.style.top = y + '%'; host.appendChild(n); later(() => n.remove(), 1500); }
+
+  /** work out where the two portraits and the VS zone go so that everything in `keep` stays clear */
+  function layout() {
+    if (!el) return false;
+    const T = document.getElementById('table'); if (!T) return false;
+    const t = T.getBoundingClientRect(), keep = (keepFn ? keepFn() : []).filter(r => r && r.width > 0 && r.height > 0);
+    const kl = keep.length ? Math.min.apply(null, keep.map(r => r.left)) : t.left + t.width * 0.35, kr = keep.length ? Math.max.apply(null, keep.map(r => r.right)) : t.left + t.width * 0.65;
+    const kt = keep.length ? Math.min.apply(null, keep.map(r => r.top)) : t.top + t.height * 0.4, gap = 10;
+    const tall = t.height > t.width * 1.05, L = el.querySelector('.fo-p.L'), R = el.querySelector('.fo-p.R'), Z = el.querySelector('.fo-zone');
+    const put = (n, x, y, w, h) => { n.style.left = Math.round(x) + 'px'; n.style.top = Math.round(y) + 'px'; n.style.width = Math.round(w) + 'px'; n.style.height = Math.round(h) + 'px'; };
+    el.classList.toggle('tall', tall);
+    if (tall) {   // phone portrait: the two faces share the band above the board
+      const h = kt - t.top - gap; if (h < 120) return false; const w = t.width / 2 + 14;
+      put(L, t.left - 2, t.top, w, h); put(R, t.left + t.width - w + 2, t.top, w, h); put(Z, t.left + t.width * 0.5 - 90, t.top + h * 0.34, 180, h * 0.34);
+    } else {      // wide screen: one face each side of the board and your cards, full height
+      const wl = kl - t.left - gap, wr = t.right - kr - gap; if (wl < 110 || wr < 110) return false;
+      put(L, t.left, t.top, wl, t.height); put(R, kr + gap, t.top, wr, t.height); put(Z, (kl + kr) / 2 - 140, t.top + 6, 280, Math.max(60, kt - t.top - 14));
+    }
+    return true;
+  }
+
+  /** returns true if the screen was shown. `keep()` returns the rectangles (board, your cards) that must stay uncovered */
+  function start(game, a, b, keep) {
+    if (reduced() || typeof document === 'undefined' || !a || !b) return false;
+    end(true); pair = [a, b]; keepFn = keep || null;
+    el = document.createElement('div'); el.id = 'fo'; el.dataset.lvl = '0'; el.setAttribute('role', 'presentation');
+    el.innerHTML = `${side(a, 'L')}${side(b, 'R')}<div class="fo-zone"><div class="fo-vs">VS</div><div class="fo-ban"><b>ALL&nbsp;IN!!</b></div></div><div class="fo-skip">tap a face to skip</div>`;
+    document.body.appendChild(el);
+    if (!layout()) { el.remove(); el = null; pair = null; return false; }
+    el.querySelectorAll('.fo-p').forEach(p => { p.onclick = () => end(false); });
+    void el.offsetWidth; el.classList.add('on');
+    drops = setInterval(() => { if (!el) return; const lvl = +el.dataset.lvl || 0, p = el.querySelector('.fo-p.' + (Math.random() < .5 ? 'L' : 'R')); if (!p || el.querySelectorAll('.fo-fx').length > 16) return;
+      puff(Math.random() < .7 ? '💦' : Math.random() < .5 ? '💢' : '⚡', 'sw', 8 + Math.random() * 78, 4 + Math.random() * 50, p); if (lvl >= 2 && Math.random() < .35) puff('ドン!', 'don', 10 + Math.random() * 60, 25 + Math.random() * 40, p); }, 240);
+    try { if (PM.sfx && PM.sfx.shock) PM.sfx.shock(); } catch (e) { /* silent */ }
+    try { root.addEventListener('resize', relayout); } catch (e) { /* ignore */ }
+    return true;
+  }
+  const relayout = () => { if (el) layout(); };
+  const active = () => !!el;
+  function flash() { if (!el) return; el.classList.remove('fl'); void el.offsetWidth; el.classList.add('fl'); }
+  function hit(word) { if (!el) return; const z = el.querySelector('.fo-zone'), n = document.createElement('div'); n.className = 'fo-hit'; n.textContent = word; z.appendChild(n); later(() => n.remove(), 1100); flash(); }
+
+  /** a new street is being dealt on the real table: the screen reacts (the cards themselves are the table's own) */
+  function street(name) { if (!el) return; el.dataset.lvl = name === 'flop' ? '1' : name === 'turn' ? '2' : '3'; el.classList.add('beat'); hit(name === 'flop' ? 'FLOP!' : name === 'turn' ? 'TURN!!' : 'RIVER!!!'); }
+  /** at showdown: both hands flip inside their portraits */
+  function hands() {
+    if (!el || !pair) return; const G = PM.gfx;
+    pair.forEach((s, i) => { const box = el.querySelector('.fo-p.' + (i ? 'R' : 'L') + ' .fo-hole'); if (!box || !G || !s.hole || s.hole.length < 2) return; box.innerHTML = '';
+      s.hole.forEach((c, k) => { const card = G.cardEl(c, false); G.setCard(card, c); box.appendChild(card); later(() => card.classList.add('up'), 160 + k * 140); });
+      if (s.handName) { const t = document.createElement('em'); t.textContent = String(s.handName).replace(/^an? /, ''); box.appendChild(t); } });
+    el.dataset.lvl = '4'; flash();
+  }
+  /** winner and loser. `winners` are the seats that won a share of the main pot */
+  function verdict(winners) {
+    if (!el || !pair) return;
+    const won = pair.map(s => winners.indexOf(s) >= 0), chop = won[0] && won[1];
+    el.dataset.lvl = '5'; flash(); el.classList.add('done'); try { if (PM.sfx && PM.sfx.reveal) PM.sfx.reveal(); } catch (e) { /* silent */ }
+    pair.forEach((s, i) => {
+      const p = el.querySelector('.fo-p.' + (i ? 'R' : 'L')), img = p.querySelector('.fo-pic img'), st = p.querySelector('.fo-stamp'), w = won[i];
+      p.classList.add(chop ? 'chop' : w ? 'win' : 'lose'); st.textContent = chop ? 'SPLIT!' : w ? 'WINNER!!' : 'K.O.';
+      if (img) { const u = mood(s, chop || w ? 'win' : 'lose'); if (u && u !== img.getAttribute('src')) { const pre = new Image(); pre.onload = () => { img.src = u; }; pre.src = u; } }
+      if (w || chop) for (let k = 0; k < 9; k++) later(() => puff('✨', 'spk', 6 + Math.random() * 80, 8 + Math.random() * 60, p), k * 90);
+    });
+    later(() => end(false), 3600);
+  }
+  function end(instant) {
+    timers.forEach(clearTimeout); timers = []; if (drops) { clearInterval(drops); drops = null; } try { root.removeEventListener('resize', relayout); } catch (e) { /* ignore */ }
+    const e = el; el = null; pair = null; keepFn = null; if (!e) return;
+    if (instant) { e.remove(); return; }
+    e.classList.add('out'); setTimeout(() => e.remove(), 450);
+  }
+  PM.faceoff = { start, street, hands, verdict, end, active };
+})(typeof window !== 'undefined' ? window : globalThis);

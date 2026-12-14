@@ -7,7 +7,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, showHand: true, fx: true, handSecs: 0, stacks: true, voiceMute: false };
+  const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, showHand: true, fx: true, handSecs: 0, stacks: true, voiceMute: false, faceoff: 'hero' };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
   let compact = false, seatEls = [], betEls = [], spotEls = [], rackEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;
   /* every timer belongs to an "epoch" (one table session). init() starts a new epoch, so animations, sleeps and bubbles left over
@@ -452,6 +452,16 @@
     } catch (e) { console.error('heroShine', e); }
   }
   function holeCards(s) { return $$('.card', $('.hole', seatEls[s.id])); }
+  /* the all-in face-off: who is in it, and what it must never cover (the board and your own cards) */
+  function foPair() {
+    const mode = cfg.faceoff || 'hero'; if (mode === 'off' || !PM.faceoff || !fxOn()) return null;
+    const live = game.seats.filter(s => !s.folded && !s.out); if (live.length < 2) return null;
+    const hero = live.find(s => s.isHuman); if (mode === 'hero' && !hero) return null;
+    const rest = live.filter(s => s !== hero).sort((a, b) => (b.total || 0) - (a.total || 0)), pr = hero ? [hero, rest[0]] : [rest[0], rest[1]];
+    return pr[0] && pr[1] ? pr : null;
+  }
+  const foKeep = () => { const r = [boardEl.getBoundingClientRect()], h = game.seats[0]; if (h && !h.out && seatEls[h.id]) holeCards(h).forEach(c => r.push(c.getBoundingClientRect())); return r; };
+  function foStart() { if (PM.faceoff && PM.faceoff.active()) return false; const pr = foPair(); return !!(pr && PM.faceoff.start(game, pr[0], pr[1], foKeep)); }
 
   function highlightBest(s) {
     const best = bestFive(s.hole.concat(game.board)).map(String), ids = new Set(best.map(Number));
@@ -463,6 +473,7 @@
   async function onEvent(type, d) {
     switch (type) {
       case 'hand_start': {
+        if (PM.faceoff) PM.faceoff.end(true);
         foldTake = Math.floor(Math.random() * 4);
         parts = []; if (fx) { const x = fx.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fx.width, fx.height); x.restore(); }
         clearHand(); clearSpot(); PM.fx && PM.fx.clear(); game.seats.forEach(refreshSeat); dealerBtn.style.opacity = 1; placeDealerBtn(true); setPot(0);
@@ -510,6 +521,7 @@
         betEls.forEach((b, i) => { if (+b.style.opacity > 0) { const c = rectCenter(b); b.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${pc.x - c.x}px),calc(-50% + ${pc.y - c.y}px)) scale(.6)`, opacity: 0.2 }], { duration: 420, easing: 'ease-in' }); } });
         S.chip(3); await sleep(380);
         game.seats.forEach(s => { betEls[s.id].style.opacity = 0; setAct(s, s.folded ? '' : (s.allIn ? 'All-in' : ''), s.allIn ? 'raise' : ''); });
+        if (d.runout) { if (foStart()) await sleep(1700); if (PM.faceoff && PM.faceoff.active()) PM.faceoff.street(d.street); }
         if (d.runout) { say('All-in · Running the board', 1800); await sleep(1100); if (d.street === 'river') slow = await riverBeat(); }
         const burn = el('div', 'card'); burn.style.cssText = 'position:absolute;left:' + (W * 0.5) + 'px;top:' + (W * 0.02) + 'px;--cw:' + (parseFloat(getComputedStyle(table).getPropertyValue('--cw')) * 0.8) + 'px;z-index:9';
         burn.innerHTML = '<div class="inner"><div class="front"></div><div class="back"></div></div>'; table.appendChild(burn);
@@ -535,7 +547,9 @@
       }
       case 'showdown': {
         betEls.forEach(b => b.style.opacity = 0); say(d.run ? 'Showdown · run ' + d.run + ' of 2' : 'Showdown', 1800);
+        if (d.live.some(x => x.allIn) && foStart()) await sleep(1500);
         for (const s of d.live) { holeCards(s).forEach((c, k) => { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.reveal(); setAct(s, s.handName.replace(/^an? /, ''), ''); await sleep(380); }
+        if (PM.faceoff && PM.faceoff.active()) PM.faceoff.hands();
         await sleep(600); break;
       }
       case 'uncontested': { betEls.forEach(b => b.style.opacity = 0); break; }
@@ -545,6 +559,7 @@
         betEls.forEach(b => b.style.opacity = 0);
         const heroWin = d.awards.some(a => a.seat.isHuman && a.amount > 0);
         const winners = [...new Set(d.awards.map(a => a.seat))];
+        if (PM.faceoff && PM.faceoff.active()) PM.faceoff.verdict(d.awards.filter(a => a.pot === 0).map(a => a.seat));
         clearHighlights();
         avMood(winners, 'win', 3400); if (d.showdown) avMood(game.seats.filter(x => !winners.includes(x) && seatEls[x.id] && !seatEls[x.id].classList.contains('folded') && !seatEls[x.id].classList.contains('out') && x.hole && x.hole.length), 'lose', 3400);
         if (!d.showdown && cfg.showWin) { for (const w of winners) if (!w.isHuman && !w.remote && w.hole && w.hole.length) { holeCards(w).forEach((c, k) => { G.setCard(c, w.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); } } // everyone folded: the winner may show (optional setting)
