@@ -139,16 +139,18 @@
   function clearBadge() { const seat = PM.UI && PM.UI.seatEl(0); const b = seat && seat.querySelector('.hbadge'); if (b) b.remove(); }
   let popT = null;
   let popL = null, popArm = 0;
-  function hideCoach() { const e = document.getElementById('coachPop'); if (e) e.remove(); clearTimeout(popT); clearTimeout(popArm); if (popL) { document.removeEventListener('pointerdown', popL); popL = null; } P._wait = false; P._wid = (P._wid || 0) + 1; }   // also cancels a pop-up that was still waiting for the numbers
+  function hideCoach() { const e = document.getElementById('coachPop'); if (e) e.remove(); clearTimeout(popT); clearTimeout(popArm); if (popL) { document.removeEventListener('click', popL, true); popL = null; } P._wait = false; P._wid = (P._wid || 0) + 1; }   // also cancels a pop-up that was still waiting for the numbers
   function showCoach() {
     hideCoach(); if (P.refreshing && !P._wait) { P._wait = true; const tk = P.token, wid = P._wid; whenCoachReady(() => { if (wid !== P._wid) return; P._wait = false; if (tk === P.token || P.myTurn) showCoach(); }); return; }
     const a = P.lastAdvice, g = P.game;
     const pop = document.createElement('div'); pop.id = 'coachPop';
     if (P.level === 'blind' && !P.peek) pop.innerHTML = `<div class="cp-h">Vegas mode</div><p>No coaching while you play, like a real table. Switch coach level in Settings to get advice.</p>`;
     else if (!a || !g || a.handNo !== g.handNo || g.street === 'idle') pop.innerHTML = `<div class="cp-h">Coach</div><p>No decision to coach right now. Advice appears when it’s your turn.</p>`;
-    else pop.innerHTML = `<div class="cp-h ${a.cls}">Coach: ${a.head}</div><p class="cp-main">${a.plain || a.body}</p>${a.rem ? remHtml(a.rem) + ahaHtml(a.aha) : a.plain ? `<p class="cp-sub">${L(a.body)}</p>` : ''}<div class="cp-x">tap anywhere to close</div>`;
-    document.body.appendChild(pop); requestAnimationFrame(() => pop.classList.add('on'));
-    popArm = setTimeout(() => { popL = hideCoach; document.addEventListener('pointerdown', popL, { once: true }); }, 250); popT = setTimeout(hideCoach, 20000);
+    else pop.innerHTML = `<div class="cp-h ${a.cls}">Coach: ${a.head}</div><p class="cp-main">${a.plain || a.body}</p>${a.rem ? remHtml(a.rem) + ahaHtml(a.aha) : a.plain ? `<p class="cp-sub">${L(a.body)}</p>` : ''}<div class="cp-x">tap to close</div>`;
+    const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cp-close'; cb.setAttribute('aria-label', 'Close coach'); cb.textContent = '✕'; pop.insertBefore(cb, pop.firstChild);
+    document.body.appendChild(pop); requestAnimationFrame(() => { pop.classList.add('on'); if (pop.scrollHeight > pop.clientHeight + 4) { pop.classList.add('long'); const x = pop.querySelector('.cp-x'); if (x) x.textContent = 'scroll for more · tap to close'; } });
+    // a click (not a pointerdown) closes it, so dragging to scroll the long advice doesn't dismiss it; a tap anywhere still does
+    popArm = setTimeout(() => { popL = ev => { hideCoach(); ev.stopPropagation(); }; document.addEventListener('click', popL, true); }, 250); popT = setTimeout(hideCoach, 90000);
   }
 
   function remHtml(r) { if (!r) return ''; const row = (k, t, c) => `<div><b>${k}</b><span${c ? ' class="' + c + '"' : ''}>${t}</span></div>`; return `<div class="rem">${r.them ? row('Their hands', r.them) : ''}${row('Your odds', r.odds.text, r.odds.good === null ? '' : r.odds.good ? 'good' : 'bad')}${row('Your move', r.move)}</div>`; }
