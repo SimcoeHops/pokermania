@@ -84,7 +84,7 @@
     const range = equityVs(hole, board, lists(), sims);
     let bet = range, weak = null;
     if (facing) {   // the bettor is not only value: some of their bets are bluffs from the weak end of their starting hands
-      const bigBet = info.toCall / Math.max(1, (info.callPot || 0) - info.toCall) >= 0.8, bs = (barrels >= 2 ? 0.08 : info.street === 'river' ? 0.2 : 0.28) * (bigBet ? 0.55 : 1);   // starting values; pot-sized bets are bluffed less
+      const bigBet = info.toCall / Math.max(1, (info.callPot || 0) - info.toCall) >= 0.8, bs = (barrels >= 2 ? 0.08 : info.street === 'river' ? 0.18 : 0.2) * (bigBet ? 0.55 : 1) * (opps.length >= 2 ? 0.75 : 1);   // starting values; pot-sized bets are bluffed less
       weak = equityVs(hole, board, lists(w => ({ lo: 0.55, hi: 1 })), Math.round(sims * 0.7)); bet = (1 - bs) * range + bs * weak;
     }
     const nOpp = opps.length, callShare = clamp(0.5 - 0.08 * (nOpp - 1), 0.25, 0.5);
