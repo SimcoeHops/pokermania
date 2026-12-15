@@ -106,8 +106,8 @@
     const tok = String(m.tok || '').slice(0, 24).replace(/[^a-z0-9]/gi, '');
     const dup = tok && Object.values(S.peers).find(q => q.tok === tok);   // the same phone joining again (a retry or a reconnect): the new connection takes over
     if (dup) { delete S.peers[dup.key]; try { dup.conn.onclose = null; dup.conn.close(); } catch (e) { } if (dup.seatId != null) name = (g.seats[dup.seatId] || {}).rname || name; }
-    const old = g && g.seats.find(s => s.remote && s.rname === name && !peerBySeat(s.id) && (!s.tok || s.tok === tok));
-    if (!old) { const taken = n => (g && g.seats.some(s => s.remote && s.rname === n)) || Object.values(S.peers).some(q => q.name === n) || /^(host|you)$/i.test(n); let base = name, k = 1; while (taken(name)) name = (base.slice(0, 10) + ' ' + (++k)); }
+    const old = g && g.seats.find(s => s.remote && s.rname === name && !peerBySeat(s.id) && tok && s.tok === tok);   // only the phone that holds the seat's token can take it back
+    if (!old) { const taken = n => (g && g.seats.some(s => (s.remote ? s.rname === n : String(s.name).toLowerCase() === n.toLowerCase())))  || n.toLowerCase() === String(myName() || '').toLowerCase() || Object.values(S.peers).some(q => q.name === n) || /^(host|you)$/i.test(n); let base = name, k = 1; while (taken(name)) name = (base.slice(0, 10) + ' ' + (++k)); }
     if (!old && ((g ? g.seats.filter(s => s.remote).length : 0) + Object.values(S.peers).filter(p => p.seatId == null).length >= (g ? Math.min(5, g.seats.length - 1) : 5))) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return null; }
     const p = { key: ++S.seq, conn, name, tok, seatId: old ? old.id : null, away: false, hero: PM.me.valid(m.hero) ? m.hero : PM.me.random() }; S.peers[p.key] = p; S.role = 'host'; wake();
     conn.onmsg = x => hostMsg(p, x); conn.onclose = () => hostDrop(p); conn.onaway = a => { p.away = a; if (a && p.seatId != null && S.pend[p.seatId]) S.pend[p.seatId].shorten(25000); if (!a && p.seatId != null && S.pend[p.seatId]) send(p, { t: 'turn_left', secs: Math.ceil(S.pend[p.seatId].left() / 1000) }); toast(name + (a ? ' stepped away' : ' is back')); };   // a guest who looks away mid-turn keeps up to 25 seconds, not an instant fold
@@ -161,6 +161,10 @@
     return { id: 'host', name: x.n, img: x.hi && PM.me.valid(x.hi) ? PM.me.img(x.hi) : null, av: { skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, style: 'the host', loose: 1, tilt: 0, aggr: 1 };
   }
   function syncGame(sn, dealer) {
+    if (!sn || !Array.isArray(sn.seats) || sn.seats.length < 2 || sn.seats.length > 10 || !Array.isArray(sn.b)) return null;   // a host can't hand us a table that doesn't fit
+    const nm = (v, hi) => (Number.isFinite(+v) ? Math.max(0, Math.min(hi || 1e9, +v)) : 0);
+    sn.b = sn.b.slice(0, 5).filter(c => Number.isInteger(c) && c >= 0 && c < 52); sn.pot = nm(sn.pot); sn.cb = nm(sn.cb); sn.bb = nm(sn.bb) || 2; sn.sb = nm(sn.sb) || 1;
+    sn.seats.forEach(x => { x.st = nm(x.st); x.bt = nm(x.bt); x.tt = nm(x.tt); });
     sn.seats.forEach(x => { x.n = safe(x.n); });
     const n = sn.seats.length, rot = i => sn.seats[(G.id + i) % n], sig = sn.seats.map(x => x.id + ':' + x.n + ':' + (x.pid || '') + ':' + (x.rm ? 1 : 0) + ':' + (x.hi || '')).join('|');
     G.n = n; let fresh = false;
@@ -204,6 +208,7 @@
         if (G.tid != null && m.t === 's') { G.tid = null; stopClock(); if (PM.app.cancelAct) PM.app.cancelAct(); }   // the host moved on without an answer (time ran out, or the hand ended): drop the stale action bar
         if (ev.t === 'hand_start' && G.T && (G.dirty || (PM.app.guestDirty && PM.app.guestDirty()))) { G.dirty = false; G.T.refresh(); }
         const fresh = syncGame(sn, G.dealer);
+        if (fresh === null) break;
         if (fresh || !G.T) G.T = PM.app.guestTable(GG, G.dealer);
         if (ev.t === 'sync') { try { PM.UI.hydrate(GG); } catch (e) { } break; }
         if (ev.t === 'hand_end') { if (lastAward) { const d = lastAward; lastAward = null; await G.T.event('hand_end', d); } break; }
@@ -293,7 +298,7 @@
       if (!S.room) {
         try {
           S.room = await N.roomOpen(myName() || 'Host');
-          S.watch = N.roomWatch(S.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const p = hostJoin(conn, x); if (p && S.sheet === 'link' && game()) { S.sheet = null; $('#modal').classList.add('hidden'); sfx('chip', 3); } } }; }, n => pend(n));
+          S.watch = N.roomWatch(S.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const p = hostJoin(conn, x); if (p && S.sheet === 'link' && game()) { S.sheet = null; $('#modal').classList.add('hidden'); sfx('chip', 3); } } }; }, n => pend(n), () => { S.room = null; S.watch = null; });
         } catch (e) { S.room = null; s.innerHTML = '<h2>Invite a <em>friend</em></h2><p class="lead">The invite service did not answer. You can still connect with codes.</p><button class="go" id="mHost">Connect with codes</button><button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Back</button>'; $('#mHost').onclick = host; $('#mBack').onclick = home; return; }
       }
       S.sheet = 'link'; const link = S.room.link, text = (myName() || 'I') + ' is hosting a poker table. Tap to sit down:';

@@ -589,7 +589,7 @@
       if (!NETST.room) {
         try {
           NETST.room = await N.roomOpen(cfg.name || 'Host');
-          NETST.watch = N.roomWatch(NETST.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const seat = hostJoin(conn, x); if (seat >= 0 && NETST.sheet === 'link') { NETST.sheet = null; $('#modal').classList.add('hidden'); } } }; });
+          NETST.watch = N.roomWatch(NETST.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const seat = hostJoin(conn, x); if (seat >= 0 && NETST.sheet === 'link') { NETST.sheet = null; $('#modal').classList.add('hidden'); } } }; }, null, () => { NETST.room = null; NETST.watch = null; });
         } catch (e) { NETST.room = null; s.innerHTML = '<h2>Invite a <em>player</em></h2><p class="lead">The invite service did not answer. You can still connect with codes.</p><button class="act raise wide" id="mHost"><span>Connect with codes</span></button><button class="act fold wide" id="mBack"><span>Back</span></button>'; $('#mHost').onclick = host; $('#mBack').onclick = home; return; }
       }
       NETST.sheet = 'link'; const link = NETST.room.link, text = (cfg.name || 'I') + ' is hosting a blackjack table. Tap to sit down:';

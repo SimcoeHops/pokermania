@@ -35,7 +35,7 @@
     c.close = () => { try { ch.close(); pc.close(); } catch (e) { } gone(); };
     ch.onopen = () => { c.open = true; c.last = Date.now(); c.onopen && c.onopen(); };
     ch.onclose = gone; pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') gone(); };
-    ch.onmessage = e => { c.last = Date.now(); if (c.away) { c.away = false; c.onaway && c.onaway(false); } let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === '_ping') return c.send({ t: '_pong' }); if (m.t === '_pong') return; c.onmsg && c.onmsg(m); };
+    ch.onmessage = e => { if (typeof e.data !== 'string' || e.data.length > 60000) return; c.last = Date.now(); if (c.away) { c.away = false; c.onaway && c.onaway(false); } let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === '_ping') return c.send({ t: '_pong' }); if (m.t === '_pong') return; c.onmsg && c.onmsg(m); };
     if (ch.readyState === 'open') { c.open = true; setTimeout(() => c.onopen && c.onopen(), 0); }
     const ping = setInterval(() => { if (c.open) { c.send({ t: '_ping' }); const q = Date.now() - c.last; if (q > 12000 && !c.away) { c.away = true; c.onaway && c.onaway(true); } if (q > 90000) { c.close(); } } }, 5000);
     return c;
@@ -90,7 +90,7 @@
   const clearHash = () => { try { setTimeout(() => { try { sessionStorage.removeItem('pm.joincode'); } catch (e) { } }, 60000); } catch (e) { } try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { } };
   async function roomOpen(name) { const r = await api('/room', { body: { name } }); if (!r.j.room) throw new Error('relay'); return { code: r.j.room, key: r.j.key, link: linkFor(r.j.room) }; }
   /* host: collect waiting guests and answer each one. onConn(conn, name) gets a live connection; the guest then sends {t:'join'} on it */
-  function roomWatch(room, onConn, onPending) {
+  function roomWatch(room, onConn, onPending, onEnd) {
     let stop = false, busy = 0; const seen = {};
     const accept = async g => {
       if (busy >= 4) return; busy++;   // a flood of offers never opens more than a few connections at once
@@ -100,7 +100,7 @@
       await pc.setRemoteDescription({ type: 'offer', sdp: g.offer }); await pc.setLocalDescription(await pc.createAnswer()); await gather(pc, 3500);
       await api('/room/' + room.code + '/answer/' + g.gid + '?key=' + room.key, { body: { answer: pc.localDescription.sdp } });
     };
-    (async () => { while (!stop) { try { const r = await api('/room/' + room.code + '/inbox?key=' + room.key); if (r.status === 404 || r.status === 403) { stop = true; break; } if (onPending) onPending(+r.j.pending || 0); for (const g of r.j.guests || []) { if (seen[g.gid]) continue; if (busy >= 4) break; seen[g.gid] = 1; accept(g).catch(() => { }); } } catch (e) { } await sleep(2500); } })();
+    (async () => { while (!stop) { try { const r = await api('/room/' + room.code + '/inbox?key=' + room.key); if (r.status === 404 || r.status === 403) { stop = true; try { onEnd && onEnd(); } catch (e) { } break; } if (onPending) onPending(+r.j.pending || 0); for (const g of r.j.guests || []) { if (seen[g.gid]) continue; if (busy >= 4) break; seen[g.gid] = 1; accept(g).catch(() => { }); } } catch (e) { } await sleep(2500); } })();
     const bye = () => { try { if (!stop) navigator.sendBeacon(RELAY + '/room/' + room.code + '/close?key=' + room.key, '{}'); } catch (e) { } };
     addEventListener('pagehide', bye);   // closing the page closes the room, so late taps on the link say so instead of hanging
     return { stop: () => { stop = true; removeEventListener('pagehide', bye); api('/room/' + room.code + '/close?key=' + room.key, { body: {} }).catch(() => { }); } };

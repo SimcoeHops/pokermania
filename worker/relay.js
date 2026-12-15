@@ -35,12 +35,13 @@ export default {
       if (p[0] === 'ice') {
         if (limited(req, 'ice', 20)) return json({ error: 'slow down' }, 429);
         const code = String(u.searchParams.get('room') || '').toUpperCase(); let live = false;
-        if (/^[A-Z2-9]{6}$/.test(code)) live = (await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/info')).status === 200;
+        if (/^[A-Z2-9]{6}$/.test(code)) { const ri = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/info'); live = ri.status === 200 && (await ri.json()).live === true; }   // relay credentials only for a room whose host is actually there
         return ice(env, live, code);
       }
       if (p[0] === 'room' && p.length === 1 && req.method === 'POST') {
         if (limited(req, 'new', 12)) return json({ error: 'slow down' }, 429);
-        const body = JSON.parse((await req.text()).slice(0, 2000) || '{}');
+        let body = {}; try { body = JSON.parse((await req.text()).slice(0, 2000) || '{}'); } catch (e) { return json({ error: 'bad json' }, 400); }
+        if (!body || typeof body !== 'object') body = {};
         for (let i = 0; i < 6; i++) {
           const code = newCode(), r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/init', { method: 'POST', body: JSON.stringify({ name: clean(body.name) }) });
           if (r.status === 200) { const j = await r.json(); return json({ room: code, key: j.key }); }
@@ -50,6 +51,7 @@ export default {
       if (p[0] === 'room' && p.length >= 2) {
         const code = p[1].toUpperCase(); if (!/^[A-Z2-9]{6}$/.test(code)) return json({ error: 'bad code' }, 400);
         if (limited(req, 'roomfwd', 150)) return json({ error: 'slow down' }, 429);
+        if (p[2] === 'peek' && limited(req, 'peek', 15)) return json({ error: 'slow down' }, 429);   // one guest pings every 20 s; this only blunts a forged flood
         let body; if (req.method === 'POST') { body = await req.text(); if (body.length > MAXBODY) return json({ error: 'too big' }, 413); }
         const r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/' + p.slice(2).join('/') + u.search, { method: req.method, body });
         return new Response(r.body, { status: r.status, headers: Object.assign({ 'content-type': 'application/json', 'cache-control': 'no-store' }, CORS) });
@@ -68,10 +70,10 @@ export class Room {
     let body = {}; if (req.method === 'POST') { try { body = JSON.parse((await req.text()) || '{}'); } catch (e) { return ok({ error: 'bad json' }, 400); } }
     if (op === 'init') {
       if (meta) return ok({ error: 'taken' }, 409);
-      meta = { key: crypto.randomUUID(), name: clean(body.name), exp: now + TTL }; await s.put('meta', meta); await s.setAlarm(now + TTL + 60000); return ok({ key: meta.key });
+      meta = { key: crypto.randomUUID(), name: clean(body.name), exp: now + TTL, born: now }; await s.put('meta', meta); await s.setAlarm(now + TTL + 60000); return ok({ key: meta.key });
     }
     if (!meta) return ok({ error: 'closed' }, 404);
-    if (op === 'info') return ok({ ok: true, name: meta.name, live: now - this.seen < 15000 });
+    if (op === 'info') return ok({ ok: true, name: meta.name, live: now - this.seen < 15000 || now - (meta.born || 0) < 90000 });   // a fresh room counts as live so the host can fetch its own credentials before its first poll
     if (op === 'join') {   // a guest leaves their offer
       const gid = String(body.gid || ''), offer = String(body.offer || ''); if (!/^[a-z0-9]{6,24}$/.test(gid) || !offer || offer.length > 12000 || offer.indexOf('v=0') !== 0) return ok({ error: 'bad' }, 400);
       const q = await s.list({ prefix: 'in:' }); if (q.size >= 12) return ok({ error: 'busy' }, 429);
@@ -88,7 +90,7 @@ export class Room {
       q.forEach((v, k) => { if (now - v.t < 120000) out.push(v); else dead.push(k); });
       const pk = await s.list({ prefix: 'pk:' }); let pending = 0; pk.forEach((v, k) => { if (now - v.t < 50000) pending++; else dead.push(k); });   // a peek lapses after ~50s unless the guest keeps pinging
       if (dead.length) await s.delete(dead);   // an offer is removed when it is answered or goes stale, not when it is read
-      return ok({ guests: out, pending });
+      return ok({ guests: out, pending: Math.min(pending, Math.max(0, 12 - out.length)) });
     }
     if (op === 'answer' && path[1]) {
       const gid = path[1]; if (!/^[a-z0-9]{6,24}$/.test(gid)) return ok({ error: 'bad' }, 400);
