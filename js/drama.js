@@ -39,7 +39,7 @@
       else if (potBB >= 30 && out.loseCat >= 2 && out.winCat >= 2) out.kinds.push('cooler');
       // caught bluffs: the last player to bet/raise on the turn or river lost with next to nothing
       const bets = log.filter(a => a.type === 'raise' && (a.street === 'river' || a.street === 'turn')); const lb = bets[bets.length - 1];
-      if (lb && !winners.some(w => w.id === lb.seat) && live.some(s => s.id === lb.seat) && potBB >= 6) { const bl = game.seats[lb.seat]; if (cat(bl.score) <= 1 && bl.hole.length === 2) { out.bluffer = bl; out.caller = W; out.kinds.push('caught_bluff'); } }
+      if (lb && !winners.some(w => w.id === lb.seat) && live.some(s => s.id === lb.seat) && potBB >= 6) { const bl = game.seats[lb.seat]; if (cat(bl.score) === 0 && bl.hole.length === 2) { out.bluffer = bl; out.caller = W; out.kinds.push('caught_bluff'); } }
       // the hero called a late bet with a mediocre hand and was right
       if (W === hero && cat(hero.score) <= 1 && potBB >= 8) { const hc = log.filter(a => a.seat === hero.id && a.type === 'call' && a.toCall > 0 && (a.street === 'river' || a.street === 'turn')); if (hc.length) out.kinds.push('hero_call'); }
     }

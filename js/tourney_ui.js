@@ -77,7 +77,7 @@
   function moment(kind, T, extra) {
     return new Promise(res => {
       const tier = Tn.TIERS[T.tier], n = Tn.aliveCount(T), pay = Tn.payouts(tier), me = T.players[0], A = PM.AI || {}, S = PM.sfx || {}, by = id => (A.byId || {})[id];
-      const seatRows = () => T.seatMap.filter(id => id != null).map(id => { const p = T.players[id], P = p.pid && by(p.pid); return `<li class="${p.hero ? 'me' : ''}"><b>${p.hero ? 'You' : p.name}</b><span>${p.chips.toLocaleString('en-US')}</span>${P && !p.hero ? `<small>${P.style || ''}</small>` : ''}</li>`; }).join('');
+      const seatRows = () => T.seatMap.filter(id => id != null).sort((a, b) => T.players[b].chips - T.players[a].chips).map(id => { const p = T.players[id], P = p.pid && by(p.pid); return `<li class="${p.hero ? 'me' : ''}"><b>${p.hero ? 'You' : p.name}</b><span>${p.chips.toLocaleString('en-US')}</span>${P && !p.hero ? `<small>${P.style || ''}</small>` : ''}</li>`; }).join('');
       const bl = Tn.blinds(T), Mv = Math.round(me.chips / (bl[0] + bl[1] + Tn.anteFor(T.level)));
       const C = {
         bubble: ['THE BUBBLE', `${n - tier.paid} more out and everyone left is paid. First money is ${money(pay[tier.paid - 1])}.`, '', () => S.drumroll && S.drumroll(1.4)],
