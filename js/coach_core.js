@@ -32,7 +32,7 @@
   /** where an opponent's range sits, from their line this hand.
       pre: how much of all starting hands they began with; [lo, hi]: the slice of that, ranked by strength on this board, that still fits their line. */
   function oppWindow(info, o) {
-    const pre = info.preflopAggressor === o.id ? 0.30 : info.raisesPreflop === 0 ? 0.80 : 0.42;   // starting values
+    const rp = info.raisesPreflop || 0, pre = info.preflopAggressor === o.id ? (rp >= 3 ? 0.05 : rp === 2 ? 0.11 : 0.30) : rp === 0 ? 0.80 : rp >= 2 ? 0.22 : 0.42;   // starting values (a 3-bettor or 4-bettor has a much narrower hand)
     let lo = 0, hi = 1, barrels = 0, last = '';
     for (const st of ['flop', 'turn', 'river']) {
       const k = st === 'flop' ? 0.3 : st === 'turn' ? 0.55 : 0.7;   // how hard a bet narrows the range on each street

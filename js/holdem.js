@@ -187,6 +187,7 @@
       }
       if (info.toCall > 0 && a.type !== 'fold') { /* faced bet & continued */ }
       if (info.toCall > 0) s.stats.facedBet++;
+      if (!pre) { const q = s.stats.pf || (s.stats.pf = { bets: 0, calls: 0, faced: 0, folded: 0 }); if (a.type === 'raise') q.bets++; else if (a.type === 'call') q.calls++; if (info.toCall > 0) { q.faced++; if (a.type === 'fold') q.folded++; } }   // postflop-only tendencies, for bots reading the player
       s.acted = true; s.seenCount = this.fullRaiseCount; s.lastAction = a.type === 'raise' ? (rec.isBet ? 'bet' : 'raise') : a.type;
       rec.label = s.lastAction; this.log.push(rec);
       await this.emit('action', { seat: s, action: rec, info });

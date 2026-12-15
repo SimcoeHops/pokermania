@@ -14,7 +14,7 @@
   Object.keys(L).forEach(k => { J[k] = deck(L[k]); });
   ['start', 'flop', 'turn', 'river', 'allin', 'bigpot', 'smallpot', 'freefold', 'straddle', 'twice', 'rake', 'lose', 'win', 'fold'].forEach(k => { if (!J[k]) J[k] = () => ''; });
   const pickT = arr => arr[R.randInt(arr.length)]; // phrasing variants for the factual half, so repeats read differently
-  let curDealer = null;
+  let curDealer = null; const basic = () => PM.commentary && PM.commentary.basic !== false;   // 'Basics': the cards, the pot and who won; no board reading, odds talk or asides
   const dealerQuip = () => (curDealer && curDealer.quips && R.rand() < 0.22 ? curDealer.quips[R.randInt(curDealer.quips.length)] : null);
   const maybe = (p, fn) => (R.rand() < p ? (dealerQuip() || fn()) : null);
   /** the aside for a moment: this dealer's own bank first (generated offline, filled with real slots), then the built-in jokes */
@@ -47,6 +47,7 @@
   /* ------- events ------- */
   function handStart(g) {
     cue = null;
+    if (basic() && ![10, 25, 50, 100, 150, 200].includes(g.handNo)) return null;
     const btn = g.seats[g.button], name = btn.isHuman ? 'You have' : btn.name + ' has', nm2 = btn.isHuman ? 'You are' : btn.name + ' is';
     const t = pickT([`Hand ${g.handNo}. ${name} the button; blinds ${fmt(g.sb)}/${fmt(g.bb)}.`, `New hand, number ${g.handNo}. ${nm2} on the button, and the blinds are ${fmt(g.sb)} and ${fmt(g.bb)}.`,
       `Blinds are ${fmt(g.sb)}/${fmt(g.bb)} this hand, with the button on ${btn.isHuman ? 'you' : btn.name}.`, `Hand ${g.handNo}: ${fmt(g.sb)} small blind, ${fmt(g.bb)} big blind, button ${btn.isHuman ? 'with you' : 'at ' + btn.name}.`]);
@@ -56,6 +57,7 @@
   function street(g, d) {
     cue = null;
     const board = g.board, cards = d.cards.map(cardTxt).join(' ');
+    if (basic()) { setCue(d.street === 'flop' ? ['frag/p_street_01'] : [d.street === 'turn' ? 'frag/p_street_02' : 'frag/p_street_03', d.cards.length === 1 && PM.voice ? PM.voice.cardRef(d.cards[0]) : null]); return (d.street === 'flop' ? 'Flop' : d.street === 'turn' ? 'Turn' : 'River') + `: ${cards}.`; }
     if (d.street === 'flop') { const tb = textureBits(board); setCue(['frag/p_street_01'].concat(tb.map(b => 'frag/' + b[1]))); const tx = PM.odds.texture(board); return join(`Flop: ${cards}. ${textureLine(board)}`, aside(0.5, tx.maxSuit >= 3 ? (tx.maxSuit === 3 && board.length === 3 ? 'flop_flush' : 'flop_flush') : tx.paired ? 'flop_paired' : tx.conn >= 1 ? 'flop_wet' : 'flop_dry', {}, J.flop)); }
     const prev = board.slice(0, -1), t = PM.odds.texture(board), tp = PM.odds.texture(prev);
     const bits = [], refs = []; if (t.maxSuit > tp.maxSuit && t.maxSuit >= 3) { bits.push('that card adds to the flush possibilities'); refs.push('frag/p_street_06'); } if (t.paired && !tp.paired) { bits.push('it paired the board'); refs.push('frag/p_street_07'); }
@@ -69,13 +71,14 @@
   function allIn(seat, a, g) {
     cue = null;
     const who = seat.isHuman ? 'You are' : seat.name + ' is', live = g.inHand().length;
+    if (basic()) return `${who} all-in for ${fmt(a.to)}.`;
     const facing = a.to > g.bb * 25 ? ' That is a lot of chips; the other players now need real equity to continue.' : '';
     const t = pickT([`${who} all-in for ${fmt(a.to)}, with ${live} still in the hand.`, `All-in: ${seat.isHuman ? 'you push' : seat.name + ' pushes'} ${fmt(a.to)}. ${live} players remain.`, `${fmt(a.to)} goes in from ${seat.isHuman ? 'you' : seat.name}, all-in, with ${live} left to act or already in.`]);
     return join(t + facing, aside(0.6, 'allin', { opp: seat.isHuman ? 'you' : (seat.persona && seat.persona.short) || seat.name, amt: money(a.to) }, J.allin));
   }
   function heroTurn(info, g) {
     cue = null;
-    if (!info) return null;
+    if (!info || basic()) return null;
     if (info.toCall > 0) {
       const need = info.toCall / ((info.callPot || g.pot) + info.toCall);
       return pickT([`Action's on you: ${fmt(info.toCall)} to call into ${fmt((info.callPot || g.pot))}. You need about ${pct(need)} equity to break even.`, `It costs ${fmt(info.toCall)} to see this through, into a pot of ${fmt((info.callPot || g.pot))}; the math says you need roughly ${pct(need)} to call profitably.`,
@@ -83,7 +86,7 @@
     }
     return null;
   }
-  function heroFold(info) { cue = null; if (info && info.toCall === 0) { setCue(['frag/p_award_14']); return join('Note: checking was free there.', aside(1, 'freefold', {}, J.freefold)); } return aside(0.15, 'hero_folds', {}, null); }
+  function heroFold(info) { cue = null; if (basic()) return null; if (info && info.toCall === 0) { setCue(['frag/p_award_14']); return join('Note: checking was free there.', aside(1, 'freefold', {}, J.freefold)); } return aside(0.15, 'hero_folds', {}, null); }
   function award(d, g) {
     cue = null;
     const sum = {}; d.awards.forEach(a => { sum[a.seat.id] = (sum[a.seat.id] || 0) + a.amount; });
@@ -106,7 +109,7 @@
         : big ? aside(0.6, 'bigpot', base, J.bigpot) : !d.showdown ? aside(0.35, w.isHuman ? 'hero_wins' : 'smallpot', base, () => (tot > g.bb * 8 ? J.fold() : J.smallpot()))
         : (w.isHuman ? aside(0.35, 'hero_wins', base, J.win) : aside(0.35, g.seats[0].folded ? 'smallpot' : 'hero_loses', base, J.lose));
     }
-    return join(head, tail);
+    return basic() ? head : join(head, tail);
   }
   function rules(kind) { cue = null; return kind === 'straddle' ? (aside(1, 'straddle', {}, J.straddle)) : null; }
 

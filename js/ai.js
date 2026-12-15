@@ -72,7 +72,8 @@
   function readHero(game) {
     const h = game.seats.find(s => s.isHuman); if (!h) return { n: 0 };
     const st = h.stats, hands = st.hands;
-    return { n: hands, agg: (st.bets + st.calls) > 8 ? st.bets / (st.bets + st.calls) : 0.4, fold2bet: st.facedBet > 6 ? st.foldedToBet / st.facedBet : 0.4, vpip: hands > 8 ? st.vpip / hands : 0.25 };
+    const pf = st.pf || { bets: 0, calls: 0, faced: 0, folded: 0 };
+    return { n: hands, agg: (pf.bets + pf.calls) > 8 ? pf.bets / (pf.bets + pf.calls) : 0.4, fold2bet: pf.faced > 6 ? pf.folded / pf.faced : 0.4, vpip: hands > 8 ? st.vpip / hands : 0.25 };
   }
   const state = s => s.ai || (s.ai = { tilt: 0, lastTalk: 0 });
 
@@ -170,7 +171,7 @@
     }
     // 3-bet or more
     const strong4 = (0.018 + 0.012 * P.aggr) * Math.sqrt(L);
-    const callThr = (0.045 + 0.09 * P.station) * L * (0.6 + P.skill * 0.5);
+    const callThr = (0.07 + 0.12 * P.station) * L * (0.6 + P.skill * 0.5);
     const bluff4 = suited && hi === 12 && pct0 < 0.3 && R.rand() < P.bluff * 0.18 && !allIn && effBB > 30;
     if ((pct < strong4 || bluff4) && info.canRaise) return { type: 'raise', to: effBB < 40 || pct < strong4 * 0.4 ? info.maxTo : raiseOpt(info.currentBet * 2.3) };
     if (allIn) {

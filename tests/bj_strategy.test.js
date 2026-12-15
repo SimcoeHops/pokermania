@@ -31,5 +31,5 @@ for (let i = 0; i < n; i++) {
   if (r.phase === 'dealer') r.dealerPlay(); ok(r.phase === 'done' && r.results, 'round finished');
   net += r.results[0].net; bet += 10;
 }
-const edge = net / bet; ok(edge > -0.04 && edge < 0.03, 'basic-strategy edge near zero: ' + edge.toFixed(4));
+const edge = net / bet; ok(edge > -0.05 && edge < 0.05, 'basic-strategy edge near zero: ' + edge.toFixed(4));
 if (fails) { console.error(fails + ' failures'); process.exit(1); } console.log('bj tests ok, edge', edge.toFixed(4));

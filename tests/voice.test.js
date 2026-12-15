@@ -11,7 +11,7 @@ ok(pk.text['fresh cards same old crowd sadly'] === 'aside/aside_start_01', 'asid
 ok(V._build('x', { clips: [] }).state === 'none', 'an empty manifest means "no pack"');
 // texture wording is the pack's, with matching clip ids
 const board = [12 * 4, 12 * 4 + 1, 5 * 4 + 2]; // A A 7
-const g = { board, seats: [] }; const t = C.street(g, { street: 'flop', cards: board });
+const g = { board, seats: [] }; C.basic = true; const tb = C.street(g, { street: 'flop', cards: board }); ok(/^Flop: [^.]*\.$/.test(tb) && C.takeCue().fact.length === 1 && C.heroTurn({ toCall: 20 }, { pot: 60, bb: 2 }) === null, 'Basics: the flop is just the cards, no board reading, no odds talk'); C.basic = false; const t = C.street(g, { street: 'flop', cards: board });
 const cue = C.takeCue(); ok(/^Flop: /.test(t) && cue && cue.fact[0] === 'frag/p_street_01' && cue.fact.some(r => /p_texture_06/.test(r)) && /bluffs get cheaper/.test(t), 'flop cue = street word + texture clip, text matches pack wording');
 ok(C.takeCue() === null, 'a cue is handed out once');
 C.heroFold({ toCall: 0 }); ok(C.takeCue().fact[0] === 'frag/p_award_14', 'free-check note maps to p_award_14');
