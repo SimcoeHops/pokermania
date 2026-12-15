@@ -157,7 +157,7 @@
       if (a.type === 'call' && info.toCall === 0) return { type: 'check' };
       if (a.type === 'raise' || a.type === 'bet') {
         if (!info.canRaise) return info.toCall > 0 ? { type: 'call' } : { type: 'check' };
-        let to = Math.round(a.to); if (!isFinite(to)) to = info.minTo;
+        let to = a.to === Infinity ? info.maxTo : Math.round(a.to); if (!isFinite(to)) to = info.minTo;
         to = Math.max(info.minTo, Math.min(info.maxTo, to));
         // a "raise" that's really just calling all-in
         if (to <= this.currentBet) return { type: 'call' };
@@ -194,19 +194,19 @@
 
     /** Build main/side pots from contributions. */
     buildPots() {
-      const contrib = this.seats.filter(s => s.total > 0);
-      const levels = [...new Set(contrib.filter(s => !s.folded).map(s => s.total))].sort((a, b) => a - b);
-      const pots = []; let prev = 0;
+      /* layers are built on real bets (total minus dead money): an ante belongs to the whole pot, so it can never be handed back to the big blind who posted it */
+      const eff = s => s.total - (s.dead || 0), contrib = this.seats.filter(s => s.total > 0), D = contrib.reduce((a, s) => a + (s.dead || 0), 0);
+      const levels = [...new Set(contrib.filter(s => !s.folded).map(eff))].sort((a, b) => a - b);
+      const pots = []; let prev = 0, first = true;
       for (const lvl of levels) {
-        let amount = 0; const elig = [];
-        for (const s of contrib) { amount += Math.max(0, Math.min(s.total, lvl) - Math.min(s.total, prev)); }
-        for (const s of contrib) if (!s.folded && s.total >= lvl) elig.push(s);
-        if (amount > 0) pots.push({ amount, eligible: elig });
+        let amount = first ? D : 0; const elig = [];
+        for (const s of contrib) { amount += Math.max(0, Math.min(eff(s), lvl) - Math.min(eff(s), prev)); }
+        for (const s of contrib) if (!s.folded && eff(s) >= lvl) elig.push(s);
+        if (amount > 0) pots.push({ amount, eligible: elig }); first = first && amount <= 0 ? true : false;
         prev = lvl;
       }
-      // contributions above the highest live level come from folded players only → belong to top pot
       const maxLive = levels.length ? levels[levels.length - 1] : 0;
-      let extra = 0; for (const s of contrib) if (s.total > maxLive) extra += s.total - Math.max(maxLive, 0);
+      let extra = 0; for (const s of contrib) if (eff(s) > maxLive) extra += eff(s) - Math.max(maxLive, 0);
       if (extra > 0 && pots.length) pots[pots.length - 1].amount += extra;
       return pots;
     }

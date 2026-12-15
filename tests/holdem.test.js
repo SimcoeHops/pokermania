@@ -69,6 +69,11 @@ const shove = async (s, info) => info.canRaise ? { type: 'raise', to: 1e9 } : { 
       const rr = await gc.playHand(); ok(!unc && rr.awards.reduce((a, x) => a + x.amount, 0) === 80, 'ante: a limped, checked-down pot is 80 and nothing is "uncalled" (' + (unc && unc.amount) + ')');
       const gd = new PM.Game({ sb: 10, bb: 20, ante: 20, button: 1, seats: [{ stack: 1000 }, { stack: 1000 }, { stack: 1000 }], hooks: { act: async (s, info) => ({ type: 'fold' }) } }); await gd.playHand();
       ok(gd.totalChips() === 3000, 'ante: fold-around conserves chips'); }
+    { const gp = new PM.Game({ sb: 10, bb: 20, seats: [{ stack: 0 }, { stack: 0 }, { stack: 0 }] });   // direct pot layering: BTN 20, SB folded 10, BB 20 + 10 ante, check-down
+      gp.seats[0].total = 20; gp.seats[1].total = 10; gp.seats[1].folded = true; gp.seats[2].total = 30; gp.seats[2].dead = 10;
+      const pp = gp.buildPots(); ok(pp.length === 1 && pp[0].amount === 60 && pp[0].eligible.length === 2, 'ante: one 60 pot, the ante is never split back to the big blind (' + pp.map(x => x.amount) + ')');
+      const g2 = new PM.Game({ sb: 10, bb: 20, seats: [{ stack: 0 }, { stack: 0 }] }); g2.seats[0].total = 10; g2.seats[0].dead = 10; g2.seats[0].allIn = true; g2.seats[1].total = 30; g2.seats[1].dead = 10;
+      const p2 = g2.buildPots(); ok(p2.reduce((a, x) => a + x.amount, 0) === 40 && p2[0].eligible.length === 2, 'ante: a player all-in for only the ante still contests the dead money (' + p2.map(x => x.amount + '/' + x.eligible.length) + ')'); }
     const gb = new PM.Game({ sb: 10, bb: 20, ante: 20, seats: Array.from({ length: 7 }, (_, i) => ({ stack: i % 3 === 0 ? 15 : 400, persona: { loose: 1 } })), hooks: { act: async (s, info) => (Math.random() < 0.3 ? { type: 'fold' } : Math.random() < 0.5 ? { type: info.toCall ? 'call' : 'check' } : { type: info.canRaise ? 'raise' : 'call', to: info.maxTo }) } });
     let bad = 0; for (let i = 0; i < 800; i++) { gb.seats.forEach(s => { if (s.stack <= 0) s.stack = i % 2 ? 15 : 300; }); const b4 = gb.totalChips(); await gb.playHand(); if (gb.totalChips() !== b4) bad++; }
     ok(bad === 0, 'ante chaos: 800 hands with tiny stacks conserve chips (bad ' + bad + ')'); }
