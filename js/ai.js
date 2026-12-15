@@ -65,7 +65,7 @@
 
   const BASE_WIDTH = { 'UTG': .13, 'UTG+1': .15, 'UTG+2': .16, 'MP': .17, 'LJ': .19, 'HJ': .22, 'CO': .29, 'BTN': .46, 'SB': .38, 'BB': .0 };
   const roundTo = (x, q) => Math.max(q, Math.round(x / q) * q);
-  const chipQ = bb => bb <= 5 ? 1 : bb <= 25 ? 5 : 10;
+  const chipQ = bb => bb <= 5 ? 1 : 5;
   const BB_OPEN = { 'UTG+2': .16 };
 
   /* hero-model: what the bots have learned about the human */
@@ -140,7 +140,7 @@
       if (inR) {
         const limpy = R.rand() < limpEff(P) * (pct > Math.min(width * 0.45, 0.1) ? 1 : (fishy(P) ? 0.85 : 0.35));
         if (limpy) return { type: 'call' };
-        if (effBB < 14 && pct < width * 0.8) return { type: 'raise', to: info.maxTo };
+        if (info.canRaise && effBB < 14 && pct < width * 0.8) return { type: 'raise', to: info.maxTo };
         return openRaise();
       }
       if (info.limpers > 0 && P.skill > 0.6 && ['BTN', 'CO', 'HJ'].includes(pos) && pct < width * 1.3 && R.rand() < 0.55) return openRaise();   // isolate the limpers with position
@@ -170,7 +170,7 @@
     }
     // 3-bet or more
     const strong4 = (0.018 + 0.012 * P.aggr) * Math.sqrt(L);
-    const callThr = (0.035 + 0.05 * P.station) * L * (0.6 + P.skill * 0.5);
+    const callThr = (0.045 + 0.09 * P.station) * L * (0.6 + P.skill * 0.5);
     const bluff4 = suited && hi === 12 && pct0 < 0.3 && R.rand() < P.bluff * 0.18 && !allIn && effBB > 30;
     if ((pct < strong4 || bluff4) && info.canRaise) return { type: 'raise', to: effBB < 40 || pct < strong4 * 0.4 ? info.maxTo : raiseOpt(info.currentBet * 2.3) };
     if (allIn) {

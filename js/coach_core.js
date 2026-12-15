@@ -101,9 +101,9 @@
     const { street, toCall, nOpp, eq } = x, fair = 1 / (nOpp + 1), P = (v, d) => x.pct(v, d == null ? 0 : d), F = x.fmt;
     const R = o => Object.assign({ soft: false, close: false, sizeTo: null, street, toCall: Math.round(toCall) }, o);
     if (toCall > 0) {
-      const need = toCall / (x.pot), e = eq.bet, m = margin(street, x.inPos) + (x.barrels >= 3 ? 0.05 : 0), bf = toCall / Math.max(1, x.pot - toCall);
+      const need = toCall / (x.pot + toCall), e = eq.bet, m = margin(street, x.inPos) + (x.barrels >= 3 ? 0.05 : 0), bf = toCall / Math.max(1, x.pot - toCall);
       const line = x.barrels >= 2 ? ' Someone who keeps betting every street usually has a real hand; that is already counted here.' : '';
-      if (x.canRaise && e > 0.75) {
+      if (x.canRaise && e > (nOpp > 1 ? 0.85 : street === 'river' ? 0.85 : 0.78) && x.tier !== 'nothing') {
         const to = x.spr < 1.5 || toCall * 3 > x.stack * 0.5 ? x.clampTo(1e9) : x.clampTo(x.currentBet * 3);
         return R({ action: 'raise', cls: 'raise', head: 'Raise for value', sizeTo: to, eqShown: e, plain: `You are well ahead of the hands that bet like this (about ${P(e)}), so raise to ${F(to)}${to >= x.maxTo ? ' (all-in)' : ''}: worse hands pay, and draws have to pay to see the next card.`, body: `About ${P(e)} against the hands that bet this way. Build the pot.` });
       }

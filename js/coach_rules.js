@@ -75,12 +75,13 @@
     const R = (head, why) => ({ act: 'raise', head, why }), Cl = (head, why) => ({ act: 'call', head, why }), F = (why) => ({ act: 'fold', head: 'Fold', why });
     if (raises >= 3) {
       if (kk) return R('Get it all in', `${cls} is one of the two best hands there is. Against a 4-bet, put the rest of your chips in.`);
+      if (big && eff <= 40 * bb) return R('Get it all in', `${cls} is a premium pair and your stack is short (about ${Math.round(eff / bb)} big blinds), so against a 4-bet getting it in is right.`);
       if (ak && eff <= 40 * bb) return R('Get it all in', `${cls} is a strong hand and your stack is short enough (about ${Math.round(eff / bb)} big blinds) that getting it in is right.`);
       return F(`Someone re-raised a re-raise. At a low-stakes table that is almost always aces or kings, and ${cls} is a long way behind it. Let this one go.`);
     }
     if (raises === 2) {
       if (kk || ak) return R('Re-raise for value', `${cls} is strong enough to raise again, even against a re-raise: you want the money in while you’re ahead.`);
-      if ((pair && r1 <= 3 || cls === 'AQs') && late && tc * 10 <= eff) return Cl('Call', `${cls} plays well enough to call a re-raise when you have position or a good price, and you can still see the flop without risking much of your stack.`);
+      if ((pair && r1 <= 3 || cls === 'AQs') && (late || big || pair && r1 <= 3) && tc * 10 <= eff) return Cl('Call', `${cls} plays well enough to call a re-raise when you have position or a good price, and you can still see the flop without risking much of your stack.`);
       return F(`A re-raise shows a strong hand, and ${cls} isn’t strong enough to pay it. Let this one go.`);
     }
     // one raise in front of you

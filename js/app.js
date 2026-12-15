@@ -286,7 +286,13 @@
     return { name: p.name, persona: Object.assign({}, P, { name: p.name }), face: P.id, stack: p.chips };
   }
   const tFresh = () => ({ hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 });
-  function tCab() { try { return Object.assign(PM.tourney.blankCab(), JSON.parse(localStorage.getItem(CKEY) || '{}')); } catch (e) { return PM.tourney.blankCab(); } }
+  function tCab() {
+    const T = PM.tourney, c = T.blankCab(); try {
+      const j = JSON.parse(localStorage.getItem(CKEY) || '{}'), n = (v, d, hi) => Number.isFinite(+v) ? Math.max(0, Math.min(hi || 1e12, Math.floor(+v))) : d;
+      c.unlocked = Math.max(1, Math.min(T.TIERS.length, n(j.unlocked, 1))); c.cashes = n(j.cashes, 0); c.played = n(j.played, 0); c.won = n(j.won, 0); c.winnings = n(j.winnings, 0);
+      T.TIERS.forEach(t => { if (j.trophies && j.trophies[t.id]) c.trophies[t.id] = n(j.trophies[t.id], 1, 1e6); if (j.best && j.best[t.id]) c.best[t.id] = n(j.best[t.id], 0, 1e4); });
+    } catch (e) { } return c;
+  }
   function tSaved() { try { return PM.tourney.valid(JSON.parse(localStorage.getItem(TKEY) || 'null')); } catch (e) { return null; } }
   function tStore() { try { if (tourney && !tourney.finished) localStorage.setItem(TKEY, JSON.stringify(tourney)); } catch (e) { } }
   function tBlocked() { if (PM.pnet && PM.pnet.role && PM.pnet.role !== 'solo') { toast('Leave the multiplayer table first (tap 👥), then start a tournament.'); return true; } return false; }

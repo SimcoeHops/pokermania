@@ -11,7 +11,7 @@ ok(ch.hard[10][9] === 'D' && ch.hard[10][10] === 'H', '10 doubles to 9 only');
 ok(ch.soft.A7[3] === 'Ds' && ch.soft.A7[9] === 'H' && ch.soft.A7[7] === 'S' && ch.soft.A7[2] === 'S', 'A7 table');
 ok(ch.pair[8][11] === 'P' && ch.pair[10][6] === 'S' && ch.pair[9][7] === 'S' && ch.pair[11][11] === 'P', 'pairs 8,8 A,A split; T,T and 9,9 vs 7 stand');
 ok(ch.pair[2][8] === 'H' && ch.pair[2][7] === 'P', '2,2 splits vs 2-7');
-ok(h17.soft.A7[11] === 'H' && ch.soft.A7[11] === 'S', 'A7 vs A: stand S17, hit H17');
+ok(h17.soft.A7[11] === 'H' && ch.soft.A7[11] === 'H' && ch.hard[11][11] === 'H' && ch.soft.A3[4] === 'H', 'soft hands keep soft status after a second ace: A7 vs A hits, 11 vs A hits (S17), A3 vs 4 hits');
 ok(h17.hard[11][11] === 'D', '11 vs A doubles in H17');
 // dealer bust odds vs 6 about 42%, house edge sign
 const d6 = new S.Solver(E.makeRules()).dist(6); ok(Math.abs(d6[5] - 0.42) < 0.02, 'dealer busts ~42% on a 6: ' + d6[5]);

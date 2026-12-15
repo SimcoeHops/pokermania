@@ -12,6 +12,8 @@
   }
 
   /** dealer final-total distribution [17,18,19,20,21,bust] for an upcard value, conditioned on no natural when the dealer peeks */
+  /** add a card of value v (11 = ace) to a total: a second ace counts 1 while the hand is already soft */
+  function addCard(t, soft, v) { if (v === 11 && soft) return [t + 1, true]; let nt = t + v, ns = soft || v === 11; if (nt > 21 && ns) { nt -= 10; ns = false; } return [nt, ns]; }
   function dealerDist(up, p, rules) {
     const memo = new Map();
     const rec = (t, soft) => { // returns array len 6
@@ -19,7 +21,7 @@
       let res;
       if (t > 21) { if (soft) res = rec(t - 10, false); else res = [0, 0, 0, 0, 0, 1]; }
       else if (t > 17 || (t === 17 && (!soft || rules.s17))) { res = [0, 0, 0, 0, 0, 0]; res[t - 17] = 1; }
-      else { res = [0, 0, 0, 0, 0, 0]; for (let v = 2; v <= 11; v++) if (p[v]) { const nt = t + v, ns = soft || v === 11; const r = (nt > 21 && ns) ? rec(nt - 10, false) : rec(nt, ns); for (let i = 0; i < 6; i++) res[i] += p[v] * r[i]; } }
+      else { res = [0, 0, 0, 0, 0, 0]; for (let v = 2; v <= 11; v++) if (p[v]) { const [nt, ns] = addCard(t, soft, v); const r = rec(nt, ns); for (let i = 0; i < 6; i++) res[i] += p[v] * r[i]; } }
       memo.set(k, res); return res;
     };
     let res = [0, 0, 0, 0, 0, 0];
@@ -28,7 +30,7 @@
     for (let v = 2; v <= 11; v++) {
       if (!hole[v]) continue;
       if (rules.peek && ((up === 11 && v === 10) || (up === 10 && v === 11))) continue;   // dealer would have a natural: the hand never gets played
-      const nt = up + v, soft = up === 11 || v === 11; const r = (nt > 21 && soft) ? rec(nt - 10, false) : rec(nt, soft);
+      const [nt, soft] = addCard(up, up === 11, v); const r = rec(nt, soft);
       for (let i = 0; i < 6; i++) res[i] += hole[v] * r[i]; mass += hole[v];
     }
     return res.map(x => x / mass);
@@ -46,13 +48,13 @@
       this.mh[k] = this.standEV(t, up);                     // guard for recursion (a hit never returns to the same state)
       const h = this.hitEV(t, soft, up); const r = Math.max(this.standEV(t, up), h); this.mh[k] = r; return r;
     }
-    hitEV(t, soft, up) { let ev = 0; for (let v = 2; v <= 11; v++) if (this.p[v]) { let nt = t + v, ns = soft || v === 11; if (nt > 21 && ns) { nt -= 10; ns = false; } ev += this.p[v] * (nt > 21 ? -1 : this.best(nt, ns, up)); } return ev; }
-    doubleEV(t, soft, up) { let ev = 0; for (let v = 2; v <= 11; v++) if (this.p[v]) { let nt = t + v, ns = soft || v === 11; if (nt > 21 && ns) { nt -= 10; ns = false; } ev += this.p[v] * (nt > 21 ? -1 : this.standEV(nt, up)); } return 2 * ev; }
+    hitEV(t, soft, up) { let ev = 0; for (let v = 2; v <= 11; v++) if (this.p[v]) { const [nt, ns] = addCard(t, soft, v); ev += this.p[v] * (nt > 21 ? -1 : this.best(nt, ns, up)); } return ev; }
+    doubleEV(t, soft, up) { let ev = 0; for (let v = 2; v <= 11; v++) if (this.p[v]) { const [nt, ns] = addCard(t, soft, v); ev += this.p[v] * (nt > 21 ? -1 : this.standEV(nt, up)); } return 2 * ev; }
     /** EV (per original bet) of splitting a pair of value v against up: one split, optional double after split, no resplit (a very slight underestimate) */
     splitEV(v, up) {
       const aces = v === 11; let ev = 0;
       for (let c = 2; c <= 11; c++) if (this.p[c]) {
-        let t = v + c, soft = v === 11 || c === 11; if (t > 21) { t -= 10; soft = false; }
+        let [t, soft] = addCard(v, v === 11, c);
         let h;
         if (aces && !this.rules.hitSplitAces) h = this.standEV(t, up);
         else { h = this.best(t, soft, up); if (this.rules.das) h = Math.max(h, this.doubleEV(t, soft, up)); }
@@ -96,11 +98,11 @@
   const trueCount = (rc, decksLeft) => decksLeft > 0.25 ? rc / decksLeft : rc / 0.25;
   /** player edge estimate: rule-based house edge at TC 0 plus ~0.5% per true count (Hi-Lo rule of thumb) */
   function baseEdge(r) {
-    let e = -0.005;                                                 // 6 deck S17 DAS 3:2 ~ -0.40..-0.5%
+    let e = -0.0042;                                                // 6 deck S17 DAS 3:2 ~ -0.40..-0.5%
     e += (r.decks === 1 ? 0.0048 : r.decks === 2 ? 0.0019 : r.decks === 4 ? 0.0006 : r.decks === 8 ? -0.0003 : 0) - 0.0000;
     e += r.s17 ? 0 : -0.0022; e += r.das ? 0 : -0.0014; e += (r.bjPays === 1.5 ? 0 : r.bjPays === 1.2 ? -0.0139 : r.bjPays === 1 ? -0.0227 : 0);
     e += r.surrender === 'late' ? 0.0008 : 0; e += r.doubleOn !== 'any' ? -0.0018 : 0; e += r.peek ? 0 : -0.0011;
-    return e + 0.0042;                                              // anchor: Strip 6D S17 DAS = about -0.42%
+    return e;                                           // anchor: Strip 6D S17 DAS = about -0.42%
   }
   const edgeAtTC = (r, tc) => baseEdge(r) + 0.005 * tc;
   /** Kelly-style bet (units of the minimum bet) for a given edge: about edge / variance (variance ~1.32), capped by the table */
@@ -120,7 +122,6 @@
     { id: '12v2',  name: '12 vs 2',  hand: 'h12', up: 2,  idx: 3,  to: 'stand', dir: 'ge', base: 'hit' },
     { id: '11vA',  name: '11 vs A',  hand: 'h11', up: 11, idx: 1,  to: 'double', dir: 'ge', base: 'hit' },
     { id: '9v2',   name: '9 vs 2',   hand: 'h9',  up: 2,  idx: 1,  to: 'double', dir: 'ge', base: 'hit' },
-    { id: '10v9',  name: '10 vs 9',  hand: 'h10', up: 9,  idx: 4,  to: 'double', dir: 'ge', base: 'hit' },
     { id: '9v7',   name: '9 vs 7',   hand: 'h9',  up: 7,  idx: 3,  to: 'double', dir: 'ge', base: 'hit' },
     { id: '16v9',  name: '16 vs 9',  hand: 'h16', up: 9,  idx: 5,  to: 'stand', dir: 'ge', base: 'hit' },
     { id: '13v2',  name: '13 vs 2',  hand: 'h13', up: 2,  idx: -1, to: 'stand', dir: 'ge', base: 'hit' },
