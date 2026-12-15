@@ -146,7 +146,7 @@
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
     PM.session.standings.reset(game);
     sess = !tn && cfg.session === '12' ? PM.session.start(game, { coach: cfg.coach === 'coach', soundBase: 0 }) : null; setSessBar(); startTalk(true);
-    game.tn = !!tn; if (!tn) rememberLast(); $('#pBlinds').textContent = tn ? tLabel() : `${st.n} NLH · ${n + 1}-handed`; updatePills();
+    game.tn = !!tn; if (tn) tSync(); if (!tn) rememberLast(); $('#pBlinds').textContent = tn ? tLabel() : `${st.n} NLH · ${n + 1}-handed`; updatePills();
     $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden');
     loop(my);
   }
@@ -274,10 +274,15 @@
     return changed;
   }
   /* ---------- tournaments ---------- */
-  const tLabel = () => `Tournament · L${tourney.level + 1} · ${tourney.players[0].out ? '' : PM.tourney.blinds(tourney).join('/')}`;
+  /* push the tournament's blinds, ante and the table-wide context (for bot pressure) into the live game */
+  function tSync() {
+    const T = tourney; if (!T || !game) return; const b = PM.tourney.blinds(T), n = PM.tourney.aliveCount(T);
+    game.sb = b[0]; game.bb = b[1]; game.opts.ante = PM.tourney.anteFor(T.level); game.tnCtx = { n, paid: PM.tourney.TIERS[T.tier].paid, avg: PM.tourney.totalChips(T) / Math.max(1, n), h4h: !!T.h4h };
+  }
+  const tLabel = () => { const b = PM.tourney.blinds(tourney), a = PM.tourney.anteFor(tourney.level); return `Table ${tourney.players[0].table + 1} · L${tourney.level + 1} · ${b.join('/')}${a ? ' +' + a : ''}`; };
   function tSeat(T, i) {
     const id = T.seatMap[i], p = id != null ? T.players[id] : null, P = p && p.pid && A.byId[p.pid] ? A.byId[p.pid] : A.ROSTER[i % A.ROSTER.length];
-    if (!p) return { name: 'Empty seat', persona: P, face: P.id, stack: 0, sittingOut: true };
+    if (!p) return { name: 'Empty seat', persona: Object.assign({}, P, { name: 'Empty seat', short: 'Empty' }), face: P.id, stack: 0, sittingOut: true };
     return { name: p.name, persona: Object.assign({}, P, { name: p.name }), face: P.id, stack: p.chips };
   }
   const tFresh = () => ({ hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 });
@@ -292,6 +297,7 @@
   function tAfterHand() {
     const T = tourney; if (!T || T.finished) return;
     T.hp = null; const stacks = game.seats.map(s => s.stack); tPend = PM.tourney.afterHand(T, stacks, Math.random, A.ROSTER); setSessBar();
+    if (!T.finished) { const b = tPend.blinds, M = T.players[0].chips / (b[0] + b[1] + (tPend.ante || 0)), lvl = M < 6 ? 2 : M < 10 ? 1 : 0; if (M >= 13) T.ma = 0; else if (lvl > (T.ma || 0)) { T.ma = lvl; tPend.moments.push({ k: lvl === 2 ? 'short6' : 'short10' }); } }
     if (T.finished) { const rec = PM.tourney.record(tCab(), T); try { localStorage.setItem(CKEY, JSON.stringify(rec.cab)); localStorage.removeItem(TKEY); } catch (e) { } tPend.rec = rec; rec.cab.pending = { tier: T.tier, place: T.heroPlace, money: rec.money, unlockedNew: rec.unlockedNew }; try { localStorage.setItem(CKEY, JSON.stringify(rec.cab)); } catch (e) { } } else tStore();   // an ended event is recorded the moment it ends, so closing the page at the result can't replay it
   }
   /* after you've read the result: seat changes, new blinds, events, and the end of the event. Returns true when the event is over. */
@@ -300,9 +306,9 @@
     if (T.finished) {
       tourney = null; setSessBar(); const cb = tCab(); delete cb.pending; try { localStorage.setItem(CKEY, JSON.stringify(cb)); } catch (e) { } PM.tourneyUI.finish(T, r.rec); return true;
     }
-    game.sb = r.blinds[0]; game.bb = r.blinds[1]; $('#pBlinds').textContent = tLabel();
-    if (r.levelUp) toast(`Blinds up: ${r.blinds[0]}/${r.blinds[1]}`);
-    { const imp = r.events.filter(t => /BUBBLE|FINAL|Your table/.test(t)), rest = r.events.filter(t => !imp.includes(t)).slice(-1); tToasts.forEach(clearTimeout); tToasts = imp.concat(rest).slice(0, 3).map((t, i) => setTimeout(() => toast(t), 1200 * (i + 1))); }
+    tSync(); $('#pBlinds').textContent = tLabel();
+    if (r.levelUp) toast(`Blinds up: ${r.blinds[0]}/${r.blinds[1]}${r.ante ? ' + ' + r.ante + ' ante' : ''}`);
+    { const imp = r.moments.length ? [] : r.events.filter(t => /BUBBLE|FINAL|Your table|HEADS|HAND-FOR|burst/.test(t)), rest = r.events.filter(t => !imp.includes(t)).slice(-1); tToasts.forEach(clearTimeout); tToasts = imp.concat(rest).slice(0, 3).map((t, i) => setTimeout(() => toast(t), 1200 * (i + 1))); }
     if (r.changes.length) {
       lastSwaps = [];
       r.changes.forEach(c => { const s = game.seats[c.seat], prev = s.name; const ns = tSeat(T, c.seat); Object.assign(s, ns, { ai: null, stats: tFresh(), sittingOut: !!ns.sittingOut, hole: [], bet: 0, total: 0, folded: !!ns.sittingOut, out: !!ns.sittingOut, allIn: false }); lastSwaps.push({ id: c.seat, old: prev, name: ns.name, kind: c.now == null ? 'out' : 'new' }); });
@@ -310,6 +316,7 @@
       if (UI.seatLeave && !skipping) await UI.seatLeave(swaps); if (my !== sid) return false;
       UI.init(game); if (UI.seatArrive && !skipping) UI.seatArrive(swaps);
     }
+    if (!skipping) for (const m of r.moments) { await PM.tourneyUI.moment(m.k, T); if (my !== sid) return false; }
     return false;
   }
   function waitNext(my) {

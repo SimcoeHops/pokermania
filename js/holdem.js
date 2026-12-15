@@ -16,7 +16,7 @@
         acted: false, seenCount: -1, isHuman: false, persona: null, lastAction: null, handsPlayed: 0,
         stats: { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 }
       }, s));
-      this.opts = { rake: opts.rake || null, straddle: opts.straddle || 0, runTwice: !!opts.runTwice }; this.rakeTotal = 0;
+      this.opts = { rake: opts.rake || null, straddle: opts.straddle || 0, runTwice: !!opts.runTwice, ante: opts.ante || 0 }; this.rakeTotal = 0;
       this.hooks = opts.hooks || {}; this.makeDeck = opts.makeDeck || (() => PM.rng.shuffle(PM.cards.newDeck()));
       this.button = opts.button !== undefined ? opts.button : this.seats.length - 1;
       this.handNo = 0; this.board = []; this.deck = []; this.burned = []; this.street = 'idle';
@@ -54,6 +54,7 @@
       this.sbIdx = sbIdx; this.bbIdx = bbIdx;
       this.handSeats.forEach(s => { s.stats.hands++; s.position = this.positionOf(s); });
       await this.emit('hand_start', { handNo: this.handNo, button: this.button, sbIdx, bbIdx });
+      if (this.opts.ante > 0) this.postAnte(this.seats[bbIdx], this.opts.ante);   // a big-blind ante: dead money from the big blind only, posted before the blinds
       this.post(this.seats[sbIdx], this.sb); this.post(this.seats[bbIdx], this.bb);
       this.seats.forEach(s => { s.straddled = false; }); this.straddleIdx = -1; this.sawFlopHand = false;
       if (this.opts.straddle > 0 && hs.length >= 4) { // optional UTG straddle (bots only): 2x the big blind, acts last pre-flop
@@ -92,6 +93,7 @@
       return result;
     }
 
+    postAnte(s, amt) { const a = Math.min(amt, s.stack); s.stack -= a; s.total += a; if (s.stack === 0) s.allIn = true; this.pot += a; this.anteAmt = a; }   // dead money: it is in the pot (and in the seat's total for side pots) but is not part of any bet to call
     post(s, amt) { const a = Math.min(amt, s.stack); s.stack -= a; s.bet += a; s.total += a; if (s.stack === 0) s.allIn = true; this.pot += a; }
     collectBets() { this.seats.forEach(s => { s.bet = 0; }); this.currentBet = 0; }
 

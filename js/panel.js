@@ -165,7 +165,12 @@
     let recFlags = null;
     const clampTo = x => Math.round(Math.max(info.minTo, Math.min(info.maxTo, x)));   // every size we quote must be one the table will actually accept
     const openTo = clampTo(((bb <= 2 ? 4.5 : bb <= 5 ? 3.5 : 3) + info.limpers) * bb);   // live-room sizing: bigger opens at small stakes, plus a blind per limper
-    if (!board.length) {
+    const tnM = !board.length && g.tnCtx ? (h.stack + h.bet) / Math.max(1, g.sb + g.bb + (g.opts.ante || 0)) : 99;
+    if (!board.length && tnM <= 10 && PM.coachPre && PM.coachPre.readPush && PM.tourney) {   // tournament short stack: push/fold, not cash-game ranges
+      const c0 = O.classKey(hole[0], hole[1]), r0 = PM.coachPre.readPush({ cls: c0, pc: PM.PREFLOP[c0].pct, pos, M: tnM, raises: g.raisesPreflop, ctx: g.tnCtx, maxTo: info.maxTo, fmt });
+      cls = r0.cls; head = r0.head; plain = r0.plain; body = PM.coachPre.html(r0.points); sizeTo = cls === 'raise' ? info.maxTo : null; recFlags = { action: r0.act, close: r0.close };
+      P.tnPush = g.handNo + ':' + g.street;
+    } else if (!board.length) {
       const c = O.classKey(hole[0], hole[1]), pc = PM.PREFLOP[c].pct;
       const nPl = g.seats.filter(s => !s.out).length, open = PM.ranges.width(pos, nPl);
       const PRE0 = ['UTG', 'UTG+1', 'UTG+2', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'], behindPos = g.seats.filter(q => !q.out && !q.folded && q !== h && PRE0.indexOf(q.position) > PRE0.indexOf(pos)).map(q => q.position);
@@ -288,6 +293,7 @@
   }
   function grade(action, info, stamp) {
     if (P.game.street === 'idle') return; P.peek = false;
+    if (P.tnPush === P.game.handNo + ':' + P.game.street) return;   // tournament push/fold spots are advised, not graded against cash-game charts
     if (P.level === 'coach' && gradeRec(action, info)) return;   // the same recommendation the coach showed
     if (!P.game.board.length) { gradePre(action, info, stamp); return; }  // preflop is a range decision, not a price decision
     const c = P.coach; if (!c) return;

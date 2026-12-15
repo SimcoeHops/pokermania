@@ -111,5 +111,19 @@
   function html(points, extra) {
     return `<ul class="cwhy">${points.map(p => `<li><b>${p[0]}.</b> ${p[1]}</li>`).join('')}</ul>${extra || ''}`;
   }
-  PM.coachPre = { read, readOpen, readReraise, html, threshold };
+  /** tournament short stack (M about 10 or less): push-or-fold advice from the shared chart, with the tournament reasons spelled out */
+  function readPush(x) {
+    const T = PM.tourney, cls = x.cls, pos = x.pos, M = Math.max(0.5, x.M), pts = [], pushR = T.pushPct(M, pos), callR = T.callPct(M, pos), pcv = x.pc;
+    const facing = x.raises > 0, shove = !facing && pcv <= pushR, callOff = facing && pcv <= callR, tc = x.ctx || {}, bub = tc.n > tc.paid && tc.n <= tc.paid + 4;
+    pts.push(['Your stack', `You have about ${Math.round(M)} rounds of blinds (M ${Math.round(M)}). A raise from you would put in a big share of your stack, so every decision is shove or fold: calling and then folding to a re-raise burns chips you cannot spare.`]);
+    pts.push(['Your hand', `${cls} is in the top ${pc(pcv)} of starting hands.`]);
+    pts.push([facing ? 'Calling a shove' : 'Shoving range', facing ? `With M ${Math.round(M)} you can call an all-in with roughly the top ${pc(callR)}, much tighter than a shove, because they have a real hand more often than not.` : `From ${SEAT[pos] || pos} at M ${Math.round(M)}, shoving the top ${pc(pushR)} of hands is profitable: the blinds are worth stealing, and you fold equity (they must fold or risk their stack) does a lot of the work.`]);
+    if (pos === 'BTN' || pos === 'SB') pts.push(['Position', pos === 'BTN' ? 'On the button only the two blinds can wake up with a hand, so the range is widest here.' : 'In the small blind only the big blind is left to act, so you can shove very wide.']);
+    if (bub) pts.push(['The bubble', `${tc.n - tc.paid} more eliminations and everyone left is paid. Everyone is scared of busting now: your shove gets folds, and a call-off is worth even less. Folding marginal hands is cheap; losing a coin flip here costs your whole tournament.`]);
+    const act = facing ? (callOff ? 'call' : 'fold') : (shove ? 'raise' : 'fold'), close = Math.abs(pcv - (facing ? callR : pushR)) < (facing ? callR : pushR) * 0.2;
+    const head = act === 'raise' ? 'Shove (all-in)' : act === 'call' ? 'Call all-in' : 'Fold';
+    const plain = act === 'raise' ? `${cls} is inside the shoving range for M ${Math.round(M)} from ${pos}. Move all-in: ${x.fmt(x.maxTo)}.` : act === 'call' ? `${cls} is strong enough to call off at M ${Math.round(M)}.` : facing ? `${cls} is outside the calling range at M ${Math.round(M)}. Let this one go and wait for a better spot.` : `${cls} is just outside the shoving range from ${pos} at M ${Math.round(M)}. Fold now and shove the next good one; as M falls the range widens quickly.`;
+    return { cls: act, act, head, plain, close, points: pts };
+  }
+  PM.coachPre = { read, readOpen, readReraise, readPush, html, threshold };
 })(typeof window !== 'undefined' ? window : globalThis);

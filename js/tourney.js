@@ -62,6 +62,17 @@
   }
   const countPid = (T, pid) => T.seatMap.filter(id => id && T.players[id].pid === pid).length;
 
+  /* push/fold: the share of hands (top X%) worth shoving from a given stack depth. M = stack / (small blind + big blind + ante).
+     Shaped after the usual Nash charts: everything at M 1, about a third at M 7, a quarter at M 10; later seats shove wider. Used by the bots and by the coach. */
+  const PF = [[1, 1], [2, 0.95], [3, 0.8], [4, 0.62], [5, 0.5], [6, 0.42], [7, 0.35], [8, 0.3], [10, 0.24], [12, 0.19], [16, 0.12]];
+  const PFPOS = { UTG: 0.75, 'UTG+1': 0.8, 'UTG+2': 0.85, MP: 0.9, LJ: 0.95, HJ: 1.05, CO: 1.15, BTN: 1.35, SB: 1.3, BB: 1 };
+  function pushPct(M, pos) {
+    let v; if (M <= PF[0][0]) v = 1; else if (M >= PF[PF.length - 1][0]) v = 0.08; else { let i = 1; while (PF[i][0] < M) i++; const a = PF[i - 1], b = PF[i]; v = a[1] + (b[1] - a[1]) * (M - a[0]) / (b[0] - a[0]); }
+    return clamp(v * (PFPOS[pos] || 1), 0, 1);
+  }
+  /** a hand that can call somebody else's shove: much tighter than a shove, because they may have a real hand */
+  const callPct = (M, pos) => pushPct(M, 'UTG') * 0.55 * (pos === 'BB' ? 1.15 : 1);
+  const anteFor = level => (level >= 3 ? blindsFor(level)[1] : 0);   // a big-blind ante from level 4 on, like the modern big events
   const alive = T => T.players.filter(p => !p.out);
   const aliveCount = T => { let n = 0; for (const p of T.players) if (!p.out) n++; return n; };
   const blinds = T => blindsFor(T.level);
@@ -89,9 +100,15 @@
     const pw = allin ? clamp(0.5 + 0.22 * (a.skill - b.skill), 0.25, 0.75) : clamp(0.5 + 0.4 * (a.skill - b.skill), 0.2, 0.8);
     const w = rand() < pw ? a : b, l = w === a ? b : a; amt = Math.min(amt, l.chips);
     w.chips += amt; l.chips -= amt;
-    if (l.chips <= 0) { l.chips = 0; knockOut(T, l, ev); }
+    if (l.chips <= 0) { l.chips = 0; knockOut(T, l); }
   }
-  function knockOut(T, p, ev) { if (p.out) return; p.out = true; p.place = aliveCount(T) + 1; T.seatMap = T.seatMap.map(id => (id === p.id ? null : id)); if (!p.hero) logEv(T, ev, p.name + ' is out in ' + ord(p.place) + (inMoney(T, p.place) ? ' (' + fmtMoney(prizeFor(T, p.place)) + ')' : '')); }
+  /* a player is out; the place is settled once the whole step is over (see settle), so busts in the same step are ranked by who started it with more */
+  function knockOut(T, p) { if (p.out) return; p.out = true; p.place = null; T.seatMap = T.seatMap.map(id => (id === p.id ? null : id)); (T.step = T.step || []).push(p); }
+  function settle(T, ev) {
+    const st = T.step || []; T.step = []; if (!st.length) return;
+    const A = aliveCount(T) + st.length; st.sort((a, b) => (a.s0 - b.s0) || (a.id - b.id)).forEach((p, k) => { p.place = A - k; if (p.hero) T.heroPlace = p.place; });
+    st.slice().sort((a, b) => b.place - a.place).forEach(p => { if (!p.hero) logEv(T, ev, p.name + ' is out in ' + ord(p.place) + (inMoney(T, p.place) ? ' (' + fmtMoney(prizeFor(T, p.place)) + ')' : '')); });
+  }
   const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10 > 3 ? 0 : n % 10] || 'th');
   const fmtMoney = n => '$' + Math.round(n).toLocaleString('en-US');
 
@@ -131,27 +148,32 @@
 
   /** call after each hand at your table. stacks[i] = the chips left in seat i. Returns { events, changes, blinds, levelUp, over } */
   function afterHand(T, stacks, rand, personas, opts) {
-    rand = rand || Math.random; opts = opts || {}; const ev = [], prevMap = T.seatMap.slice();
+    rand = rand || Math.random; opts = opts || {}; const ev = [], moments = [], prevMap = T.seatMap.slice(); T.step = [];
+    for (const p of T.players) if (!p.out) p.s0 = p.chips;
     const inHand = T.seatMap.map((id, i) => ({ id, i })).filter(x => x.id != null);
     if (!opts.heroSim) {
       const dead = [];
       inHand.forEach(x => { const p = T.players[x.id], prev = p.chips; p.chips = Math.max(0, Math.round(stacks[x.i])); p.prev = prev; if (p.chips <= 0) dead.push(p); });
-      dead.sort((a, b) => a.prev - b.prev).forEach(p => knockOut(T, p, ev));   // two bust in one hand: the smaller stack at the start goes first, so it finishes lower
-      dead.forEach(p => { if (p.hero) T.heroPlace = p.place; });
+      dead.forEach(p => knockOut(T, p));
     }
     T.hands++; T.handsInLevel++;
-    const reps = opts.reps || 2;
+    const reps = opts.reps || (T.h4h ? 1 : 2);   // hand-for-hand: every table plays exactly one hand per step
     for (let r = 0; r < reps; r++) for (let ti = 0; ti < T.nTables; ti++) { if (!opts.heroSim && ti === T.players[0].table) continue; simHand(T, tableIds(T, ti), rand, ev); }
-    const hero = T.players[0]; if (hero.out && T.heroPlace == null) T.heroPlace = hero.place;
+    settle(T, ev);
+    const hero = T.players[0];
     const res = aliveCount(T) > 1 ? rebalance(T, rand, ev, prevMap) : { changes: [], broke: false };
     if (!opts.heroSim) assignPersonas(T, personas || [], rand);
     const tier = TIERS[T.tier], n = aliveCount(T);
-    if (!T.bubbleSaid && n <= tier.paid + 1 && n > tier.paid - 2 && !hero.out) { T.bubbleSaid = true; logEv(T, ev, 'THE BUBBLE: one more elimination and everyone left is in the money.'); }
-    if (!T.ftSaid && n <= SEATS && n > 1) { T.ftSaid = true; logEv(T, ev, 'FINAL TABLE: ' + n + ' players remain.'); }
+    if (!T.bubbleSaid && n <= tier.paid + 3 && n > tier.paid && !hero.out) { T.bubbleSaid = true; moments.push({ k: 'bubble' }); logEv(T, ev, 'THE BUBBLE: ' + (n - tier.paid) + ' more out and everyone left is in the money.'); }
+    if (!hero.out && n > tier.paid && n <= tier.paid + 1 && !T.h4h && n > 2 && tier.field >= 24) { T.h4h = true; moments.push({ k: 'h4h' }); logEv(T, ev, 'HAND-FOR-HAND: every table plays one hand at a time until the bubble bursts.'); }
+    if (T.h4h && n <= tier.paid) { T.h4h = false; if (!hero.out) moments.push({ k: 'itm' }); logEv(T, ev, 'The bubble has burst: everyone left is in the money.'); }
+    if (!T.ftSaid && n <= SEATS && n > 1 && tier.field > SEATS) { T.ftSaid = true; if (!hero.out) moments.push({ k: 'ft' }); logEv(T, ev, 'FINAL TABLE: ' + n + ' players remain.'); }
+    if (!T.huSaid && n === 2 && tier.field > 2) { T.huSaid = true; if (!hero.out) moments.push({ k: 'hu' }); logEv(T, ev, 'HEADS-UP for the title.'); }
+    if (res.broke && !hero.out) moments.push({ k: 'break' });
     let levelUp = false; if (T.handsInLevel >= tier.lvl) { T.handsInLevel = 0; T.level++; levelUp = true; }
     if (n === 1) { const w = alive(T)[0]; w.place = 1; T.finished = true; if (w.hero) T.heroPlace = 1; }
     if (hero.out) T.finished = true;
-    return { events: ev, changes: res.changes, broke: res.broke, blinds: blinds(T), levelUp, over: T.finished, left: n };
+    return { events: ev, moments, changes: res.changes, broke: res.broke, blinds: blinds(T), ante: anteFor(T.level), levelUp, over: T.finished, left: n };
   }
 
   /** headless run for tests/tuning: the whole field, you included, plays the abstract game until someone has everything */
@@ -194,6 +216,6 @@
   }
   /** make sure everyone at your table has a distinct personality after a load */
   function refit(T, pers) { assignPersonas(T, pers, Math.random); }
-  PM.tourney = { valid, resumeFold, refit, TIERS, LEVELS, START, SEATS, create, afterHand, simulate, blinds, payouts, prizeFor, inMoney, rankOf, aliveCount, alive, totalChips, record, blankCab, ord, fmtMoney, assignPersonas };
+  PM.tourney = { valid, resumeFold, refit, pushPct, callPct, anteFor, TIERS, LEVELS, START, SEATS, create, afterHand, simulate, blinds, payouts, prizeFor, inMoney, rankOf, aliveCount, alive, totalChips, record, blankCab, ord, fmtMoney, assignPersonas };
   if (typeof module !== 'undefined') module.exports = PM.tourney;
 })(typeof window !== 'undefined' ? window : globalThis);

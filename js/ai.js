@@ -105,7 +105,7 @@
     const suited = (a & 3) === (b & 3), hi = Math.max(a >> 2, b >> 2), lo = Math.min(a >> 2, b >> 2);
     const pos = info.position, ringAdj = (info.game.handSeats.length > 7) ? 0.88 : 1;
     const L = P.loose * (1 + tilt * 0.5) * ringAdj * (P.tier === 'Fish' ? 0.86 : (P.tier === 'Regular' && P.aggr > 0.65 ? 0.92 : 1));
-    const width = (BASE_WIDTH[pos] || 0.2) * L;
+    let width = (BASE_WIDTH[pos] || 0.2) * L;
     const mystack = info.stack + info.bet, effBB = mystack / bb;
     const q = chipQ(bb), raiseOpt = (frac) => sizeTo(info, frac);
     const facing = info.currentBet - info.bet; // chips beyond what I've posted
@@ -116,6 +116,20 @@
       let size = roundTo(base + jitter, q); if (P.skill > 0.7) size = roundTo(bb * (2.1 + R.rand() * 0.8) * liveX + info.limpers * bb, q);
       return { type: 'raise', to: raiseOpt(size) };
     };
+    /* tournament pressure (set by the app as game.tnCtx): short stacks play push/fold, medium stacks tighten near the bubble, big stacks lean on them */
+    const tc = info.game.tnCtx, PT = root.PM && root.PM.tourney;
+    if (tc && PT && PT.pushPct) {
+      const g = info.game, M = mystack / Math.max(1, g.sb + g.bb + (g.opts && g.opts.ante || 0));
+      if (M <= 9) {
+        const pp = clamp(PT.pushPct(M, pos) * (1 + (R.rand() - 0.5) * (1 - P.skill) * 0.7), 0, 1);
+        if (info.raisesPreflop === 0) { if (info.toCall === 0) return { type: 'check' }; return pct < pp && info.canRaise ? { type: 'raise', to: info.maxTo } : pct < pp ? { type: 'call' } : { type: 'fold' }; }
+        const cp = clamp(PT.callPct(M, pos) * (1 + (R.rand() - 0.5) * (1 - P.skill) * 0.5), 0, 1), cheap = info.toCall <= bb * 1.2;   // a cheap blind-defence is not a call-off
+        if (pct < cp || (cheap && pct < pp * 0.8)) return info.toCall >= info.stack || !info.canRaise ? { type: 'call' } : pct < cp * 0.6 ? { type: 'raise', to: info.maxTo } : { type: 'call' };
+        return { type: 'fold' };
+      }
+      const bub = tc.n > tc.paid ? clamp(1 - (tc.n - tc.paid) / (tc.paid * 0.5 + 4), 0, 1) : 0, rel = mystack / Math.max(1, tc.avg);
+      if (bub > 0) width *= rel < 1.3 ? 1 - 0.3 * bub : rel > 1.7 ? 1 + 0.55 * bub : 1;
+    }
     // ---- unopened ----
     if (info.raisesPreflop === 0) {
       if (info.toCall === 0) { // a free option: the big blind, or a straddler nobody raised

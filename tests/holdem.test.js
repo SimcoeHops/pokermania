@@ -60,6 +60,14 @@ const shove = async (s, info) => info.canRaise ? { type: 'raise', to: 1e9 } : { 
     ok(new Set(r.runBoards[0].concat(r.runBoards[1])).size === 10, 'two runs deal 10 distinct board cards');
     ok(r.awards.reduce((a, x) => a + x.amount, 0) === 200 && gt.totalChips() === 200, 'run-it-twice pays out the whole pot (' + r.awards.map(a => a.seat.id + ':' + a.amount + '@' + a.run) + ')');
     ok(runs === 6, 'six runout street events (3 + 1 + 1 per run → 3 events x2)'); }
+  // Big-blind ante: dead money from the BB only, never part of the bet to call, chips conserved, short stacks handled
+  { let seen = null; const ga = new PM.Game({ sb: 10, bb: 20, ante: 20, button: 1, seats: [{ stack: 1000 }, { stack: 1000 }, { stack: 1000 }, { stack: 1000 }], hooks: { event: async (t, d, g) => { if (t === 'blinds') seen = { pot: g.pot, cur: g.currentBet, bbBet: g.seats[g.bbIdx].bet }; }, act: async (s, info) => ({ type: 'fold' }) } });
+    const r0 = ga.totalChips(); await ga.playHand();
+    ok(seen && seen.pot === 50 && seen.cur === 20 && seen.bbBet === 20, 'ante: pot 50 after blinds (ante 20 + 10 + 20), price to call still 20');
+    ok(ga.totalChips() === r0, 'ante hand conserves chips');
+    const gb = new PM.Game({ sb: 10, bb: 20, ante: 20, seats: Array.from({ length: 7 }, (_, i) => ({ stack: i % 3 === 0 ? 15 : 400, persona: { loose: 1 } })), hooks: { act: async (s, info) => (Math.random() < 0.3 ? { type: 'fold' } : Math.random() < 0.5 ? { type: info.toCall ? 'call' : 'check' } : { type: info.canRaise ? 'raise' : 'call', to: info.maxTo }) } });
+    let bad = 0; for (let i = 0; i < 800; i++) { gb.seats.forEach(s => { if (s.stack <= 0) s.stack = i % 2 ? 15 : 300; }); const b4 = gb.totalChips(); await gb.playHand(); if (gb.totalChips() !== b4) bad++; }
+    ok(bad === 0, 'ante chaos: 800 hands with tiny stacks conserve chips (bad ' + bad + ')'); }
   // Chaos with every option on
   { const R2 = Math.random; const gz = new PM.Game({ sb: 5, bb: 10, rake: { pct: 0.05, cap: 12 }, straddle: 0.3, runTwice: true, seats: Array.from({ length: 8 }, () => ({ stack: 1000, persona: { loose: 1 } })), hooks: { runTwice: async () => R2() < 0.5, act: async (s, info) => { const r = R2(); if (info.toCall === 0) return r < .6 ? { type: 'check' } : (info.canRaise ? { type: 'raise', to: info.minTo } : { type: 'check' }); return r < .35 ? { type: 'fold' } : r < .85 ? { type: 'call' } : (info.canRaise ? { type: 'raise', to: info.maxTo } : { type: 'call' }); } } });
     const tot = gz.totalChips(); let bad = 0; for (let i = 0; i < 1500; i++) { gz.seats.forEach(s => { if (s.stack === 0) s.stack = 1000; }); const b4 = gz.totalChips(); await gz.playHand(); if (gz.totalChips() !== b4) { bad++; } }
