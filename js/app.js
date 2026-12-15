@@ -14,7 +14,7 @@
   };
   const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: false, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'off', drills: false, session: 'free', showHand: true, handSecs: 0, fx: 'auto' };
   const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'], royal: ['Royal salon', 'Deep amethyst', '#5d3392', '#3b1c63', '#1a0b31'], jade: ['Jade lounge', 'Teal jade', '#14796d', '#0b4d46', '#04262a'] };
-  let tourney = null, tPend = null;   // a live tournament (js/tourney.js) and what the last hand changed, applied once you've read the result
+  let tToasts = [], tourney = null, tPend = null;   // a live tournament (js/tourney.js) and what the last hand changed, applied once you've read the result
   const TKEY = 'pokermania.tourney.v1', CKEY = 'pokermania.cabinet.v1';
   let sess = null;   // the current 12-hand session, if any
   let cfg = Object.assign({}, DEF, load()), game = null, sid = 0, humanResolve = null, nextResolve = null, autoTimer = 0;
@@ -68,7 +68,7 @@
   /* ---------- save / resume (browser storage + file export) ---------- */
   const SAVE_KEY = 'pokermania.save.v1';
   function snapshot() {
-    if (!game) return null; const P = PM.panel.state;
+    if (!game || game.tn) return null; const P = PM.panel.state;
     return { v: 1, t: Date.now(), cfg: Object.assign({}, cfg), dealer: game.dealer && game.dealer.id, handNo: game.handNo, button: game.button, sb: game.sb, bb: game.bb,
       seats: game.seats.map(s => ({ name: s.name, isHuman: !!s.isHuman, pid: s.persona ? s.persona.id : null, face: s.face || null, stack: s.stack, stack0: s.stack0 || null, stats: s.stats, ai: s.ai || null, handsPlayed: s.handsPlayed || 0 })),
       sess: sess && !sess.over ? sess : null, standings: PM.session.standings.dump(), panel: { hist: P.hist.slice(0, 40), bank: P.bank.slice(-600), decisions: P.decisions.slice(-60), leakAgg: P.leakAgg || {}, audit: P.audit } };
@@ -146,7 +146,7 @@
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
     PM.session.standings.reset(game);
     sess = !tn && cfg.session === '12' ? PM.session.start(game, { coach: cfg.coach === 'coach', soundBase: 0 }) : null; setSessBar(); startTalk(true);
-    if (!tn) rememberLast(); $('#pBlinds').textContent = tn ? tLabel() : `${st.n} NLH · ${n + 1}-handed`; updatePills();
+    game.tn = !!tn; if (!tn) rememberLast(); $('#pBlinds').textContent = tn ? tLabel() : `${st.n} NLH · ${n + 1}-handed`; updatePills();
     $('#actionBar').classList.add('hidden'); $('#nextBar').classList.add('hidden');
     loop(my);
   }
@@ -169,7 +169,8 @@
   }
   function applyLive() {
     UI.cfg.speed = speedMul(); const lkTheme = gActive && gLook ? gLook.th : cfg.theme, lkStyle = gActive && gLook ? gLook.ts : cfg.tableStyle; document.body.dataset.table = lkStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; UI.cfg.faceoff = cfg.faceoff || 'hero'; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.fx = fxLevel(cfg.fx) !== 'off'; PM.fx && PM.fx.setLevel(fxLevel(cfg.fx)); UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
-    if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
+    if (game && tourney) { game.opts.rake = null; game.opts.straddle = 0; game.opts.runTwice = false; }
+    else if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
     { const t = THEMES[lkTheme] || THEMES.vegas, r = document.documentElement.style; r.setProperty('--felt1', t[2]); r.setProperty('--felt2', t[3]); r.setProperty('--felt3', t[4]); document.body.dataset.room = THEMES[lkTheme] ? lkTheme : 'vegas'; } PM.fx && PM.fx.theme(lkStyle === 'hs' ? 'hs' : (THEMES[lkTheme] ? lkTheme : 'vegas'));
     setBanterBtn(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
@@ -208,7 +209,7 @@
   /* ---------- 12-hand sessions ---------- */
   function setSessBar() {
     const b = $('#sessBar'); if (!b) return;
-    if (tourney) { const T = tourney, n = PM.tourney.aliveCount(T), bl = PM.tourney.blinds(T); b.classList.remove('hidden'); document.body.classList.add('sess'); b.innerHTML = `<b>L${T.level + 1}</b> <span>${bl[0]}/${bl[1]}</span><span>${n} left</span><span class="sg">${PM.tourney.ord(PM.tourney.rankOf(T, 0))} ▸</span>`; b.onclick = () => PM.tourneyUI.standings(tourney); return; }
+    if (tourney) { const T = tourney, n = PM.tourney.aliveCount(T), bl = PM.tourney.blinds(T), mm = Math.round(T.players[0].chips / (bl[0] + bl[1])); b.classList.remove('hidden'); document.body.classList.add('sess'); b.innerHTML = `<b>L${T.level + 1}</b> <span>${bl[0]}/${bl[1]}</span><span>${n} left</span><span class="sg" style="${mm < 6 ? 'color:#ff8a7a' : mm < 10 ? 'color:#ffc36a' : ''}">M${mm} · ${PM.tourney.ord(PM.tourney.rankOf(T, 0))} ▸</span>`; b.onclick = () => PM.tourneyUI.standings(tourney); return; }
     if (!sess || sess.over) { b.classList.add('hidden'); document.body.classList.remove('sess'); return; }
     const done = PM.session.goalsDone(sess); b.classList.remove('hidden'); document.body.classList.add('sess');
     b.innerHTML = `<b>Session</b> <span>${Math.min(sess.total, sess.played + (sess.live ? 1 : 0))}/${sess.total}</span><i class="sdots">${sess.goals.map(g => `<u class="${g.done ? 'on' : ''}"></u>`).join('')}</i><span class="sg">Goals ${done}/3 ▸</span>`;
@@ -283,24 +284,25 @@
   function tCab() { try { return Object.assign(PM.tourney.blankCab(), JSON.parse(localStorage.getItem(CKEY) || '{}')); } catch (e) { return PM.tourney.blankCab(); } }
   function tSaved() { try { return PM.tourney.valid(JSON.parse(localStorage.getItem(TKEY) || 'null')); } catch (e) { return null; } }
   function tStore() { try { if (tourney && !tourney.finished) localStorage.setItem(TKEY, JSON.stringify(tourney)); } catch (e) { } }
-  function tStart(tier) { const T = PM.tourney.create(tier, { personas: A.ROSTER, hero: 'You' }); tourney = T; tPend = null; tStore(); cfg.session = 'free'; newSession(true); }
-  function tResume() { const T = tSaved(); if (!T) return; tourney = T; tPend = null; cfg.session = 'free'; newSession(true); toast('Welcome back. ' + PM.tourney.aliveCount(T) + ' players left.'); }
-  function tQuit() { tStore(); tourney = null; tPend = null; sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } setSessBar(); PM.tourneyUI.lobby(); }
+  function tBlocked() { if (PM.pnet && PM.pnet.role && PM.pnet.role !== 'solo') { toast('Leave the multiplayer table first (tap 👥), then start a tournament.'); return true; } return false; }
+  function tStart(tier) { if (tBlocked()) return; const T = PM.tourney.create(tier, { personas: A.ROSTER, hero: 'You' }); tourney = T; tPend = null; tStore(); newSession(true); }
+  function tResume() { if (tBlocked()) return; const T = tSaved(); if (!T) return; PM.tourney.resumeFold(T); PM.tourney.refit(T, A.ROSTER); tourney = T; tPend = null; tStore(); newSession(true); toast('Welcome back. ' + PM.tourney.aliveCount(T) + ' players left.'); }
+  function tQuit() { tToasts.forEach(clearTimeout); tStore(); tourney = null; tPend = null; sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } setSessBar(); PM.tourneyUI.lobby(); }
   /* right after a hand: update the field now (and save), so quitting at the result screen never loses it */
   function tAfterHand() {
     const T = tourney; if (!T || T.finished) return;
-    const stacks = game.seats.map(s => s.stack); tPend = PM.tourney.afterHand(T, stacks, Math.random, A.ROSTER); setSessBar();
-    if (T.finished) { const rec = PM.tourney.record(tCab(), T); try { localStorage.setItem(CKEY, JSON.stringify(rec.cab)); localStorage.removeItem(TKEY); } catch (e) { } tPend.rec = rec; } else tStore();   // an ended event is recorded the moment it ends, so closing the page at the result can't replay it
+    T.hp = null; const stacks = game.seats.map(s => s.stack); tPend = PM.tourney.afterHand(T, stacks, Math.random, A.ROSTER); setSessBar();
+    if (T.finished) { const rec = PM.tourney.record(tCab(), T); try { localStorage.setItem(CKEY, JSON.stringify(rec.cab)); localStorage.removeItem(TKEY); } catch (e) { } tPend.rec = rec; rec.cab.pending = { tier: T.tier, place: T.heroPlace, money: rec.money, unlockedNew: rec.unlockedNew }; try { localStorage.setItem(CKEY, JSON.stringify(rec.cab)); } catch (e) { } } else tStore();   // an ended event is recorded the moment it ends, so closing the page at the result can't replay it
   }
   /* after you've read the result: seat changes, new blinds, events, and the end of the event. Returns true when the event is over. */
   async function tApply(my) {
     const T = tourney, r = tPend; tPend = null; if (!T || !r) return false;
     if (T.finished) {
-      tourney = null; setSessBar(); PM.tourneyUI.finish(T, r.rec); return true;
+      tourney = null; setSessBar(); const cb = tCab(); delete cb.pending; try { localStorage.setItem(CKEY, JSON.stringify(cb)); } catch (e) { } PM.tourneyUI.finish(T, r.rec); return true;
     }
     game.sb = r.blinds[0]; game.bb = r.blinds[1]; $('#pBlinds').textContent = tLabel();
     if (r.levelUp) toast(`Blinds up: ${r.blinds[0]}/${r.blinds[1]}`);
-    r.events.slice(-3).forEach((t, i) => setTimeout(() => toast(t), 1200 * (i + 1)));
+    { const imp = r.events.filter(t => /BUBBLE|FINAL|Your table/.test(t)), rest = r.events.filter(t => !imp.includes(t)).slice(-1); tToasts.forEach(clearTimeout); tToasts = imp.concat(rest).slice(0, 3).map((t, i) => setTimeout(() => toast(t), 1200 * (i + 1))); }
     if (r.changes.length) {
       lastSwaps = [];
       r.changes.forEach(c => { const s = game.seats[c.seat], prev = s.name; const ns = tSeat(T, c.seat); Object.assign(s, ns, { ai: null, stats: tFresh(), sittingOut: !!ns.sittingOut, hole: [], bet: 0, total: 0, folded: !!ns.sittingOut, out: !!ns.sittingOut, allIn: false }); lastSwaps.push({ id: c.seat, old: prev, name: ns.name, kind: c.now == null ? 'out' : 'new' }); });
@@ -366,6 +368,7 @@
     if (PM.pnet) PM.pnet.onEvent(type, d);
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
     if (type === 'hand_start') PM.session.standings.update(game, true);
+    if (type === 'blinds' && tourney && !tourney.finished) { tourney.hp = { posted: Math.max(0, game.seats[0].bet || 0) }; tStore(); }   // a hand is live: leaving now counts as a fold
     if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
     if (type === 'action' && !skipping) { if (canSkip(d)) showSkip(my); else $('#skipBar').classList.add('hidden'); }
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
@@ -654,6 +657,6 @@
     openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`, true);
     $('#critClose').onclick = closeModal;
   }
-  PM.app = { tn: { cabinet: tCab, saved: tSaved, start: tStart, resume: tResume, quit: tQuit }, ui: { open: openModal, close: closeModal }, guestSummary, exportLog, guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
+  PM.app = { tn: { cabinet: tCab, saved: tSaved, start: tStart, resume: tResume, quit: tQuit, clearPending: () => { const c = tCab(); delete c.pending; try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) { } } }, ui: { open: openModal, close: closeModal }, guestSummary, exportLog, guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
   PM.sfx.preload(); openWelcome();
 })(window);

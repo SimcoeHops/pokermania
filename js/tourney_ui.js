@@ -18,6 +18,7 @@
 
   function lobby() {
     const cab = A().cabinet(), saved = A().saved(), U = UI();
+    if (cab.pending) { const pd = cab.pending; A().clearPending(); return finish({ tier: pd.tier, heroPlace: pd.place }, { money: pd.money, unlockedNew: pd.unlockedNew }); }   // you left at the result screen: the ceremony is waiting
     const tiers = Tn.TIERS.map((t, i) => {
       const open = i < cab.unlocked, best = cab.best[t.id], tro = cab.trophies[t.id] || 0, pool = t.buyin * t.field;
       return `<div class="tl-row ${open ? '' : 'lock'}"><div class="tl-ic">${open ? t.icon : '🔒'}</div><div class="tl-mid"><b>${t.name}</b><small>${open ? t.sub : 'Finish in the money at ' + Tn.TIERS[i - 1].name + ' to earn a seat'}</small>

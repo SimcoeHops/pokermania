@@ -10,14 +10,14 @@
   /* the ladder. Finish in the money at one event to win a seat at the next; win the last one and the trophy is yours.
      fish/regular/shark weights say how strong the field is; lvl = hands of yours per blind level (turbo-ish: you are one of the tables) */
   const TIERS = [
-    { id: 'garage', name: 'The Garage Game', sub: 'Friendly kitchen-table tournament', field: 12, lvl: 5, buyin: 20, paid: 3, skill: [0.18, 0.5], icon: '🏠', trophy: 'bronze' },
-    { id: 'cardroom', name: 'Cardroom Qualifier', sub: 'Local card room, Tuesday night', field: 24, lvl: 5, buyin: 125, paid: 4, skill: [0.25, 0.62], icon: '🃏', trophy: 'bronze' },
-    { id: 'regional', name: 'Regional Championship', sub: 'The big weekend event in town', field: 48, lvl: 6, buyin: 600, paid: 7, skill: [0.32, 0.75], icon: '🏆', trophy: 'silver' },
-    { id: 'highroller', name: 'High Roller Invitational', sub: 'Sharks only. Bring your A-game.', field: 96, lvl: 6, buyin: 5000, paid: 14, skill: [0.45, 0.95], icon: '💎', trophy: 'silver' },
-    { id: 'main', name: 'World Series of PokerMania', sub: 'The Main Event. One champion. One trophy.', field: 180, lvl: 7, buyin: 10000, paid: 27, skill: [0.3, 0.95], icon: '👑', trophy: 'gold' }
+    { id: 'garage', name: 'The Garage Game', sub: 'Friendly kitchen-table tournament', field: 12, lvl: 8, buyin: 20, paid: 3, skill: [0.18, 0.5], icon: '🏠', trophy: 'bronze' },
+    { id: 'cardroom', name: 'Cardroom Qualifier', sub: 'Local card room, Tuesday night', field: 24, lvl: 8, buyin: 125, paid: 4, skill: [0.25, 0.62], icon: '🃏', trophy: 'bronze' },
+    { id: 'regional', name: 'Regional Championship', sub: 'The big weekend event in town', field: 48, lvl: 9, buyin: 600, paid: 7, skill: [0.32, 0.75], icon: '🏆', trophy: 'silver' },
+    { id: 'highroller', name: 'High Roller Invitational', sub: 'Sharks only. Bring your A-game.', field: 96, lvl: 10, buyin: 5000, paid: 14, skill: [0.45, 0.95], icon: '💎', trophy: 'silver' },
+    { id: 'main', name: 'World Series of PokerMania', sub: 'The Main Event. One champion. One trophy.', field: 180, lvl: 10, buyin: 10000, paid: 27, skill: [0.3, 0.95], icon: '👑', trophy: 'gold' }
   ];
-  const START = 5000;
-  const LEVELS = [[25, 50], [50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [400, 800], [600, 1200], [800, 1600], [1000, 2000], [1500, 3000], [2000, 4000], [3000, 6000], [4000, 8000], [6000, 12000], [8000, 16000], [10000, 20000], [15000, 30000], [20000, 40000], [30000, 60000], [40000, 80000], [60000, 120000], [100000, 200000]];
+  const START = 10000;
+  const LEVELS = [[50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [400, 800], [500, 1000], [700, 1400], [1000, 2000], [1500, 3000], [2000, 4000], [3000, 6000], [4000, 8000], [6000, 12000], [8000, 16000], [12000, 24000], [16000, 32000], [25000, 50000], [40000, 80000], [60000, 120000], [100000, 200000], [150000, 300000], [250000, 500000]];
   const blindsFor = lv => LEVELS[Math.min(lv, LEVELS.length - 1)];
 
   const FIRST = ['Dale', 'Rosa', 'Mack', 'Ines', 'Theo', 'Gwen', 'Hugo', 'Nell', 'Omar', 'Tess', 'Boyd', 'Lena', 'Cole', 'Nina', 'Walt', 'Ivy', 'Reid', 'Maya', 'Stu', 'Dina', 'Abe', 'Cora', 'Finn', 'Gail', 'Hal', 'Jade', 'Karl', 'Lola', 'Milo', 'Nora', 'Otis', 'Pia', 'Quinn', 'Ruth', 'Seth', 'Tara', 'Ugo', 'Vera', 'Wes', 'Yara', 'Zed', 'Bea', 'Cruz', 'Dex', 'Elsa', 'Fritz', 'Greta', 'Hiro', 'Iris', 'Jax'];
@@ -108,7 +108,8 @@
       const c = counts(); let best = -1;
       for (let i = 0; i < T.nTables; i++) { if (!c[i]) continue; if (best < 0 || c[i] < c[best] || (c[i] === c[best] && i !== hero.table && best === hero.table)) best = i; }
       const mv = tableIds(T, best);
-      for (const id of mv) { const cc = counts(); let dst = -1; for (let i = 0; i < T.nTables; i++) { if (i === best || !cc[i] || cc[i] >= SEATS) continue; if (dst < 0 || cc[i] < cc[dst]) dst = i; } if (dst >= 0) T.players[id].table = dst; }
+      let moved = 0; for (const id of mv) { const cc = counts(); let dst = -1; for (let i = 0; i < T.nTables; i++) { if (i === best || !cc[i] || cc[i] >= SEATS) continue; if (dst < 0 || cc[i] < cc[dst]) dst = i; } if (dst >= 0) { T.players[id].table = dst; moved++; } }
+      if (!moved) break;
       if (best === heroTable0) { broke = true; logEv(T, ev, 'Your table was broken: you are moved to a new table.'); } else logEv(T, ev, 'A table was broken and its players redistributed. ' + n + ' left.');
     }
     for (let guard = 0; guard < 60; guard++) {
@@ -145,7 +146,7 @@
     const res = aliveCount(T) > 1 ? rebalance(T, rand, ev, prevMap) : { changes: [], broke: false };
     if (!opts.heroSim) assignPersonas(T, personas || [], rand);
     const tier = TIERS[T.tier], n = aliveCount(T);
-    if (!T.bubbleSaid && n === tier.paid + 1 && !hero.out) { T.bubbleSaid = true; logEv(T, ev, 'THE BUBBLE: one more elimination and everyone left is in the money.'); }
+    if (!T.bubbleSaid && n <= tier.paid + 1 && n > tier.paid - 2 && !hero.out) { T.bubbleSaid = true; logEv(T, ev, 'THE BUBBLE: one more elimination and everyone left is in the money.'); }
     if (!T.ftSaid && n <= SEATS && n > 1) { T.ftSaid = true; logEv(T, ev, 'FINAL TABLE: ' + n + ' players remain.'); }
     let levelUp = false; if (T.handsInLevel >= tier.lvl) { T.handsInLevel = 0; T.level++; levelUp = true; }
     if (n === 1) { const w = alive(T)[0]; w.place = 1; T.finished = true; if (w.hero) T.heroPlace = 1; }
@@ -164,11 +165,11 @@
   const blankCab = () => ({ v: 1, unlocked: 1, trophies: {}, cashes: 0, played: 0, best: {}, won: 0, winnings: 0 });
   function record(cab, T) {
     cab = Object.assign(blankCab(), cab || {}); const tier = TIERS[T.tier], pl = T.heroPlace || 0, money = prizeFor(T, pl);
-    cab.played++; cab.winnings += money; if (money) cab.cashes++;
+    const was = cab.unlocked; cab.played++; cab.winnings += money; if (money) cab.cashes++;
     if (!cab.best[tier.id] || pl < cab.best[tier.id]) cab.best[tier.id] = pl;
     if (inMoney(T, pl) && T.tier + 1 < TIERS.length) cab.unlocked = Math.max(cab.unlocked, T.tier + 2);
     if (pl === 1) { cab.won++; cab.trophies[tier.id] = (cab.trophies[tier.id] || 0) + 1; }
-    return { cab, money, unlockedNew: inMoney(T, pl) && T.tier + 1 < TIERS.length && cab.unlocked === T.tier + 2 };
+    return { cab, money, unlockedNew: inMoney(T, pl) && T.tier + 1 < TIERS.length && was < T.tier + 2 };
   }
 
   /** a saved event is only trusted if it has the right shape and sane numbers */
@@ -176,9 +177,23 @@
     if (!T || T.v !== 1 || !(T.tier >= 0 && T.tier < TIERS.length) || !Array.isArray(T.players) || T.players.length !== TIERS[T.tier].field || !Array.isArray(T.seatMap) || T.seatMap.length !== SEATS || T.finished) return null;
     if (!(T.level >= 0 && T.level < 200) || !T.players.every((p, i) => p && p.id === i && Number.isFinite(p.chips) && p.chips >= 0 && p.chips < 1e9 && typeof p.name === 'string' && p.name.length < 40 && (p.out || p.table >= 0))) return null;
     if (!T.seatMap.every((id, i) => id == null || (Number.isInteger(id) && T.players[id] && !T.players[id].out)) || T.seatMap[0] !== 0 || T.players[0].out) return null;
+    const exp = START * TIERS[T.tier].field, tot = totalChips(T); if (Math.abs(tot - exp) > TIERS[T.tier].field) return null;   // the chips of a saved event always add up
+    T.nTables = Math.ceil(TIERS[T.tier].field / SEATS);
+    if (!T.players.every(p => p.out ? (Number.isInteger(p.place) && p.place >= 1) : (p.chips > 0 && Number.isInteger(p.table) && p.table >= 0 && p.table < T.nTables))) return null;
+    const hero = T.players[0]; if (new Set(T.seatMap.filter(x => x != null)).size !== T.seatMap.filter(x => x != null).length || !T.seatMap.every(id => id == null || T.players[id].table === hero.table)) return null;
+    if (aliveCount(T) < 2 || here(T).length < 2) return null;
+    T.handsInLevel = Math.max(0, Math.min(99, T.handsInLevel | 0)); T.hands = Math.max(0, T.hands | 0);
     T.players.forEach(p => { p.name = p.name.replace(/[<>&"'`]/g, ''); }); if (!Array.isArray(T.log)) T.log = []; T.log = T.log.slice(-60).map(x => String(x).replace(/[<>&"'`]/g, '').slice(0, 120));
     return T;
   }
-  PM.tourney = { valid, TIERS, LEVELS, START, SEATS, create, afterHand, simulate, blinds, payouts, prizeFor, inMoney, rankOf, aliveCount, alive, totalChips, record, blankCab, ord, fmtMoney, assignPersonas };
+  const here = T => T.seatMap.filter(x => x != null);
+  /** you left mid-hand: that counts as a fold. What you had already posted goes to another player at your table (chips stay conserved) */
+  function resumeFold(T) {
+    const hp = T.hp; T.hp = null; if (!hp || !(hp.posted > 0)) return; const me = T.players[0], loss = Math.min(Math.round(hp.posted), me.chips - 1); if (loss <= 0) return;
+    const others = here(T).filter(id => id !== 0); if (!others.length) return; me.chips -= loss; T.players[others[0]].chips += loss;
+  }
+  /** make sure everyone at your table has a distinct personality after a load */
+  function refit(T, pers) { assignPersonas(T, pers, Math.random); }
+  PM.tourney = { valid, resumeFold, refit, TIERS, LEVELS, START, SEATS, create, afterHand, simulate, blinds, payouts, prizeFor, inMoney, rankOf, aliveCount, alive, totalChips, record, blankCab, ord, fmtMoney, assignPersonas };
   if (typeof module !== 'undefined') module.exports = PM.tourney;
 })(typeof window !== 'undefined' ? window : globalThis);
