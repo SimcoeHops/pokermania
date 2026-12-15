@@ -283,7 +283,7 @@
   const tLabel = () => { const b = PM.tourney.blinds(tourney), a = PM.tourney.anteFor(tourney.level); return `Table ${tourney.players[0].table + 1} · L${tourney.level + 1} · ${b.join('/')}${a ? ' +' + a : ''}`; };
   function tSeat(T, i) {
     const id = T.seatMap[i], p = id != null ? T.players[id] : null, P = p && p.pid && A.byId[p.pid] ? A.byId[p.pid] : A.ROSTER[i % A.ROSTER.length];
-    if (!p) return { name: 'Empty seat', persona: Object.assign({}, P, { name: 'Empty seat', short: 'Empty' }), face: P.id, stack: 0, sittingOut: true };
+    if (!p) return { name: 'Empty seat', persona: Object.assign({}, P, { name: 'Empty seat', short: 'Empty', empty: true }), face: P.id, stack: 0, sittingOut: true };
     return { name: p.name, persona: Object.assign({}, P, { name: p.name }), face: P.id, stack: p.chips };
   }
   const tFresh = () => ({ hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 });
@@ -656,7 +656,7 @@
     const d = e.target.closest('.seat'); if (!d || e.target.closest('[data-g]')) return;
     if (d.classList.contains('hero')) { if (e.target.closest('.hbadge') && !lpFired) Pn.showCoach(); return; }
     const i = Array.from(d.parentNode.children).indexOf(d), s = game && game.seats[i]; if (!s || !s.persona) return; if (s.remote) { toast(s.name + ' (a friend at the table)'); return; }
-    openModal(PM.profiles.html(s.persona, cfg.profiles) + '<button class="small-btn" style="width:100%;margin-top:12px" id="pfClose">Close</button>', true);
+    openModal(PM.profiles.html((s.sittingOut && !(s.stack > 0)) || s.name === 'Empty seat' ? Object.assign({}, s.persona, { empty: true }) : s.persona, cfg.profiles) + '<button class="small-btn" style="width:100%;margin-top:12px" id="pfClose">Close</button>', true);
     $('#pfClose').onclick = closeModal;
   });
   let lpT = null, lpFired = false;

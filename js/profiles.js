@@ -56,7 +56,18 @@
   const FALLBACK = { cringe: ['A person. At a table. Making choices.'], play: 'Plays poker, probably. Details forthcoming.' };
   function bio(id) { return BIO[id] || FALLBACK; }
   const bar = (label, v) => `<div class="pf-bar"><span>${label}</span><i><b style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></b></i></div>`;
+  const EMPTY = [['Currently unoccupied. The chair has no opinions, no tells and, frankly, no stack.', 'Still warm from the last person. Or maybe that is just the casino air conditioning working in reverse.'],
+    ['A fine seat. Great lumbar support, zero bluffing, and it has never once slow-rolled anyone.', 'Statistically the most disciplined player at the table: it folds every single hand.'],
+    ['Nobody here but us chairs. It is playing a very tight, very patient game.', 'Its VPIP is a perfect zero, and it still has a better win rate than your cousin.'],
+    ['This seat is reserved for a future legend. Or a past mistake. Hard to tell.', 'It has seen things: spilled drinks, bad beats, one tragic hat. It says nothing.'],
+    ['Empty, like the sandwich tray at 2 a.m. Come back with chips.', 'Has no cards, no tells, and no idea what a flush is. Honestly, relatable.']];
+  const ghost = '<svg viewBox="0 0 100 100" aria-hidden="true" style="width:100%;height:100%"><rect width="100" height="100" fill="#14241c"/><circle cx="50" cy="38" r="17" fill="#2a3d33"/><path d="M16 96c2-24 16-36 34-36s32 12 34 36z" fill="#2a3d33"/><text x="50" y="30" font-size="14" fill="#6f8a7c" text-anchor="middle" font-family="Inter,sans-serif">?</text></svg>';
+  function emptyHtml() {
+    const e = EMPTY[Math.floor(Math.random() * EMPTY.length)];
+    return `<div class="pf"><div class="pf-top"><div class="pf-av">${ghost}</div><div><h2>Empty seat</h2><div class="pf-sub">Nobody home</div></div></div><div class="pf-cringe">${e.map(l => `<p>${l}</p>`).join('')}</div></div>`;
+  }
   function html(persona, showPlay) {
+    if (persona && persona.empty) return emptyHtml();
     const b = bio(persona.id), p = persona;
     const img = p.img ? `<img src="${p.img}" alt="" draggable="false">` : '';
     let h = `<div class="pf"><div class="pf-top"><div class="pf-av">${img}</div><div><h2>${p.name}</h2><div class="pf-sub">${p.age} · ${p.from}</div><span class="pf-tier t-${(p.tier || '').toLowerCase()}">${p.tier}</span></div></div>`;
