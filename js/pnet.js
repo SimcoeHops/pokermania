@@ -125,13 +125,16 @@
     if (S.role !== 'host' || !waiting().length) return Promise.resolve();
     return new Promise(res => {
       const d = document.createElement('div'); d.id = 'pgGate'; d.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,12,10,.92);color:#f2e6c9;text-align:center;padding:24px;font:600 17px system-ui'; document.body.appendChild(d);
-      const render = () => { const ns = waiting().map(p => safe(p.name)); d.innerHTML = '<div style="font:700 26px Georgia,serif;color:#e6c36a">Waiting for friends</div><div style="opacity:.8">Everyone is seated at the same chips when you deal.</div><div style="margin:6px 0;line-height:1.7">' + [safe(myName() || 'You') + ' (host)'].concat(ns).join('<br>') + '</div><button id="pgGo" style="padding:14px 34px;border-radius:14px;border:0;background:#e6c36a;color:#1a1305;font:800 18px system-ui">Deal me in</button><button id="pgMore" style="padding:8px 18px;border-radius:12px;border:1px solid #8a7a4a;background:none;color:inherit;font:inherit;font-size:15px">Invite another</button>'; $('#pgGo').onclick = () => { S.gateRender = null; d.remove(); res(); }; $('#pgMore').onclick = () => ui(); };
+      const render = () => { const ns = waiting().map(p => safe(p.name)); d.innerHTML = '<div style="font:700 26px Georgia,serif;color:#e6c36a">Waiting for friends</div><div style="opacity:.8">Everyone is seated at the same chips when you deal.</div><div style="margin:6px 0;line-height:1.7">' + [safe(myName() || 'You') + ' (host)'].concat(ns).join('<br>') + (S.pending ? '<br><span style="opacity:.7;font-style:italic">' + pendTxt(S.pending) + '…</span>' : '') + '</div><button id="pgGo" style="padding:14px 34px;border-radius:14px;border:0;background:#e6c36a;color:#1a1305;font:800 18px system-ui">Deal me in</button><button id="pgMore" style="padding:8px 18px;border-radius:12px;border:1px solid #8a7a4a;background:none;color:inherit;font:inherit;font-size:15px">Invite another</button>'; $('#pgGo').onclick = () => { S.gateRender = null; d.remove(); res(); }; $('#pgMore').onclick = () => ui(); };
       S.gateRender = render; render();
     });
   }
-  function lobbyCast() {
-    if (S.role !== 'host' || (game() && !S.gateRender)) return; const ps = Object.values(S.peers), names = [myName() || 'Host'].concat(ps.map(p => p.name));
-    ps.forEach(p => send(p, { t: 'lobby', host: myName() || 'the host', names })); S.gateRender && S.gateRender();
+  /* link opened, name not chosen yet: the relay counts these so the host and the lobby can show "1 person pending join" */
+  function pend(n) { n = Math.max(0, Math.min(9, n | 0)); if (n === S.pending) return; const up = n > (S.pending || 0); S.pending = n; if (up) { try { sfx('chip', 1); } catch (e) { } } S.lobbyEl && S.lobbyEl(); lobbyCast(true); }
+  const pendTxt = n => n ? n + (n > 1 ? ' people' : ' person') + ' pending join' : '';
+  function lobbyCast(force) {
+    if (!force && S.role !== 'host') return; if (game() && !S.gateRender) return; const ps = Object.values(S.peers), names = [myName() || 'Host'].concat(ps.map(p => p.name));
+    ps.forEach(p => send(p, { t: 'lobby', host: myName() || 'the host', names, pending: S.pending || 0 })); S.gateRender && S.gateRender();
   }
   function hostMsg(p, m) {
     if (m.t === 'act' && p.seatId != null && S.pend[p.seatId] && m.a && m.tid === S.pend[p.seatId].tid && /^(fold|check|call|raise|bet)$/.test(String(m.a.type))) S.pend[p.seatId].res({ type: String(m.a.type), to: +m.a.to });
@@ -231,7 +234,7 @@
   function lobbyShow(m) {
     let d = $('#pgLobby'); if (!m) { if (d) d.remove(); return; }
     if (!d) { d = document.createElement('div'); d.id = 'pgLobby'; d.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,12,10,.94);color:#f2e6c9;text-align:center;padding:24px;font:600 17px system-ui'; document.body.appendChild(d); }
-    d.innerHTML = '<div style="font:700 26px Georgia,serif;color:#e6c36a">' + safe(m.host) + '\'s lobby</div><div style="opacity:.8">Waiting for the host to start the game.</div><div style="margin-top:6px;line-height:1.7">' + m.names.map(n => safe(n)).join('<br>') + '</div><button id="pgLobbyLeave" style="margin-top:16px;padding:10px 22px;border-radius:12px;border:1px solid #8a7a4a;background:none;color:inherit;font:inherit">Leave</button>';
+    d.innerHTML = '<div style="font:700 26px Georgia,serif;color:#e6c36a">' + safe(m.host) + '\'s lobby</div><div style="opacity:.8">Waiting for the host to start the game.</div><div style="margin-top:6px;line-height:1.7">' + m.names.map(n => safe(n)).join('<br>') + (m.pending ? '<br><span style="opacity:.7;font-style:italic">' + pendTxt(m.pending) + '…</span>' : '') + '</div><button id="pgLobbyLeave" style="margin-top:16px;padding:10px 22px;border-radius:12px;border:1px solid #8a7a4a;background:none;color:inherit;font:inherit">Leave</button>';
     $('#pgLobbyLeave').onclick = () => leaveGuest(true);
   }
   function guestStart(conn, h) {
@@ -290,14 +293,14 @@
       if (!S.room) {
         try {
           S.room = await N.roomOpen(myName() || 'Host');
-          S.watch = N.roomWatch(S.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const p = hostJoin(conn, x); if (p && S.sheet === 'link' && game()) { S.sheet = null; $('#modal').classList.add('hidden'); sfx('chip', 3); } } }; });
+          S.watch = N.roomWatch(S.room, conn => { conn.onmsg = x => { if (x.t === 'join') { const p = hostJoin(conn, x); if (p && S.sheet === 'link' && game()) { S.sheet = null; $('#modal').classList.add('hidden'); sfx('chip', 3); } } }; }, n => pend(n));
         } catch (e) { S.room = null; s.innerHTML = '<h2>Invite a <em>friend</em></h2><p class="lead">The invite service did not answer. You can still connect with codes.</p><button class="go" id="mHost">Connect with codes</button><button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Back</button>'; $('#mHost').onclick = host; $('#mBack').onclick = home; return; }
       }
       S.sheet = 'link'; const link = S.room.link, text = (myName() || 'I') + ' is hosting a poker table. Tap to sit down:';
       s.innerHTML = `<h2>Invite a <em>friend</em></h2><p class="lead">Send this link. They tap it, type a name and are dealt in at the next hand. Keep this screen open while they connect.</p>
         <button class="go" id="mShare">Send the link…</button><div class="qr">${N.qrSvg(link)}</div><div class="mut" style="font-size:12px;text-align:center;word-break:break-all">${link}</div>
         <div class="row2"><button class="small-btn" id="mCopy">Copy link</button><button class="small-btn" id="mBack">Done</button></div><div class="mut" id="mLobby" style="font-size:13px;text-align:center;margin-top:6px">${game() ? '' : 'Friends who join wait in a lobby until you start a game.'}</div>`;
-      S.lobbyEl = () => { const e = $('#mLobby'); if (e && !game()) e.textContent = Object.values(S.peers).length ? 'In the lobby: ' + Object.values(S.peers).map(p => p.name).join(', ') + '. Tap Done, then start a game.' : 'Friends who join wait in a lobby until you start a game.'; };
+      S.lobbyEl = () => { const e = $('#mLobby'); if (!e) return; const pt = pendTxt(S.pending || 0), ln = Object.values(S.peers).length ? 'In the lobby: ' + Object.values(S.peers).map(p => p.name).join(', ') + '. Tap Done, then start a game.' : (game() ? '' : 'Friends who join wait in a lobby until you start a game.'); if (game() && !pt) { e.textContent = ''; return; } e.textContent = (pt ? '⏳ ' + pt + '… ' : '') + ln; }; S.lobbyEl();
       $('#mShare').onclick = async () => { const r = await N.share(link, text); if (r === 'copied') toast('Link copied: paste it into a message'); else if (r === 'manual') toast('Press and hold the link to copy it'); };
       $('#mCopy').onclick = () => copy(link); $('#mBack').onclick = () => { S.sheet = null; close(); };
     };
@@ -317,9 +320,9 @@
         ${PM.me.fieldHTML('mName2')}<button class="go" id="mGo">${auto ? 'Reconnect' : 'Join'}</button><div class="mut" style="font-size:12px;margin:6px 0" id="mStat"></div>
         <button class="small-btn" id="mBack" style="width:100%">Cancel</button>`;
       PM.me.wire(s); const stat = t => { const e = $('#mStat'); if (e) e.textContent = t; };
-      let busy = false, quit = false, tries = 0;
-      const go = async () => { if (busy) return; const v = ($('#mName2').value || '').trim(); if (!v) { stat('Please type a name first.'); $('#mName2').focus(); return false; } setName(v); busy = true; const ok = await relayGo(code, stat); busy = false; return ok; };
-      $('#mGo').onclick = go; $('#mBack').onclick = () => { quit = true; close(); };
+      let busy = false, quit = false, tries = 0; const pk = auto ? null : N.roomPeek(code);   // the host sees "pending join" while you type your name
+      const go = async () => { if (busy) return; const v = ($('#mName2').value || '').trim(); if (!v) { stat('Please type a name first.'); $('#mName2').focus(); return false; } setName(v); if (pk) pk.stop(); busy = true; const ok = await relayGo(code, stat); busy = false; return ok; };
+      $('#mGo').onclick = go; $('#mBack').onclick = () => { quit = true; if (pk) pk.stop(); close(); };
       if (auto && myName()) { (async function loop() { while (!quit && S.role !== 'guest' && tries++ < 25) { if (await go()) return; await sleep(4000); } if (!quit && S.role !== 'guest') { stat('The host has not come back. Their table may be closed. Tap to try again.'); const b = $('#mGo'); if (b) b.textContent = 'Try again'; } })(); } else setTimeout(() => { const i = $('#mName2'); if (i && !i.value) i.focus(); }, 300);
     };
     const join = () => {

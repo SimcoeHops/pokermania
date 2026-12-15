@@ -75,13 +75,20 @@ export class Room {
     if (op === 'join') {   // a guest leaves their offer
       const gid = String(body.gid || ''), offer = String(body.offer || ''); if (!/^[a-z0-9]{6,24}$/.test(gid) || !offer || offer.length > 12000 || offer.indexOf('v=0') !== 0) return ok({ error: 'bad' }, 400);
       const q = await s.list({ prefix: 'in:' }); if (q.size >= 12) return ok({ error: 'busy' }, 429);
-      await s.put('in:' + gid, { gid, name: clean(body.name), offer, t: now }); return ok({ ok: true });
+      await s.put('in:' + gid, { gid, name: clean(body.name), offer, t: now }); const pg = String(body.pk || ''); if (/^[a-z0-9]{6,24}$/.test(pg)) await s.delete('pk:' + pg); return ok({ ok: true });
+    }
+    if (op === 'peek') {   // a guest opened the link and is still choosing a name: the host shows "pending join" (no name, no game data)
+      const gid = String(body.gid || ''); if (!/^[a-z0-9]{6,24}$/.test(gid)) return ok({ error: 'bad' }, 400);
+      const q = await s.list({ prefix: 'pk:' }); if (q.size >= 24) return ok({ ok: true });
+      await s.put('pk:' + gid, { t: now }); return ok({ ok: true });
     }
     if (op === 'inbox') {   // the host collects waiting guests
       if (!authed()) return ok({ error: 'no' }, 403); this.seen = now;
       const q = await s.list({ prefix: 'in:' }), out = []; const dead = [];
-      q.forEach((v, k) => { if (now - v.t < 120000) out.push(v); else dead.push(k); }); if (dead.length) await s.delete(dead);   // an offer is removed when it is answered or goes stale, not when it is read
-      return ok({ guests: out });
+      q.forEach((v, k) => { if (now - v.t < 120000) out.push(v); else dead.push(k); });
+      const pk = await s.list({ prefix: 'pk:' }); let pending = 0; pk.forEach((v, k) => { if (now - v.t < 50000) pending++; else dead.push(k); });   // a peek lapses after ~50s unless the guest keeps pinging
+      if (dead.length) await s.delete(dead);   // an offer is removed when it is answered or goes stale, not when it is read
+      return ok({ guests: out, pending });
     }
     if (op === 'answer' && path[1]) {
       const gid = path[1]; if (!/^[a-z0-9]{6,24}$/.test(gid)) return ok({ error: 'bad' }, 400);

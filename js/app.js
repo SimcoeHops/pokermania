@@ -267,11 +267,12 @@
   function waitNext(my) {
     return new Promise(res => {
       nextResolve = res; const bar = $('#nextBar'), h = game.seats[0]; bar.classList.remove('hidden');
-      const hf = h.folded; const wait = skipping ? 250 : cfg.auto ? (hf ? 1800 : 5200) : 0;
+      const hf = h.folded; if (skipping) { skipping = false; UI.cfg.speed = speedMul(); }   // the skipped hand ran fast; the result now stays up until you deal
+      const wait = cfg.auto ? (hf ? 1800 : 5200) : 0;
       const b = $('#aNext'); b.innerHTML = 'Deal next hand <kbd>Space</kbd>';
       const done = () => { clearTimeout(autoTimer); nextResolve = null; bar.classList.add('hidden'); res(); };
       b.onclick = done; nextResolve = done;
-      if (wait && !skipping && UI.revealActive && UI.revealActive()) UI.onRevealGone(() => { if (nextResolve === done) autoTimer = setTimeout(done, 900); });   // the winning hand stays up for ten seconds or until tapped; the next deal waits for that
+      if (wait && UI.revealActive && UI.revealActive()) UI.onRevealGone(() => { if (nextResolve === done) autoTimer = setTimeout(done, 900); });   // the winning hand stays up for ten seconds or until tapped; the next deal waits for that
       else if (wait) autoTimer = setTimeout(done, wait);
     });
   }
@@ -320,7 +321,7 @@
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
     if (type === 'hand_start') PM.session.standings.update(game, true);
     if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
-    if (type === 'action' && d.seat && d.seat.isHuman && d.action && d.action.type === 'fold' && !skipping) showSkip(my);
+    if (type === 'action' && !skipping) { if (canSkip(d)) showSkip(my); else $('#skipBar').classList.add('hidden'); }
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
     if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); $('#skipBar').classList.add('hidden'); }
     if (PM.talk) PM.talk.prepare(type, d);
@@ -342,6 +343,12 @@
     }
   }
 
+  /* skipping is offered only once you have folded and no other human (a friend, or the host as seen by a guest) is still in the hand */
+  function canSkip(d) {
+    const fo = (s) => s.folded || s.out || (d && d.action && d.action.type === 'fold' && d.seat === s);
+    const h = game.seats[0]; if (!fo(h)) return false;
+    return !game.seats.some(s => s !== h && !fo(s) && (s.remote || (s.persona && /^(friend\d|host$)/.test(s.persona.id))));
+  }
   function showSkip(my) {
     const bar = $('#skipBar'), b = $('#aSkip'); bar.classList.remove('hidden');
     b.onclick = () => { if (my !== sid) return; skipping = true; UI.cfg.speed = 0.02; bar.classList.add('hidden'); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } };

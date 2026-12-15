@@ -90,7 +90,7 @@
   const clearHash = () => { try { setTimeout(() => { try { sessionStorage.removeItem('pm.joincode'); } catch (e) { } }, 60000); } catch (e) { } try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { } };
   async function roomOpen(name) { const r = await api('/room', { body: { name } }); if (!r.j.room) throw new Error('relay'); return { code: r.j.room, key: r.j.key, link: linkFor(r.j.room) }; }
   /* host: collect waiting guests and answer each one. onConn(conn, name) gets a live connection; the guest then sends {t:'join'} on it */
-  function roomWatch(room, onConn) {
+  function roomWatch(room, onConn, onPending) {
     let stop = false, busy = 0; const seen = {};
     const accept = async g => {
       if (busy >= 4) return; busy++;   // a flood of offers never opens more than a few connections at once
@@ -100,18 +100,21 @@
       await pc.setRemoteDescription({ type: 'offer', sdp: g.offer }); await pc.setLocalDescription(await pc.createAnswer()); await gather(pc, 3500);
       await api('/room/' + room.code + '/answer/' + g.gid + '?key=' + room.key, { body: { answer: pc.localDescription.sdp } });
     };
-    (async () => { while (!stop) { try { const r = await api('/room/' + room.code + '/inbox?key=' + room.key); if (r.status === 404 || r.status === 403) { stop = true; break; } for (const g of r.j.guests || []) { if (seen[g.gid]) continue; if (busy >= 4) break; seen[g.gid] = 1; accept(g).catch(() => { }); } } catch (e) { } await sleep(2500); } })();
+    (async () => { while (!stop) { try { const r = await api('/room/' + room.code + '/inbox?key=' + room.key); if (r.status === 404 || r.status === 403) { stop = true; break; } if (onPending) onPending(+r.j.pending || 0); for (const g of r.j.guests || []) { if (seen[g.gid]) continue; if (busy >= 4) break; seen[g.gid] = 1; accept(g).catch(() => { }); } } catch (e) { } await sleep(2500); } })();
     const bye = () => { try { if (!stop) navigator.sendBeacon(RELAY + '/room/' + room.code + '/close?key=' + room.key, '{}'); } catch (e) { } };
     addEventListener('pagehide', bye);   // closing the page closes the room, so late taps on the link say so instead of hanging
     return { stop: () => { stop = true; removeEventListener('pagehide', bye); api('/room/' + room.code + '/close?key=' + room.key, { body: {} }).catch(() => { }); } };
   }
   /* guest: leave an offer in the room, wait for the host's answer, return the connection */
+  /* guest: tell the room 'someone opened your link' while they pick a name; keeps pinging until stop() */
+  const myGid = () => { try { let g = sessionStorage.getItem('pm.gid'); if (!g) { g = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => (x % 36).toString(36)).join(''); sessionStorage.setItem('pm.gid', g); } return g; } catch (e) { return Array.from(crypto.getRandomValues(new Uint8Array(8)), x => (x % 36).toString(36)).join(''); } };
+  function roomPeek(code) { let stop = false; const gid = myGid(), ping = () => { if (!stop) api('/room/' + code + '/peek', { body: { gid } }).catch(() => { }); }; ping(); const iv = setInterval(ping, 20000); return { stop: () => { stop = true; clearInterval(iv); } }; }
   async function roomJoin(code, name) {
     const info = await api('/room/' + code + '/info'); if (info.status !== 200) throw new Error('That table is not open any more. Ask your friend for a fresh link.');
-    const rb = crypto.getRandomValues(new Uint8Array(8)), gid = Array.from(rb, x => (x % 36).toString(36)).join('');
+    const gid = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => (x % 36).toString(36)).join('');
     const pc = new RTCPeerConnection(await iceCfg(code)), ch = pc.createDataChannel('bj', { ordered: true }), conn = wrap(pc, ch);
     await pc.setLocalDescription(await pc.createOffer()); await gather(pc, 3500);
-    const j = await api('/room/' + code + '/join', { body: { gid, name, offer: pc.localDescription.sdp } }); if (j.status !== 200) { pc.close(); throw new Error(j.status === 429 ? 'The table is busy. Try again in a moment.' : 'Could not reach that table.'); }
+    const j = await api('/room/' + code + '/join', { body: { gid, pk: myGid(), name, offer: pc.localDescription.sdp } }); if (j.status !== 200) { pc.close(); throw new Error(j.status === 429 ? 'The table is busy. Try again in a moment.' : 'Could not reach that table.'); }
     for (let i = 0; i < 40; i++) { const a = await api('/room/' + code + '/answer/' + gid); if (a.j.answer) { await pc.setRemoteDescription({ type: 'answer', sdp: a.j.answer }); return { conn, pc, hostName: info.j.name || '', hostLive: !!info.j.live }; } if (a.status === 404) break; await sleep(1000); }
     pc.close(); throw new Error('The host did not answer. Their phone must have the table open.');
   }
@@ -120,7 +123,7 @@
     try { await navigator.clipboard.writeText(link); return 'copied'; } catch (e) { return 'manual'; }
   }
 
-  BJ.net = { supported, invite, join, pack, unpack, qrSvg, scan, stopScan, PREFIX, relayUp, roomOpen, roomWatch, roomJoin, share, linkFor, parseCode, hashCode, clearHash, token, RELAY };
+  BJ.net = { roomPeek, supported, invite, join, pack, unpack, qrSvg, scan, stopScan, PREFIX, relayUp, roomOpen, roomWatch, roomJoin, share, linkFor, parseCode, hashCode, clearHash, token, RELAY };
 })(window);
 
 /* iPhone Safari can leave the page scrolled a little (after the keyboard, a sheet or the toolbar changes): the header slides off the top and a gap opens at the bottom. The page is locked in place and snapped back whenever that happens. */
