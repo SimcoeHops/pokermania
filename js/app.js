@@ -143,6 +143,7 @@
     PM.sfx.set(cfg.sound); G.state.fourColor = cfg.fourColor; G.clearCache();
     game = new PM.Game({ sb: st.sb, bb: st.bb, seats, button: seats.length - 1, hooks: { event: (t, d) => onEvent(my, t, d), act: (s, info) => onAct(my, s, info), runTwice: (live) => askRunTwice(my, live) } });
     game.dealer = cfg.dealer === 'random' || !PM.dealers.byId[cfg.dealer] ? PM.dealers.random() : PM.dealers.byId[cfg.dealer];
+    { const tl = tn && tLookFor(tn); if (tl && tl.dl && PM.dealers.byId[tl.dl]) game.dealer = PM.dealers.byId[tl.dl]; }
     game.seats[0].stack0 = game.seats[0].stack; PM.game = game; if (PM.pnet) PM.pnet.onNewGame();
     applyLive(); PM.commentary.setDealer(game.dealer); UI.init(game); Pn.init(game); Pn.setLevel(cfg.coach);
     PM.session.standings.reset(game);
@@ -169,7 +170,7 @@
     return { event: (t, d) => onEvent(my, t, d).catch(e => { if (!(e instanceof Abort)) console.error(e); }), act: info => humanAct(my, info), refresh: () => { gDirty = false; UI.init(game); } };
   }
   function applyLive() {
-    UI.cfg.speed = speedMul(); const lkTheme = gActive && gLook ? gLook.th : cfg.theme, lkStyle = gActive && gLook ? gLook.ts : cfg.tableStyle; document.body.dataset.table = lkStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; if (PM.commentary) PM.commentary.basic = cfg.talk !== 'full'; UI.cfg.faceoff = cfg.faceoff || 'hero'; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.fx = fxLevel(cfg.fx) !== 'off'; PM.fx && PM.fx.setLevel(fxLevel(cfg.fx)); UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
+    UI.cfg.speed = speedMul(); const tl = !(gActive && gLook) && tourney ? tLookFor(tourney) : null, lkTheme = gActive && gLook ? gLook.th : tl ? tl.th : cfg.theme, lkStyle = gActive && gLook ? gLook.ts : tl ? tl.ts : cfg.tableStyle; document.body.dataset.table = lkStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; if (PM.commentary) PM.commentary.basic = cfg.talk !== 'full'; UI.cfg.faceoff = cfg.faceoff || 'hero'; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.fx = fxLevel(cfg.fx) !== 'off'; PM.fx && PM.fx.setLevel(fxLevel(cfg.fx)); UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
     if (game && tourney) { game.opts.rake = null; game.opts.straddle = 0; game.opts.runTwice = false; }
     else if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
@@ -308,6 +309,13 @@
     if (!T.finished) { const b = tPend.blinds, M = T.players[0].chips / (b[0] + b[1] + (tPend.ante || 0)), lvl = M < 6 ? 2 : M < 10 ? 1 : 0; if (M >= 13) T.ma = 0; else if (lvl > (T.ma || 0)) { T.ma = lvl; tPend.moments.push({ k: lvl === 2 ? 'short6' : 'short10' }); } }
     if (T.finished) { const rec = PM.tourney.record(tCab(), T); try { localStorage.setItem(CKEY, JSON.stringify(rec.cab)); localStorage.removeItem(TKEY); } catch (e) { } tPend.rec = rec; rec.cab.pending = { tier: T.tier, place: T.heroPlace, money: rec.money, unlockedNew: rec.unlockedNew }; try { localStorage.setItem(CKEY, JSON.stringify(rec.cab)); } catch (e) { } } else tStore();   // an ended event is recorded the moment it ends, so closing the page at the result can't replay it
   }
+  /* tournament: every blind level gets a new room and dealer (worked out from the event's start time and the level, so Resume brings back the same look; level 1 keeps your own settings) */
+  function tLookFor(T) {
+    if (!T || !(T.level > 0)) return null;
+    const pool = Object.keys(THEMES).concat('hs'), h = ((T.started | 0) >>> 0) % 997, i = (h + 3 * T.level) % pool.length, k = pool[i];   // 3 and 7 share no factor, so two levels in a row never match
+    const ds = PM.dealers.DEALERS, dl = cfg.dealer === 'random' ? ds[(h + 5 * T.level) % ds.length].id : null;   // a dealer you picked yourself stays
+    return { th: k === 'hs' ? cfg.theme : k, ts: k === 'hs' ? 'hs' : 'classic', dl };
+  }
   /* after you've read the result: seat changes, new blinds, events, and the end of the event. Returns true when the event is over. */
   async function tApply(my) {
     const T = tourney, r = tPend; tPend = null; if (!T || !r) return false;
@@ -315,7 +323,10 @@
       tourney = null; setSessBar(); const cb = tCab(); delete cb.pending; try { localStorage.setItem(CKEY, JSON.stringify(cb)); } catch (e) { } PM.tourneyUI.finish(T, r.rec); return true;
     }
     tSync(); $('#pBlinds').textContent = tLabel();
-    if (r.levelUp) toast(`Blinds up: ${r.blinds[0]}/${r.blinds[1]}${r.ante ? ' + ' + r.ante + ' ante' : ''}`);
+    if (r.levelUp) {
+      toast(`Blinds up: ${r.blinds[0]}/${r.blinds[1]}${r.ante ? ' + ' + r.ante + ' ante' : ''}`);
+      const tl = tLookFor(T); if (tl) { let nd = false; if (tl.dl && PM.dealers.byId[tl.dl] && game.dealer.id !== tl.dl) { game.dealer = PM.dealers.byId[tl.dl]; PM.commentary.setDealer(game.dealer); nd = true; } applyLive(); if (nd) UI.setDealer && UI.setDealer(game.dealer); UI.init(game); }   // new level, new room and dealer
+    }
     { const imp = r.moments.length ? [] : r.events.filter(t => /BUBBLE|FINAL|Your table|HEADS|HAND-FOR|burst/.test(t)), rest = r.events.filter(t => !imp.includes(t)).slice(-1); tToasts.forEach(clearTimeout); tToasts = imp.concat(rest).slice(0, 3).map((t, i) => setTimeout(() => toast(t), 1200 * (i + 1))); }
     if (r.changes.length) {
       lastSwaps = [];

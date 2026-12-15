@@ -457,11 +457,11 @@
     const mode = cfg.faceoff || 'hero'; if (mode === 'off' || !PM.faceoff || !fxOn()) return null;
     const live = game.seats.filter(s => !s.folded && !s.out); if (live.length < 2) return null;
     const hero = live.find(s => s.isHuman); if (mode === 'hero' && !hero) return null;
-    const rest = live.filter(s => s !== hero).sort((a, b) => (b.total || 0) - (a.total || 0)), pr = hero ? [hero, rest[0]] : [rest[0], rest[1]];
-    return pr[0] && pr[1] ? pr : null;
+    const rest = live.filter(s => s !== hero).sort((a, b) => (b.total || 0) - (a.total || 0)), list = (hero ? [hero] : []).concat(rest).slice(0, 4);   // everyone still in the hand, up to four, biggest stacks in first
+    return list.length >= 2 ? list : null;
   }
   const foKeep = () => { const r = [boardEl.getBoundingClientRect()], h = game.seats[0]; if (h && !h.out && seatEls[h.id]) holeCards(h).forEach(c => r.push(c.getBoundingClientRect())); return r; };
-  function foStart() { if (PM.faceoff && PM.faceoff.active()) return false; const pr = foPair(); return !!(pr && PM.faceoff.start(game, pr[0], pr[1], foKeep)); }
+  function foStart() { if (PM.faceoff && PM.faceoff.active()) return false; const pr = foPair(); return !!(pr && PM.faceoff.start(game, pr, foKeep)); }
 
   function highlightBest(s) {
     const best = bestFive(s.hole.concat(game.board)).map(String), ids = new Set(best.map(Number));
