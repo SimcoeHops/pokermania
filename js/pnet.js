@@ -264,7 +264,7 @@
   /* ================= invite / join screens ================= */
   function copy(t) { try { navigator.clipboard.writeText(t); toast('Code copied'); } catch (e) { toast('Press and hold the code to copy it'); } }
   function ui(start) {
-    const N = NET(), m = $('#modal'), s = $('#sheet'); m.classList.remove('hidden'); const close = () => { N && N.stopScan(); m.classList.add('hidden'); if (!game() && S.role !== 'guest' && PM.app && PM.app.welcome) PM.app.welcome(); };
+    const N = NET(), m = $('#modal'), s = $('#sheet'); m.classList.remove('hidden'); if (PM.app && PM.app.inTourney && PM.app.inTourney()) { s.innerHTML = '<h2>Play <em>together</em></h2><p class="lead">A tournament is in progress. Save and leave it first (tap the bar at the top), then start a friendly game.</p><button class="go" id="mTn">OK</button>'; $('#mTn').onclick = () => m.classList.add('hidden'); return; } const close = () => { N && N.stopScan(); m.classList.add('hidden'); if (!game() && S.role !== 'guest' && PM.app && PM.app.welcome) PM.app.welcome(); };
     if (!N || !N.supported) { s.innerHTML = '<h2>Play <em>together</em></h2><p class="lead">This browser cannot make direct phone-to-phone connections. Try Safari or Chrome.</p><button class="go" id="mDone">OK</button>'; $('#mDone').onclick = close; return; }
     const nameIn = () => { const i = $('#mName'); if (i) setName(i.value); return myName(); };
     const home = () => {

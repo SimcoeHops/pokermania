@@ -52,7 +52,7 @@
       <table class="ts-tbl"><tr><th>#</th><th>Chip leaders</th><th>Chips</th></tr>${rows}</table>${log ? `<ul class="ts-log">${log}</ul>` : ''}
       <button class="go" id="tsBack">Back to the table</button><button class="small-btn" id="tsQuit" style="width:100%;margin-top:8px">Save &amp; leave (resume any time)</button>`, true);
     $('#tsBack').onclick = () => U.close();
-    $('#tsQuit').onclick = () => { U.close(); A().quit(); };
+    $('#tsQuit').onclick = () => { if (T.hp && T.hp.allIn) { U.toast && U.toast('You are all in. See the hand through, then leave.'); const q = $('#tsQuit'); if (q) q.textContent = 'You are all in: finish the hand first'; return; } U.close(); A().quit(); };
   }
 
   /* the end of an event: a bust, a cash, a title */

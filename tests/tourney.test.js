@@ -25,7 +25,7 @@ ok(T.seatMap.slice(1).every(id => T.players[id].pid), 'table players have person
 ok(new Set(T.seatMap.map(id => T.players[id].pid).filter(Boolean)).size === 5, 'no two share a persona');
 const st = T.seatMap.map(id => T.players[id].chips); st[1] = 0; st[2] = 0; st[0] += 1000;
 const r = Tn.afterHand(T, st, rand, pers);
-ok(T.players[T.seatMap[0]].chips === 6000 || true, 'afterHand runs');
+ok(Number.isFinite(T.players[T.seatMap[0]].chips), 'afterHand runs');
 ok(r.events.some(e => /is out/.test(e)), 'busts are reported');
 const out = T.players.filter(p => p.out).map(p => p.place).sort((a, b) => a - b); ok(out.length >= 2 && out[out.length - 1] === 12, 'worst place is last of the field');
 ok(r.changes.length >= 0, 'changes list');

@@ -77,6 +77,7 @@
       if (kk) return R('Get it all in', `${cls} is one of the two best hands there is. Against a 4-bet, put the rest of your chips in.`);
       if (big && eff <= 40 * bb) return R('Get it all in', `${cls} is a premium pair and your stack is short (about ${Math.round(eff / bb)} big blinds), so against a 4-bet getting it in is right.`);
       if (ak && eff <= 40 * bb) return R('Get it all in', `${cls} is a strong hand and your stack is short enough (about ${Math.round(eff / bb)} big blinds) that getting it in is right.`);
+      if (ak && x.need <= 0.3 && late && eff > 40 * bb) return Cl('Call', `${cls} is ahead of a lot of 4-bet hands and the price is only ${Math.round(x.need * 100)}% of the pot. Call and see a flop in position; do not stack off without a strong hit.`);
       return F(`Someone re-raised a re-raise. At a low-stakes table that is almost always aces or kings, and ${cls} is a long way behind it. Let this one go.`);
     }
     if (raises === 2) {

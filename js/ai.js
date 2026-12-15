@@ -118,17 +118,18 @@
       return { type: 'raise', to: raiseOpt(size) };
     };
     /* tournament pressure (set by the app as game.tnCtx): short stacks play push/fold, medium stacks tighten near the bubble, big stacks lean on them */
-    const tc = info.game.tnCtx, PT = root.PM && root.PM.tourney;
+    let bubTight = 1; const tc = info.game.tnCtx, PT = root.PM && root.PM.tourney;
     if (tc && PT && PT.pushPct) {
       const g = info.game, M = mystack / Math.max(1, g.sb + g.bb + (g.opts && g.opts.ante || 0));
+      const bub = tc.n > tc.paid ? clamp(1 - (tc.n - tc.paid) / (tc.paid * 0.5 + 4), 0, 1) : 0, rel = mystack / Math.max(1, tc.avg);
+      bubTight = bub > 0 && rel < 1.5 ? 1 - 0.35 * bub : 1;   // near the money, a call-off risks the whole tournament
       if (M <= 9) {
         const pp = clamp(PT.pushPct(M, pos) * (1 + (R.rand() - 0.5) * (1 - P.skill) * 0.7), 0, 1);
         if (info.raisesPreflop === 0) { if (info.toCall === 0) return { type: 'check' }; return pct < pp && info.canRaise ? { type: 'raise', to: info.maxTo } : pct < pp ? { type: 'call' } : { type: 'fold' }; }
-        const odds = (info.callPot + info.toCall) / Math.max(1, info.toCall), cp = clamp(PT.callPct(M, pos) * clamp(odds / 4, 0.8, 2.5) * (1 + (R.rand() - 0.5) * (1 - P.skill) * 0.5), 0, 0.75), cheap = info.toCall <= bb * 1.2;   // a cheap blind-defence is not a call-off
+        const odds = (info.callPot + info.toCall) / Math.max(1, info.toCall), cp = clamp(PT.callPct(M, pos) * bubTight * clamp(odds / 4, 0.8, 2.5) * (1 + (R.rand() - 0.5) * (1 - P.skill) * 0.5), 0, 0.75), cheap = info.toCall <= bb * 1.2;   // a cheap blind-defence is not a call-off
         if (pct < cp || (cheap && pct < pp * 0.8)) return info.toCall >= info.stack || !info.canRaise ? { type: 'call' } : pct < cp * 0.6 ? { type: 'raise', to: info.maxTo } : { type: 'call' };
         return { type: 'fold' };
       }
-      const bub = tc.n > tc.paid ? clamp(1 - (tc.n - tc.paid) / (tc.paid * 0.5 + 4), 0, 1) : 0, rel = mystack / Math.max(1, tc.avg);
       if (bub > 0) width *= rel < 1.3 ? 1 - 0.3 * bub : rel > 1.7 ? 1 + 0.55 * bub : 1;
     }
     // ---- unopened ----
@@ -162,7 +163,7 @@
         if (pct < strong * 0.45 && R.rand() < P.trap * 0.5 && info.limpers === 0) return { type: 'call' };
         const mult = inPos > 1 ? 3 : 4; return { type: 'raise', to: raiseOpt(roundTo(info.currentBet * mult + info.limpers * bb, q)) };
       }
-      let cont = 0.2 * L * inPos * clamp(Math.pow(3 / Math.max(2, raiseSize), 0.9), 0.35, 1.25);
+      let cont = 0.2 * L * bubTight * inPos * clamp(Math.pow(3 / Math.max(2, raiseSize), 0.9), 0.35, 1.25);
       if (pos === 'BB') cont *= 1.25 + clamp(1 - potOdds * 2.2, 0, 0.5); // pot odds in BB
       cont += P.station * 0.16; cont *= (1 - P.fold2 * 0.25 * clamp(raiseSize / 8, 0, 1));
       if (allIn) cont = Math.min(cont, 0.06 * L + P.station * 0.06);   // even a station thinks twice about a whole stack
@@ -171,7 +172,7 @@
     }
     // 3-bet or more
     const strong4 = (0.018 + 0.012 * P.aggr) * Math.sqrt(L);
-    const callThr = (0.07 + 0.12 * P.station) * L * (0.6 + P.skill * 0.5);
+    const callThr = (0.07 + 0.12 * P.station) * L * bubTight * (0.6 + P.skill * 0.5);
     const bluff4 = suited && hi === 12 && pct0 < 0.3 && R.rand() < P.bluff * 0.18 && !allIn && effBB > 30;
     if ((pct < strong4 || bluff4) && info.canRaise) return { type: 'raise', to: effBB < 40 || pct < strong4 * 0.4 ? info.maxTo : raiseOpt(info.currentBet * 2.3) };
     if (allIn) {

@@ -81,7 +81,8 @@
   function payouts(tier) {
     const n = tier.paid, pool = tier.buyin * tier.field, w = []; let sum = 0;
     for (let i = 1; i <= n; i++) { const x = 1 / Math.pow(i, 1.25); w.push(x); sum += x; }
-    return w.map(x => Math.max(tier.buyin, Math.round(pool * x / sum / 10) * 10));
+    const out = w.map(x => Math.max(tier.buyin, Math.round(pool * x / sum / 10) * 10)); out[0] += pool - out.reduce((a, b) => a + b, 0);   // rounding and minimum cashes never change the pool: the winner's share absorbs the difference
+    return out;
   }
   const prizeFor = (T, place) => { const pay = payouts(TIERS[T.tier]); return place >= 1 && place <= pay.length ? pay[place - 1] : 0; };
   const inMoney = (T, place) => place >= 1 && place <= TIERS[T.tier].paid;
@@ -205,6 +206,7 @@
     T.nTables = Math.ceil(TIERS[T.tier].field / SEATS);
     if (!T.players.every(p => p.out ? (Number.isInteger(p.place) && p.place >= 1) : (p.chips > 0 && Number.isInteger(p.table) && p.table >= 0 && p.table < T.nTables))) return null;
     const hero = T.players[0]; if (new Set(T.seatMap.filter(x => x != null)).size !== T.seatMap.filter(x => x != null).length || !T.seatMap.every(id => id == null || T.players[id].table === hero.table)) return null;
+    { const outs = T.players.filter(p => p.out), pl = new Set(outs.map(p => p.place)), alive = T.players.length - outs.length; if (pl.size !== outs.length || !outs.every(p => p.place > alive && p.place <= T.players.length)) return null; }   // places are unique and sit below everyone still alive
     if (aliveCount(T) < 2 || here(T).length < 2) return null;
     T.handsInLevel = Math.max(0, Math.min(99, T.handsInLevel | 0)); T.hands = Math.max(0, T.hands | 0);
     T.players.forEach(p => { p.name = p.name.replace(/[<>&"'`]/g, ''); }); if (!Array.isArray(T.log)) T.log = []; T.log = T.log.slice(-60).map(x => String(x).replace(/[<>&"'`]/g, '').slice(0, 120));

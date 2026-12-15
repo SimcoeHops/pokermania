@@ -103,7 +103,7 @@
     if (toCall > 0) {
       const need = toCall / (x.pot + toCall), e = eq.bet, m = margin(street, x.inPos) + (x.barrels >= 3 ? 0.05 : 0), bf = toCall / Math.max(1, x.pot - toCall);
       const line = x.barrels >= 2 ? ' Someone who keeps betting every street usually has a real hand; that is already counted here.' : '';
-      if (x.canRaise && e > (nOpp > 1 ? 0.85 : street === 'river' ? 0.85 : 0.78) && x.tier !== 'nothing') {
+      if (x.canRaise && e > (nOpp > 1 ? 0.85 : street === 'river' ? 0.85 : 0.78) && x.tier === 'two-pair+') {   // only a made two-pair-or-better raises for value into a bet: against a betting range one pair is a bluff-catcher
         const to = x.spr < 1.5 || toCall * 3 > x.stack * 0.5 ? x.clampTo(1e9) : x.clampTo(x.currentBet * 3);
         return R({ action: 'raise', cls: 'raise', head: 'Raise for value', sizeTo: to, eqShown: e, plain: `You are well ahead of the hands that bet like this (about ${P(e)}), so raise to ${F(to)}${to >= x.maxTo ? ' (all-in)' : ''}: worse hands pay, and draws have to pay to see the next card.`, body: `About ${P(e)} against the hands that bet this way. Build the pot.` });
       }

@@ -142,7 +142,7 @@
   function indexPlay(cards, up, tc, rules, legal) {
     const e = E.evalHand(cards); const key = (cards.length === 2 && E.val(cards[0]) === E.val(cards[1]) && E.val(cards[0]) === 10) ? 'p10' : (!e.soft ? 'h' + e.total : null);
     if (!key) return null;
-    for (const d of INDEX.concat(rules && rules.surrender === 'late' ? FAB4 : [])) {
+    for (const d of (rules && rules.surrender === "late" ? FAB4 : []).concat(INDEX)) {   // with late surrender, the Fab 4 surrenders come before the stand deviations
       if (d.hand !== key || d.up !== up || d.to === 'insurance') continue;
       if (legal && !legal.includes(d.to)) continue;
       const active = d.below ? tc < d.idx : tc >= d.idx;                      // "12 vs 4 at TC<0 hit": below-idx means the deviation is HITTING

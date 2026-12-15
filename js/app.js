@@ -81,7 +81,7 @@
     if (!d || d.v !== 1 || !Array.isArray(d.seats) || d.seats.length < 2 || d.seats.length > 10) return null;
     if (!num(d.sb, 1, 1e5) || !num(d.bb, 1, 1e5) || !num(d.handNo, 0, 1e9) || !Number.isInteger(d.button) || d.button < 0 || d.button >= d.seats.length) return null;
     if (!d.seats[0] || !d.seats[0].isHuman) return null;
-    for (const s of d.seats) { if (!s || !num(s.stack, 0, 1e6) || (!s.isHuman && !(typeof s.pid === 'string' && Object.prototype.hasOwnProperty.call(A.byId, s.pid)))) return null; s.name = s.isHuman ? 'You' : A.byId[s.pid].name; }   // names always come from the roster, never from the file
+    for (const s of d.seats) { if (s && num(s.stack, 0, 1e6)) s.stack = Math.round(s.stack); if (!s || !num(s.stack, 0, 1e6) || (!s.isHuman && !(typeof s.pid === 'string' && Object.prototype.hasOwnProperty.call(A.byId, s.pid)))) return null; s.name = s.isHuman ? 'You' : A.byId[s.pid].name; }   // names always come from the roster, never from the file
     const p = d.panel = d.panel && typeof d.panel === 'object' ? d.panel : {}, arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), S = v => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, 120), N = v => (typeof v === 'number' && isFinite(v) ? v : 0), C = a => arr(a, 7).filter(v => Number.isInteger(v) && v >= 0 && v < 52);
     p.hist = arr(p.hist, 60).filter(x => x && typeof x === 'object').map(x => ({ vp: !!x.vp, allIn: !!x.allIn, eq: typeof x.eq === 'number' && isFinite(x.eq) ? x.eq : null, no: N(x.no), fl: x.fl && typeof x.fl === 'object' ? x.fl : {}, mine: C(x.mine), board: C(x.board), net: N(x.net), winners: S(x.winners), hand: x.hand ? S(x.hand) : '', folded: !!x.folded, showdown: !!x.showdown, pot: N(x.pot) }));
     p.bank = arr(p.bank, 600); p.decisions = arr(p.decisions, 60).filter(x => x && typeof x === 'object').map(x => ({ hand: N(x.hand), street: ['preflop', 'flop', 'turn', 'river'].includes(x.street) ? x.street : 'preflop', bad: !!x.bad, head: S(x.head), why: S(x.why), text: S(x.text) }));
@@ -194,7 +194,7 @@
         if (sess && res && !sess.over) { sess.live = false; PM.session.onHandEnd(sess, game, res, { decs: Pn.state.decisions.filter(d => d.hand === game.handNo), D: PM.talk.drama(), sound: Pn.state.decisions.filter(d => !d.bad).length, soundPost: Pn.state.decisions.filter(d => !d.bad && d.street !== 'preflop').length }); setSessBar(); }
         PM.session.standings.update(game);
         updatePills(); Pn.renderStats();
-        saveNow(); if (tourney && res) tAfterHand();
+        saveNow(); if (tourney) tAfterHand();   // (even when nobody could be dealt in: the field still has to be refilled)
         await waitNext(my); if (my !== sid) return;
         if (tourney) { if (await tApply(my)) return; if (my !== sid) return; }
         else if (reseat()) {   // broke bots
@@ -292,6 +292,7 @@
       const j = JSON.parse(localStorage.getItem(CKEY) || '{}'), n = (v, d, hi) => Number.isFinite(+v) ? Math.max(0, Math.min(hi || 1e12, Math.floor(+v))) : d;
       c.unlocked = Math.max(1, Math.min(T.TIERS.length, n(j.unlocked, 1))); c.cashes = n(j.cashes, 0); c.played = n(j.played, 0); c.won = n(j.won, 0); c.winnings = n(j.winnings, 0);
       T.TIERS.forEach(t => { if (j.trophies && j.trophies[t.id]) c.trophies[t.id] = n(j.trophies[t.id], 1, 1e6); if (j.best && j.best[t.id]) c.best[t.id] = n(j.best[t.id], 0, 1e4); });
+      if (j.pending && typeof j.pending === 'object') c.pending = { tier: n(j.pending.tier, 0, T.TIERS.length - 1), place: n(j.pending.place, 1, 1e4), money: n(j.pending.money, 0), unlockedNew: !!j.pending.unlockedNew };
     } catch (e) { } return c;
   }
   function tSaved() { try { return PM.tourney.valid(JSON.parse(localStorage.getItem(TKEY) || 'null')); } catch (e) { return null; } }
@@ -383,6 +384,7 @@
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
     if (type === 'hand_start') PM.session.standings.update(game, true);
     if (type === 'blinds' && tourney && !tourney.finished) { tourney.hp = { posted: Math.max(0, game.seats[0].total || 0) }; tStore(); }   // a hand is live: leaving now counts as a fold
+    if (type === 'action' && tourney && !tourney.finished && d.seat && d.seat.id === 0 && tourney.hp) { tourney.hp.posted = Math.max(0, game.seats[0].total || 0); tourney.hp.allIn = !!game.seats[0].allIn; tStore(); }   // what you have committed is saved after every action of yours, so leaving can't refund a bet
     if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
     if (type === 'action' && !skipping) { if (canSkip(d)) showSkip(my); else $('#skipBar').classList.add('hidden'); }
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
@@ -672,7 +674,7 @@
     openModal(`<h2>Session critique <em>♠</em></h2>${m && m.hands >= 3 ? PM.critique.html(PM.critique.build(m)) : '<p class="lead">Play a few hands first; there is nothing to critique yet.</p>'}<button class="small-btn" style="width:100%;margin-top:6px" id="critClose">Close</button>`, true);
     $('#critClose').onclick = closeModal;
   }
-  PM.app = { tn: { cabinet: tCab, saved: tSaved, start: tStart, resume: tResume, quit: tQuit, clearPending: () => { const c = tCab(); delete c.pending; try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) { } } }, ui: { open: openModal, close: closeModal }, guestSummary, exportLog, guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
+  PM.app = { inTourney: () => !!tourney, tn: { cabinet: tCab, saved: tSaved, start: tStart, resume: tResume, quit: tQuit, clearPending: () => { const c = tCab(); delete c.pending; try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) { } } }, ui: { open: openModal, close: closeModal }, guestSummary, exportLog, guestDirty: () => gDirty, cancelAct: () => { if (humanResolve) humanResolve({ type: 'fold', cancel: true }); }, guestLook, look: () => ({ th: cfg.theme, ts: cfg.tableStyle === 'hs' ? 'hs' : '' }), guestTable, welcome: openWelcome, stopLocal: () => { sid++; cancelWaits(); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }, toast, critique, showCritique, cfg: () => cfg, game: () => game, restart: n => { if (n) cfg.opps = n; newSession(); } };   // (restart: used by the layout checker to seat 2..9 players)
   PM.sfx.preload(); openWelcome();
 })(window);
 try { if (/[?&]debug/.test(location.search)) document.body.classList.add('debug'); } catch (e) { }
