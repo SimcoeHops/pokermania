@@ -521,6 +521,11 @@
         betEls.forEach((b, i) => { if (+b.style.opacity > 0) { const c = rectCenter(b); b.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${pc.x - c.x}px),calc(-50% + ${pc.y - c.y}px)) scale(.6)`, opacity: 0.2 }], { duration: 420, easing: 'ease-in' }); } });
         S.chip(3); await sleep(380);
         game.seats.forEach(s => { betEls[s.id].style.opacity = 0; setAct(s, s.folded ? '' : (s.allIn ? 'All-in' : ''), s.allIn ? 'raise' : ''); });
+        if (d.runout) {   // no more betting is possible: everyone still in turns their cards face up before the board runs out, like on TV
+          let any = false;
+          for (const s of game.seats) { if (s.folded || s.out || s.isHuman || !s.hole || s.hole.length < 2 || s.hole[0] == null) continue; holeCards(s).forEach((c, k) => { if (c.classList.contains('up') || s.hole[k] == null) return; G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 120); any = true; }); }
+          if (any) { S.reveal(); await sleep(700); }
+        }
         if (d.runout) { if (foStart()) await sleep(1700); if (PM.faceoff && PM.faceoff.active()) PM.faceoff.street(d.street); }
         if (d.runout) { say('All-in · Running the board', 1800); await sleep(1100); if (d.street === 'river') slow = await riverBeat(); }
         const burn = el('div', 'card'); burn.style.cssText = 'position:absolute;left:' + (W * 0.5) + 'px;top:' + (W * 0.02) + 'px;--cw:' + (parseFloat(getComputedStyle(table).getPropertyValue('--cw')) * 0.8) + 'px;z-index:9';
