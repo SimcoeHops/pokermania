@@ -217,7 +217,7 @@
       const Wv = limits && limits.length ? limits.reduce((a2, b2) => a2 + b2, 0) / limits.length : 0.5;
       const rec = PM.coachCore.decide({ street: g.street, bb, pot, toCall, nOpp, stack: h.stack, spr: h.stack / Math.max(1, pot), canRaise: info.canRaise, currentBet: g.currentBet, maxTo: info.maxTo, inPos,
         initiative: g.preflopAggressor === h.id, villainChecked: info.log.some(a2 => a2.street === g.street && a2.seat !== h.id && a2.type === 'check'),
-        eq: an ? { range: an.range, bet: an.bet, call: an.call } : { range: eq, bet: eq, call: eq }, barrels: an ? an.barrels : 0, outs: PM.coachRules ? PM.coachRules.drawOuts(outs) : 0,
+        eq: an ? { range: an.range, bet: an.bet, call: an.call, rm: an.rm } : { range: eq, bet: eq, call: eq }, barrels: an ? an.barrels : 0, outs: PM.coachRules ? PM.coachRules.drawOuts(outs) : 0,
         tier: PM.coachRules ? PM.coachRules.madeTier(hole, board) : 'nothing', tex: O.texture(board), clampTo, fmt, pct,
         valueSize: () => PM.coachRules.valueSize({ hole, board, pot, bb, maxBet: info.maxTo, w: Wv }) });
       cls = rec.cls; head = rec.head; plain = rec.plain; body = rec.body; sizeTo = rec.sizeTo; recFlags = rec;

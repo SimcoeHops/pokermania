@@ -70,4 +70,53 @@ const mkCtx = (info, hole, board, an, extra) => {
   console.log('   air four-way unopened ->', rec.head);
   ok(rec.action === 'check', 'multiway air checks');
 }
+// 7) raise vs call: the equity that matters is against the hands that keep playing after a raise
+{
+  const cards = s => s.match(/../g).map(t => C('23456789TJQKA'.indexOf(t[0]), 'cdhs'.indexOf(t[1])));
+  const mkCombos = (list, board, hole) => { const bad = new Set(board.concat(hole)), out = []; list.forEach(([a, b]) => { if (!bad.has(a) && !bad.has(b) && a !== b) out.push({ a, b, w: 1 }); }); const w = 1 / out.length; out.forEach(c => { c.w = w; }); return out; };
+  const pairsOf = (r1, r2) => { const o = []; for (let s1 = 0; s1 < 4; s1++) for (let s2 = 0; s2 < 4; s2++) if (r1 !== r2 || s1 < s2) o.push([C(r1, s1), C(r2, s2)]); return o; };
+  const R = c => '23456789TJQKA'.indexOf(c);
+  // 7a) the 90%-bluff river: KJ top pair on K 8 4 2 7, they bet half pot, range = 6 sets + lots of air. Calling must beat raising.
+  {
+    const board = cards('Ks8h4d2c7s'), hole = cards('KhJh'), P0 = 100, B = 50, to = 150;
+    const air = [].concat(pairsOf(R('6'), R('3')), pairsOf(R('T'), R('9')), pairsOf(R('Q'), R('T'))).filter(c => c[0] % 4 !== 3 || true);
+    const sets = [].concat(pairsOf(R('8'), R('8')), pairsOf(R('4'), R('4')));
+    const combos = mkCombos(air.concat(sets), board, hole);   // sets repeated so they are ~10% of the range
+    const sw = combos.filter(c => (c.a >> 2) === (c.b >> 2)).length / combos.length;
+    const rm = CC.buildRaiseModel(hole, board, combos), r = rm.at(to, P0, B, { sticky: 0 }), callEv = CC.evCall(0.9 * 0 + (1 - sw), P0, B);
+    console.log('   90%-bluff river: sets', pct(sw), 'fold', pct(r.f), 'eq when called', pct(r.eqC), 'raise EV', r.ev.toFixed(0), 'call EV', callEv.toFixed(0));
+    ok(r.f > 0.6 && r.eqC < 0.35 && callEv > r.ev, 'against a range that is mostly bluffs, calling beats raising (the folding hands are not the ones that pay)');
+  }
+  // 7b) a sticky opponent who never folds, hero on a draw: calling beats raising
+  {
+    const board = cards('Kh8h4d2c'), hole = cards('AhQh'), P0 = 100, B = 50, to = 150;
+    const range = [].concat(pairsOf(R('K'), R('Q')), pairsOf(R('K'), R('J')), pairsOf(R('A'), R('K')), pairsOf(R('8'), R('8')), pairsOf(R('9'), R('9')), pairsOf(R('Q'), R('Q')));
+    const combos = mkCombos(range, board, hole), rm = CC.buildRaiseModel(hole, board, combos), r = rm.at(to, P0, B, { sticky: 0.6 });
+    const eqAll = CC.equityVs(hole, board, [combos.map(c => [c.a, c.b])], 3000), callEv = CC.evCall(eqAll, P0, B);
+    console.log('   flush draw vs a station: fold', pct(r.f), 'eq when called', pct(r.eqC), 'raise EV', r.ev.toFixed(0), 'call EV', callEv.toFixed(0));
+    ok(r.f < 0.1 && callEv >= r.ev - 1, 'a draw against someone who never folds is called, not raised');
+  }
+  // 7c) the nuts-ish hand against a strong range: raising wins more than calling
+  {
+    const board = cards('Kh8c4d2s7h'), hole = cards('KsKd'), P0 = 100, B = 50, to = 150;
+    const range = [].concat(pairsOf(R('A'), R('K')), pairsOf(R('K'), R('Q')), pairsOf(R('K'), R('J')), pairsOf(R('A'), R('A')), pairsOf(R('Q'), R('Q')), pairsOf(R('9'), R('9')), pairsOf(R('A'), R('8')));
+    const combos = mkCombos(range, board, hole), rm = CC.buildRaiseModel(hole, board, combos), r = rm.at(to, P0, B, { sticky: 0.04 });
+    const eqAll = CC.equityVs(hole, board, [combos.map(c => [c.a, c.b])], 3000), callEv = CC.evCall(eqAll, P0, B);
+    console.log('   set vs strong range: fold', pct(r.f), 'eq when called', pct(r.eqC), 'raise EV', r.ev.toFixed(0), 'call EV', callEv.toFixed(0));
+    ok(r.ev > callEv + 5, 'a set against a strong betting range raises for value');
+  }
+  // 7d) speed: the whole analysis on a flop, a turn and a river
+  {
+    const mk = (hole, board, street, logs) => ({ street, toCall: 40, callPot: 140, preflopAggressor: 1, raisesPreflop: 1, log: logs, opponents: [{ id: 1 }] });
+    const t0 = Date.now();
+    CC.analyze(mk(0, 0, 'flop', [{ seat: 1, street: 'flop', type: 'raise', amount: 40, pot: 100, isBet: true }]), cards('AhQd'), cards('Kh8c4d'), { sims: 3500 });
+    const t1 = Date.now();
+    CC.analyze(mk(0, 0, 'turn', [{ seat: 1, street: 'turn', type: 'raise', amount: 40, pot: 100, isBet: true }]), cards('AhQd'), cards('Kh8c4d2s'), { sims: 3500 });
+    const t2 = Date.now();
+    const chk = CC.analyze(mk(0, 0, 'turn', [{ seat: 1, street: 'turn', type: 'raise', amount: 40, pot: 100, isBet: true }]), cards('AhQd'), cards('Kh8c4d2s'), { sims: 500 });
+    ok(chk.rm && chk.rm.n > 50, 'the raise model is built when facing a bet (' + (chk.rm && chk.rm.n) + ' hands)');
+    console.log('   analyze() ms: flop', t1 - t0, 'turn', t2 - t1);
+    ok(t1 - t0 < 600 && t2 - t1 < 600, 'analysis stays fast (node timings; phones are slower, check on device)');
+  }
+}
 console.log(bad ? bad + ' FAILED' : 'coach_core OK'); process.exit(bad ? 1 : 0);

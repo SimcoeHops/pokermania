@@ -76,6 +76,55 @@
     return done ? (win + tie) / done : 0.5;
   }
 
+
+  /* ---------- what happens if you RAISE: the hands that bet are not the hands that keep playing ----------
+     When you raise, the bettor's weakest hands fold. So your equity against the bettor's whole range (which includes those bluffs) says nothing about a raise:
+     what matters is your equity against the part of their range that calls. This builds, for each hand in the bettor's range, (a) how it fares against a value-heavy raising range
+     (that decides whether it can afford to continue at the price the raise gives it) and (b) how you fare against it. at() then turns that into fold / call odds for any raise size.
+     Everything is exact on the river and averaged over the cards to come before it. */
+  function buildRaiseModel(hole, board, combos, opts) {
+    opts = opts || {}; const need = 5 - board.length, dead = hole.concat(board), n = combos.length;
+    const H = windowCombos(board, dead, { pre: 0.35 }, 0, 0.25);   // starting value: a raise at this level is mostly the top of a tight range
+    const used = new Uint8Array(52); dead.forEach(c => { used[c] = 1; });
+    const free = []; for (let c = 0; c < 52; c++) if (!used[c]) free.push(c);
+    let runs = []; const xr = PM.rng.u32;
+    if (need === 0) runs = [[]]; else if (need === 1) runs = free.map(c => [c]);
+    else for (let t = 0; t < 24; t++) { const a = free[xr() % free.length]; let b; do { b = free[xr() % free.length]; } while (b === a); runs.push([a, b]); }
+    const sumV = new Float64Array(n), sumH = new Float64Array(n), cnt = new Float64Array(n), seven = new Array(7);
+    const hr = new Float64Array(H.length);
+    for (const run of runs) {
+      const b5 = board.concat(run), rset = new Set(run);
+      seven[0] = hole[0]; seven[1] = hole[1]; for (let k = 0; k < 5; k++) seven[2 + k] = b5[k];
+      const heroRank = E.evalCards(seven, 7);
+      let m = 0; for (const h of H) { if (rset.has(h[0]) || rset.has(h[1])) continue; seven[0] = h[0]; seven[1] = h[1]; hr[m++] = E.evalCards(seven, 7); }
+      const sorted = hr.subarray(0, m).slice().sort();
+      if (!m) continue;
+      for (let i = 0; i < n; i++) {
+        const c = combos[i]; if (rset.has(c.a) || rset.has(c.b)) continue;
+        seven[0] = c.a; seven[1] = c.b; const v = E.evalCards(seven, 7);
+        let lo = 0, hi = m; while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid] < v) lo = mid + 1; else hi = mid; }
+        let up = lo; while (up < m && sorted[up] === v) up++;
+        sumV[i] += (lo + 0.5 * (up - lo)) / m; sumH[i] += heroRank > v ? 1 : heroRank === v ? 0.5 : 0; cnt[i]++;
+      }
+    }
+    const eqV = [], eqH = [], w = []; for (let i = 0; i < n; i++) if (cnt[i]) { eqV.push(sumV[i] / cnt[i]); eqH.push(sumH[i] / cnt[i]); w.push(combos[i].w); }
+    return {
+      n: w.length,
+      /** P0: pot before their bet, B: their bet, to: your total raise. sticky: how far below the break-even price this player still calls (live players call light). */
+      at(to, P0, B, o) {
+        o = o || {}; const sticky = o.sticky == null ? 0.04 : o.sticky, k = o.k || 12, T = (to - B) / (P0 + 2 * to);
+        let W = 0, C = 0, CE = 0;
+        for (let i = 0; i < w.length; i++) { const pc = 1 / (1 + Math.exp(-k * (eqV[i] - (T - sticky)))); W += w[i]; C += w[i] * pc; CE += w[i] * pc * eqH[i]; }
+        let f = W ? 1 - C / W : 0, eqC = C > 1e-9 ? CE / C : 0;
+        const extra = Math.max(0, (o.nOpp || 1) - 1);   // others behind or still in: they fold less and take more of the pot (a rule of thumb)
+        if (extra) { f *= Math.pow(0.55, extra); eqC *= Math.pow(0.85, extra); }
+        const evFold = f * (P0 + B), evCalled = (1 - f) * (eqC * (P0 + to) - (1 - eqC) * to);
+        return { f, eqC, T, ev: evFold + evCalled };
+      }
+    };
+  }
+  const evCall = (e, P0, B) => e * (P0 + B) - (1 - e) * B;
+
   /** the three equities one decision needs, built from the same ranges */
   function analyze(info, hole, board, opts) {
     opts = opts || {}; const sims = opts.sims || 3500, facing = info.toCall > 0, opps = info.opponents, dead = hole.concat(board);
@@ -89,7 +138,16 @@
     }
     const nOpp = opps.length, callShare = clamp(0.5 - 0.08 * (nOpp - 1), 0.25, 0.5);
     const call = facing ? bet : equityVs(hole, board, lists(w => ({ lo: w.lo, hi: Math.max(w.lo + 0.08, w.hi * callShare) })), Math.round(sims * 0.8));   // vs the hands that would call a bet
-    return { range, bet, call, weak, barrels, nOpp, wins, shown: facing ? bet : range };
+    let rm = null;
+    if (facing && board.length >= 3 && !opts.noRaiseModel) {   // the raise model: the bettor's range as weighted combos (value hands plus the bluffs mixed in above)
+      let bi = 0; opps.forEach((o, i) => { for (const a of info.log) if (a.seat === o.id && a.street === info.street && a.type === 'raise') bi = i; });
+      const w = wins[bi], bsv = (barrels >= 2 ? 0.08 : info.street === 'river' ? 0.18 : 0.2) * (info.toCall / Math.max(1, (info.callPot || 0) - info.toCall) >= 0.8 ? 0.55 : 1) * (opps.length >= 2 ? 0.75 : 1);
+      const thin = (L, cap) => { const st = Math.max(1, Math.ceil(L.length / cap)); const o = []; for (let i = 0; i < L.length; i += st) o.push(L[i]); return o; };
+      const main = thin(windowCombos(board, dead, w, w.lo, w.hi), 200), weak = thin(windowCombos(board, dead, w, 0.55, 1), 80), combos = [];
+      main.forEach(c => combos.push({ a: c[0], b: c[1], w: (1 - bsv) / main.length })); weak.forEach(c => combos.push({ a: c[0], b: c[1], w: bsv / weak.length }));
+      rm = buildRaiseModel(hole, board, combos);
+    }
+    return { range, bet, call, weak, barrels, nOpp, wins, rm, shown: facing ? bet : range };
   }
 
   /* ---------- the decision ---------- */
@@ -103,11 +161,14 @@
     if (toCall > 0) {
       const need = toCall / (x.pot + toCall), e = eq.bet, m = margin(street, x.inPos) + (x.barrels >= 3 ? 0.05 : 0), bf = toCall / Math.max(1, x.pot - toCall);
       const line = x.barrels >= 2 ? ' Someone who keeps betting every street usually has a real hand; that is already counted here.' : '';
-      if (x.canRaise && e > (nOpp > 1 ? 0.85 : street === 'river' ? 0.85 : 0.78) && x.tier === 'two-pair+') {   // only a made two-pair-or-better raises for value into a bet: against a betting range one pair is a bluff-catcher
-        const to = x.spr < 1.5 || toCall * 3 > x.stack * 0.5 ? x.clampTo(1e9) : x.clampTo(x.currentBet * 3);
-        return R({ action: 'raise', cls: 'raise', head: 'Raise for value', sizeTo: to, eqShown: e, plain: `You are well ahead of the hands that bet like this (about ${P(e)}), so raise to ${F(to)}${to >= x.maxTo ? ' (all-in)' : ''}: worse hands pay, and draws have to pay to see the next card.`, body: `About ${P(e)} against the hands that bet this way. Build the pot.` });
+      const P0 = Math.max(0, x.pot - toCall), mdl = eq.rm || null;
+      let rv = null; if (mdl && x.canRaise) { const to = x.spr < 1.5 || toCall * 3 > x.stack * 0.5 ? x.clampTo(1e9) : x.clampTo(x.currentBet * 3), r = mdl.at(to, P0, toCall, { nOpp, sticky: x.sticky }); rv = { to, r, gain: r.ev - evCall(e, P0, toCall) }; }
+      // raise for value only when the hands that CALL a raise are still worse than yours: compare the raise with simply calling, using the hands that keep playing
+      if (rv && x.tier !== 'nothing' && rv.r.eqC >= (nOpp > 1 ? 0.7 : street === 'river' ? 0.62 : 0.58) && rv.gain > 0.05 * x.pot) {
+        const to = rv.to;
+        return R({ action: 'raise', cls: 'raise', head: 'Raise for value', sizeTo: to, eqShown: e, plain: `Raising to ${F(to)} makes their weaker hands fold, and the hands that stay in (about ${P(1 - rv.r.f)} of what they bet with) are still worse than yours: you win about ${P(rv.r.eqC)} against those. That beats just calling.`, body: `The hands that call a raise are still behind you (about ${P(rv.r.eqC)}). Raise.` });
       }
-      if (x.canRaise && x.outs >= 12 && bf <= 0.5 && nOpp === 1 && street !== 'river') {
+      if (x.canRaise && x.outs >= 12 && bf <= 0.5 && nOpp === 1 && street !== 'river' && !(rv && rv.gain < -0.02 * x.pot)) {
         const to = x.clampTo(x.currentBet * 2.6);
         return R({ action: 'raise', cls: 'raise', head: 'Semi-bluff raise', soft: true, sizeTo: to, eqShown: e, plain: `Your draw has ${x.outs} cards that make a strong hand. Raising to ${F(to)} can win the pot right now, and you still have those outs if you are called.`, body: `Big draw against a half-pot bet, heads-up: raising is a good use of it.` });
       }
@@ -133,5 +194,5 @@
       body: `About ${P(e)}${nOpp > 1 ? ` against ${nOpp} opponents (an even share is ${P(fair)})` : ''}. Checking is free.` });
   }
 
-  PM.coachCore = { analyze, decide, oppWindow, isDraw, strength, margin, equityVs, windowCombos };
+  PM.coachCore = { analyze, decide, oppWindow, isDraw, strength, margin, equityVs, windowCombos, buildRaiseModel, evCall };
 })(typeof window !== 'undefined' ? window : globalThis);
