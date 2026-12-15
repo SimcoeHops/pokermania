@@ -198,7 +198,7 @@
           const PRE = ['UTG', 'UTG+1', 'UTG+2', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'], nm = s2 => (s2.persona && s2.persona.name) || s2.name, rs = lastR ? g.seats[lastR.seat] : null;
           const behind = g.seats.filter(q => !q.out && !q.folded && q !== h && PRE.indexOf(q.position) > PRE.indexOf(pos)).map(q => q.position);
           const callers = new Set((g.log || []).filter(a2 => a2.street === 'preflop' && a2.type === 'call' && a2.seat !== h.id && g.seats[a2.seat] && !g.seats[a2.seat].folded).map(a2 => a2.seat)).size;
-          let m = null; if (PM.coachPre && g.raisesPreflop === 1 && rs && raiserPos && r.act !== 'raise') m = PM.coachPre.read({ cls: c, pc, pos, raiserPos, raiserName: rs.isHuman ? 'You' : nm(rs), behind, callers, nPl, toCall, pot, bb, eff: effStack, need, myBet: h.bet, bbPaid: pos === 'BB' ? bb : pos === 'SB' ? bb / 2 : 0, fmt });
+          let m = null; if (PM.coachPre && g.raisesPreflop === 1 && rs && raiserPos && r.act !== 'raise' && !(c[0] === c[1] && r.act === 'call' && /set-mine/i.test(r.head))) m = PM.coachPre.read({ cls: c, pc, pos, raiserPos, raiserName: rs.isHuman ? 'You' : nm(rs), behind, callers, nPl, toCall, pot, bb, eff: effStack, need, myBet: h.bet, bbPaid: pos === 'BB' ? bb : pos === 'SB' ? bb / 2 : 0, fmt });
           const pair = c[0] === c[1];
           const rePts = () => PM.coachPre ? PM.coachPre.html(PM.coachPre.readReraise({ cls: c, pc, raises: g.raisesPreflop, toCall, eff: effStack, bb, pot, fmt, inPos: ['BTN', 'CO'].includes(pos) })) : '';
           if (m) {   // read from the table: raiser, seat, who is behind, price, stack depth

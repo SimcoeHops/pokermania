@@ -163,7 +163,7 @@
         const mult = inPos > 1 ? 3 : 4; return { type: 'raise', to: raiseOpt(roundTo(info.currentBet * mult + info.limpers * bb, q)) };
       }
       let cont = 0.2 * L * inPos * clamp(Math.pow(3 / Math.max(2, raiseSize), 0.9), 0.35, 1.25);
-      if (pos === 'BB') cont *= 1 + clamp(1 - potOdds * 2.2, 0, 0.5); // pot odds in BB
+      if (pos === 'BB') cont *= 1.25 + clamp(1 - potOdds * 2.2, 0, 0.5); // pot odds in BB
       cont += P.station * 0.16; cont *= (1 - P.fold2 * 0.25 * clamp(raiseSize / 8, 0, 1));
       if (allIn) cont = Math.min(cont, 0.06 * L + P.station * 0.06);   // even a station thinks twice about a whole stack
       if (pct < cont) return { type: 'call' };
@@ -236,6 +236,8 @@
       if (peq >= need + 0.025 - P.station * 0.06) return { type: 'call' };
       if (peq > need * 0.78 && R.rand() < P.station * 0.55) return { type: 'call' }; // "I gotta see it"
       if (toCall <= pot * 0.1 && peq > 0.18) return { type: 'call' };
+      if (P.station >= 0.5 && peq > 0.22 && betFrac <= 0.75 && street !== 'river' && R.rand() < P.station * 0.8) return { type: 'call' };   // stations rarely let go of a piece of the board
+      if (tilt > 0.4 && peq > 0.3 && R.rand() < tilt) return { type: 'call' };   // steaming players call too much
       return { type: 'fold' };
     }
     // ---- no bet to me ----
@@ -300,12 +302,13 @@
     const heroNet = (result.results.find(r => r.seat.isHuman) || {}).net || 0;
     for (const r of result.results) {
       const s = r.seat; if (s.isHuman) continue; const st = state(s), P = s.persona; if (!P) continue;
-      st.tilt *= 0.82;
-      const lostBig = -r.net > 0.3 * (r.start || 1) && -r.net > 6 * game.bb;
+      st.tilt *= 0.9;
+      const lostBig = -r.net > 0.15 * (r.start || 1) && -r.net > 4 * game.bb;
       const badBeat = result.showdown && r.net < 0 && s.score && (s.score >> 20) >= 3 && !s.folded;
-      if (lostBig) st.tilt += 0.18 * P.tilt; if (badBeat) st.tilt += 0.32 * P.tilt;
+      if (lostBig) st.tilt += 0.3 * P.tilt; if (badBeat) st.tilt += 0.45 * P.tilt;
       if (r.net > 8 * game.bb) st.tilt -= 0.2;
       if (-r.net >= 8 * game.bb && heroNet > 0) st.grudge = Math.min(3, (st.grudge || 0) + 1);   // you took a real pot off them: they remember
+      if (st.grudge && r.net > 4 * game.bb) st.grudge = Math.max(0, st.grudge - 0.34);   // grudges fade as they win elsewhere
       st.tilt = clamp(st.tilt, 0, 1);
     }
   }

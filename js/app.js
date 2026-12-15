@@ -676,3 +676,8 @@
   PM.sfx.preload(); openWelcome();
 })(window);
 try { if (/[?&]debug/.test(location.search)) document.body.classList.add('debug'); } catch (e) { }
+/* seat labels (action / hand names) near the screen edge: slide them back inside the viewport */
+try {
+  let fixQ = 0; const fix = () => { fixQ = 0; document.querySelectorAll('.seat .act.on').forEach(e => { e.style.marginLeft = '0px'; const r = e.getBoundingClientRect(), W = document.documentElement.clientWidth; let d = 0; if (r.right > W - 4) d = W - 4 - r.right; else if (r.left < 4) d = 4 - r.left; if (d) e.style.marginLeft = Math.round(d) + 'px'; }); };
+  new MutationObserver(() => { if (!fixQ) fixQ = requestAnimationFrame(fix); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'], characterData: true });
+} catch (e) { }
