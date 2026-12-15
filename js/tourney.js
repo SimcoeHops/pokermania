@@ -166,13 +166,15 @@
     const tier = TIERS[T.tier], n = aliveCount(T);
     if (!T.bubbleSaid && n <= tier.paid + 3 && n > tier.paid && !hero.out) { T.bubbleSaid = true; moments.push({ k: 'bubble' }); logEv(T, ev, 'THE BUBBLE: ' + (n - tier.paid) + ' more out and everyone left is in the money.'); }
     if (!hero.out && n > tier.paid && n <= tier.paid + 1 && !T.h4h && n > 2 && tier.field >= 24) { T.h4h = true; moments.push({ k: 'h4h' }); logEv(T, ev, 'HAND-FOR-HAND: every table plays one hand at a time until the bubble bursts.'); }
-    if (T.h4h && n <= tier.paid) { T.h4h = false; if (!hero.out) moments.push({ k: 'itm' }); logEv(T, ev, 'The bubble has burst: everyone left is in the money.'); }
+    if (!T.itmSaid && n <= tier.paid) { T.itmSaid = true; T.h4h = false; if (!hero.out) moments.push({ k: 'itm' }); logEv(T, ev, 'The bubble has burst: everyone left is in the money.'); }
     if (!T.ftSaid && n <= SEATS && n > 1 && tier.field > SEATS) { T.ftSaid = true; if (!hero.out) moments.push({ k: 'ft' }); logEv(T, ev, 'FINAL TABLE: ' + n + ' players remain.'); }
     if (!T.huSaid && n === 2 && tier.field > 2) { T.huSaid = true; if (!hero.out) moments.push({ k: 'hu' }); logEv(T, ev, 'HEADS-UP for the title.'); }
     if (res.broke && !hero.out) moments.push({ k: 'break' });
     let levelUp = false; if (T.handsInLevel >= tier.lvl) { T.handsInLevel = 0; T.level++; levelUp = true; }
     if (n === 1) { const w = alive(T)[0]; w.place = 1; T.finished = true; if (w.hero) T.heroPlace = 1; }
     if (hero.out) T.finished = true;
+    { const has = k => moments.some(m => m.k === k), drop = k => { for (let i = moments.length - 1; i >= 0; i--) if (moments[i].k === k) moments.splice(i, 1); };   // never stack three cards: the biggest moment wins
+      if (has('hu') || has('ft')) drop('break'); if (has('ft') || has('hu')) drop('bubble'); if (has('itm') && has('bubble')) drop('bubble'); }
     return { events: ev, moments, changes: res.changes, broke: res.broke, blinds: blinds(T), ante: anteFor(T.level), levelUp, over: T.finished, left: n };
   }
 

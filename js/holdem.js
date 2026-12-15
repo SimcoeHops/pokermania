@@ -43,7 +43,7 @@
       const alive = this.seats.filter(s => s.stack > 0 && !s.sittingOut);
       if (alive.length < 2) return null;
       this.handNo++; this.street = 'preflop'; this.board = []; this.burned = []; this.dealtThisHand = []; this.log = [];
-      this.seats.forEach(s => { s.hole = []; s.bet = 0; s.total = 0; s.folded = s.stack <= 0 || !!s.sittingOut; s.out = s.folded; s.allIn = false; s.acted = false; s.seenCount = -1; s.lastAction = null; s.startStack = s.stack; s.vpipd = false; s.pfrd = false; s.shown = false; s.sawFlop = false; });
+      this.seats.forEach(s => { s.hole = []; s.bet = 0; s.total = 0; s.dead = 0; s.folded = s.stack <= 0 || !!s.sittingOut; s.out = s.folded; s.allIn = false; s.acted = false; s.seenCount = -1; s.lastAction = null; s.startStack = s.stack; s.vpipd = false; s.pfrd = false; s.shown = false; s.sawFlop = false; });
       this.handSeats = this.seats.filter(s => !s.out);
       this.button = this.nextIdx(this.button, s => !s.out);
       this.deck = this.makeDeck();
@@ -93,7 +93,7 @@
       return result;
     }
 
-    postAnte(s, amt) { const a = Math.min(amt, s.stack); s.stack -= a; s.total += a; if (s.stack === 0) s.allIn = true; this.pot += a; this.anteAmt = a; }   // dead money: it is in the pot (and in the seat's total for side pots) but is not part of any bet to call
+    postAnte(s, amt) { const a = Math.min(amt, s.stack); s.stack -= a; s.total += a; s.dead = (s.dead || 0) + a; if (s.stack === 0) s.allIn = true; this.pot += a; this.anteAmt = a; }   // dead money: it is in the pot (and in the seat's total for side pots) but is not part of any bet to call
     post(s, amt) { const a = Math.min(amt, s.stack); s.stack -= a; s.bet += a; s.total += a; if (s.stack === 0) s.allIn = true; this.pot += a; }
     collectBets() { this.seats.forEach(s => { s.bet = 0; }); this.currentBet = 0; }
 
@@ -110,8 +110,8 @@
 
     /** The pot you are actually playing for if you call: every contribution is capped at what you can match (bets above that come back to their owners / sit in side pots). */
     callPot(s) {
-      const toCall = Math.min(this.currentBet - s.bet, s.stack), cap = s.total + toCall;
-      return this.seats.reduce((a, o) => a + (o === s ? o.total : Math.min(o.total, cap)), 0);
+      const toCall = Math.min(this.currentBet - s.bet, s.stack), cap = s.total - (s.dead || 0) + toCall;   // dead money (an ante) is never part of a bet, so it is never capped
+      return this.seats.reduce((a, o) => a + (o === s ? o.total : (o.dead || 0) + Math.min(o.total - (o.dead || 0), cap)), 0);
     }
     info(s) {
       const L = this.legal(s);
@@ -246,9 +246,10 @@
 
     /** The part of the biggest bet that nobody matched goes straight back to its owner; it is never a pot that can be "won". */
     returnUncalled() {
-      const c = this.seats.filter(s => s.total > 0).sort((a, b) => b.total - a.total);
+      const eff = s => s.total - (s.dead || 0);   // only real bets can come back, not an ante
+      const c = this.seats.filter(s => eff(s) > 0).sort((a, b) => eff(b) - eff(a));
       if (!c.length || c[0].folded || c[0].out) return null;
-      const top = c[0], refund = top.total - (c[1] ? c[1].total : 0);
+      const top = c[0], refund = eff(top) - (c[1] ? eff(c[1]) : 0);
       if (refund <= 0) return null;
       top.total -= refund; top.stack += refund; this.pot -= refund;
       return { seat: top, amount: refund };

@@ -38,7 +38,7 @@
   /* live standings: where you are, what the blinds are, what the next place is worth */
   function standings(T) {
     const U = UI(), tier = Tn.TIERS[T.tier], n = Tn.aliveCount(T), me = T.players[0], bl = Tn.blinds(T), rank = Tn.rankOf(T, 0), avg = Tn.totalChips(T) / n;
-    const lvLeft = tier.lvl - T.handsInLevel, nxt = Tn.blinds({ level: T.level + 1 }), m = Math.round(me.chips / (bl[0] + bl[1]));
+    const lvLeft = tier.lvl - T.handsInLevel, nxt = Tn.blinds({ level: T.level + 1 }), m = Math.round(me.chips / (bl[0] + bl[1] + Tn.anteFor(T.level)));
     const top = Tn.alive(T).sort((a, b) => b.chips - a.chips).slice(0, 8), pay = Tn.payouts(tier);
     const toMoney = n > tier.paid ? (n - tier.paid) + ' more out before the money' : 'You are in the money: ' + money(pay[n - 1] || 0) + ' guaranteed';
     const jump = n <= tier.paid && n > 1 ? 'Each place up is worth ' + money((pay[n - 2] || 0) - (pay[n - 1] || 0)) + ' more.' : n > tier.paid ? 'First prize: ' + money(pay[0]) + '.' : '';
@@ -63,7 +63,7 @@
     const body = win ? `You beat all ${tier.field} players and win ${money(rec.money)}.` : `You finished <b>${Tn.ord(pl)}</b> of ${tier.field}${rec.money ? ' and cash ' + money(rec.money) : (pl <= tier.paid + 3 ? ', so close to the money (' + tier.paid + ' were paid)' : '')}.`;
     U.open(`<div style="text-align:center">${win ? trophySvg(tier.trophy, tier.trophy === 'gold' ? 150 : 110, true) : cash ? '<div style="font-size:56px">💰</div>' : '<div style="font-size:48px">🂠</div>'}
       <h2 style="margin:6px 0">${head}</h2><p class="lead">${tier.name}<br>${body}</p>
-      ${!win && !cash ? `<p class="lead" style="opacity:.8">One place higher would have paid ${money(Tn.payouts(tier)[tier.paid - 1])}.</p>` : cash && !win ? `<p class="lead" style="opacity:.8">Each place higher would have been worth ${money((Tn.payouts(tier)[pl - 2] || 0) - rec.money)} more.</p>` : ''}
+      ${!win && !cash ? `<p class="lead" style="opacity:.8">${pl === tier.paid + 1 ? 'One place higher would have paid ' + money(Tn.payouts(tier)[tier.paid - 1]) + '.' : (pl - tier.paid) + ' places short of the money.'}</p>` : cash && !win ? `<p class="lead" style="opacity:.8">Each place higher would have been worth ${money((Tn.payouts(tier)[pl - 2] || 0) - rec.money)} more.</p>` : ''}
       ${unlock ? `<p class="lead" style="color:#e6c36a"><b>You earned a seat at the ${nextTier.name}!</b></p>` : ''}
       ${win && tier.trophy === 'gold' ? '<p class="lead">Your name goes on the PokerMania trophy. Nobody can take it from you.</p>' : ''}
       <button class="go" id="tfAgain">${win || cash ? 'Back to the lobby' : 'Try again'}</button>${win || cash ? '' : '<button class="small-btn" id="tfLobby" style="width:100%;margin-top:8px">Back to the lobby</button>'}</div>`);

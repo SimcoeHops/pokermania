@@ -209,7 +209,7 @@
   /* ---------- 12-hand sessions ---------- */
   function setSessBar() {
     const b = $('#sessBar'); if (!b) return;
-    if (tourney) { const T = tourney, n = PM.tourney.aliveCount(T), bl = PM.tourney.blinds(T), mm = Math.round(T.players[0].chips / (bl[0] + bl[1])); b.classList.remove('hidden'); document.body.classList.add('sess'); b.innerHTML = `<b>L${T.level + 1}</b> <span>${bl[0]}/${bl[1]}</span><span>${n} left</span><span class="sg" style="${mm < 6 ? 'color:#ff8a7a' : mm < 10 ? 'color:#ffc36a' : ''}">M${mm} · ${PM.tourney.ord(PM.tourney.rankOf(T, 0))} ▸</span>`; b.onclick = () => PM.tourneyUI.standings(tourney); return; }
+    if (tourney) { const T = tourney, n = PM.tourney.aliveCount(T), bl = PM.tourney.blinds(T), mm = Math.round(T.players[0].chips / (bl[0] + bl[1] + PM.tourney.anteFor(T.level))); b.classList.remove('hidden'); document.body.classList.add('sess'); b.innerHTML = `<b>L${T.level + 1}</b> <span>${bl[0]}/${bl[1]}</span><span>${n} left</span><span class="sg" style="${mm < 6 ? 'color:#ff8a7a' : mm < 10 ? 'color:#ffc36a' : ''}">M${mm} · ${PM.tourney.ord(PM.tourney.rankOf(T, 0))} ▸</span>`; b.onclick = () => PM.tourneyUI.standings(tourney); return; }
     if (!sess || sess.over) { b.classList.add('hidden'); document.body.classList.remove('sess'); return; }
     const done = PM.session.goalsDone(sess); b.classList.remove('hidden'); document.body.classList.add('sess');
     b.innerHTML = `<b>Session</b> <span>${Math.min(sess.total, sess.played + (sess.live ? 1 : 0))}/${sess.total}</span><i class="sdots">${sess.goals.map(g => `<u class="${g.done ? 'on' : ''}"></u>`).join('')}</i><span class="sg">Goals ${done}/3 ▸</span>`;
@@ -375,7 +375,7 @@
     if (PM.pnet) PM.pnet.onEvent(type, d);
     if (type === 'hand_start') { { const cr = $('#critique'); if (cr) cr.classList.remove('on'); } Pn.bust(); PM.panel.state.coach = null; $('#t-odds').innerHTML = '<div class="card-b"><div class="big">New hand…</div><div class="mut">Shuffling up and dealing.</div></div>'; Pn.renderCards(); updatePills(); }
     if (type === 'hand_start') PM.session.standings.update(game, true);
-    if (type === 'blinds' && tourney && !tourney.finished) { tourney.hp = { posted: Math.max(0, game.seats[0].bet || 0) }; tStore(); }   // a hand is live: leaving now counts as a fold
+    if (type === 'blinds' && tourney && !tourney.finished) { tourney.hp = { posted: Math.max(0, game.seats[0].total || 0) }; tStore(); }   // a hand is live: leaving now counts as a fold
     if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
     if (type === 'action' && !skipping) { if (canSkip(d)) showSkip(my); else $('#skipBar').classList.add('hidden'); }
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
