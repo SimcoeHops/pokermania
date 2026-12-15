@@ -324,8 +324,19 @@
     }
     tSync(); $('#pBlinds').textContent = tLabel();
     if (r.levelUp) {
-      toast(`Blinds up: ${r.blinds[0]}/${r.blinds[1]}${r.ante ? ' + ' + r.ante + ' ante' : ''}`);
-      const tl = tLookFor(T); if (tl) { let nd = false; if (tl.dl && PM.dealers.byId[tl.dl] && game.dealer.id !== tl.dl) { game.dealer = PM.dealers.byId[tl.dl]; PM.commentary.setDealer(game.dealer); nd = true; } applyLive(); if (nd) UI.setDealer && UI.setDealer(game.dealer); UI.init(game); }   // new level, new room and dealer
+      const tl = tLookFor(T), room = tl ? (tl.ts === 'hs' ? 'High-stakes table' : THEMES[tl.th] ? THEMES[tl.th][0] : '') : '', nd = !!(tl && tl.dl && PM.dealers.byId[tl.dl] && game.dealer.id !== tl.dl), dn = nd ? PM.dealers.byId[tl.dl].name : '';
+      if (!skipping) {   // say so first, then change the room behind the card, so the new look is never a surprise
+        const ban = document.createElement('div'); ban.className = 'lvl-ban'; ban.setAttribute('role', 'status');
+        ban.innerHTML = `<div><small>Level ${T.level + 1}</small><b>Blinds ${r.blinds[0]}/${r.blinds[1]}${r.ante ? ' + ' + r.ante + ' ante' : ''}</b>${tl ? `<span>New room: ${room}${nd ? ' · Dealer: ' + dn : ''}</span>` : ''}</div>`;
+        document.body.appendChild(ban); void ban.offsetWidth; ban.classList.add('on');
+        const wait = ms => new Promise(res => setTimeout(res, ms));
+        await wait(650); if (my !== sid) { ban.remove(); return false; }
+        if (tl) { if (nd) { game.dealer = PM.dealers.byId[tl.dl]; PM.commentary.setDealer(game.dealer); } applyLive(); if (nd) UI.setDealer && UI.setDealer(game.dealer); UI.init(game); }
+        await wait(1700); ban.classList.remove('on'); setTimeout(() => ban.remove(), 500); if (my !== sid) return false;
+      } else {
+        toast(`Blinds up: ${r.blinds[0]}/${r.blinds[1]}${r.ante ? ' + ' + r.ante + ' ante' : ''}`);
+        if (tl) { if (nd) { game.dealer = PM.dealers.byId[tl.dl]; PM.commentary.setDealer(game.dealer); } applyLive(); if (nd) UI.setDealer && UI.setDealer(game.dealer); UI.init(game); }
+      }
     }
     { const imp = r.moments.length ? [] : r.events.filter(t => /BUBBLE|FINAL|Your table|HEADS|HAND-FOR|burst/.test(t)), rest = r.events.filter(t => !imp.includes(t)).slice(-1); tToasts.forEach(clearTimeout); tToasts = imp.concat(rest).slice(0, 3).map((t, i) => setTimeout(() => toast(t), 1200 * (i + 1))); }
     if (r.changes.length) {

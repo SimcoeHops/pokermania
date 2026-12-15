@@ -834,3 +834,12 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .ic,.sizes button{position:relative}.ic::after{content:'';position:absolute;inset:-7px}.sizes button::after{content:'';position:absolute;inset:-9px -2px}
 @media (max-height:560px) and (orientation:landscape){#actionBar .raisego .act{height:32px!important;max-height:32px;padding-top:2px!important;padding-bottom:2px!important}#actionBar .raisebox{gap:2px}#actionBar .raisebox .sizes button{padding-top:2px;padding-bottom:2px}#actionBar .row{max-height:54px}}
 @media (max-height:560px) and (orientation:landscape){:root{--ctlh:calc(66px + env(safe-area-inset-bottom))}#actionBar .row .act.fold,#actionBar .row .act.call,#actionBar .row .act.check{height:46px!important;min-height:0!important;max-height:46px;align-self:center}#actionBar .row{align-items:center}}
+
+.lvl-ban{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#000c;opacity:0;pointer-events:none;transition:opacity .35s}
+.lvl-ban.on{opacity:1}
+.lvl-ban>div{text-align:center;padding:22px 34px;border:2px solid #e6c36a;border-radius:14px;background:linear-gradient(#1b1608,#0b0903);box-shadow:0 0 40px #e6c36a55;max-width:86vw;transform:scale(.92);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.lvl-ban.on>div{transform:none}
+.lvl-ban small{display:block;font:800 13px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e6c36a}
+.lvl-ban b{display:block;margin:6px 0 8px;font:900 clamp(26px,7vmin,44px)/1.1 Impact,"Arial Black",sans-serif;color:#fff;letter-spacing:.02em}
+.lvl-ban span{display:block;font:600 14px Inter,sans-serif;color:#ffe9a8}
+@media (prefers-reduced-motion:reduce){.lvl-ban,.lvl-ban>div{transition:none}}
