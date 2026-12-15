@@ -60,7 +60,32 @@
     ['A fine seat. Great lumbar support, zero bluffing, and it has never once slow-rolled anyone.', 'Statistically the most disciplined player at the table: it folds every single hand.'],
     ['Nobody here but us chairs. It is playing a very tight, very patient game.', 'Its VPIP is a perfect zero, and it still has a better win rate than your cousin.'],
     ['This seat is reserved for a future legend. Or a past mistake. Hard to tell.', 'It has seen things: spilled drinks, bad beats, one tragic hat. It says nothing.'],
-    ['Empty, like the sandwich tray at 2 a.m. Come back with chips.', 'Has no cards, no tells, and no idea what a flush is. Honestly, relatable.']];
+    ['Empty, like the sandwich tray at 2 a.m. Come back with chips.', 'Has no cards, no tells, and no idea what a flush is. Honestly, relatable.'],
+    ["It is a chair. You have examined it closely, and you are now a person who has examined a chair closely.", "It does not appear to be going anywhere. In this casino, that makes it a rare find."],
+    ["The seat is empty. Its stack is empty. Its dreams are, mercifully, also empty.", "It occupies exactly the room it deserves."],
+    ["You look at the chair. The chair does not look back. This is the most honest relationship you will have all night.", "It never bluffs. It also never calls. Nobody has ever been this consistent."],
+    ["A chair of modest ambition. It has set no goals, tracked no metrics and has no five-year plan.", "You find this oddly inspiring, and then you check your own stack."],
+    ["There is a faint outline in the cushion where a hopeful person used to sit.", "Hope, as you can see, did not survive the third orbit."],
+    ["This chair has been vacated by a person with excellent reasons and no forwarding address.", "The reasons are mostly on the felt, face down, in the muck."],
+    ["You poke the chair. Nothing happens. You feel strangely judged by the nothing.", "Consider the possibility that you are the one being observed."],
+    ["It is a good seat. Close to the action, far from the consequences.", "Most players only manage one of those."],
+    ["The chair is available for immediate occupancy. No references required, which explains the clientele.", "Bring chips. Dignity is optional and not accepted as currency."],
+    ["Seat vacant. Last occupant reported feeling 'due', then felt a different way, then left.", "Statisticians have no comment. Statisticians are also gone."],
+    ["Somewhere behind you, a cocktail waitress wonders whether this chair wants a drink.", "It does not. It has never tilted, and it intends to keep it that way."],
+    ["The chair has seen things. A bad beat, a slow roll, and one gentleman who proposed to his own pocket aces.", "It has chosen to stay silent. The rest of us should be so lucky."],
+    ["You are looking at the only player at the table who has never complained about the deck.", "It is also the only one who has never touched it."],
+    ["An empty chair: nature's way of saying someone else's bankroll had a rough evening.", "Yours is next. Not tonight, probably. Look at the chair again, though."],
+    ["This seat has a lovely view of the dealer, the pot and the exit. All three get used.", "The exit most of all."],
+    ["It is rumored that if you sit here with a pair of sevens, the universe reconsiders.", "The universe has been unavailable for comment since 1998."],
+    ["Vacated moments ago. The seat is still warm, which is mostly the lamp.", "Do not read anything into the lamp."],
+    ["There is no one in this chair, but the legend of the player who sat here grows by the minute.", "By morning he will have been a champion. In truth he left holding queens and a coupon."],
+    ["The chair is occupied by an unmistakable absence of problems.", "Do not sit down. Everything you touch becomes a problem."],
+    ["You consider sitting in the chair. The chair considers its warranty.", "Both of you decide to wait and see how the rest of the hand goes."],
+    ["It is a beautifully upholstered nothing.", "Frankly, it holds up better under pressure than most of your opponents."],
+    ["An empty seat. The mathematical equivalent of a player who has folded forever.", "Sound strategy, actually. Nobody has ever beaten it heads-up."],
+    ["It is not clear who used to sit here, and the chair is not saying.", "It has a code of honor, and a cushion, and nothing else to offer you."],
+    ["A seat with no history, no opinion and no stack. In poker, this is called a tight player.", "In life, it is called a chair."],
+    ["Press any key to continue, or sit down and press your luck.", "The chair recommends the first option, and will not be taking questions."]];
   const ghost = '<svg viewBox="0 0 100 100" aria-hidden="true" style="width:100%;height:100%"><rect width="100" height="100" fill="#14241c"/><circle cx="50" cy="38" r="17" fill="#2a3d33"/><path d="M16 96c2-24 16-36 34-36s32 12 34 36z" fill="#2a3d33"/><text x="50" y="30" font-size="14" fill="#6f8a7c" text-anchor="middle" font-family="Inter,sans-serif">?</text></svg>';
   function emptyHtml() {
     const e = EMPTY[Math.floor(Math.random() * EMPTY.length)];
