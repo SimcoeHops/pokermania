@@ -38,8 +38,12 @@
       P.forEach((p, i) => { const c = i % cols, r = Math.floor(i / cols); put(p, n === 2 ? (c ? t.left + t.width - w + 2 : t.left - 2) : t.left - 4 + c * (t.width / cols), t.top + r * ph, w, ph); });
       put(Z, t.left + t.width * 0.5 - 90, t.top + h * 0.34, 180, h * 0.34);
     } else {      // wide screen: faces down each side of the board and your cards, full height (the 1st, 3rd... on the left, the 2nd, 4th... on the right)
-      const wl = kl - t.left - gap, wr = t.right - kr - gap, nl = Math.ceil(n / 2), nr = Math.floor(n / 2); if (wl < 110 || wr < 110 || t.height / nl < 105) return false;
-      P.forEach((p, i) => { const left = i % 2 === 0, k = Math.floor(i / 2), cnt = left ? nl : nr, hh = t.height / cnt; put(p, left ? t.left : kr + gap, t.top + k * hh, left ? wl : wr, hh); });
+      const wl = kl - t.left - gap, wr = t.right - kr - gap, nl = Math.ceil(n / 2), nr = Math.floor(n / 2); if (wl < 110 || wr < 110) return false;
+      // each side holds its faces either stacked or side by side, whichever keeps them closest to square (a flattened box shows only a forehead)
+      const arr = (w, cnt) => { const stack = Math.abs(Math.log(w / (t.height / cnt))), row = Math.abs(Math.log((w / cnt) / t.height)); return row < stack && w / cnt >= 110 ? 'row' : 'stack'; };
+      const ml = arr(wl, nl), mr = arr(wr, nr); if (ml === 'stack' && t.height / nl < 105) return false;
+      P.forEach((p, i) => { const left = i % 2 === 0, k = Math.floor(i / 2), cnt = left ? nl : nr, w = left ? wl : wr, x0 = left ? t.left : kr + gap, mode = left ? ml : mr;
+        if (mode === 'row') put(p, x0 + k * (w / cnt), t.top, w / cnt, t.height); else put(p, x0, t.top + k * (t.height / cnt), w, t.height / cnt); });
       put(Z, (kl + kr) / 2 - 140, t.top + 6, 280, Math.max(60, kt - t.top - 14));
     }
     return true;
