@@ -58,7 +58,7 @@
       el.remove(); el = null; if (list.length <= 2) { pair = null; return false; } list = list.slice(0, list.length - 1);
     }
     el.querySelectorAll('.fo-p').forEach(p => { p.onclick = () => end(false); });
-    void el.offsetWidth; el.classList.add('on');
+    void el.offsetWidth; el.classList.add('on'); hands(true);   // all-in hands are face up: show them in the portraits straight away
     drops = setInterval(() => { if (!el) return; const lvl = +el.dataset.lvl || 0, ps = el.querySelectorAll('.fo-p'), p = ps[Math.floor(Math.random() * ps.length)]; if (!p || el.querySelectorAll('.fo-fx').length > 16) return;
       puff(Math.random() < .7 ? '💦' : Math.random() < .5 ? '💢' : '⚡', 'sw', 8 + Math.random() * 78, 4 + Math.random() * 50, p); if (lvl >= 2 && Math.random() < .35) puff('ドン!', 'don', 10 + Math.random() * 60, 25 + Math.random() * 40, p); }, 240);
     try { if (PM.sfx && PM.sfx.shock) PM.sfx.shock(); } catch (e) { /* silent */ }
@@ -73,12 +73,12 @@
   /** a new street is being dealt on the real table: the screen reacts (the cards themselves are the table's own) */
   function street(name) { if (!el) return; el.dataset.lvl = name === 'flop' ? '1' : name === 'turn' ? '2' : '3'; el.classList.add('beat'); hit(name === 'flop' ? 'FLOP!' : name === 'turn' ? 'TURN!!' : 'RIVER!!!'); }
   /** at showdown: both hands flip inside their portraits */
-  function hands() {
+  function hands(namesOnly) {
     if (!el || !pair) return; const G = PM.gfx;
-    pair.forEach((s, i) => { const box = el.querySelector('.fo-p[data-i="' + i + '"] .fo-hole'); if (!box || !G || !s.hole || s.hole.length < 2) return; box.innerHTML = '';
-      s.hole.forEach((c, k) => { const card = G.cardEl(c, false); G.setCard(card, c); box.appendChild(card); later(() => card.classList.add('up'), 160 + k * 140); });
-      if (s.handName) { const t = document.createElement('em'); t.textContent = String(s.handName).replace(/^an? /, ''); box.appendChild(t); } });
-    el.dataset.lvl = '4'; flash();
+    pair.forEach((s, i) => { const box = el.querySelector('.fo-p[data-i="' + i + '"] .fo-hole'); if (!box || !G || !s.hole || s.hole.length < 2 || s.hole[0] == null || s.hole[1] == null) return;
+      if (!box.querySelector('.card')) s.hole.forEach((c, k) => { const card = G.cardEl(c, false); G.setCard(card, c); box.appendChild(card); later(() => card.classList.add('up'), 160 + k * 140); });
+      if (s.handName && !box.querySelector('em')) { const t = document.createElement('em'); t.textContent = String(s.handName).replace(/^an? /, ''); box.appendChild(t); } });
+    if (!namesOnly) { el.dataset.lvl = '4'; flash(); }
   }
   /** winner and loser. `winners` are the seats that won a share of the main pot */
   function verdict(winners) {
