@@ -13,15 +13,16 @@ for f in sorted(glob.glob(os.path.join(root, 'assets/source/av_*_raw.png'))):
     n += 1
 print(n, 'frames written')
 
-# cast characters: blink + talk side by side in ONE 640x320 sheet per character (keeps the published file count down); a missing half is just the portrait
+# cast characters: blink + talk + win + lose side by side in ONE 1280x320 sheet per character (keeps the published file count down); a missing half is just the portrait
+KINDS = ('blink', 'talk', 'win', 'lose')
 sheets = {}
 for f in sorted(glob.glob(os.path.join(root, 'assets/source/cast_*_full.png'))):
     i = os.path.basename(f)[5:-9]
-    have = [k for k in ('blink', 'talk') if os.path.exists(os.path.join(root, f'assets/source/av_{i}_{k}_raw.png'))]
+    have = [k for k in KINDS if os.path.exists(os.path.join(root, f'assets/source/av_{i}_{k}_raw.png'))]
     if not have: continue
-    sh = Image.new('RGB', (640, 320))
+    sh = Image.new('RGB', (1280, 320))
     base = Image.open(f).convert('RGB').resize((320, 320), Image.LANCZOS)
-    for x, k in enumerate(('blink', 'talk')):
+    for x, k in enumerate(KINDS):
         im = Image.open(os.path.join(root, f'assets/source/av_{i}_{k}_raw.png')).convert('RGB').resize((320, 320), Image.LANCZOS) if k in have else base
         sh.paste(im, (x * 320, 0))
     sh.save(os.path.join(root, f'assets/avatars/{i}_anim.jpg'), quality=82, optimize=True, progressive=True)
