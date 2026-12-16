@@ -294,7 +294,7 @@
     if (big) ms += 600 + R.rand() * 1800;
     if (action.type === 'call' && info.toCall > info.pot * 0.45) ms += 800 + R.rand() * 2200; // the tank-call
     if (P.skill < 0.3 && R.rand() < 0.12) ms *= 0.45; // snap action
-    return Math.round(ms * P.speed * (speedMul || 1));
+    return Math.round(ms * 0.6 * P.speed * (speedMul || 1));   // trimmed to 60%: still quick-on-easy, slow-on-hard, but the game moves
   }
 
   function onHandEnd(game, result) {

@@ -454,7 +454,7 @@
     if (seat.isHuman) { const t0 = Date.now(); const r = await humanAct(my, info); decLog(Date.now() - t0); return r; }
     if (seat.remote && PM.pnet) return PM.pnet.act(seat, info);
     const a = A.decide(info); const h = game.seats[0];
-    let ms = Math.min(6500, A.thinkTime(info, a, speedMul() * (skipping ? 0.05 : h.folded ? 0.45 : 1))); await UI.sleep(ms); // capped: a slow persona on Relaxed could otherwise take 20s+
+    let ms = Math.min(4500, A.thinkTime(info, a, speedMul() * (skipping ? 0.05 : h.folded ? 0.45 : 1))); await UI.sleep(ms); // capped: a slow persona on Relaxed could otherwise take 20s+
     if (my !== sid) throw new Abort(); return a;
   }
 
