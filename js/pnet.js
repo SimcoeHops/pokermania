@@ -271,11 +271,13 @@
       N.stopScan(); const g = game(), rows = g ? g.seats.filter(x => x.remote).map(x => { const p = peerBySeat(x.id); return `<li>${x.name} <small>${p ? (p.away ? 'away' : 'connected') : 'dropped: seat held'}</small> <button class="lnk" data-r="${x.id}">replace with bot</button></li>`; }).join('') : Object.values(S.peers).map(p => `<li>${p.name} <small>in the lobby</small></li>`).join('');
       const guest = S.role === 'guest';
       if (guest) { s.innerHTML = '<h2>At a friend\'s <em>table</em></h2><p class="lead">You are connected. The host deals each hand.</p><button class="go" id="mLeave">Leave the table</button><button class="small-btn" id="mDone" style="width:100%;margin-top:8px">Back to the game</button>'; $('#mLeave').onclick = () => { close(); leaveGuest(true); }; $('#mDone').onclick = close; return; }
-      s.innerHTML = `<h2>Play <em>together</em></h2><p class="lead">Play poker at one table from separate phones, with no account or server. Everyone should be on the same Wi-Fi. The host's phone runs the game; up to five friends sit in the bots' seats and see only their own cards.</p>
-        ${PM.me.fieldHTML('mName')}${rows ? `<ul class="who">${rows}</ul>` : ''}
-        <div class="row2"><button class="go" id="mLink" ${''}>${rows ? 'Invite another' : 'Invite with a link'}</button><button class="small-btn" id="mJoin">Join a friend</button></div>
-        ${g ? '<button class="lnk" id="mHost">Connect with codes instead (same Wi-Fi, no internet)</button>' : ''}<button class="small-btn" id="mDone" style="width:100%;margin-top:10px">Close</button>`;
-      PM.me.wire(s); $('#mDone').onclick = () => { nameIn(); close(); }; $('#mLink').onclick = () => { nameIn(); hostLink(); }; $('#mJoin').onclick = () => { nameIn(); join(); }; const hb = $('#mHost'); if (hb) hb.onclick = () => { nameIn(); host(); };
+      s.innerHTML = `<div class="pt"><div class="pt-top"><div class="pt-ttl"><i class="pt-ic">👥</i><div><h2>Play <em>together</em></h2><p>Separate phones, one table. No account, no server.</p></div></div><button class="pt-x" id="mDone" aria-label="Close">✕</button></div>
+        <div class="pt-me">${PM.me.fieldHTML('mName')}</div>${rows ? `<ul class="pt-who">${rows}</ul>` : ''}
+        <div class="pt-cards"><button class="pt-card main" id="mLink"><span class="pt-ci">🔗</span><b>${rows ? 'Invite another' : 'Host a table'}</b><span>Send a link. Friends tap it and sit down.</span></button>
+          <button class="pt-card" id="mJoin"><span class="pt-ci">🚪</span><b>Join a friend</b><span>Paste their link or code, or scan it.</span></button></div>
+        <ol class="pt-steps"><li><b>Host a table</b> and send the link.</li><li>Friends open it and type a name.</li><li>They are dealt in next hand, in the bots’ seats (up to five). Everyone sees only their own cards, and your phone runs the game.</li></ol>
+        ${g ? '<div class="pt-foot"><button class="lnk" id="mHost">Connect with codes instead (same Wi-Fi, no internet)</button></div>' : ''}</div>`;
+      PM.me.wire(s); $('#mDone').onclick = () => { nameIn(); close(); }; setTimeout(() => { const l = $('#mLink'); if (l && !(S.peers && Object.keys(S.peers).length)) { /* keep focus off the name box so the keyboard stays down */ } }, 0); $('#mLink').onclick = () => { nameIn(); hostLink(); }; $('#mJoin').onclick = () => { nameIn(); join(); }; const hb = $('#mHost'); if (hb) hb.onclick = () => { nameIn(); host(); };
       $$('[data-r]', s).forEach(b => b.onclick = () => { release(+b.dataset.r); home(); });
     };
     const camBtn = (vid, on) => async () => { try { await N.scan(vid, c => { vid.hidden = true; on(c); }); vid.hidden = false; } catch (e) { toast('Camera not available: paste the code instead'); } };
@@ -302,10 +304,11 @@
         } catch (e) { S.room = null; s.innerHTML = '<h2>Invite a <em>friend</em></h2><p class="lead">The invite service did not answer. You can still connect with codes.</p><button class="go" id="mHost">Connect with codes</button><button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Back</button>'; $('#mHost').onclick = host; $('#mBack').onclick = home; return; }
       }
       S.sheet = 'link'; const link = S.room.link, text = (myName() || 'I') + ' is hosting a poker table. Tap to sit down:';
-      s.innerHTML = `<h2>Invite a <em>friend</em></h2><p class="lead">Send this link. They tap it, type a name and are dealt in at the next hand. Keep this screen open while they connect.</p>
-        <button class="go" id="mShare">Send the link…</button><div class="qr">${N.qrSvg(link)}</div><div class="mut" style="font-size:12px;text-align:center;word-break:break-all">${link}</div>
-        <div class="row2"><button class="small-btn" id="mCopy">Copy link</button><button class="small-btn" id="mBack">Done</button></div><div class="mut" id="mLobby" style="font-size:13px;text-align:center;margin-top:6px">${game() ? '' : 'Friends who join wait in a lobby until you start a game.'}</div>`;
-      S.lobbyEl = () => { const e = $('#mLobby'); if (!e) return; const pt = pendTxt(S.pending || 0), ln = Object.values(S.peers).length ? 'In the lobby: ' + Object.values(S.peers).map(p => p.name).join(', ') + '. Tap Done, then start a game.' : (game() ? '' : 'Friends who join wait in a lobby until you start a game.'); if (game() && !pt) { e.textContent = ''; return; } e.textContent = (pt ? '⏳ ' + pt + '… ' : '') + ln; }; S.lobbyEl();
+      s.innerHTML = `<div class="pt"><div class="pt-top"><div class="pt-ttl"><button class="pt-back" id="mBack" aria-label="Done">‹ Done</button></div></div>
+        <div class="pt-ttl"><i class="pt-ic">🔗</i><div><h2>Invite a <em>friend</em></h2><p>They tap the link, type a name and are dealt in at the next hand. Keep this screen open while they connect.</p></div></div>
+        <button class="go" id="mShare">Send the link…</button><div class="pt-qr">${N.qrSvg(link)}</div>
+        <div class="pt-link"><code>${link}</code><button id="mCopy">Copy</button></div><div class="pt-st live" id="mLobby">${game() ? 'Waiting for friends…' : 'Friends who join wait in a lobby until you start a game.'}</div></div>`;
+      S.lobbyEl = () => { const e = $('#mLobby'); if (!e) return; const pt = pendTxt(S.pending || 0), ln = Object.values(S.peers).length ? 'In the lobby: ' + Object.values(S.peers).map(p => p.name).join(', ') + '. Tap Done, then start a game.' : (game() ? 'Waiting for friends…' : 'Friends who join wait in a lobby until you start a game.'); e.textContent = (pt ? pt + '… ' : '') + ln; }; S.lobbyEl();
       $('#mShare').onclick = async () => { const r = await N.share(link, text); if (r === 'copied') toast('Link copied: paste it into a message'); else if (r === 'manual') toast('Press and hold the link to copy it'); };
       $('#mCopy').onclick = () => copy(link); $('#mBack').onclick = () => { S.sheet = null; close(); };
     };
@@ -321,9 +324,9 @@
       } catch (e) { stat(e.message || 'Could not connect.'); return false; }
     };
     const linkJoin = (code, auto) => {
-      s.innerHTML = `<h2>Join a <em>friend</em></h2><p class="lead" id="mLead">${auto ? 'Reconnecting you to the table…' : 'You have been invited to a poker table. Type the name your friends will see.'}</p>
-        ${PM.me.fieldHTML('mName2')}<button class="go" id="mGo">${auto ? 'Reconnect' : 'Join'}</button><div class="mut" style="font-size:12px;margin:6px 0" id="mStat"></div>
-        <button class="small-btn" id="mBack" style="width:100%">Cancel</button>`;
+      s.innerHTML = `<div class="pt"><div class="pt-ttl"><i class="pt-ic">🚪</i><div><h2>Join a <em>friend</em></h2><p id="mLead">${auto ? 'Reconnecting you to the table…' : 'You have been invited to a poker table. Type the name your friends will see.'}</p></div></div>
+        <div class="pt-me">${PM.me.fieldHTML('mName2')}</div><button class="go" id="mGo">${auto ? 'Reconnect' : 'Join the table'}</button><div class="pt-st" id="mStat"></div>
+        <div class="pt-foot"><button class="lnk" id="mBack">Cancel</button></div></div>`;
       PM.me.wire(s); const stat = t => { const e = $('#mStat'); if (e) e.textContent = t; };
       let busy = false, quit = false, tries = 0; const pk = auto ? null : N.roomPeek(code);   // the host sees "pending join" while you type your name
       const go = async () => { if (busy) return; const v = ($('#mName2').value || '').trim(); if (!v) { stat('Please type a name first.'); $('#mName2').focus(); return false; } setName(v); if (pk) pk.stop(); busy = true; const ok = await relayGo(code, stat); busy = false; return ok; };
@@ -331,10 +334,11 @@
       if (auto && myName()) { (async function loop() { while (!quit && S.role !== 'guest' && tries++ < 25) { if (await go()) return; await sleep(4000); } if (!quit && S.role !== 'guest') { stat('The host has not come back. Their table may be closed. Tap to try again.'); const b = $('#mGo'); if (b) b.textContent = 'Try again'; } })(); } else setTimeout(() => { const i = $('#mName2'); if (i && !i.value) i.focus(); }, 300);
     };
     const join = () => {
-      s.innerHTML = `<h2>Join a <em>friend</em></h2><p class="lead"><b>1.</b> Paste the invite link or the six-letter code, or scan the host's code:</p><video id="mVid" class="scan" hidden playsinline muted></video>
-        ${PM.me.fieldHTML('mName2')}
-        <div class="row2"><button class="small-btn" id="mScan">Scan code</button><button class="go" id="mGo">Continue</button></div><textarea id="mCodeIn" rows="2" placeholder="Paste the table code"></textarea><div class="mut" style="font-size:12px" id="mStat"></div>
-        <button class="small-btn" id="mBack" style="width:100%;margin-top:8px">Back</button>`;
+      s.innerHTML = `<div class="pt"><div class="pt-top"><div class="pt-ttl"><button class="pt-back" id="mBack">‹ Back</button></div></div>
+        <div class="pt-ttl"><i class="pt-ic">🚪</i><div><h2>Join a <em>friend</em></h2><p>Paste the invite link or six-letter code, or scan the host’s code.</p></div></div>
+        <video id="mVid" class="scan" hidden playsinline muted></video><div class="pt-me">${PM.me.fieldHTML('mName2')}</div>
+        <textarea id="mCodeIn" rows="2" placeholder="Paste the table link or code"></textarea>
+        <div class="row2"><button class="small-btn" id="mScan">📷 Scan code</button><button class="go" id="mGo">Continue</button></div><div class="pt-st" id="mStat"></div></div>`;
       PM.me.wire(s); const stat = t => { $('#mStat').textContent = t; };
       const goJ = async code => {
         const rc = N.parseCode(code); if (rc) { setName($('#mName2').value); if (!myName()) { stat('Please type a name first.'); return; } return relayGo(rc, stat); }

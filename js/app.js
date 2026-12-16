@@ -515,7 +515,7 @@
 
   /* ---------- modal: setup / settings ---------- */
   let modalEsc = false;   // Escape / tapping outside closes only the dialogs that are safe to dismiss (not the welcome, bust or run-twice sheets)
-  function openModal(html, dismissable) { $('#sheet').classList.remove('home'); $('#sheet').innerHTML = html; modalEsc = !!dismissable; $('#modal').classList.remove('hidden'); }
+  function openModal(html, dismissable) { $('#sheet').innerHTML = html; modalEsc = !!dismissable; $('#modal').classList.remove('hidden'); }
 
   /* ---------- export play log: text a player can paste into any LLM ---------- */
   function exportLog(scope0) {
@@ -578,7 +578,6 @@
       <div class="hm-more"><div class="hm-lab">Set up your own</div>
         <div class="hm-chips">${last ? `<button class="hm-chip" id="wLast"><span>↺ Same setup as last time</span><small>${esc(describeLast(last))}</small></button>` : ''}<button class="hm-chip" id="wCustom"><span>⚙ Customize a table…</span><small>Stakes, opponents, dealer, rules</small></button></div></div>
     </div>`, false);
-    $('#sheet').classList.add('home');
     PM.me.wire($('#sheet'));
     S.unlock && $('#sheet').addEventListener('pointerdown', () => S.unlock(), { once: true });
     const rb = $('#wResume'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
