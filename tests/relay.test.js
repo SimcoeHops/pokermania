@@ -15,5 +15,9 @@ let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); }
   const bad = await W.fetch(new Request('https://x/room', { method: 'POST', body: '{{{' }), {}); ok(bad.status === 400, 'a malformed create body is a 400, not a 500');
   const noTurn = await W.fetch(new Request('https://x/ice?room=ABCDEF'), { ROOM: { idFromName: () => 1, get: () => ({ fetch: async () => new Response('{}', { status: 404 }) }) }, TURN_KEY_ID: 'k', TURN_TOKEN: 't' }); ok((await noTurn.json()).turn === false, 'no relay credentials for a room that does not exist');
   const stale = await W.fetch(new Request('https://x/ice?room=ABCDEF'), { ROOM: { idFromName: () => 1, get: () => ({ fetch: async () => new Response(JSON.stringify({ ok: true, live: false }), { status: 200 }) }) }, TURN_KEY_ID: 'k', TURN_TOKEN: 't' }); ok((await stale.json()).turn === false, 'no relay credentials for a room whose host has gone quiet');
+  { const st = new Map(), stt = { storage: { get: async k => st.get(k), put: async (k, v) => { st.set(k, v); }, delete: async k => { [].concat(k).forEach(x => st.delete(x)); }, deleteAll: async () => st.clear(), list: async o => { const m = new Map(); st.forEach((v, k) => { if (k.indexOf((o && o.prefix) || '') === 0) m.set(k, v); }); return m; }, setAlarm: async () => { } } }, sr = new Room(stt);
+    const tk = k => sr.fetch(new Request('https://room/_tick', { method: 'POST', body: JSON.stringify({ kind: k }) }));
+    await tk('rooms'); await tk('rooms'); await tk('joins'); ok((await tk('x')).status === 400, 'only rooms and joins can be counted');
+    const sj = await (await sr.fetch(new Request('https://room/_stats'))).json(); ok(sj.days.length === 1 && sj.days[0].rooms === 2 && sj.days[0].joins === 1 && Object.keys(sj.days[0]).join() === 'd,rooms,joins', 'daily totals are just a date and two numbers: ' + JSON.stringify(sj.days[0])); }
   fs.unlinkSync(tmp); process.exit(fail ? 1 : 0);
 })();

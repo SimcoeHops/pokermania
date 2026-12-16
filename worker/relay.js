@@ -26,12 +26,18 @@ async function ice(env, ok, code) {
   } catch (e) { return json({ iceServers: [stun], turn: false }); }
 }
 
+/* anonymous daily counters (rooms opened, guests joined), kept in one Durable Object; never throws into the request */
+function tick(env, ctx, kind) { try { const q = env.ROOM.get(env.ROOM.idFromName('_stats')).fetch('https://room/_tick', { method: 'POST', body: JSON.stringify({ kind }) }).catch(() => { }); if (ctx && ctx.waitUntil) ctx.waitUntil(q); } catch (e) { /* counting must never break a game */ } }
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const u = new URL(req.url), p = u.pathname.split('/').filter(Boolean);
     try {
       if (!p.length) return json({ ok: true, service: 'pokermania-relay' });
+      if (p[0] === 'stats' && req.method === 'GET') {   // daily totals only: how many rooms were opened and how many guests joined. No IPs, names or codes are kept.
+        if (limited(req, 'stats', 30)) return json({ error: 'slow down' }, 429);
+        const r = await env.ROOM.get(env.ROOM.idFromName('_stats')).fetch('https://room/_stats'); return new Response(r.body, { status: r.status, headers: Object.assign({ 'content-type': 'application/json', 'cache-control': 'no-store' }, CORS) });
+      }
       if (p[0] === 'ice') {
         if (limited(req, 'ice', 20)) return json({ error: 'slow down' }, 429);
         const code = String(u.searchParams.get('room') || '').toUpperCase(); let live = false;
@@ -44,7 +50,7 @@ export default {
         if (!body || typeof body !== 'object') body = {};
         for (let i = 0; i < 6; i++) {
           const code = newCode(), r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/init', { method: 'POST', body: JSON.stringify({ name: clean(body.name) }) });
-          if (r.status === 200) { const j = await r.json(); return json({ room: code, key: j.key }); }
+          if (r.status === 200) { const j = await r.json(); tick(env, ctx, 'rooms'); return json({ room: code, key: j.key }); }
         }
         return json({ error: 'busy' }, 503);
       }
@@ -54,6 +60,7 @@ export default {
         if (p[2] === 'peek' && limited(req, 'peek', 15)) return json({ error: 'slow down' }, 429);   // one guest pings every 20 s; this only blunts a forged flood
         let body; if (req.method === 'POST') { body = await req.text(); if (body.length > MAXBODY) return json({ error: 'too big' }, 413); }
         const r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/' + p.slice(2).join('/') + u.search, { method: req.method, body });
+        if (p[2] === 'join' && req.method === 'POST' && r.status === 200) tick(env, ctx, 'joins');
         return new Response(r.body, { status: r.status, headers: Object.assign({ 'content-type': 'application/json', 'cache-control': 'no-store' }, CORS) });
       }
     } catch (e) { return json({ error: 'oops' }, 500); }
@@ -65,6 +72,16 @@ export class Room {
   constructor(state) { this.st = state; this.s = state.storage; this.seen = 0; }
   async fetch(req) {
     const u = new URL(req.url), path = u.pathname.split('/').filter(Boolean), s = this.s, now = Date.now(), ok = (o, c) => json(o, c);
+    if (path[0] === '_tick' && req.method === 'POST') {   // the stats object: one integer per kind per UTC day
+      let k = ''; try { k = JSON.parse((await req.text()) || '{}').kind; } catch (e) { } if (k !== 'rooms' && k !== 'joins') return ok({ error: 'bad' }, 400);
+      const key = 'd:' + new Date(now).toISOString().slice(0, 10) + ':' + k; await s.put(key, ((await s.get(key)) || 0) + 1); return ok({ ok: true });
+    }
+    if (path[0] === '_stats') {
+      const all = await s.list({ prefix: 'd:' }), days = {}, old = []; const cut = new Date(now - 90 * 864e5).toISOString().slice(0, 10);
+      all.forEach((v, key) => { const [, d, k] = key.split(':'); if (d < cut) { old.push(key); return; } (days[d] = days[d] || { d, rooms: 0, joins: 0 })[k] = v; });
+      if (old.length) await s.delete(old);
+      return ok({ days: Object.values(days).sort((a, b) => (a.d < b.d ? 1 : -1)) });
+    }
     let meta = await s.get('meta'); if (meta && now > meta.exp) { await s.deleteAll(); meta = null; }
     const op = path[0], authed = () => meta && u.searchParams.get('key') === meta.key;
     let body = {}; if (req.method === 'POST') { try { body = JSON.parse((await req.text()) || '{}'); } catch (e) { return ok({ error: 'bad json' }, 400); } }
