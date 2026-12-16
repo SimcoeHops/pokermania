@@ -29,11 +29,11 @@
   function init(g) {
     epoch++; bq.length = 0; clearTimeout(placeT); if (PM.voice) PM.voice.stop(); clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; game = g; table = $('#table'); seatsEl = $('#seats'); boardEl = $('#board'); potBox = $('#potBox'); banner = $('#banner'); dealerSay = $('#dealerSay'); fx = $('#fx');
     setDealer(game.dealer);
-    seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = []; spotEls.forEach(b => b.remove()); spotEls = []; rackEls.forEach(r => r.remove()); rackEls = [];
+    heat = {}; seatsEl.innerHTML = ''; seatEls = []; betEls.forEach(b => b.remove()); betEls = []; spotEls.forEach(b => b.remove()); spotEls = []; rackEls.forEach(r => r.remove()); rackEls = [];
     if (dealerBtn) dealerBtn.remove(); dealerBtn = el('div', 'dbtn', 'D'); dealerBtn.dataset.g = 'button'; dealerBtn.style.pointerEvents = 'auto'; dealerBtn.style.opacity = 0; table.appendChild(dealerBtn);
     game.seats.forEach((s, i) => {
       const d = el('div', 'seat' + (s.isHuman ? ' hero' : ''));
-      d.innerHTML = `<div class="tag"></div><div class="hole"></div><div class="plate"><div class="av"></div><div class="who"><div class="nm"></div><div class="stk"></div><div class="sub"></div></div></div><div class="hud"></div><div class="act"></div><div class="think"><i></i><i></i><i></i></div>`;
+      d.innerHTML = `<div class="tag"></div><div class="hole"></div><div class="plate"><div class="heat">${FLAMES}</div><div class="av"></div><div class="who"><div class="nm"></div><div class="stk"></div><div class="sub"></div></div><div class="inv" title="Put in this hand"></div><div class="hl"></div></div><div class="hud"></div><div class="act"></div><div class="think"><i></i><i></i><i></i></div>`;
       setAvatar(d, s, i);
       seatsEl.appendChild(d); seatEls.push(d);
       const rk = el('div', 'rackwrap'); table.appendChild(rk); rackEls.push(rk);
@@ -63,6 +63,24 @@
   if (PM.me) PM.me.onHero(() => setHero());
   /* ---- opponents come alive: blink now and then, move their mouth while a speech bubble is up, grin when they win a pot, wince when they lose one ---- */
   const AVF = ['blink', 'talk', 'win', 'lose']; let avT = 0;
+  /* win streaks ("he's heating up"): consecutive hands won, per player; any hand played without winning resets it */
+  const FLAMES = [4, 14, 24, 34, 46, 58, 68, 78, 90].map((x, i) => `<i style="--x:${x}%;--r:${(i % 3 - 1) * 7}deg;--d:${(-0.13 * i).toFixed(2)}s;--t:${(0.55 + (i * 37 % 5) * 0.09).toFixed(2)}s;--s:${(0.8 + (i * 53 % 4) * 0.12).toFixed(2)}"></i>`).join('');
+  let heat = {};
+  const heatKey = s => s.id + '|' + ((s.persona && s.persona.name) || s.name);
+  const HEAT = [null, null, ['HEATING UP!', 2], ['ON FIRE!', 3], ['INFERNO!', 4]];
+  function heatApply(d) {
+    const won = new Set(d.awards.filter(a => a.amount > 0).map(a => a.seat.id)), hs = game.handSeats || [];
+    hs.forEach(x => { const k = heatKey(x); heat[k] = won.has(x.id) && !x.out ? (heat[k] || 0) + 1 : 0; });
+    game.seats.forEach(x => { if (!hs.includes(x)) heat[heatKey(x)] = 0; });
+    later(() => game.seats.forEach(x => {
+      const el_ = seatEls[x.id]; if (!el_) return; const n = heat[heatKey(x)] || 0, lv = n >= 4 ? 4 : n, was = +el_.dataset.heat || 0;
+      if (lv >= 2) { el_.dataset.heat = lv; $('.hl', el_).textContent = '🔥 ' + n; } else { delete el_.dataset.heat; $('.hl', el_).textContent = ''; }
+      if (lv >= 2 && (n > was || n >= 4)) {
+        const pop = el('div', 'heatpop lv' + lv, n >= 5 ? 'INFERNO ×' + n : HEAT[lv][0]), tr = table.getBoundingClientRect(), pr = $('.plate', el_).getBoundingClientRect(); pop.style.left = Math.max(tr.width * 0.24, Math.min(tr.width * 0.76, pr.left + pr.width / 2 - tr.left)) + 'px'; pop.style.top = Math.max(tr.height * 0.12, pr.top - tr.top) + 'px'; table.appendChild(pop); setTimeout(() => pop.remove(), 1900);
+        if (lv >= 3) S.shine();
+      }
+    }), 1100);
+  }
   function avLoad(av, kind) { const im = $('.a-' + kind, av); if (im && !im.src && im.dataset.src) im.src = im.dataset.src; }
   function avMood(list, kind, ms) {
     const now = performance.now();
@@ -287,6 +305,7 @@
     const d = seatEls[s.id]; if (!d) return;
     $('.nm', d).textContent = s.isHuman ? 'You' : (s.persona && s.persona.name) || s.name;
     $('.stk', d).textContent = s.out && s.stack <= 0 ? 'Sitting out' : fmt(s.stack);
+    { const iv = $('.inv', d); iv.textContent = s.total > 0 && !s.out && game.pot > 0 ? fmt(s.total) : ''; }
     $('.sub', d).textContent = s.isHuman ? '' : (cfg.profiles && s.persona ? s.persona.style.replace(/-/g, '\u2011') : '');
     d.classList.toggle('folded', !!s.folded && !s.out); d.classList.toggle('out', !!s.sittingOut); if (spotEls[s.id]) spotEls[s.id].classList.toggle('on', s.bet > 0 && !s.out); d.classList.toggle('isbtn', game.button === s.id && !!game.handSeats && game.handSeats.includes(s));
     { const tg = $('.tag', d); tg.textContent = s.position && game.handSeats && game.handSeats.includes(s) ? s.position : ''; if (tg.textContent) tg.dataset.g = 'pos:' + s.position; else delete tg.dataset.g; }
@@ -583,6 +602,7 @@
         avMood(winners, 'win', 3400); if (d.showdown) avMood(game.seats.filter(x => !winners.includes(x) && seatEls[x.id] && !seatEls[x.id].classList.contains('folded') && !seatEls[x.id].classList.contains('out') && x.hole && x.hole.length), 'lose', 3400);
         if (!d.showdown && cfg.showWin) { for (const w of winners) if (!w.isHuman && !w.remote && w.hole && w.hole.length) { holeCards(w).forEach((c, k) => { G.setCard(c, w.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); } } // everyone folded: the winner may show (optional setting)
         if (d.showdown) { const top = d.awards.filter(a => a.pot === 0).map(a => a.seat); const w0 = top[0] || winners[0]; if (w0) highlightBest(w0); }
+        heatApply(d);
         const pc = rectCenter(potBox), bigPot = d.awards.reduce((x, a) => x + a.amount, 0) / game.bb;
         for (const w of winners) {
           seatEls[w.id].classList.add('winner'); const tot = d.awards.filter(a => a.seat === w).reduce((x, a) => x + a.amount, 0);
