@@ -51,7 +51,8 @@
     if (!s.isHuman && s.persona && s.persona.img) {
       /* the portrait is a stack: the base photo plus eyes-shut, mouth-open, delighted and gutted frames that fade in on top (same trick as the dealer) */
       const base = s.persona.img, st = 'width:100%;height:100%;object-fit:cover;object-position:50% 18%';
-      av.innerHTML = `<img class="a0" src="${base}" alt="" draggable="false" style="${st}">` + AVF.filter(k => (((PM.avFrames || {})[s.persona.id]) || []).includes(k)).map(k => `<img class="af a-${k}" ${k === 'blink' || k === 'talk' ? 'src' : 'data-src'}="${base.replace('.jpg', '_' + k + '.jpg')}" alt="" draggable="false" style="${st}">`).join('');
+      const sh = (PM.avSheets || {})[s.persona.id];   // cast characters: blink + talk live side by side in one sheet
+      av.innerHTML = `<img class="a0" src="${base}" alt="" draggable="false" style="${st}">` + (sh ? sh.map(k => `<div class="af a-${k}" style="background:url(${base.replace('.jpg', '_anim.jpg')}) ${k === 'blink' ? '0' : '100%'} 18%/200% auto no-repeat"></div>`).join('') : '') + AVF.filter(k => !sh && (((PM.avFrames || {})[s.persona.id]) || []).includes(k)).map(k => `<img class="af a-${k}" ${k === 'blink' || k === 'talk' ? 'src' : 'data-src'}="${base.replace('.jpg', '_' + k + '.jpg')}" alt="" draggable="false" style="${st}">`).join('');
       $('.a0', av).addEventListener('error', () => { ($('.avi', av) || av).innerHTML = G.avatar(s.persona.av, i); });
       $$('.af', av).forEach(im => im.addEventListener('error', () => im.remove()));
     }
