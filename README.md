@@ -95,4 +95,8 @@ Code is plain scripts under a global `PM` namespace: `core` (RNG, cards, evaluat
 ## Credits & assets
 Written with Claude (Anthropic). Fonts (Cinzel, Inter, Playfair Display) are open-licensed. Avatars are AI-generated (Google Gemini) and
 sound effects were generated with ElevenLabs, both made for this project; no license is granted to reuse them without the owner's permission.
-All characters and bios are fictional satire. This is a practice tool, not real-money gambling.
+Dialog lines were written by LLMs (via OpenRouter) and the dealer voices and sound effects are synthetic; every character and bio is fictional satire. This is a play-money practice tool, not real-money gambling, and nothing here is financial or gambling advice.
+Fonts are bundled under the SIL Open Font License 1.1; see `fonts/LICENSE.md`.
+
+## Multiplayer relay (optional)
+"Play together" links use a tiny Cloudflare Worker (`worker/relay.js`) that only forwards the two WebRTC handshake messages; cards and bets travel directly between browsers. The public build points at the author's relay. To run your own: deploy `worker/relay.js` (see `worker/README.md`) and set `window.PM_RELAY` to its URL. The relay stores no accounts and no game data, and rooms expire on their own.

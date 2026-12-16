@@ -69,6 +69,7 @@
   function stopScan() { if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } }
 
   /* ---------- share-a-link handshake: a small relay (Cloudflare Worker) passes the two connection messages, so a friend just taps a link ---------- */
+  /* The relay only passes two small handshake messages between browsers (no game data, no accounts, no logging of play). To use your own, deploy worker/relay.js (see worker/README.md) and set window.PM_RELAY before this file loads. */
   const RELAY = root.PM_RELAY || 'https://pokermania-relay.probably.workers.dev';
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function api(path, opt) {

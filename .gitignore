@@ -14,3 +14,7 @@ __pycache__/
 
 # home-screen icons
 !assets/icons/*.png
+
+# local voice-pack request bundle
+voice_request*
+undefined
