@@ -515,7 +515,7 @@
 
   /* ---------- modal: setup / settings ---------- */
   let modalEsc = false;   // Escape / tapping outside closes only the dialogs that are safe to dismiss (not the welcome, bust or run-twice sheets)
-  function openModal(html, dismissable) { $('#sheet').innerHTML = html; modalEsc = !!dismissable; $('#modal').classList.remove('hidden'); }
+  function openModal(html, dismissable) { $('#sheet').classList.remove('home'); $('#sheet').innerHTML = html; modalEsc = !!dismissable; $('#modal').classList.remove('hidden'); }
 
   /* ---------- export play log: text a player can paste into any LLM ---------- */
   function exportLog(scope0) {
@@ -559,21 +559,30 @@
   function rememberLast() { try { const o = {}; LAST_FIELDS.forEach(k => o[k] = cfg[k]); localStorage.setItem(LAST_KEY, JSON.stringify(o)); } catch (e) { } }
   function describeLast(d) { const s = STAKES[d.stakeIdx] || STAKES[0]; return `${s.n} · ${d.opps + 1}-handed · ${d.buyin} bb · ${(FIELDS[d.field] || { n: d.field }).n}`; }
   function openWelcome() {
-    const sv = readSave(), last = readLast();
-    openModal(`<h2>PokerMania <em>♠</em></h2><p class="lead">A practice room for Texas Hold’em: live odds, a coach, and opponents with personalities. Everything runs in your browser.</p>
-      ${PM.me.fieldHTML('wName', { ph: 'Your name' })}
-      ${sv ? `<button class="go" id="wResume" style="margin:0 0 4px">Resume saved game</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeSave(sv)}</div>` : ''}
-      <button class="${sv ? 'small-btn' : 'go'}" id="w12" style="width:100%;${sv ? 'padding:13px;margin-bottom:4px' : 'margin:0 0 4px'}">Play a 12-hand session</button>
-      <div class="mut" style="margin:0 0 12px;font-size:12px">Three goals, a scoreboard and a summary at the end. A different table look every time. About ten minutes. ${(() => { const c = PM.session.career(); return c.sessions ? `You’ve played ${c.sessions} · best ${c.bestBB > 0 ? '+' : ''}${c.bestBB} bb.` : 'Coach on, a 6-handed mixed table.'; })()}</div>
-      <button class="small-btn" id="wTourney" style="width:100%;padding:13px;margin-bottom:4px">🏆 Tournaments${tSaved() ? ' <small style="opacity:.7">(one in progress)</small>' : ''}</button>
-      <button class="small-btn" id="wFast" style="width:100%;padding:13px;margin-bottom:4px">Free play</button>
-      <div class="mut" style="margin:0 0 12px;font-size:12px">Open-ended: random stakes, a 6-handed mixed table, a 100 big blind buy-in. Coach on, opponents’ cards hidden.</div>
-      ${last ? `<button class="small-btn" id="wLast" style="width:100%;padding:13px;margin-bottom:4px">Same setup as last time</button><div class="mut" style="margin:0 0 12px;font-size:12px">${describeLast(last)}</div>` : ''}
-      <button class="small-btn" id="wCustom" style="width:100%;padding:13px;margin-bottom:4px">Customize options…</button>
-      <button class="small-btn" id="wTogether" style="width:100%;padding:13px">👥 Play together on separate phones</button>`);
+    const sv = readSave(), last = readLast(), ts = tSaved(), car = PM.session.career(), esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const svTitle = sv ? (() => { try { const st = STAKES[sv.cfg && sv.cfg.stakeIdx] || null; return (sv.cfg && sv.cfg.session === '12' ? '12-hand session' : 'Cash game') + (st ? ' · ' + st.n : ''); } catch (e) { return 'Cash game'; } })() : '';
+    const tsTitle = ts ? (() => { try { const T = PM.tourney.TIERS[ts.tier]; return `${T.name} · level ${ts.level + 1} · ${PM.tourney.aliveCount(ts)} of ${T.field} left`; } catch (e) { return 'Tournament in progress'; } })() : '';
+    const tile = (id, ico, title, sub, stat, cls) => `<button class="hm-tile ${cls || ''}" id="${id}"><span class="hm-ico">${ico}</span><span class="hm-tx"><b>${title}</b><span>${sub}</span>${stat ? `<em>${stat}</em>` : ''}</span><i class="hm-go" aria-hidden="true">›</i></button>`;
+    openModal(`<div class="hm">
+      <div class="hm-head"><div class="hm-logo">Poker<span>Mania</span> <em>♠</em><small>Texas Hold’em practice room</small></div><div class="hm-me">${PM.me.fieldHTML('wName', { ph: 'Your name' })}</div></div>
+      ${sv || ts ? `<div class="hm-cont"><div class="hm-lab">Continue where you left off</div>
+        ${sv ? `<div class="hm-row"><div><b>${esc(svTitle)}</b><span>${esc(describeSave(sv))}</span></div><button class="go" id="wResume">Resume</button></div>` : ''}
+        ${ts ? `<div class="hm-row"><div><b>🏆 ${esc(tsTitle)}</b><span>Saved tournament</span></div><button class="go" id="wTResume">Resume</button></div>` : ''}</div>` : ''}
+      <div class="hm-lab">Play</div>
+      <div class="hm-grid">
+        ${tile('w12', '🎯', '12-hand session', 'Three goals and a summary<i class="hm-long"> at the end. About ten minutes, with a new table look every time.</i>', car.sessions ? `${car.sessions} played · best ${car.bestBB > 0 ? '+' : ''}${car.bestBB} bb` : 'A good first game', sv || ts ? '' : 'pick')}
+        ${tile('wTourney', '🏆', 'Tournaments', 'Kitchen table to Main Event<i class="hm-long">. Blinds rise, players bust, one winner.</i>', ts ? 'One in progress' : '5 events', '')}
+        ${tile('wFast', '🎲', 'Free play', 'Open-ended cash game<i class="hm-long">. Random stakes, 6-handed, coach on, opponents’ cards hidden.</i>', '', '')}
+        ${tile('wTogether', '👥', 'Play together', 'Friends on separate phones<i class="hm-long">, one table. Share a link; bots fill the empty seats.</i>', '', '')}
+      </div>
+      <div class="hm-more"><div class="hm-lab">Set up your own</div>
+        <div class="hm-chips">${last ? `<button class="hm-chip" id="wLast"><span>↺ Same setup as last time</span><small>${esc(describeLast(last))}</small></button>` : ''}<button class="hm-chip" id="wCustom"><span>⚙ Customize a table…</span><small>Stakes, opponents, dealer, rules</small></button></div></div>
+    </div>`, false);
+    $('#sheet').classList.add('home');
     PM.me.wire($('#sheet'));
     S.unlock && $('#sheet').addEventListener('pointerdown', () => S.unlock(), { once: true });
     const rb = $('#wResume'); if (rb) rb.onclick = () => { S.unlock(); const d = readSave(); if (d) { closeModal(); resumeSession(d); } };
+    const tb = $('#wTResume'); if (tb) tb.onclick = () => { S.unlock(); closeModal(); tResume(); };
     $('#w12').onclick = () => {
       S.unlock(); Object.assign(cfg, { opps: 5, stakeIdx: R.randInt(3), buyin: 100, field: 'mix', custom: [], dealer: 'random', coach: 'coach', reveal: false, profiles: false, rake: 'off', straddle: 'off', runTwice: 'off', session: '12' });
       randomLook(); save(); closeModal(); newSession();

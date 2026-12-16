@@ -843,3 +843,40 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .lvl-ban b{display:block;margin:6px 0 8px;font:900 clamp(26px,7vmin,44px)/1.1 Impact,"Arial Black",sans-serif;color:#fff;letter-spacing:.02em}
 .lvl-ban span{display:block;font:600 14px Inter,sans-serif;color:#ffe9a8}
 @media (prefers-reduced-motion:reduce){.lvl-ban,.lvl-ban>div{transition:none}}
+
+/* ---------- home screen (the welcome sheet) ---------- */
+.sheet.home{width:min(880px,100%);padding:0;background:radial-gradient(120% 90% at 50% -10%,#1d4a33 0%,#0d2217 45%,#07110b 100%);border-color:#e6c36a66}
+.hm{padding:22px 22px 24px}
+.hm-head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.hm-logo{font:800 34px/1 'Playfair Display',serif;color:#f4efe2}.hm-logo span{color:var(--gold)}.hm-logo em{font-style:normal;color:var(--gold)}
+.hm-logo small{display:block;margin-top:6px;font:600 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9fb8a8}
+.hm-me{flex:1 1 230px;max-width:340px;margin-left:auto}.hm-me .mefield{margin:0}
+.hm-lab{margin:18px 0 8px;font:800 11px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c9b27a}
+.hm-cont{margin-top:14px;padding:14px 16px;border:1px solid #e6c36a77;border-radius:16px;background:linear-gradient(#2a2410cc,#16130a)}
+.hm-cont .hm-lab{margin:0 0 10px}
+.hm-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0}.hm-row+.hm-row{border-top:1px solid #ffffff14}
+.hm-row b{display:block;font:700 16px Inter,sans-serif;color:#fff}.hm-row span{display:block;margin-top:2px;font:500 12.5px Inter,sans-serif;color:#b9c8bd}
+.hm-row .go{position:static;width:auto;min-width:112px;margin:0;padding:11px 22px;font-size:14px;flex:none}
+.hm-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.hm-tile{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;text-align:left;border-radius:16px;border:1px solid #ffffff1f;background:linear-gradient(#ffffff10,#ffffff06);color:#fff;font-family:Inter,sans-serif;transition:transform .12s,border-color .15s,background .15s}
+.hm-tile:hover{transform:translateY(-2px);border-color:#e6c36a99;background:linear-gradient(#ffffff1a,#ffffff0a)}
+.hm-tile.pick{border-color:#e6c36a;box-shadow:0 0 0 1px #e6c36a55,0 10px 28px #e6c36a26;background:linear-gradient(#e6c36a24,#e6c36a0c)}
+.hm-tile.pick::after{content:'Recommended';position:absolute;top:-9px;right:14px;padding:2px 9px;border-radius:99px;background:var(--gold);color:#2b1d00;font:800 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.hm-ico{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;font-size:27px;background:radial-gradient(#ffffff22,#ffffff08);border:1px solid #ffffff1f}
+.hm-tx{flex:1;min-width:0}.hm-tx b{display:block;font:800 17px Inter,sans-serif}.hm-tx>span{display:block;margin-top:3px;font:500 13px/1.4 Inter,sans-serif;color:#b9c8bd}
+.hm-tx em{display:block;margin-top:5px;font:700 11.5px Inter,sans-serif;font-style:normal;color:var(--gold)}
+.hm-go{flex:none;font:300 30px/1 Inter,sans-serif;color:#e6c36a99;font-style:normal}
+.hm-chips{display:grid;grid-template-columns:1fr;gap:8px}
+.hm-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px;border-radius:12px;border:1px solid #ffffff1a;background:#ffffff0a;color:#fff;font-family:Inter,sans-serif;text-align:left}
+.hm-chip:hover{border-color:#e6c36a88;background:#ffffff14}.hm-chip span{font:700 14px Inter,sans-serif}.hm-chip small{font:500 12px Inter,sans-serif;color:#9fb8a8}
+@media (min-width:700px){
+  .hm{padding:30px 34px 32px}.hm-logo{font-size:44px}
+  .hm-grid{grid-template-columns:1fr 1fr;gap:14px}
+  .hm-tile{flex-direction:column;align-items:flex-start;gap:12px;padding:20px 20px 18px;min-height:176px}
+  .hm-ico{width:60px;height:60px;font-size:31px}.hm-go{position:absolute;right:16px;top:16px}
+  .hm-chips{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.hm-tile{transition:none}.hm-tile:hover{transform:none}}
+.hm-long{display:none;font-style:normal}
+@media (min-width:700px){.hm-long{display:inline}}
+@media (max-width:699px){.hm-tile{padding:12px 14px}.hm-ico{width:46px;height:46px;font-size:24px}.hm-logo{font-size:30px}.hm-lab{margin:14px 0 8px}}
