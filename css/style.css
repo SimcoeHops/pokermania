@@ -1035,3 +1035,15 @@ body[data-table=sky] .card .back{background:url(../assets/gfx/tables/sky_cardbac
 .pp .hbadge{top:calc(var(--u)*-2.9);bottom:auto;left:50%;right:auto;transform:translateX(-50%);padding:calc(var(--u)*.3) calc(var(--u)*1);gap:calc(var(--u)*.6);font-size:calc(var(--u)*1.1)}
 .pp .hbadge b{font-size:calc(var(--u)*1.5)}
 .pp .hbadge .hn{max-width:none}
+
+/* ---- pre-action queue ---- */
+#ctl>#qBar{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;background:linear-gradient(#0a1a12f5,#050d09);border-top:1px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:7}
+#qHint{font:600 12px Inter;color:var(--mut);text-align:center;min-height:16px}
+#qBar .qrow{display:flex;gap:10px;justify-content:center;width:100%;max-width:520px}
+#qBar .qb{flex:1;min-width:0;padding:12px 8px;border-radius:12px;font:800 14px Inter;color:#cfe3d6;background:#ffffff0f;border:1.5px dashed #ffffff40;transition:background .12s,border-color .12s,transform .08s}
+#qBar .qb[hidden]{display:none}
+#qBar .qb:active{transform:translateY(1px) scale(.99)}
+#qBar .qb.on{color:#241800;background:linear-gradient(#e6bd55,#a77a1e);border:1.5px solid #ffe9a8;box-shadow:0 0 14px #e6bd5588}
+#actionBar .act.auto{animation:qauto .48s ease-out both}
+@keyframes qauto{0%{filter:brightness(1)}30%{filter:brightness(1.6) saturate(1.3);transform:scale(1.04)}100%{filter:brightness(1.2)}}
+@media (prefers-reduced-motion:reduce){#actionBar .act.auto{animation:none;filter:brightness(1.3)}}

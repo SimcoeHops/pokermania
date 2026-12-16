@@ -12,7 +12,7 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, foldSkip: false, dealer: 'random', banter: false, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'off', talk: 'basic', drills: false, session: 'free', showHand: true, handSecs: 0, fx: 'auto' };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, foldSkip: false, queue: true, dealer: 'random', banter: false, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'off', talk: 'basic', drills: false, session: 'free', showHand: true, handSecs: 0, fx: 'auto' };
   const SCENES = [['alley', 'Alley'], ['jungle', 'Jungle'], ['dive', 'Dive bar'], ['pirate', 'Pirate'], ['space', 'Space'], ['beach', 'Beach'], ['water', 'Water'], ['sky', 'Sky']], SCENE_IDS = SCENES.map(x => x[0]);   // themed table scenes (assets/gfx/tables)
   const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'], royal: ['Royal salon', 'Deep amethyst', '#5d3392', '#3b1c63', '#1a0b31'], jade: ['Jade lounge', 'Teal jade', '#14796d', '#0b4d46', '#04262a'] };
   let tToasts = [], tourney = null, tPend = null;   // a live tournament (js/tourney.js) and what the last hand changed, applied once you've read the result
@@ -125,7 +125,7 @@
 
   /* ---------- session ---------- */
   /* read every checkbox in the settings sheet into a draft (shared by Apply and Start over so they can't disagree) */
-  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.foldSkip = v('#cFoldSkip', d.foldSkip); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.showHand = v('#cShowHand', d.showHand); { const hs = $('#hSecs'); if (hs) d.handSecs = +hs.value >= 35 ? 0 : +hs.value; } d.haptics = v('#cHaptic', d.haptics); d.chimeHint = v('#cChime', d.chimeHint); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
+  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.foldSkip = v('#cFoldSkip', d.foldSkip); d.queue = v('#cQueue', d.queue); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.showHand = v('#cShowHand', d.showHand); { const hs = $('#hSecs'); if (hs) d.handSecs = +hs.value >= 35 ? 0 : +hs.value; } d.haptics = v('#cHaptic', d.haptics); d.chimeHint = v('#cChime', d.chimeHint); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
   /* a 12-hand session gets a fresh look every time: one of the six rooms or the high-stakes table, never the same one twice running */
   function randomLook() {
     const looks = Object.keys(THEMES).map(t => ({ theme: t, tableStyle: 'classic' })).concat([{ theme: cfg.theme, tableStyle: 'hs' }], SCENE_IDS.map(k => ({ theme: cfg.theme, tableStyle: k })));
@@ -430,6 +430,10 @@
       case 'action': updatePills(); if (d.seat && d.seat.isHuman) { Pn.state.myTurn = false; Pn.state.lastAdvice = null; Pn.hideCoach(); } break;
       case 'hand_end': A.onHandEnd(game, d); Pn.logHand(d); Pn.renderCards(); updatePills(); if (h.folded || h.out) { /* keep odds for study */ } break;
     }
+    if (type === 'hand_start' || type === 'hand_end' || type === 'street' || type === 'showdown' || type === 'award') qClear();
+    if (type === 'deal_hole') qLive = true; else if (type === 'hand_end' || type === 'showdown' || type === 'award') qLive = false;
+    if (type === 'action' && q) qCheck();
+    qSync();
   }
 
   /* skipping is offered only once you have folded and no other human (a friend, or the host as seen by a guest) is still in the hand */
@@ -458,6 +462,39 @@
   const decs = [];
   function decLog(ms) { decs.push({ at: Date.now(), ms }); if (decs.length > 20) decs.shift(); const p = $('#pDpm'); if (!p) return; const n = decs.length; if (n < 4) { p.classList.add('hidden'); return; }
     const mins = Math.max(0.2, (decs[n - 1].at - decs[0].at) / 60000), rate = Math.round((n - 1) / mins), avg = decs.reduce((a, d) => a + d.ms, 0) / n / 1000; p.classList.remove('hidden'); p.textContent = '⚡' + Math.min(99, rate); p.title = Math.min(99, rate) + ' decisions per minute. Your average decision takes ' + avg.toFixed(1) + 's (last ' + n + ')'; }
+  /* ---------- pre-action queue ----------
+     Pre-select what you will do when the action reaches you. Only choices that cannot hurt you are offered:
+     Check/Fold (check if it is free, fold if there is a bet) and a Call for the exact amount (or a Check).
+     No raises, never an all-in call. Anything that changes the price cancels it and hands the decision back. */
+  let q = null, qLive = false;
+  const qToCall = () => { const h = game && game.seats[0]; return h ? Math.max(0, Math.min(game.currentBet - h.bet, h.stack)) : 0; };
+  const qLabel = k => k.k === 'cf' ? 'Check/Fold' : (k.amt ? 'Call ' + fmt(k.amt) : 'Check');
+  function qClear() { q = null; qSync(); }
+  function qCancel(msg) { const l = q && qLabel(q); q = null; qSync(); if (l && msg) toast(msg.replace('%', l)); }
+  function qCheck() { if (q && q.k === 'call' && qToCall() !== q.amt) qCancel('The bet changed, so your queued % was cancelled.'); }
+  function qSync() {
+    const bar = $('#qBar'); if (!bar) return; const h = game && game.seats[0];
+    const on = cfg.queue !== false && qLive && h && !h.folded && !h.out && !h.allIn && !humanResolve && !Pn.state.myTurn;
+    bar.classList.toggle('hidden', !on); if (!on) return;
+    const tc = qToCall(), can = tc < h.stack;   // an all-in call is never queued
+    const cf = $('#qCF'), ca = $('#qCall');
+    cf.classList.toggle('on', !!q && q.k === 'cf'); ca.hidden = !can; ca.textContent = tc ? 'Call ' + fmt(tc) : 'Check'; ca.dataset.amt = tc; ca.classList.toggle('on', !!q && q.k === 'call');
+    $('#qHint').textContent = q ? (q.k === 'cf' ? 'Auto: ' + qLabel(q) + ' when it\'s your turn. Tap to undo.' : 'Auto: ' + qLabel(q) + ' unless the bet changes. Tap to undo.') : 'Pre-select your move, or just wait for your turn';
+  }
+  function qPick(k) { const same = q && q.k === k.k && (k.k === 'cf' || q.amt === k.amt); q = same ? null : k; qSync(); try { S.check(); } catch (e) { } }
+  /* at your turn: what the queue does (null = hand the decision back to you) */
+  function qResolve(info) {
+    if (!q) return null; const k = q; q = null; qSync(); const tc = info.toCall;
+    if (k.k === 'cf') {
+      if (tc === 0) return { a: { type: 'check' }, label: 'Check/Fold → check' };
+      const need = tc / (info.callPot + tc);
+      if (need < 0.15) { toast('Small bet: it costs under 15% of the pot. Your call, not the queue\'s.'); return null; }   // a nearly-free price deserves a look
+      return { a: { type: 'fold' }, label: 'Check/Fold → fold' };
+    }
+    if (tc !== k.amt || tc >= info.stack) { toast('The bet changed, so your queued ' + qLabel(k) + ' was cancelled.'); return null; }
+    return { a: { type: tc ? 'call' : 'check' }, label: qLabel(k) };
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#qCF,#qCall'); if (!b) return; qPick(b.id === 'qCF' ? { k: 'cf' } : { k: 'call', amt: +b.dataset.amt || 0 }); });
   function humanAct(my, info) {
     return new Promise(resolve => {
       const bar = $('#actionBar'), bb = game.bb, q = A.chipQ(bb);
@@ -490,6 +527,7 @@
         if (presets.children.length) bar.classList.add('presets');
       }
       $('#actInfo').innerHTML = `Pot <b>${fmt(potEff)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(potEff / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
+      const auto = qResolve(info); if (auto) $('#actInfo').innerHTML = '<b>⏩ Auto: ' + auto.label + '</b> · tap anything to take over · ' + $('#actInfo').innerHTML;
       const baseInfo = $('#actInfo').innerHTML;
       PM.panel.onCoach = (c, rng) => { if (cfg.coach === 'blind' && !PM.panel.state.peek) return; $('#actInfo').innerHTML = baseInfo + ` · equity <b>${(c.eq * 100).toFixed(0)}%</b>`; cEq = c.eq; shape(); };
       const stamp = { handNo: game.handNo, street: game.street, rp: game.raisesPreflop };
@@ -512,6 +550,7 @@
       };
       $('#aSize').onclick = () => bar.classList.toggle('sizing'); $('#aFold').onclick = () => wrap({ type: 'fold' }); $('#aCall').onclick = () => wrap({ type: toCall ? 'call' : 'check' }); rbtn.onclick = () => wrap({ type: 'raise', to: cur });
       humanResolve = wrap; document.addEventListener('keydown', key);
+      if (auto) { const bt = auto.a.type === 'fold' ? $('#aFold') : $('#aCall'); bt.classList.add('auto'); setTimeout(() => { bt.classList.remove('auto'); wrap(auto.a); }, skipping ? 0 : 480); }   // a short beat: you can see it happen, and tapping anything else takes over
     });
   }
   document.addEventListener('keydown', e => {
@@ -635,6 +674,7 @@
         <div class="chk"><input type="checkbox" id="cBanter" ${draft.banter ? 'checked' : ''}><label for="cBanter">Random off-topic table banter (players blurt odd thoughts now and then)</label></div>
         <div class="chk"><input type="checkbox" id="cAuto" ${draft.auto ? 'checked' : ''}><label for="cAuto">Auto-deal the next hand</label></div>
         <div class="chk"><input type="checkbox" id="cFoldSkip" ${draft.foldSkip ? 'checked' : ''}><label for="cFoldSkip">After I fold, skip straight to the next hand</label></div>
+        <div class="chk"><input type="checkbox" id="cQueue" ${draft.queue !== false ? 'checked' : ''}><label for="cQueue">Pre-select Check/Fold or Call before my turn</label></div>
         <div class="chk"><input type="checkbox" id="cHud" ${draft.hud ? 'checked' : ''}><label for="cHud">Show opponent VPIP/PFR on seats (online-style HUD)</label></div>
         <div class="chk"><input type="checkbox" id="cProf" ${draft.profiles ? 'checked' : ''}><label for="cProf">Reveal opponent play-styles (study mode)</label></div>
         <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div>
