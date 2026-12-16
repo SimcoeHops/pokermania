@@ -19,8 +19,8 @@
   /* Recorded samples: assets/sfx/<name>.mp3 (+ _2, _3, _4 variants). Decoded into WebAudio buffers (reliable on iOS/Android once
      unlocked by a touch); falls back to HTMLAudio elements if fetch/decode is unavailable. Missing files fall back to synth. */
   const buffers = {}, elems = {}; let started = false;
-  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1, sizzle: 4, potpush: 8, kaching: 4, reveal: 4, knock: 4, slide: 4, street: 8, shine: 4, cslide: 8, muck: 10 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
-  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll', 'sizzle', 'potpush', 'kaching', 'reveal', 'knock', 'slide', 'street', 'shine', 'cslide', 'muck'];   // a count of 0 = no recordings yet (nothing is fetched, the older sound plays instead): set it when the files are added to assets/sfx/
+  const COUNT = { deal: 7, flip: 8, chip: 8, chips: 8, check: 8, fold: 8, shuffle: 8, allin: 8, win: 4, lose: 3, turn: 1, turn_hi: 1, turn_lo: 1, drumroll: 1, sizzle: 4, potpush: 8, kaching: 4, reveal: 4, knock: 4, slide: 4, street: 8, shine: 4, cslide: 8, muck: 10, heatup: 3, onfire: 3, inferno: 3, snuff: 3, streakpop: 3 }, lastPick = {}; // takes per sound (assets/sfx/<name>[_n].mp3)
+  const NAMES = ['deal', 'flip', 'chip', 'chips', 'check', 'fold', 'shuffle', 'allin', 'win', 'lose', 'turn', 'turn_hi', 'turn_lo', 'drumroll', 'sizzle', 'potpush', 'kaching', 'reveal', 'knock', 'slide', 'street', 'shine', 'cslide', 'muck', 'heatup', 'onfire', 'inferno', 'snuff', 'streakpop'];   // a count of 0 = no recordings yet (nothing is fetched, the older sound plays instead): set it when the files are added to assets/sfx/
   const url = (n, i) => 'assets/sfx/' + n + (i > 1 ? '_' + i : '') + '.mp3';
   function sample(name, take) {
     if (!on) return true;
@@ -67,6 +67,10 @@
     street() { sample('street'); },
     /** the gold ring that circles a strong starting hand (silent until there is a recording) */
     shine() { sample('shine'); },
+    /** a win streak reaches a level (2 heating up, 3 on fire, 4+ inferno); falls back to the shimmer */
+    heat(lv) { const a = lv >= 4 ? 'inferno' : lv === 3 ? 'onfire' : 'heatup'; if (!sample(a)) { if (lv >= 3) this.shine(); return; } if (lv >= 3) sample('streakpop'); },
+    /** a streak is broken */
+    snuff() { sample('snuff'); },
     /** a folded hand burning away (one of four takes, picked at random; silent if the files are missing) */
     sizzle() { sample('sizzle'); },
     hiss(t) { if (sample('muck')) return; if (!sample('sizzle', t)) noise(0.5, 6000, 2500, 0.5, 0.4); },   // every fold in a hand is this same take; the next hand picks another

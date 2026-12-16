@@ -75,10 +75,11 @@
     game.seats.forEach(x => { if (!hs.includes(x)) heat[heatKey(x)] = 0; });
     later(() => game.seats.forEach(x => {
       const el_ = seatEls[x.id]; if (!el_) return; const n = heat[heatKey(x)] || 0, lv = n >= 4 ? 4 : n, was = +el_.dataset.heat || 0;
+      if (lv < 2 && was >= 2) S.snuff();
       if (lv >= 2) { el_.dataset.heat = lv; $('.hl', el_).textContent = '🔥 ' + n; } else { delete el_.dataset.heat; $('.hl', el_).textContent = ''; }
       if (lv >= 2 && (n > was || n >= 4)) {
         const pop = el('div', 'heatpop lv' + lv, n >= 5 ? 'INFERNO ×' + n : HEAT[lv][0]), tr = table.getBoundingClientRect(), pr = $('.plate', el_).getBoundingClientRect(); pop.style.left = Math.max(tr.width * 0.24, Math.min(tr.width * 0.76, pr.left + pr.width / 2 - tr.left)) + 'px'; pop.style.top = Math.max(tr.height * 0.12, pr.top - tr.top) + 'px'; table.appendChild(pop); setTimeout(() => pop.remove(), 1900);
-        if (lv >= 3) S.shine();
+        S.heat(lv);
       }
     }), 1100);
   }
