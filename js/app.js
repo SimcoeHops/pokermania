@@ -13,6 +13,7 @@
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
   const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: false, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'off', talk: 'basic', drills: false, session: 'free', showHand: true, handSecs: 0, fx: 'auto' };
+  const SCENES = [['alley', 'Alley'], ['jungle', 'Jungle'], ['dive', 'Dive bar'], ['pirate', 'Pirate'], ['space', 'Space'], ['beach', 'Beach'], ['water', 'Water'], ['sky', 'Sky']], SCENE_IDS = SCENES.map(x => x[0]);   // themed table scenes (assets/gfx/tables)
   const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'], royal: ['Royal salon', 'Deep amethyst', '#5d3392', '#3b1c63', '#1a0b31'], jade: ['Jade lounge', 'Teal jade', '#14796d', '#0b4d46', '#04262a'] };
   let tToasts = [], tourney = null, tPend = null;   // a live tournament (js/tourney.js) and what the last hand changed, applied once you've read the result
   const TKEY = 'pokermania.tourney.v1', CKEY = 'pokermania.cabinet.v1';
@@ -91,7 +92,7 @@
       Object.keys(DEF).concat(['stackMode', 'showWin', 'haptics', 'chimeHint', 'stacks']).forEach(k => { const v = c0[k], t = k in DEF ? DEF[k] : v;
         if (k === 'custom') { if (Array.isArray(v)) d.cfg.custom = v.slice(0, 10).filter(x => typeof x === 'string' && own(A.byId, x)); }
         else if (typeof v === typeof t && v !== null && !Array.isArray(v) && (typeof v !== 'number' || (isFinite(v) && Math.abs(v) <= 1000)) && (typeof v !== 'string' || /^[\w .+-]{0,30}$/.test(v))) d.cfg[k] = v; });
-      { const E = { speed: ['slow', 'normal', 'fast', 'turbo'], session: ['free', '12'], rake: ['off', 'light', 'vegas'], straddle: ['off', 'sometimes'], runTwice: ['off', 'ask'], talk: ['basic', 'full'], commentary: ['text', 'voice', 'off'], coach: ['coach', 'odds', 'blind'], fx: ['auto', 'full', 'lite', 'off'], tableStyle: ['classic', 'hs'], faceoff: ['hero', 'always', 'off'] }, c = d.cfg;
+      { const E = { speed: ['slow', 'normal', 'fast', 'turbo'], session: ['free', '12'], rake: ['off', 'light', 'vegas'], straddle: ['off', 'sometimes'], runTwice: ['off', 'ask'], talk: ['basic', 'full'], commentary: ['text', 'voice', 'off'], coach: ['coach', 'odds', 'blind'], fx: ['auto', 'full', 'lite', 'off'], tableStyle: ['classic', 'hs'].concat(SCENE_IDS), faceoff: ['hero', 'always', 'off'] }, c = d.cfg;
         Object.keys(E).forEach(k => { if (k in c && !E[k].includes(c[k])) delete c[k]; });
         if ('field' in c && !own(FIELDS, c.field)) delete c.field; if ('theme' in c && !own(THEMES, c.theme)) delete c.theme;
         if ('opps' in c && !(Number.isInteger(c.opps) && c.opps >= 1 && c.opps <= 9)) delete c.opps;
@@ -127,8 +128,8 @@
   function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.showHand = v('#cShowHand', d.showHand); { const hs = $('#hSecs'); if (hs) d.handSecs = +hs.value >= 35 ? 0 : +hs.value; } d.haptics = v('#cHaptic', d.haptics); d.chimeHint = v('#cChime', d.chimeHint); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
   /* a 12-hand session gets a fresh look every time: one of the six rooms or the high-stakes table, never the same one twice running */
   function randomLook() {
-    const looks = Object.keys(THEMES).map(t => ({ theme: t, tableStyle: 'classic' })).concat([{ theme: cfg.theme, tableStyle: 'hs' }]);
-    const cur = cfg.tableStyle === 'hs' ? 'hs' : cfg.theme, pool = looks.filter(l => (l.tableStyle === 'hs' ? 'hs' : l.theme) !== cur);
+    const looks = Object.keys(THEMES).map(t => ({ theme: t, tableStyle: 'classic' })).concat([{ theme: cfg.theme, tableStyle: 'hs' }], SCENE_IDS.map(k => ({ theme: cfg.theme, tableStyle: k })));
+    const key = l => (l.tableStyle !== 'classic' ? l.tableStyle : l.theme), cur = cfg.tableStyle !== 'classic' ? cfg.tableStyle : cfg.theme, pool = looks.filter(l => key(l) !== cur);
     Object.assign(cfg, pool[R.randInt(pool.length)]);
   }
   const fxLevel = v => (v === false || v === 'false' || v === 'off' ? 'off' : v === 'full' || v === 'lite' ? v : 'auto');   // older saves stored true/false
@@ -170,7 +171,7 @@
     return { event: (t, d) => onEvent(my, t, d).catch(e => { if (!(e instanceof Abort)) console.error(e); }), act: info => humanAct(my, info), refresh: () => { gDirty = false; UI.init(game); } };
   }
   function applyLive() {
-    UI.cfg.speed = speedMul(); const tl = !(gActive && gLook) && tourney ? tLookFor(tourney) : null, lkTheme = gActive && gLook ? gLook.th : tl ? tl.th : cfg.theme, lkStyle = gActive && gLook ? gLook.ts : tl ? tl.ts : cfg.tableStyle; document.body.dataset.table = lkStyle === 'hs' ? 'hs' : ''; UI.cfg.reveal = cfg.reveal; if (PM.commentary) PM.commentary.basic = cfg.talk !== 'full'; UI.cfg.faceoff = cfg.faceoff || 'hero'; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.fx = fxLevel(cfg.fx) !== 'off'; PM.fx && PM.fx.setLevel(fxLevel(cfg.fx)); UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
+    UI.cfg.speed = speedMul(); const tl = !(gActive && gLook) && tourney ? tLookFor(tourney) : null, lkTheme = gActive && gLook ? gLook.th : tl ? tl.th : cfg.theme, lkStyle = gActive && gLook ? gLook.ts : tl ? tl.ts : cfg.tableStyle; document.body.dataset.table = lkStyle === 'hs' || SCENE_IDS.includes(lkStyle) ? lkStyle : ''; UI.cfg.reveal = cfg.reveal; if (PM.commentary) PM.commentary.basic = cfg.talk !== 'full'; UI.cfg.faceoff = cfg.faceoff || 'hero'; UI.cfg.showWin = String(cfg.showWin) !== 'false'; UI.cfg.showHand = String(cfg.showHand) !== 'false'; UI.cfg.fx = fxLevel(cfg.fx) !== 'off'; PM.fx && PM.fx.setLevel(fxLevel(cfg.fx)); UI.cfg.handSecs = Math.max(0, Math.min(30, +cfg.handSecs || 0)); UI.cfg.haptics = String(cfg.haptics) !== 'false'; UI.cfg.voiceMute = String(cfg.voiceMute) === 'true'; { const vb = document.getElementById('bVoice'); if (vb) { vb.hidden = cfg.commentary !== 'voice'; vb.classList.toggle('off', UI.cfg.voiceMute); vb.title = 'Dealer voice: ' + (UI.cfg.voiceMute ? 'muted' : 'on'); } if (UI.cfg.voiceMute && PM.voice) PM.voice.stop(); } { const mode = cfg.stackMode || (String(cfg.stacks) === 'false' ? 'off' : 'auto'), on = mode !== 'off'; if (UI.cfg.stacks !== on || UI.cfg.stackMode !== mode) { UI.cfg.stacks = on; UI.cfg.stackMode = mode; if (game) { UI.layout && UI.layout(); game.seats.forEach(sx => { const rw = null; UI.refreshSeat && UI.refreshSeat(sx); }); } } } UI.cfg.hud = cfg.hud; UI.cfg.profiles = cfg.profiles; UI.cfg.commentary = cfg.commentary; { const dt = document.getElementById('drTab'); if (dt) { const on = String(cfg.drills) === 'true'; dt.hidden = !on; if (!on && dt.classList.contains('on')) document.querySelector('.tabs button[data-t=odds]').click(); } } if (cfg.commentary !== 'voice') PM.commentary.stop(); if (game) PM.commentary.setDealer(game.dealer); if (PM.voice) PM.voice.want(cfg.commentary === 'voice' && !UI.cfg.voiceMute, game && game.dealer && game.dealer.id);
     if (game && tourney) { game.opts.rake = null; game.opts.straddle = 0; game.opts.runTwice = false; }
     else if (game) { const bb = game.bb; game.opts.rake = cfg.rake === 'light' ? { pct: 0.05, cap: Math.max(3, Math.round(bb * 1.5)) } : cfg.rake === 'vegas' ? { pct: 0.10, cap: Math.max(5, Math.round(bb * 2.5)) } : null;
       game.opts.straddle = cfg.straddle === 'sometimes' ? 0.18 : 0; game.opts.runTwice = cfg.runTwice === 'ask'; }
@@ -312,9 +313,9 @@
   /* tournament: every blind level gets a new room and dealer (worked out from the event's start time and the level, so Resume brings back the same look; level 1 keeps your own settings) */
   function tLookFor(T) {
     if (!T || !(T.level > 0)) return null;
-    const pool = Object.keys(THEMES).concat('hs'), h = ((T.started | 0) >>> 0) % 997, i = (h + 3 * T.level) % pool.length, k = pool[i];   // 3 and 7 share no factor, so two levels in a row never match
+    const pool = Object.keys(THEMES).concat('hs', SCENE_IDS), h = ((T.started | 0) >>> 0) % 997, i = (h + 3 * T.level) % pool.length, k = pool[i];   // 3 and 7 share no factor, so two levels in a row never match
     const ds = PM.dealers.DEALERS, dl = cfg.dealer === 'random' ? ds[(h + 5 * T.level) % ds.length].id : null;   // a dealer you picked yourself stays
-    return { th: k === 'hs' ? cfg.theme : k, ts: k === 'hs' ? 'hs' : 'classic', dl };
+    return { th: k === 'hs' || SCENE_IDS.includes(k) ? cfg.theme : k, ts: k === 'hs' || SCENE_IDS.includes(k) ? k : 'classic', dl };
   }
   /* after you've read the result: seat changes, new blinds, events, and the end of the event. Returns true when the event is over. */
   async function tApply(my) {
@@ -324,7 +325,7 @@
     }
     tSync(); $('#pBlinds').textContent = tLabel();
     if (r.levelUp) {
-      const tl = tLookFor(T), room = tl ? (tl.ts === 'hs' ? 'High-stakes table' : THEMES[tl.th] ? THEMES[tl.th][0] : '') : '', nd = !!(tl && tl.dl && PM.dealers.byId[tl.dl] && game.dealer.id !== tl.dl), dn = nd ? PM.dealers.byId[tl.dl].name : '';
+      const tl = tLookFor(T), room = tl ? (tl.ts === 'hs' ? 'High-stakes table' : SCENE_IDS.includes(tl.ts) ? SCENES.find(x => x[0] === tl.ts)[1] + ' table' : THEMES[tl.th] ? THEMES[tl.th][0] : '') : '', nd = !!(tl && tl.dl && PM.dealers.byId[tl.dl] && game.dealer.id !== tl.dl), dn = nd ? PM.dealers.byId[tl.dl].name : '';
       if (!skipping) {   // say so first, then change the room behind the card, so the new look is never a surprise
         const ban = document.createElement('div'); ban.className = 'lvl-ban'; ban.setAttribute('role', 'status');
         ban.innerHTML = `<div><small>Level ${T.level + 1}</small><b>Blinds ${r.blinds[0]}/${r.blinds[1]}${r.ante ? ' + ' + r.ante + ' ante' : ''}</b>${tl ? `<span>New room: ${room}${nd ? ' · Dealer: ' + dn : ''}</span>` : ''}</div>`;
@@ -621,7 +622,7 @@
       <div class="fld"><label>Room</label>${seg('theme', Object.entries(THEMES).map(([k, t]) => [k, t[0], t[1]]), draft.theme)}</div>
       <div class="fld"><label>Your dealer</label><div class="opts" data-seg="dealer">${[['random', 'Surprise me', 'A random dealer personality']].concat(PM.dealers.DEALERS.map(d => [d.id, d.name, d.tag])).map(([v, t, d]) => `<button class="opt ${String(draft.dealer) === v ? 'on' : ''}" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
       <div class="fld"><label>Practice assistance</label>${seg('coach', [['coach', 'Full coach', 'Odds + advice + decision grading'], ['odds', 'Odds only', 'Equity, outs, pot odds — no advice'], ['blind', 'Vegas mode', 'Nothing until you peek']], draft.coach)}</div>
-      <div class="fld"><label>Table style</label>${seg('tableStyle', [['classic', 'Classic'], ['hs', 'High stakes']], draft.tableStyle || 'classic')}</div>
+      <div class="fld"><label>Table style</label>${seg('tableStyle', [['classic', 'Classic'], ['hs', 'High stakes']].concat(SCENES), draft.tableStyle || 'classic')}</div>
       <div class="fld"><label>Game speed</label>${seg('speed', [['slow', 'Relaxed', 'slower pauses and animations'], ['normal', 'Normal', 'casino pace'], ['fast', 'Fast', 'quicker pauses and animations']], draft.speed)}</div>
       <div class="fld"><label>Options</label>
         <div class="chk"><input type="checkbox" id="cFour" ${draft.fourColor ? 'checked' : ''}><label for="cFour">Four-color deck (clubs green, diamonds blue)</label></div>
