@@ -52,11 +52,12 @@
       /* the portrait is a stack: the base photo plus eyes-shut, mouth-open, delighted and gutted frames that fade in on top (same trick as the dealer) */
       const base = s.persona.img, st = 'width:100%;height:100%;object-fit:cover;object-position:50% 18%';
       av.innerHTML = `<img class="a0" src="${base}" alt="" draggable="false" style="${st}">` + AVF.filter(k => (((PM.avFrames || {})[s.persona.id]) || []).includes(k)).map(k => `<img class="af a-${k}" ${k === 'blink' || k === 'talk' ? 'src' : 'data-src'}="${base.replace('.jpg', '_' + k + '.jpg')}" alt="" draggable="false" style="${st}">`).join('');
-      $('.a0', av).addEventListener('error', () => { av.innerHTML = G.avatar(s.persona.av, i); });
+      $('.a0', av).addEventListener('error', () => { ($('.avi', av) || av).innerHTML = G.avatar(s.persona.av, i); });
       $$('.af', av).forEach(im => im.addEventListener('error', () => im.remove()));
     }
-    else if (s.isHuman && PM.me && PM.me.img()) { const HD = { skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }; av.innerHTML = `<img class="a0" src="${PM.me.img()}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:50% 18%">`; $('.a0', av).addEventListener('error', () => { av.innerHTML = G.avatar(HD, 'h' + i); }); }
+    else if (s.isHuman && PM.me && PM.me.img()) { const HD = { skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }; av.innerHTML = `<img class="a0" src="${PM.me.img()}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:50% 18%">`; $('.a0', av).addEventListener('error', () => { ($('.avi', av) || av).innerHTML = G.avatar(HD, 'h' + i); }); }
     else av.innerHTML = s.isHuman ? G.avatar({ skin: '#e2b48c', hair: 'short', hc: '#2b1d12', acc: 'none', shirt: '#e6c36a' }, 'h' + i) : G.avatar(s.persona.av, i);
+      { const w = el('div', 'avi'); while (av.firstChild) w.appendChild(av.firstChild); av.appendChild(w); }   // the portrait is clipped round inside .avi, so the stack ring can sit outside it
   }
   /* picking a new character mid-game changes the portrait on the table straight away */
   function setHero() { try { if (game && game.seats[0] && seatEls[0]) setAvatar(seatEls[0], game.seats[0], 0); } catch (e) { } }
@@ -320,7 +321,7 @@
       const style = s.isHuman || tidy() ? 'neat' : S.styleFor(s.persona), sig = s.stack + '|' + style + '|' + game.bb + '|' + (cfg.stacks ? 1 : 0) + '|' + (compact ? 1 : 0) + '|' + (tidy() ? 1 : 0) + '|' + game.seats.length;
       if (rw._sig !== sig) { const grew = rw._sig && s.stack > (rw._stk || 0); rw._sig = sig; rw._stk = s.stack; rw.innerHTML = ''; if (cfg.stacks && s.stack > 0) rw.appendChild(S.rackEl(S.plan(s.stack, s.stack / game.bb), { style, seed: s.isHuman ? 'hero' : (s.persona && s.persona.id) || 's' + s.id, scale: s.isHuman ? (compact ? 1.1 : 1.2) : tidy() ? (game.seats.length > 7 ? 0.56 : 0.64) : (compact ? (game.seats.length > 7 ? 0.68 : 0.8) : 1), maxCols: s.isHuman ? (compact ? 4 : 6) : tidy() ? 3 : compact ? 4 : 6, away: rw._away })); if (grew) settle(rw); schedPlace(); }
       rw.classList.toggle('out', !!s.sittingOut); rw.classList.toggle('folded', !!s.folded && !s.out); rw.classList.toggle('tidy', tidy() && !s.isHuman); } }
-    { const av = $('.av', d); if (av) { let r = $('.ring', av); if (!r) { av.insertAdjacentHTML('beforeend', '<svg class="ring" viewBox="0 0 100 100"><circle class="rb" cx="50" cy="50" r="46"/><circle class="rf" cx="50" cy="50" r="46" pathLength="100"/></svg>'); r = $('.ring', av); }
+    { const av = $('.av', d); if (av) { let r = $('.ring', av); if (!r) { av.insertAdjacentHTML('beforeend', '<svg class="ring" viewBox="0 0 100 100"><circle class="rb" cx="50" cy="50" r="46.5"/><circle class="rf" cx="50" cy="50" r="46.5" pathLength="100"/></svg>'); r = $('.ring', av); }
       const lead = Math.max.apply(null, game.seats.map(x => x.stack)) || 1, f = Math.max(0, Math.min(1, s.stack / lead)); $('.rf', r).style.strokeDasharray = (f * 100) + ' 100'; r.classList.toggle('low', s.stack < game.bb * 30); } }   // how deep this stack is next to the chip leader
     fit($('.nm', d), 0.74); fit($('.sub', d), 0.8);
   }

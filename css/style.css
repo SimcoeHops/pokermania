@@ -960,3 +960,9 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 @keyframes heatpop{0%{transform:translate(-50%,0) scale(.3) rotate(-6deg);opacity:0}14%{transform:translate(-50%,-90%) scale(1.25) rotate(2deg);opacity:1}26%{transform:translate(-50%,-100%) scale(1) rotate(0)}78%{transform:translate(-50%,-125%) scale(1);opacity:1}100%{transform:translate(-50%,-170%) scale(.95);opacity:0}}
 @media (prefers-reduced-motion:reduce){.heat i,.seat[data-heat] .plate,.seat[data-heat] .av{animation:none!important}}
 .seat.hero .plate .inv{left:auto;right:calc(var(--u)*1)}
+
+/* stack-depth ring: thinner, and outside the portrait instead of inside it */
+.av{overflow:visible}
+.av .avi{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.av > .ring{inset:-10%;width:120%;height:120%}
+.av .ring circle{stroke-width:6}
