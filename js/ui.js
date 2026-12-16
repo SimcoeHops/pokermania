@@ -465,7 +465,7 @@
   }
   /* a folded hand leaves one of five ways, picked at random (never the same twice running); the burn is the original and comes up most often */
   let lastFold = '', foldTake = 0;
-  function pickFold() { const bag = ['burn', 'burn', 'explode', 'mist', 'stardust'].filter(m => m !== lastFold); return lastFold = bag[Math.floor(Math.random() * bag.length)]; }
+  function pickFold() { const bag = ['burn', 'burn', 'explode', 'stardust', 'collapse', 'tvoff'].filter(m => m !== lastFold); return lastFold = bag[Math.floor(Math.random() * bag.length)]; }
   /** fold = the cards burn away (pixel effect); returns false when effects are off so the old fly-away plays instead */
   function burnCards(hc) {
     if (!fxOn() || !hc.length) return false;

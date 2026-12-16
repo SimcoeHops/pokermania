@@ -1024,3 +1024,7 @@ body[data-table=sky] .felt::before{background:radial-gradient(ellipse at 50% 36%
 body[data-table=sky] .felt::after{border:2px solid #f3dc9a66;box-shadow:inset 0 0 0 1px #0006}
 body[data-table=sky] .feltlogo{color:#f3dc9a22}
 body[data-table=sky] .card .back{background:url(../assets/gfx/tables/sky_cardback.jpg) center/100% 100% no-repeat,linear-gradient(145deg,#222,#000);border:0;box-shadow:inset 0 0 0 1px #0006,0 0 0 1px #0005}
+
+/* long hand names: the pill grows to fit its text (wrapping to two short lines at most) instead of the text spilling out of it */
+.seat .act{width:max-content;max-width:calc(var(--u)*17);white-space:normal;text-align:center;line-height:1.12}
+.pp .seat:not(.hero) .act{width:max-content;max-width:calc(var(--u)*12.5);font-size:calc(var(--u)*.82);padding:calc(var(--u)*.35) calc(var(--u)*.9);overflow:visible}

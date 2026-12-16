@@ -68,7 +68,12 @@
         for (let q = 0; q < 3; q++) { const t = at(a1 + (a2 - a1) * q / 3); add({ x: t[0], y: t[1], life: 36 - q * 4, c: p.c, shape: 'sq', fade: 1 }); }   // three trail points per frame along the distance just covered, so the tail is unbroken
         p.ph += 0.2 * dt;
       } else if (p.sw) {   // sucked in a spiral toward a point (the pot): the radius shrinks while the angle winds up
-        const o = p.sw, k0 = 1 - p.life / p.max; o.a += o.w * (0.5 + k0 * 1.6) * dt; o.r = o.r0 * Math.pow(1 - k0, 1.25); p.x = o.cx + Math.cos(o.a) * o.r; p.y = o.cy + Math.sin(o.a) * o.r * 0.8;
+        const o = p.sw, k0 = 1 - p.life / p.max; o.a += o.w * (0.5 + k0 * 1.6) * dt; o.r = o.r0 * Math.pow(1 - k0, 1.25); p.x = o.cx + Math.cos(o.a) * o.r; p.y = o.cy + Math.sin(o.a) * o.r * (o.ys || 0.8);
+      } else if (p.tv) {   // a TV switching off: squash flat to a line, then shrink the line to a dot
+        const o = p.tv, k0 = 1 - p.life / p.max, ka = Math.min(1, k0 / 0.55), kb = Math.max(0, (k0 - 0.55) / 0.45), ea = ka * ka * (3 - 2 * ka), eb = kb * kb;
+        p.y = o.cy + (o.y0 - o.cy) * (1 - ea); p.x = o.cx + (o.x0 - o.cx) * (1 - eb) + (k0 < 0.55 ? o.jit * (1 - ka) : 0);
+        p.c = k0 < 0.25 ? o.base : k0 < 0.55 ? (Math.random() < 0.5 ? '#bff4ff' : '#ffffff') : (Math.random() < 0.7 ? '#ffffff' : '#bff4ff');
+        if (lv.trail && k0 > 0.1 && k0 < 0.55 && Math.random() < 0.04) add({ x: p.x + (Math.random() < 0.5 ? -2 : 2), y: p.y, life: 6, c: Math.random() < 0.5 ? '#ff5a7a' : '#4af0ff', shape: 'sq', fade: 1 });
       } else {
       p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.ph += 0.2 * dt; }
       if (p.sway) p.x += Math.sin(p.ph * 0.5) * p.sway * dt;
@@ -133,6 +138,9 @@
       case 'star': { const r = k > 0.5 ? Math.round((1 - k) * 2 * 3) : Math.round(k * 2 * 3); ctx.fillRect(x - r, y, r * 2 + 1, 1); ctx.fillRect(x, y - r, 1, r * 2 + 1); if (r >= 2) { fill('#fff'); ctx.fillRect(x, y, 1, 1); } break; }
       case 'puff': { const s = Math.round(p.sz * (1.2 - k * 0.7) * 2); ctx.fillRect(x - s, y - s, s * 2, s * 2); alpha(curAlpha * 0.55); ctx.fillRect(x - s - 1, y - s + 1, s * 2 + 2, s * 2 - 2); break; }
       case 'ring': { const r = (1 - k) * p.r, n = Math.max(12, Math.round(r * 5)); for (let i = 0; i < n; i++) { const t = i / n * 6.283; ctx.fillRect(Math.round(p.x + Math.cos(t) * r), Math.round(p.y + Math.sin(t) * r), 1, 1); } break; }
+      case 'iring': { const r = Math.max(1, k * p.r), n = Math.max(16, Math.round(r * 5)); for (let i = 0; i < n; i++) { const t = i / n * 6.283; ctx.fillRect(Math.round(p.x + Math.cos(t) * r), Math.round(p.y + Math.sin(t) * r), 1, 1); } break; }
+      case 'core': { const e = 1 - k, sz = Math.round(1 + e * 3), pl = 0.6 + 0.4 * Math.sin(p.ph * 4); alpha(0.35 * pl); fill('#b48cff'); ctx.fillRect(x - sz - 1, y - sz - 1, sz * 2 + 3, sz * 2 + 3); alpha(1); fill('#ffffff'); ctx.fillRect(x - Math.max(1, sz - 1), y - Math.max(1, sz - 1), Math.max(1, sz - 1) * 2 + 1, Math.max(1, sz - 1) * 2 + 1); break; }
+      case 'tvline': { const k0 = 1 - k; if (k0 > 0.2 && k0 < 0.85) { const wd = k0 < 0.55 ? p.cw : p.cw * (1 - (k0 - 0.55) / 0.3 * 1), hw = Math.max(1, Math.round(wd / 2)); alpha(0.9); fill('#ffffff'); ctx.fillRect(x - hw, y, hw * 2, 1); alpha(0.35); fill('#4af0ff'); ctx.fillRect(x - hw - 2, y - 1, hw * 2 + 4, 3); } break; }
       case 'bolt': { let bx = p.x, by = p.y; fill('#fffbd0'); while (by < p.ty) { const nx = bx + rnd(-3, 3) + (p.tx - bx) * 0.12, ny = by + rnd(3, 6); for (let yy = by; yy < ny; yy++) ctx.fillRect(Math.round(bx + (nx - bx) * (yy - by) / (ny - by)), Math.round(yy), 1, 1); bx = nx; by = ny; } break; }
       default: ctx.fillRect(x, y, p.sz, p.sz);
     }
@@ -215,8 +223,7 @@
   /* ---------- other ways to lose a hand ----------
      Each takes the same card list as incinerate() and turns the card into its own pixels first (so it never just blinks out), then scatters them in its own way. */
   const cardBase = up => up ? (Math.random() < 0.07 ? '#c8323c' : Math.random() < 0.06 ? '#2a2a2a' : pick(['#f4f0e6', '#ece6d6', '#f4f0e6'])) : (Math.random() < 0.1 ? '#c9a24a' : pick(['#322f2f', '#3b342e', '#3f3932']));
-  const MIST = ['#f2f5fa', '#dfe5ee', '#c8d0de', '#b3bccd'];
-  /** mode: 'explode' | 'mist' | 'stardust' | 'vortex'. `to` = {x, y} (the pot, in table pixels) for the vortex. */
+    /** mode: 'explode' | 'stardust' | 'vortex' | 'collapse' | 'tvoff'. `to` = {x, y} (the pot, in table pixels) for the vortex. */
   function scatter(cards, mode, to) {
     if (quiet() || !ensure()) return false;
     let need = 0; cards.forEach(c => { const k = lv.stride; need += Math.ceil(Math.max(4, Math.round(c.w / S)) / k) * Math.ceil(Math.max(5, Math.round(c.h / S)) / k) * 2.2; });
@@ -225,15 +232,22 @@
       const k = lv.stride, cw = Math.max(4, Math.round(c.w / S)), ch = Math.max(5, Math.round(c.h / S)), cx = px(c.x), cy = px(c.y), co = Math.cos(c.rot || 0), si = Math.sin(c.rot || 0);
       const tx = to ? px(to.x) : w / 2, ty = to ? px(to.y) : h / 2;
       if (mode === 'explode') { add({ x: cx, y: cy, r: 14, life: 16, c: '#fff', shape: 'ring', fade: 1 }); add({ x: cx, y: cy, r: 24, life: 22, c: FL.em, shape: 'ring', fade: 1 }); flash = Math.max(flash, 0.1); }
+      if (mode === 'collapse') { const R = Math.max(cw, ch) * 0.75; add({ x: cx, y: cy, r: R, life: 34, c: '#b48cff', shape: 'iring', fade: 1, hold: 6 }); add({ x: cx, y: cy, r: R * 0.7, life: 30, c: '#ffffff', shape: 'iring', fade: 1, hold: 14 }); add({ x: cx, y: cy, r: 1, life: 58, c: '#ffffff', shape: 'core', fade: 0, keep: true, die: p => { flash = Math.max(flash, 0.12); add({ x: p.x, y: p.y, r: 9, life: 16, c: '#fff', shape: 'ring', fade: 1 }); add({ x: p.x, y: p.y, life: 14, c: '#e3d0ff', shape: 'star', fade: 1 }); } }); }
+      if (mode === 'tvoff') { add({ x: cx, y: cy, r: 1, life: 44, c: '#ffffff', shape: 'tvline', cw, ch, fade: 0, keep: true, die: p => { flash = Math.max(flash, 0.08); add({ x: p.x, y: p.y, life: 12, c: '#fff', shape: 'star', fade: 1 }); } }); }
       for (let i = 0; i < cw; i += k) for (let j = 0; j < ch; j += k) {
         const lx = (i + k / 2) - cw / 2, ly = (j + k / 2) - ch / 2, x0 = cx + lx * co - ly * si - (k > 1 ? 1 : 0), y0 = cy + lx * si + ly * co - (k > 1 ? 1 : 0), base = cardBase(c.up);
         const o = { x: x0, y: y0, sz: k, base, keep: true, shape: 'sq' }, d = Math.hypot(lx, ly) || 1, ang = Math.atan2(y0 - cy, x0 - cx);
         if (mode === 'explode') {            // a blast from the middle of the card: the paper goes outward fast, falls, and the bits closest to the centre turn to fire
           const v = rnd(0.9, 3.1) * (1.15 - Math.min(0.5, d / (cw + ch)));
           Object.assign(o, { hold: d * 0.12, vx: Math.cos(ang) * v + rnd(-0.3, 0.3), vy: Math.sin(ang) * v - rnd(0.2, 1.2), g: 0.07, drag: 0.968, life: rnd(46, 90), c: Math.random() < 0.28 ? pick(FL.sp) : base, fade: 1, floor: y0 + rnd(10, 46), twinkle: Math.random() < 0.3 });
-        } else if (mode === 'mist') {        // the card goes pale and lifts off as steam, drifting a long way across the table before it is gone
-          const dir = tx > cx ? 1 : -1;
-          Object.assign(o, { hold: rnd(0, 7) + (ch / 2 - ly) * 0.18, vx: dir * rnd(0.2, 0.7), vy: -rnd(0.1, 0.5), g: -0.0025, drag: 0.992, sway: rnd(0.12, 0.4), life: rnd(210, 400), c: pick(MIST), fade: 1, sz: k * (Math.random() < 0.3 ? 2 : 1) });
+        } else if (mode === 'collapse') {     // a singularity: the card's pixels are pulled into its own centre on tightening spirals, the edges first, glowing violet-white as they fall in
+          const dx = x0 - cx, dy = y0 - cy, r0 = Math.hypot(dx, dy) || 1, R = Math.hypot(cw, ch) / 2;
+          Object.assign(o, { hold: (1 - r0 / R) * 10 + rnd(0, 4), c: Math.random() < 0.45 ? base : pick(['#e3d0ff', '#ff9be8', '#9fd8ff', '#ffffff', '#b48cff']), life: rnd(34, 52), fade: 1, trail: '#7a5cff', sw: { cx, cy, a: Math.atan2(dy, dx), r0, r: r0, w: 0.2, ys: 1 } });
+          o.die = p => { if (Math.random() < 0.25) add({ x: p.x, y: p.y, life: 10, c: '#fff', shape: 'sq', fade: 1 }); };
+        } else if (mode === 'tvoff') {        // an old television switching off: the picture squashes flat to a bright line (rows glitching sideways), then the line shrinks to a dot
+          const jit = ((j * 7 + (c.x | 0)) % 5 === 0) ? rnd(-2.5, 2.5) : 0;
+          Object.assign(o, { hold: 0, c: base, life: rnd(40, 46), fade: 0, tv: { x0, y0, cx, cy, base, jit } });
+          o.die = p => { if (Math.random() < 0.4) add({ x: p.x, y: p.y, vx: rnd(-0.5, 0.5), vy: rnd(-0.5, 0.5), life: 12, c: '#bff4ff', shape: 'sq', fade: 1 }); };
         } else if (mode === 'stardust') {    // glittering motes in the table's own colours that curl up and wink out
           Object.assign(o, { hold: rnd(0, 10), vx: rnd(-0.25, 0.25), vy: -rnd(0.3, 0.9), g: -0.006, drag: 0.985, sway: rnd(0.2, 0.7), life: rnd(70, 140), c: Math.random() < 0.5 ? pick(FL.sp) : pick(['#fff', '#fff7c2', '#bff4ff']), fade: 1, twinkle: true });
         } else {                              // vortex: a spiral that winds the whole hand into the pot
