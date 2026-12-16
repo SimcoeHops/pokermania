@@ -143,5 +143,19 @@
     return { wet: Math.max(0, Math.min(1, wet)), flushy: maxSuit >= 3, paired, high, conn, maxSuit };
   }
 
-  PM.odds = { handLabel, boardCat, classKey, prePct, preEq, equityMC, exactHU, handTypeDist, outs, texture, tick };
+  /** everyone's chance to win (ties split) when all the hole cards are known: holes = [[c,c],...]; Monte Carlo over the cards still to come */
+  function knownEq(holes, board, sims) {
+    const used = new Uint8Array(52); holes.forEach(h => h.forEach(c => { used[c] = 1; })); board.forEach(c => { used[c] = 1; });
+    const pool = []; for (let c = 0; c < 52; c++) if (!used[c]) pool.push(c);
+    const need = 5 - board.length, n = holes.length, w = new Array(n).fill(0), hs = [0, 0, 0, 0, 0, 0, 0]; let done = 0;
+    const runs = need === 0 ? 1 : sims;
+    for (let s = 0; s < runs; s++) {
+      for (let k = 0; k < board.length; k++) hs[2 + k] = board[k];
+      for (let k = 0; k < need; k++) { const j = k + (xr() % (pool.length - k)); const t = pool[k]; pool[k] = pool[j]; pool[j] = t; hs[2 + board.length + k] = pool[k]; }
+      let best = -1, win = []; for (let i = 0; i < n; i++) { hs[0] = holes[i][0]; hs[1] = holes[i][1]; const v = evalCards(hs, 7); if (v > best) { best = v; win = [i]; } else if (v === best) win.push(i); }
+      win.forEach(i => { w[i] += 1 / win.length; }); done++;
+    }
+    return w.map(x => x / done);
+  }
+  PM.odds = { knownEq, handLabel, boardCat, classKey, prePct, preEq, equityMC, exactHU, handTypeDist, outs, texture, tick };
 })(typeof window !== 'undefined' ? window : globalThis);

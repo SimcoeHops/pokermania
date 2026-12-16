@@ -1047,3 +1047,8 @@ body[data-table=sky] .card .back{background:url(../assets/gfx/tables/sky_cardbac
 #actionBar .act.auto{animation:qauto .48s ease-out both}
 @keyframes qauto{0%{filter:brightness(1)}30%{filter:brightness(1.6) saturate(1.3);transform:scale(1.04)}100%{filter:brightness(1.2)}}
 @media (prefers-reduced-motion:reduce){#actionBar .act.auto{animation:none;filter:brightness(1.3)}}
+
+/* ---- after-fold reveal: live win odds on each bot's seat ---- */
+.seat .peq{position:absolute;left:50%;top:calc(var(--u)*.6);transform:translateX(-50%);z-index:9;padding:calc(var(--u)*.2) calc(var(--u)*.9);border-radius:99px;font:800 calc(var(--u)*1.35)/1.1 Inter;color:#eaf3ee;background:#06110bdd;border:1.5px solid #ffffff40;pointer-events:none;white-space:nowrap;box-shadow:0 2px 6px #000a;transition:color .3s,border-color .3s}
+.seat .peq[data-lv=hi]{color:#8dffb4;border-color:#4fd88a}.seat .peq[data-lv=lo]{color:#ff9a8f;border-color:#d4584c}
+.seat.hero .peq{display:none}

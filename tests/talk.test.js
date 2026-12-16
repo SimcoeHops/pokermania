@@ -37,8 +37,8 @@ const { parseHand } = PM.cards, { evalCards, describe } = PM.eval;
     if (!f.endsWith('.js')) continue; files++;
     const sandbox = { PM: { talk: { reg(id, l, p) { sandbox.out.push([id, l, p]); } } }, out: [], window: {} }; sandbox.window = sandbox;
     try { vm.runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), sandbox); } catch (e) { bad.push(f + ' parse: ' + e.message); continue; }
-    if (sandbox.out.length !== 1 || sandbox.out[0][0] !== f.replace('.js', '')) { bad.push(f + ': registers ' + JSON.stringify(sandbox.out.map(o => o[0]))); continue; }
-    for (const src of [sandbox.out[0][1], sandbox.out[0][2] || {}]) for (const k in src) {
+    if (f !== '_cast.js' && (sandbox.out.length !== 1 || sandbox.out[0][0] !== f.replace('.js', ''))) { bad.push(f + ': registers ' + JSON.stringify(sandbox.out.map(o => o[0]))); continue; }   // (_cast.js is the bundle for the whole newer cast)
+    for (const src of sandbox.out.flatMap(o => [o[1], o[2] || {}])) for (const k in src) {
       if (!moments.has(k)) bad.push(f + ': unknown moment ' + k);
       for (const t of src[k]) {
         lines++;

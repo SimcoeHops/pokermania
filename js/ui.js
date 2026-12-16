@@ -505,7 +505,27 @@
   }
   function clearHighlights() { $$('.card.hit,.card.dim').forEach(c => c.classList.remove('hit', 'dim')); }
 
+  /* ---------- after you fold: the bots' cards face up with live win odds (study view; never another human's cards) ---------- */
+  let peekOn = false;
+  const isHumanSeat = s => s.isHuman || s.remote || (s.persona && /^(friend\d|host$)/.test(s.persona.id));
+  const peekClear = () => { peekOn = false; $$('.peq').forEach(e => e.parentNode && e.parentNode.removeChild(e)); };
+  function peekRender() {
+    if (!peekOn || !cfg.foldReveal || !game) return;
+    const strip = () => $$('.peq').forEach(e => e.parentNode && e.parentNode.removeChild(e));
+    const live = game.seats.filter(s => !s.folded && !s.out); if (live.length < 2) { strip(); return; }
+    const known = s => !isHumanSeat(s) && s.hole && s.hole.length === 2 && s.hole.every(c => typeof c === 'number' && c >= 0);
+    live.forEach(s => { if (!known(s)) return; holeCards(s).forEach((c, k) => { if (!c.classList.contains('up')) { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 140); } }); });
+    if (!live.every(known)) { strip(); return; }   // a human is still live and their cards are secret, so any percentage would be a guess
+    const eq = PM.odds.knownEq(live.map(s => s.hole), game.board, 1400);
+    live.forEach((s, i) => { const d = seatEls[s.id]; let b = $('.peq', d); if (!b) { b = document.createElement('div'); b.className = 'peq'; d.appendChild(b); } const pct = Math.round(eq[i] * 100); b.textContent = pct + '%'; b.dataset.lv = pct >= 60 ? 'hi' : pct <= 25 ? 'lo' : 'mid'; });
+  }
   async function onEvent(type, d) {
+    await onEvent0(type, d);
+    if (type === 'hand_start' || type === 'showdown' || type === 'hand_end' || type === 'award') peekClear();
+    else if (type === 'action' && d.seat && d.seat.isHuman && d.action.type === 'fold' && cfg.foldReveal) { peekOn = true; peekRender(); }
+    else if (peekOn && (type === 'action' || type === 'street')) peekRender();
+  }
+  async function onEvent0(type, d) {
     switch (type) {
       case 'hand_start': {
         if (PM.faceoff) PM.faceoff.end(true);
