@@ -97,7 +97,7 @@
   function stop() { S.epoch++; S.timers.forEach(clearTimeout); S.timers = []; S.hooks = null; }
   function sessionStart(kind) { (S.ready || Promise.resolve()).then(() => sessionStart2(kind)); }
   function sessionStart2(kind) {
-    const bs = bots(); if (!bs.length) return;
+    const bs = bots().filter(b => !(b.persona && b.persona.alias)); if (!bs.length) return;
     if (kind === '12') botSay(rnd(bs), 'session_start', {}, { force: true, delay: 1800 });
     else botSay(rnd(bs), 'sit_down', {}, { force: true, delay: 1400 });
     if (bs.length > 1 && R.rand() < 0.6) botSay(rnd(bs.filter(b => b.id !== bs[0].id)) || bs[1], 'sit_down', {}, { force: true, delay: 4200 });

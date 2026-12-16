@@ -285,7 +285,7 @@
   function tSeat(T, i) {
     const id = T.seatMap[i], p = id != null ? T.players[id] : null, P = p && p.pid && A.byId[p.pid] ? A.byId[p.pid] : A.ROSTER[i % A.ROSTER.length];
     if (!p) return { name: 'Empty seat', persona: Object.assign({}, P, { name: 'Empty seat', short: 'Empty', empty: true }), face: P.id, stack: 0, sittingOut: true };
-    return { name: p.name, persona: Object.assign({}, P, { name: p.name }), face: P.id, stack: p.chips };
+    return { name: p.name, persona: Object.assign({}, P, { name: p.name, short: String(p.name).split(' ')[0], alias: true }), face: P.id, stack: p.chips };   // alias: the tournament field's own name on a persona's face, so persona-name voice clips and self-introductions must not play
   }
   const tFresh = () => ({ hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, foldedToBet: 0, wtsd: 0, saw_flop: 0, won: 0, net: 0 });
   function tCab() {
