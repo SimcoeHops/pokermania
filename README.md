@@ -9,12 +9,13 @@ A play-money casino practice room that runs entirely in the browser, with no bac
 ## What's in it
 - **Texas Hold'em** (`poker.html`): $1/$2 up to $25/$50, 2-10 handed, side pots, straddles, optional rake and run-it-twice.
   - **Modes:** a 12-hand session with goals and an end summary, free play, or a tournament with blind levels (each level changes the room and dealer).
-  - **Opponents:** 48 illustrated personas (fish, nits, maniacs, sharks…) and six dealers. Opponent stats and profiles are hidden unless you turn them on.
+  - **Opponents:** 54 illustrated characters (fish, nits, maniacs, sharks…) and six dealers. Every character blinks, talks, wins, loses and reacts with extra moods (smirk, side-eye, gasp, glare, yawn…) as the hand plays out. Opponent stats and profiles are hidden unless you turn them on.
   - **Coach:** live equity, outs, pot odds, hand ranges implied by betting, a raise-vs-call comparison and a plain-English recommendation, with levels from full coach down to "Vegas mode" (no help). Review tools include a hand log, graded decisions and a leaks report.
+  - **Pre-action queue:** tap check/fold, call, or call-any ahead of your turn; it fires on your turn unless the action changes. Bots that fold can peek at what they would have had.
   - **Drills (opt-in):** preflop, pot-odds, outs and equity questions.
   - **Feel:** win-streak "on fire" effects, card and chip physics, all-in face-offs, sound effects, optional dealer voices and table banter.
 - **Blackjack** (`blackjack/`): Vegas rules, basic-strategy feedback and a card-counting trainer.
-- **Play together:** host a table and share a link or QR code with friends, with bots filling empty seats. Cards and bets travel directly between browsers (WebRTC). A small Cloudflare Worker (`worker/relay.js`) only passes the connection handshake. To use your own relay, deploy it (see `worker/README.md`) and set `window.PM_RELAY`.
+- **Play together:** host a table and share a link or QR code with friends, with bots filling empty seats. Cards and bets travel directly between browsers (WebRTC). A small Cloudflare Worker (`worker/relay.js`) only passes the connection handshake and keeps anonymous daily totals of rooms created and joins (a date and two numbers, nothing about people). To use your own relay, deploy it (see `worker/README.md`) and set `window.PM_RELAY`.
 
 ## Fair dealing
 Every hand is a Fisher-Yates shuffle of all 52 cards using `crypto.getRandomValues` with rejection sampling. Opponents' hole cards never enter the page until showdown (or the opt-in reveal), and the bots only see what a person at the table could. The evaluator is checked against all 2,598,960 five-card hands, and the engine has side-pot, chop and chip-conservation tests.
