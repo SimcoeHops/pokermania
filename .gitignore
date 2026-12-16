@@ -18,3 +18,4 @@ __pycache__/
 # local voice-pack request bundle
 voice_request*
 undefined
+docs/

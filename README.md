@@ -95,6 +95,7 @@ Code is plain scripts under a global `PM` namespace: `core` (RNG, cards, evaluat
 ## Credits & assets
 Written with Claude (Anthropic). Fonts (Cinzel, Inter, Playfair Display) are open-licensed. Avatars are AI-generated (Google Gemini) and
 sound effects were generated with ElevenLabs, both made for this project; no license is granted to reuse them without the owner's permission.
+Copyright © 2026 SimcoeHops. All rights reserved: the code, art, audio, dialog banks and characters may be viewed, but not copied, redistributed or sold without permission.
 Dialog lines were written by LLMs (via OpenRouter) and the dealer voices and sound effects are synthetic; every character and bio is fictional satire. This is a play-money practice tool, not real-money gambling, and nothing here is financial or gambling advice.
 Fonts are bundled under the SIL Open Font License 1.1; see `fonts/LICENSE.md`.
 
