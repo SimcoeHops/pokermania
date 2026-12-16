@@ -59,7 +59,8 @@ main{flex:1;display:flex;min-height:0}
 #banner .b.lose{border-color:#7a4a4a;color:#f0c5c5}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 /* ---- cards ---- */
-.card{width:var(--cw);aspect-ratio:5/7;perspective:700px;position:relative;flex:none;filter:drop-shadow(0 calc(var(--cw)*.05) calc(var(--cw)*.07) #0009)}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.card{width:var(--cw);aspect-ratio:5/7;perspective:700px;position:relative;flex:none;filter:drop-shadow(0 calc(var(--cw)*.05 + var(--lift)) calc(var(--cw)*.07 + var(--lift)*.7) #0009)}
 .card .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.9,.3,1)}
 .card.up .inner{transform:rotateY(180deg)}
 .card .front,.card .back{position:absolute;inset:0;border-radius:calc(var(--cw)*.085);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
@@ -378,8 +379,8 @@ body.nostacks .rackwrap{display:none}
 .plate{box-shadow:0 calc(var(--u)*.9) calc(var(--u)*1.2) calc(var(--u)*-.3) #000d,0 2px 3px #000b,inset 0 1px 0 #ffffff26,inset 0 -2px 4px #0006}
 .seat::before{content:"";position:absolute;left:4%;right:4%;bottom:calc(var(--u)*-1.15);height:calc(var(--u)*2.2);border-radius:50%;background:radial-gradient(ellipse,#000b 0,#0005 45%,transparent 72%);filter:blur(calc(var(--u)*.35));z-index:0;pointer-events:none}
 .seat.folded::before,.seat.out::before{opacity:.4}
-.seat .hole .card{filter:drop-shadow(calc(var(--cw)*.03) calc(var(--cw)*.07) calc(var(--cw)*.06) #000c) drop-shadow(0 calc(var(--cw)*.015) calc(var(--cw)*.015) #0009)}
-#board .card{filter:drop-shadow(calc(var(--cw)*.045) calc(var(--cw)*.09) calc(var(--cw)*.075) #000c) drop-shadow(0 1px 1px #000a)}
+.seat .hole .card{filter:drop-shadow(calc(var(--cw)*.03 + var(--lift)*.4) calc(var(--cw)*.07 + var(--lift)) calc(var(--cw)*.06 + var(--lift)*.7) #000c) drop-shadow(0 calc(var(--cw)*.015) calc(var(--cw)*.015) #0009)}
+#board .card{filter:drop-shadow(calc(var(--cw)*.045 + var(--lift)*.4) calc(var(--cw)*.09 + var(--lift)) calc(var(--cw)*.075 + var(--lift)*.7) #000c) drop-shadow(0 1px 1px #000a)}
 .slot{box-shadow:inset 0 2px 7px #000a,inset 0 -1px 0 #ffffff10}
 .dbtn{box-shadow:0 calc(var(--u)*.35) calc(var(--u)*.5) #000c,inset 0 -2px 3px #0005,inset 0 2px 2px #fff9}
 .potamt,.bet .amt{box-shadow:0 3px 8px #000b}
@@ -880,3 +881,9 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 .hm-long{display:none;font-style:normal}
 @media (min-width:700px){.hm-long{display:inline}}
 @media (max-width:699px){.hm-tile{padding:12px 14px}.hm-ico{width:46px;height:46px;font-size:24px}.hm-logo{font-size:30px}.hm-lab{margin:14px 0 8px}}
+
+/* a card turning over catches the light: a soft glint sweeps across its face as it flips */
+.card .front::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,#ffffffa6 48%,#fff4c866 52%,transparent 70%);transform:translateX(-130%);opacity:0}
+.card.up .front::after{animation:cardGlint .7s .18s ease-out}
+@keyframes cardGlint{0%{opacity:1;transform:translateX(-130%)}100%{opacity:.9;transform:translateX(130%)}}
+@media (prefers-reduced-motion:reduce){.card.up .front::after{animation:none}}

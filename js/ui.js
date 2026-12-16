@@ -386,10 +386,10 @@
     const to = rectCenter(card), dx = from.x - to.x, dy = from.y - to.y, spin = Math.random() * 50 - 25, hi = Math.min(120, W * 0.3), dur = 520;
     dealerDo('deal');
     const a = card.animate([
-      { transform: `translate(${dx}px,${dy}px) scale(.4) rotate(${spin * 3}deg)`, opacity: .15, offset: 0 },
-      { transform: `translate(${dx * 0.3}px,${dy * 0.3 - hi}px) scale(1.5) rotate(${spin}deg)`, opacity: 1, offset: .42, easing: 'cubic-bezier(.55,0,.9,.4)' },
-      { transform: 'translate(0,0) scale(.94,1.1) rotate(0deg)', opacity: 1, offset: .72 },
-      { transform: 'translate(0,2px) scale(1.12,.86)', opacity: 1, offset: .8 },
+      { transform: `translate(${dx}px,${dy}px) scale(.4) rotate(${spin * 3}deg)`, '--lift': '40px', opacity: .15, offset: 0 },
+      { transform: `translate(${dx * 0.3}px,${dy * 0.3 - hi}px) scale(1.5) rotate(${spin}deg)`, '--lift': '46px', opacity: 1, offset: .42, easing: 'cubic-bezier(.55,0,.9,.4)' },
+      { transform: 'translate(0,0) scale(.94,1.1) rotate(0deg)', '--lift': '8px', opacity: 1, offset: .72 },
+      { transform: 'translate(0,2px) scale(1.12,.86)', '--lift': '0px', opacity: 1, offset: .8 },
       { transform: 'scale(.98,1.03)', offset: .9 },
       { transform: 'none', opacity: 1, offset: 1 }], { duration: dur, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'backwards' });
     later(() => { try { const c = rectCenter(card); PM.fx.impact(c.x, c.y + card.offsetHeight * 0.35, str); PM.fx.shake(str > 1 ? 4 : 2.2); if (str > 1 && S.thud) S.thud(); } catch (e) { } }, dur * 0.74);
@@ -410,16 +410,30 @@
   function flyIn(card, from, dur, delay) {
     const to = rectCenter(card), dx = from.x - to.x, dy = from.y - to.y, spin = Math.random() * 120 - 60, lift = Math.min(40, Math.hypot(dx, dy) * 0.12) * (dx > 0 ? -1 : 1);
     dealerDo('deal');
+    const tilt = fxOn() ? 52 : 0;   // the card leaves the dealer lying almost flat to the camera and levels out as it lands; its shadow tightens as it comes down
     return card.animate([
-      { transform: `translate(${dx}px,${dy}px) scale(.42) rotate(${spin}deg)`, opacity: .15, offset: 0 },
-      { transform: `translate(${dx * 0.42}px,${dy * 0.42 - 14}px) scale(.8) rotate(${spin * 0.35}deg)`, opacity: 1, offset: .5 },
-      { transform: `translate(${-dx * 0.03}px,${-dy * 0.03}px) scale(1.05) rotate(${-spin * 0.04}deg)`, opacity: 1, offset: .86 },
-      { transform: 'none', opacity: 1, offset: 1 }], { duration: dur || 420, delay: delay || 0, easing: 'cubic-bezier(.25,.75,.3,1)', fill: 'backwards' });
+      { transform: `translate(${dx}px,${dy}px) scale(.42) rotate(${spin}deg) perspective(700px) rotateX(${tilt}deg)`, '--lift': '34px', opacity: .15, offset: 0 },
+      { transform: `translate(${dx * 0.42}px,${dy * 0.42 - 14}px) scale(.8) rotate(${spin * 0.35}deg) perspective(700px) rotateX(${tilt * 0.45}deg)`, '--lift': '24px', opacity: 1, offset: .5 },
+      { transform: `translate(${-dx * 0.03}px,${-dy * 0.03}px) scale(1.05) rotate(${-spin * 0.04}deg) perspective(700px) rotateX(${-tilt * 0.08}deg)`, '--lift': '6px', opacity: 1, offset: .86 },
+      { transform: 'none', '--lift': '0px', opacity: 1, offset: 1 }], { duration: dur || 420, delay: delay || 0, easing: 'cubic-bezier(.25,.75,.3,1)', fill: 'backwards' });
   }
   /** chips dropping onto the felt one column at a time */
   function settle(box) {
     if (!box || !box.animate) return;
-    $$('.col', box).forEach((c, i) => c.animate([{ translate: '0 -0.7em', opacity: 0 }, { translate: '0 0.08em', opacity: 1, offset: .62 }, { translate: '0 0', opacity: 1 }], { duration: 300, delay: i * 55, easing: 'ease-out', fill: 'backwards' }));
+    $$('.col', box).forEach((c, i) => {
+      c.animate([{ translate: '0 -0.7em', opacity: 0 }, { translate: '0 0.08em', opacity: 1, offset: .62 }, { translate: '0 0', opacity: 1 }], { duration: 300, delay: i * 55, easing: 'ease-out', fill: 'backwards' });
+      if (cfg.speed < 8) { const w = (2.2 + Math.min(2.6, (+getComputedStyle(c).getPropertyValue('--n') || 1) * 0.35)) * (i % 2 ? -1 : 1);   // a tall stack sways more after it lands, then settles
+        c.animate([{ rotate: '0deg' }, { rotate: w + 'deg', offset: .22 }, { rotate: -w * 0.62 + 'deg', offset: .5 }, { rotate: w * 0.28 + 'deg', offset: .76 }, { rotate: '0deg' }], { duration: 760, delay: 270 + i * 55, easing: 'ease-out' }); }
+    });
+  }
+  /** the pot stack is shoved off the table toward the winner: the columns tip over and slide away just before the chips fly */
+  function tipPot(dir) {
+    try {
+      const pc = $('.potchips'); if (!pc || !pc.animate || !fxOn() || cfg.speed >= 8 || !pc.querySelector('.col')) return;
+      const gh = pc.cloneNode(true); gh.style.pointerEvents = 'none'; pc.parentNode.insertBefore(gh, pc.nextSibling);
+      $$('.col', gh).forEach((c, i) => c.animate([{ rotate: '0deg', translate: '0 0', opacity: 1 }, { rotate: dir * (28 + (i % 3) * 9) + 'deg', translate: `${dir * 0.5}em 0`, opacity: 1, offset: .55, easing: 'ease-in' }, { rotate: dir * (86 + (i % 2) * 14) + 'deg', translate: `${dir * 2.4}em 0.9em`, opacity: 0 }], { duration: 520, delay: i * 45, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' }));
+      setTimeout(() => gh.remove(), 900);
+    } catch (e) { }
   }
   const buzz = p => { try { if (cfg.haptics !== false && navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
 
@@ -581,7 +595,7 @@
           }
           later(() => { refreshSeat(w); const r2 = rackEls[w.id]; if (r2) settle(r2); S.chip(2); }, 560 + K * 75);
         }
-        S.potpush(bigPot); setPot(0); game.seats.forEach(s => { if (!winners.includes(s)) refreshSeat(s); });
+        tipPot(winners.length && rectCenter($('.plate', seatEls[winners[0].id])).x >= pc.x ? 1 : -1); S.potpush(bigPot); setPot(0); game.seats.forEach(s => { if (!winners.includes(s)) refreshSeat(s); });
         spotlight(winners.map(w => rectCenter($('.plate', seatEls[w.id]))), bigPot);
         dealerDo(heroWin ? 'nod' : bigPot > 20 ? 'shake' : 'nod');
         const lines = []; const seen = new Set();
