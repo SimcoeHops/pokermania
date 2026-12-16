@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const PM = root.PM = root.PM || {}, A = PM.AI;
-  const READY = [];   // ids whose portrait has been added: they join PM.AI.ROSTER (free play, tournaments, the seat picker) when listed here
+  const READY = ['hexa', 'seed', 'nils', 'odette', 'aldric', 'pat', 'gabe', 'pierre', 'pidge', 'wisp', 'unit7', 'ruth', 'brock', 'serena', 'bell', 'vlad', 'june', 'kai', 'grimm', 'lee', 'magnus', 'dot', 'ilse', 'voss'];   // ids whose portrait has been added: they join PM.AI.ROSTER (free play, tournaments, the seat picker) when listed here
   // same fields as the stock roster in ai.js: loose 0-2, the rest 0-1 (fold2 = folds to big bets, limp, cbet, trap = slowplays monsters, tilt = how badly bad beats hurt), speed = thinking time multiplier
   const CAST = [
     { id: 'hexa', name: 'Hexa', age: 24, from: 'Behind Seven Proxies', tier: 'Regular', style: 'Pattern-Hunting Hacker', skill: 0.72, loose: 1.15, aggr: 0.7, bluff: 0.5, station: 0.15, optimism: 0, fold2: 0.4, limp: 0, cbet: 0.7, trap: 0.15, tilt: 0.1, speed: 0.6, openX: 2.5, note: 'Logs everything you do and exploits it by the third repeat.', hook: { pattern: true } },
