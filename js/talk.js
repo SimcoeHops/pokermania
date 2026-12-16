@@ -19,9 +19,10 @@
   const stamp = () => (typeof window !== 'undefined' && window.PM_V) ? '?v=' + window.PM_V : '';
   function load(ids) {
     if (typeof document === 'undefined') return Promise.resolve();
-    return Promise.all(ids.filter(id => id && !banks[id] && !/^(host|friend)/.test(id)).map(id => loading[id] || (loading[id] = new Promise(res => {
-      const s = document.createElement('script'); s.src = 'assets/lines/' + id + '.js' + stamp(); s.async = true; s.onload = s.onerror = () => res(); document.head.appendChild(s);
-    }))));
+    const inCast = id => !!(PM.cast && PM.cast.CAST && PM.cast.CAST.some(c => c.id === id));   // the newer cast ships as one bundle, not 24 files
+    return Promise.all(ids.filter(id => id && !banks[id] && !/^(host|friend)/.test(id)).map(id => { const key = inCast(id) ? '_cast' : id; return loading[key] || (loading[key] = new Promise(res => {
+      const s = document.createElement('script'); s.src = 'assets/lines/' + key + '.js' + stamp(); s.async = true; s.onload = s.onerror = () => res(); document.head.appendChild(s);
+    })); }));
   }
   const P_GRAM = 0.4;   // share of lines assembled from the grammar rather than taken whole from the bank
   function gramLine(id, moment, ctx) {

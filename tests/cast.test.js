@@ -7,6 +7,7 @@ const C = PM.cast, SPEC = PM.talkSpec, moments = Object.keys(SPEC.BOT), slots = 
 const NUM = ['loose', 'aggr', 'bluff', 'station', 'skill', 'fold2', 'limp', 'cbet', 'trap', 'tilt', 'speed', 'openX'];
 ok(C.CAST.length === 24, '24 characters, got ' + C.CAST.length);
 ok(new Set(C.CAST.map(p => p.id)).size === C.CAST.length, 'unique ids');
+const BUNDLE = {}; { const sb = { PM: { talk: { reg(id, a, b) { BUNDLE[id] = b; } } } }; sb.window = sb; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'assets', 'lines', '_cast.js'), 'utf8'), sb); }
 let lines = 0, longest = 0;
 for (const p of C.CAST) {
   ok(/^[a-z0-9]+$/.test(p.id), p.id + ': id must be plain letters/digits (underscores mark animation frames)');
@@ -14,10 +15,9 @@ for (const p of C.CAST) {
   ok(NUM.every(k => typeof p[k] === 'number' && p[k] >= 0 && p[k] <= (k === 'speed' || k === 'openX' || k === 'loose' ? 4 : 1)), p.id + ': numbers in range');
   ok(p.name && p.from && p.style && p.note && p.age >= 0, p.id + ': profile fields');
   const bio = C.BIO[p.id]; ok(bio && bio.cringe.length === 2 && bio.play.length > 120, p.id + ': two bio lines and a play paragraph');
-  const f = path.join(__dirname, '..', 'assets', 'lines', p.id + '.js'); ok(fs.existsSync(f), p.id + ': line file');
-  if (!fs.existsSync(f)) continue;
-  const sb = { PM: { talk: { reg(id, a, b) { sb.out = [id, a, b]; } } }, window: {} }; sb.window = sb; vm.runInNewContext(fs.readFileSync(f, 'utf8'), sb);
-  const bank = sb.out[2];
+  ok(!!BUNDLE[p.id], p.id + ': in the line bundle');
+  if (!BUNDLE[p.id]) continue;
+  const bank = BUNDLE[p.id];
   for (const m of moments) {
     const l = bank[m] || []; ok(l.length >= 2, p.id + '/' + m + ': at least 2 lines');
     if (!SPEC.BOT[m].slots.length) ok(l.every(t => !/\{\w+\}/.test(t)), p.id + '/' + m + ': this moment offers no slots');
