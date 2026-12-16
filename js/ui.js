@@ -507,9 +507,9 @@
   function clearHighlights() { $$('.card.hit,.card.dim').forEach(c => c.classList.remove('hit', 'dim')); }
 
   /* ---------- after you fold: the bots' cards face up with live win odds (study view; never another human's cards) ---------- */
-  let peekOn = false;
+  let peekOn = false, peekKey = '';
   const isHumanSeat = s => s.isHuman || s.remote || (s.persona && /^(friend\d|host$)/.test(s.persona.id));
-  const peekClear = () => { peekOn = false; $$('.peq').forEach(e => e.parentNode && e.parentNode.removeChild(e)); };
+  const peekClear = () => { peekOn = false; peekKey = ''; $$('.peq').forEach(e => e.parentNode && e.parentNode.removeChild(e)); };
   function peekRender() {
     if (!peekOn || !cfg.foldReveal || !game) return;
     if (!game.seats[0].folded) { peekClear(); return; }   // a stale flag must never turn the bots' cards over while you are still in
@@ -519,6 +519,8 @@
     live.forEach(s => { if (!known(s)) return; holeCards(s).forEach((c, k) => { if (!c.classList.contains('up')) { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 140); } }); });
     if (!live.every(known)) { strip(); return; }   // a human is still live and their cards are secret, so any percentage would be a guess
     const deadCards = []; game.seats.forEach(s => { if ((s.folded || s.out) && s.hole && s.hole.length) s.hole.forEach(c => { if (typeof c === 'number' && c >= 0) deadCards.push(c); }); });   // cards that are out of play can't come on the board
+    const pkey = live.map(s => s.id).join() + '|' + game.board.join() + '|' + deadCards.join(); if (pkey === peekKey && $('.peq')) return;   // nothing changed since the last calculation (checks, calls, bets): don't re-run 1,400 simulations
+    peekKey = pkey;
     const eq = PM.odds.knownEq(live.map(s => s.hole), game.board, 1400, deadCards);
     live.forEach((s, i) => { const d = seatEls[s.id]; let b = $('.peq', d); if (!b) { b = document.createElement('div'); b.className = 'peq'; d.appendChild(b); } const pct = Math.round(eq[i] * 100); b.textContent = pct + '%'; b.dataset.lv = pct >= 60 ? 'hi' : pct <= 25 ? 'lo' : 'mid'; });
   }
@@ -686,7 +688,8 @@
   /** "rabbit hunt": show the board cards that never came out, and (if you folded) what your hand would have made */
   function rabbit(cards, hole) {
     clearReveal();
-    const rv = el('div', 'opp'); rv.id = 'reveal';   // it borrows the winning-hand card's look, and goes away the same ways const hd = el('div', 'rv-h'); hd.appendChild(el('span', 'rv-who')).textContent = '🐇 Rabbit hunt · it would have come'; rv.appendChild(hd);
+    const rv = el('div', 'opp'); rv.id = 'reveal';   // it borrows the winning-hand card's look, and goes away the same ways
+    const hd = el('div', 'rv-h'); hd.appendChild(el('span', 'rv-who')).textContent = '🐇 Rabbit hunt · it would have come'; rv.appendChild(hd);
     const row = el('div', 'rv-cards'); cards.forEach((c, i) => { const cell = el('div', 'rv-c'), k = G.cardEl(c, false); G.setCard(k, c); k.classList.add('up'); k.style.setProperty('--i', i); cell.appendChild(k); row.appendChild(cell); }); rv.appendChild(row);
     if (hole && hole.length === 2) { const all = game.board.concat(cards); if (all.length >= 5) { const five = bestFive(hole.concat(all)), nm = PM.eval.describe(PM.eval.evalCards(five, 5)).replace(/^an? /, ''); rv.appendChild(el('div', 'rv-why')).textContent = 'You would have made ' + nm + '.'; } }
     rv.onclick = clearReveal; table.appendChild(rv); revealT = setTimeout(clearReveal, 6500);

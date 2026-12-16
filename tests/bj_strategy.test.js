@@ -32,4 +32,8 @@ for (let i = 0; i < n; i++) {
   net += r.results[0].net; bet += 10;
 }
 const edge = net / bet; ok(edge > -0.05 && edge < 0.05, 'basic-strategy edge near zero: ' + edge.toFixed(4));
-if (fails) { console.error(fails + ' failures'); process.exit(1); } console.log('bj tests ok, edge', edge.toFixed(4));
+if (fails) { console.error(fails + ' failures'); { const rl = E.makeRules(), cards = [C(8), C(5)];   // 13 vs 2: basic strategy STANDS; the index says HIT only when the true count drops below -1
+  ok(ch.hard[13][2] === 'S', '13 vs 2 basic strategy is stand');
+  ok(S.indexPlay(cards, 2, 0, rl, ['hit', 'stand']) === null && S.indexPlay(cards, 2, -1, rl, ['hit', 'stand']) === null, '13 vs 2: no deviation at TC 0 or -1 (it was telling players to "deviate" to the basic play)');
+  const lo = S.indexPlay(cards, 2, -2, rl, ['hit', 'stand']); ok(lo && lo.to === 'hit', '13 vs 2: hit at TC -2'); }
+process.exit(1); } console.log('bj tests ok, edge', edge.toFixed(4));

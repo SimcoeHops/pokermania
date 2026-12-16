@@ -221,6 +221,10 @@
         tier: PM.coachRules ? PM.coachRules.madeTier(hole, board) : 'nothing', tex: O.texture(board), clampTo, fmt, pct,
         valueSize: () => PM.coachRules.valueSize({ hole, board, pot, bb, maxBet: info.maxTo, w: Wv }) });
       cls = rec.cls; head = rec.head; plain = rec.plain; body = rec.body; sizeTo = rec.sizeTo; recFlags = rec;
+      /* the bluff-catcher guard: a big bet this late that only a bluff-catching hand can call becomes a fold, unless the equity is plainly there (it was written and unit-tested but never wired in) */
+      if (cls === 'call' && toCall > 0 && PM.coachRules && PM.coachRules.bluffCatch && eq < toCall / (pot + toCall) + 0.15 && PM.coachRules.bluffCatch({ street: g.street, hole, board, toCall, callPot: pot, nOpp, outs })) {
+        cls = 'fold'; head = 'Fold (bluff-catcher)'; plain = `A bet this big this late is rarely a bluff at this level, and ${nOpp >= 2 ? 'with several players still in, ' : ''}your hand mostly loses to what bets like this. Save the ${fmt(toCall)}.`; body = '';
+      }
     }
     // the read: what they likely have, your odds, your move (plus at most one a-ha per decision)
     const CI = PM.coachInsight; let rem = null, aha = null;
@@ -262,7 +266,7 @@
   /* decision feedback, written for beginners: a headline, then a plain-English reason */
   function verdict(bad, head, why) { return { bad, head, why, text: head + ' ' + why }; }
   function record(c, v) {
-    if (!v) return; P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v));
+    if (!v) return; P.decisions.push(Object.assign({ hand: P.game.handNo, street: c.street }, v)); if (P.decisions.length > 500) P.decisions.splice(0, 100);
     if (v.bad && P.level === 'coach' && PM.app && PM.app.critique)   // 'Odds only' promises no advice, so no after-the-fact scolding either
        PM.app.critique(v.head, v.why);
   }

@@ -488,7 +488,7 @@
     if (!q) return null; const k = q; q = null; qSync(); const tc = info.toCall;
     if (k.k === 'cf') {
       if (tc === 0) return { a: { type: 'check' }, label: 'Check/Fold → check' };
-      const cheap = tc <= info.pot * 0.15 || (info.street === 'preflop' && tc <= game.bb / 2);
+      const cheap = tc <= info.pot * 0.15 || (info.street === 'preflop' && tc <= Math.max(game.bb / 2, game.bb - game.sb));
       if (cheap) { toast('Small bet, so it\'s your call, not the queue\'s.'); return null; }   // a nearly-free price deserves a look
       return { a: { type: 'fold' }, label: 'Check/Fold → fold' };
     }
@@ -541,7 +541,8 @@
       const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); bar.dataset.advice = ''; PM.panel.onCoach = null; PM.panel.onAdvice = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
           if (!a.cancel) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); } resolve(a); };
       const armAt = Date.now() - lastQTap < 800 ? Date.now() + 450 : 0;   // the queue strip sits where the action bar appears: a tap that was meant for it must never land on Raise
-      const tap = a => { if (Date.now() < armAt) return; wrap(a); };
+      let autoT = 0, autoBt = null;
+      const tap = a => { if (Date.now() < armAt) { if (autoT) { clearTimeout(autoT); autoT = 0; if (autoBt) autoBt.classList.remove('auto'); } return; } wrap(a); };   // a tap in the guard window never acts, but it DOES stop a queued auto-play: you keep control and tap again on purpose
       const key = e => {
         if (my !== sid) { settled = true; document.removeEventListener('keydown', key); return; }
         if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return;
@@ -553,7 +554,7 @@
       };
       $('#aSize').onclick = () => bar.classList.toggle('sizing'); $('#aFold').onclick = () => tap({ type: 'fold' }); $('#aCall').onclick = () => tap({ type: toCall ? 'call' : 'check' }); rbtn.onclick = () => tap({ type: 'raise', to: cur });
       humanResolve = wrap; document.addEventListener('keydown', key);
-      if (auto) { const bt = auto.a.type === 'fold' ? $('#aFold') : $('#aCall'); bt.classList.add('auto'); setTimeout(() => { bt.classList.remove('auto'); wrap(auto.a); }, skipping ? 0 : 480); }   // a short beat: you can see it happen, and tapping anything else takes over
+      if (auto) { const bt = auto.a.type === 'fold' ? $('#aFold') : $('#aCall'); autoBt = bt; bt.classList.add('auto'); autoT = setTimeout(() => { autoT = 0; bt.classList.remove('auto'); wrap(auto.a); }, skipping ? 0 : 480); }   // a short beat: you can see it happen, and tapping anything else takes over
     });
   }
   document.addEventListener('keydown', e => {

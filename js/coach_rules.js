@@ -86,7 +86,7 @@
       return F(`A re-raise shows a strong hand, and ${cls} isn’t strong enough to pay it. Let this one go.`);
     }
     // one raise in front of you
-    if (pair && (r1 === 3 || r1 === 4) && !(x.raiserPos === 'UTG' || x.raiserPos === 'HJ') ) return R('3-bet for value', `${cls} is ahead of most raising ranges, so re-raise for value. Calling just lets weaker hands see a cheap flop and outdraw you.`);
+    if (pair && (r1 === 3 || r1 === 4) && !['UTG', 'UTG+1', 'UTG+2', 'MP', 'LJ', 'HJ'].includes(x.raiserPos) ) return R('3-bet for value', `${cls} is ahead of most raising ranges, so re-raise for value. Calling just lets weaker hands see a cheap flop and outdraw you.`);
     if (pair && (r1 === 3 || r1 === 4) && (x.pos === 'BTN' || x.pos === 'CO') && tc * 8 <= eff) return Cl('Call', `${cls} is strong, but an early-position raiser is usually tight. Call with position and see a flop; re-raising mostly gets called by better hands.`);
     if (big || ak || (hi === 'A' && lo === 'K')) return R('3-bet for value', `${cls} is among the best starting hands, so re-raise. Build the pot now while you’re the favorite.`);
     if (pair && tc * 15 <= eff) return Cl('Call (set-mine)', `${cls} is a small or medium pair. Call the raise cheaply and hope to flop a set (about 1 time in 8), which wins a big pot. The raise is small enough, compared with your stack, to make that pay.`);

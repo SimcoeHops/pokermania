@@ -125,7 +125,7 @@
       bubTight = bub > 0 && rel < 1.5 ? 1 - 0.35 * bub : 1;   // near the money, a call-off risks the whole tournament
       if (M <= 9) {
         const pp = clamp(PT.pushPct(M, pos) * (1 + (R.rand() - 0.5) * (1 - P.skill) * 0.7), 0, 1);
-        if (info.raisesPreflop === 0) { if (info.toCall === 0) return { type: 'check' }; return pct < pp && info.canRaise ? { type: 'raise', to: info.maxTo } : pct < pp ? { type: 'call' } : { type: 'fold' }; }
+        if (info.raisesPreflop === 0) { if (info.toCall === 0) return pct < pp && info.canRaise ? { type: 'raise', to: info.maxTo } : { type: 'check' }; return pct < pp && info.canRaise ? { type: 'raise', to: info.maxTo } : pct < pp ? { type: 'call' } : { type: 'fold' }; }
         const odds = (info.callPot + info.toCall) / Math.max(1, info.toCall), cp = clamp(PT.callPct(M, pos) * bubTight * clamp(odds / 4, 0.8, 2.5) * (1 + (R.rand() - 0.5) * (1 - P.skill) * 0.5), 0, 0.75), cheap = info.toCall <= bb * 1.2;   // a cheap blind-defence is not a call-off
         if (pct < cp || (cheap && pct < pp * 0.8)) return info.toCall >= info.stack || !info.canRaise ? { type: 'call' } : pct < cp * 0.6 ? { type: 'raise', to: info.maxTo } : { type: 'call' };
         return { type: 'fold' };

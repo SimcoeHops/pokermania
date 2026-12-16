@@ -65,7 +65,7 @@
   /* push/fold: the share of hands (top X%) worth shoving from a given stack depth. M = stack / (small blind + big blind + ante).
      Shaped after the usual Nash charts: everything at M 1, about a third at M 7, a quarter at M 10; later seats shove wider. Used by the bots and by the coach. */
   const PF = [[1, 1], [2, 0.95], [3, 0.8], [4, 0.62], [5, 0.5], [6, 0.42], [7, 0.35], [8, 0.3], [10, 0.24], [12, 0.19], [16, 0.12]];
-  const PFPOS = { UTG: 0.75, 'UTG+1': 0.8, 'UTG+2': 0.85, MP: 0.9, LJ: 0.95, HJ: 1.05, CO: 1.15, BTN: 1.35, SB: 1.3, BB: 1 };
+  const PFPOS = { UTG: 0.75, 'UTG+1': 0.8, 'UTG+2': 0.85, MP: 0.9, LJ: 0.95, HJ: 1.05, CO: 1.15, BTN: 1.3, SB: 1.5, BB: 1 };
   function pushPct(M, pos) {
     let v; if (M <= PF[0][0]) v = 1; else if (M >= PF[PF.length - 1][0]) v = 0.08; else { let i = 1; while (PF[i][0] < M) i++; const a = PF[i - 1], b = PF[i]; v = a[1] + (b[1] - a[1]) * (M - a[0]) / (b[0] - a[0]); }
     return clamp(v * (PFPOS[pos] || 1), 0, 1);
@@ -215,7 +215,7 @@
   const here = T => T.seatMap.filter(x => x != null);
   /** you left mid-hand: that counts as a fold. What you had already posted goes to another player at your table (chips stay conserved) */
   function resumeFold(T) {
-    const hp = T.hp; T.hp = null; if (!hp || !(hp.posted > 0)) return; const me = T.players[0], loss = Math.min(Math.round(hp.posted), me.chips - 1); if (loss <= 0) return;
+    const hp = T.hp; T.hp = null; if (!hp || !(hp.posted > 0)) return; const me = T.players[0], loss = Math.min(Math.round(hp.posted), me.chips - 1); if (loss <= 0) return;   // an all-in quit leaves you 1 chip: effectively out (a bust needs the full knock-out path, which a resume cannot run)
     const others = here(T).filter(id => id !== 0); if (!others.length) return; me.chips -= loss; T.players[others[0]].chips += loss;
   }
   /** make sure everyone at your table has a distinct personality after a load */

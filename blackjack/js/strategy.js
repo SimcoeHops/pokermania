@@ -124,7 +124,7 @@
     { id: '9v2',   name: '9 vs 2',   hand: 'h9',  up: 2,  idx: 1,  to: 'double', dir: 'ge', base: 'hit' },
     { id: '9v7',   name: '9 vs 7',   hand: 'h9',  up: 7,  idx: 3,  to: 'double', dir: 'ge', base: 'hit' },
     { id: '16v9',  name: '16 vs 9',  hand: 'h16', up: 9,  idx: 5,  to: 'stand', dir: 'ge', base: 'hit' },
-    { id: '13v2',  name: '13 vs 2',  hand: 'h13', up: 2,  idx: -1, to: 'stand', dir: 'ge', base: 'hit' },
+    { id: '13v2',  name: '13 vs 2',  hand: 'h13', up: 2,  idx: -1, to: 'stand', dir: 'ge', base: 'hit', below: true },
     { id: '12v4',  name: '12 vs 4',  hand: 'h12', up: 4,  idx: 0,  to: 'stand', dir: 'ge', base: 'hit', below: true },
     { id: '12v5',  name: '12 vs 5',  hand: 'h12', up: 5,  idx: -2, to: 'stand', dir: 'ge', base: 'hit', below: true },
     { id: '12v6',  name: '12 vs 6',  hand: 'h12', up: 6,  idx: -1, to: 'stand', dir: 'ge', base: 'hit', below: true },
