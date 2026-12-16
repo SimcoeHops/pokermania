@@ -574,7 +574,7 @@
         await sleep(a.type === 'fold' ? 300 : 520); break;
       }
       case 'street': {
-        await voiceGate(); let slow = false; S.street();
+        await voiceGate(); let slow = false; S.street(d.cards ? d.cards.length : 1);
         // sweep bets into the pot
         const pc = rectCenter(potBox);
         betEls.forEach((b, i) => { if (+b.style.opacity > 0) { const c = rectCenter(b); b.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${pc.x - c.x}px),calc(-50% + ${pc.y - c.y}px)) scale(.6)`, opacity: 0.2 }], { duration: 420, easing: 'ease-in' }); } });
