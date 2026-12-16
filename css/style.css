@@ -610,11 +610,11 @@ body:has(#modal:not(.hidden)) #dealerSay,body:has(#modal:not(.hidden)) .bubble{v
 
 /* the opponents breathe: a barely-there rise and settle on each portrait, out of step with each other (transform only, so it costs next to nothing; still when folded or when the device asks for less motion) */
 @keyframes avbreath{from{transform:scale(1) translateY(0)}to{transform:scale(1.045) translateY(-1.1%)}}
-.seat:not(.hero) .av img{animation:avbreath 4.4s ease-in-out infinite alternate;transform-origin:50% 70%}
-.seat:nth-child(2n):not(.hero) .av img{animation-duration:5.1s;animation-delay:-1.7s}
-.seat:nth-child(3n):not(.hero) .av img{animation-duration:3.9s;animation-delay:-2.6s}
-.seat.folded .av img,.seat.out .av img{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.seat:not(.hero) .av img{animation:none}}
+.seat:not(.hero) .av img,.seat:not(.hero) .av .af{animation:avbreath 4.4s ease-in-out infinite alternate;transform-origin:50% 70%}
+.seat:nth-child(2n):not(.hero) .av img,.seat:nth-child(2n):not(.hero) .av .af{animation-duration:5.1s;animation-delay:-1.7s}
+.seat:nth-child(3n):not(.hero) .av img,.seat:nth-child(3n):not(.hero) .av .af{animation-duration:3.9s;animation-delay:-2.6s}
+.seat.folded .av img,.seat.out .av img,.seat.folded .av .af,.seat.out .av .af{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.seat:not(.hero) .av img,.seat:not(.hero) .av .af{animation:none}}
 
 /* a slimmer action bar on a desktop-sized window: the bet-size chips sit above the slider, and the slider shares a line with the Raise button, so the whole bar is about 40% shorter */
 @media (min-width:901px) and (min-height:561px){

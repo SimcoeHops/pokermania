@@ -42,7 +42,7 @@
     });
     boardEl.innerHTML = ''; for (let i = 0; i < 5; i++) boardEl.appendChild(el('div', 'slot'));
     layout(); game.seats.forEach(refreshSeat); fitAll(); setPot(0);
-    clearInterval(avT); avT = setInterval(avTick, 110); setTimeout(() => $$('#seats .av').forEach(a => avLoad(a, 'win') || avLoad(a, 'lose')), 4000);   // win/lose frames load a moment after the table appears
+    clearInterval(avT); avT = setInterval(avTick, 110); setTimeout(() => $$('#seats .av').forEach(a => { if (a.dataset.xs && (PM.avX || {})[a.dataset.pid]) new Image().src = a.dataset.xs; }), 4000);   // the extra-mood sheets load a moment after the table appears
     if (!ro) { ro = new ResizeObserver(() => { layout(); fitAll(); }); ro.observe(table); }
   }
 
@@ -51,8 +51,9 @@
     if (!s.isHuman && s.persona && s.persona.img) {
       /* the portrait is a stack: the base photo plus eyes-shut, mouth-open, delighted and gutted frames that fade in on top (same trick as the dealer) */
       const base = s.persona.img, st = 'width:100%;height:100%;object-fit:cover;object-position:50% 18%';
-      const sh = (PM.avSheets || {})[s.persona.id];   // cast characters: blink, talk, win, lose live side by side in one sheet
-      av.innerHTML = `<img class="a0" src="${base}" alt="" draggable="false" style="${st}">` + (sh ? sh.map(k => `<div class="af a-${k}" style="background:url(${base.replace('.jpg', '_anim.jpg')}) ${['0', '33.334%', '66.667%', '100%'][AVF.indexOf(k)]} 18%/400% auto no-repeat"></div>`).join('') : '') + AVF.filter(k => !sh && (((PM.avFrames || {})[s.persona.id]) || []).includes(k)).map(k => `<img class="af a-${k}" ${k === 'blink' || k === 'talk' ? 'src' : 'data-src'}="${base.replace('.jpg', '_' + k + '.jpg')}" alt="" draggable="false" style="${st}">`).join('');
+      const sh = (PM.avSheets || {})[s.persona.id];   // blink, talk, win, lose live side by side in one sheet; the extra moods (smirk, gasp...) arrive lazily in a second one
+      av.innerHTML = `<img class="a0" src="${base}" alt="" draggable="false" style="${st}">` + (sh ? sh.map(k => `<div class="af a-${k}" style="background:url(${base.replace('.jpg', '_anim.jpg')}) ${(AVF.indexOf(k) * 100 / 3).toFixed(3)}% 0/400% auto no-repeat"></div>`).join('') : '');
+      av.dataset.pid = s.persona.id; av.dataset.xs = base.replace('.jpg', '_x.jpg');
       $('.a0', av).addEventListener('error', () => { ($('.avi', av) || av).innerHTML = G.avatar(s.persona.av, i); });
       $$('.af', av).forEach(im => im.addEventListener('error', () => im.remove()));
     }
@@ -84,18 +85,34 @@
       }
     }), 1100);
   }
-  function avLoad(av, kind) { const im = $('.a-' + kind, av); if (im && !im.src && im.dataset.src) im.src = im.dataset.src; }
+  /* the extra moods live in one lazily loaded sheet per character; the layer for a mood is only created the first time it is needed */
+  function avLoad(av, kind) {
+    const xk = PM.avXK || [], i = xk.indexOf(kind), have = ((PM.avX || {})[av.dataset.pid] || []);
+    if (i < 0 || have.indexOf(kind) < 0 || $('.a-' + kind, av)) return;
+    const dv = el('div', 'af a-' + kind); dv.style.background = `url(${av.dataset.xs}) ${(i * 100 / (xk.length - 1)).toFixed(3)}% 0/${xk.length * 100}% auto no-repeat`; ($('.avi', av) || av).appendChild(dv);
+  }
+  const avHas = (sd, kind) => { const d = seatEls[sd.id], av = d && $('.av', d); return !!(av && !sd.isHuman && ($('.a-' + kind, av) || ((PM.avX || {})[av.dataset.pid] || []).indexOf(kind) >= 0)); };
+  /* a passing look (smirk, gasp, side-eye...) that never cuts across a win/lose moment */
+  function avReact(sd, kind, ms, p) {
+    if (!sd || (p !== undefined && Math.random() > p)) return; const d = seatEls[sd.id], av = d && $('.av', d); if (!av || sd.isHuman || !avHas(sd, kind)) return;
+    const now = performance.now(); if (d._mood && now < d._moodUntil && /^(win|lose)$/.test(d._mood)) return;
+    avLoad(av, kind); d._mood = kind; d._moodUntil = now + ms;
+  }
+  const avPick = (sd, kinds) => { const ok = kinds.filter(k => avHas(sd, k)); return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null; };
   function avMood(list, kind, ms) {
     const now = performance.now();
     list.forEach(sd => { const d = seatEls[sd.id], av = d && $('.av', d); if (!av || sd.isHuman || !$('.af', av)) return; avLoad(av, kind); d._mood = kind; d._moodUntil = now + ms; av.classList.remove('m-win', 'm-lose'); void av.offsetWidth; av.classList.add('m-' + kind); });
   }
   function avTick() {
     if (document.hidden || !table || !table.isConnected) return; const now = performance.now();
-    seatEls.forEach(d => {
+    seatEls.forEach((d, si) => {
       const av = d && $('.av', d); if (!av || !$('.af', av)) return; let f = null;
       if (d._mood && now < d._moodUntil) f = d._mood;
       else {
         if (d._mood) { d._mood = null; av.classList.remove('m-win', 'm-lose'); }
+        if (Math.random() < 0.011 && !d.querySelector('.bubble') && !d.classList.contains('out') && game && game.seats[si]) {   // an idle glance every ten seconds or so
+          const sd = game.seats[si], k = avPick(sd, d.classList.contains('folded') ? ['yawn', 'sideL', 'sideR', 'content'] : ['sideL', 'sideR', 'think', 'smirk']); if (k) avReact(sd, k, 1100 + Math.random() * 900);
+        }
         if (d._blinkAt === undefined) d._blinkAt = now + 600 + Math.random() * 4200;
         if (now > d._blinkAt) { d._shutUntil = now + 130; d._blinkAt = now + (Math.random() < 0.16 ? 260 : 2600 + Math.random() * 4200); }
         if (now < (d._shutUntil || 0)) f = 'blink'; else if (d.querySelector('.bubble') && Math.random() < 0.6) f = 'talk';
@@ -558,7 +575,7 @@
       }
       case 'turn': {
         const s = d.seat; seatEls.forEach((x, i) => x.classList.toggle('turn', i === s.id)); setAct(s, '');
-        if (!s.isHuman) {} else { buzz(18);   // (the chime itself is played by app.js, once the coach has an opinion to colour it with)
+        if (!s.isHuman) { const big = d.info && d.info.toCall > 0 && d.info.toCall >= (d.info.pot || game.pot || 1) * 0.5; avReact(s, big ? 'worry' : 'think', 1500 + Math.random() * 900, big ? 0.7 : 0.55); } else { buzz(18);   // (the chime itself is played by app.js, once the coach has an opinion to colour it with)
            if (!(PM.panel && PM.panel.state.level === 'blind' && !PM.panel.state.peek)) dsay(PM.commentary.heroTurn(d.info, game), 4200); }
         break;
       }
@@ -570,6 +587,11 @@
         else if (a.type === 'call') { txt = 'Call ' + fmt(a.amount); S.chip(3); }
         else { txt = (a.isBet ? 'Bet ' : 'Raise to ') + fmt(a.to); cls = 'raise'; if (a.allIn) { txt = 'ALL-IN ' + fmt(a.to); S.allin(); } else S.chip(4); }
         setAct(s, txt, cls); refreshSeat(s); setPot(game.pot);
+        { const rest = game.seats.filter(x => x !== s && !x.isHuman && !x.out && !x.folded);
+          if (a.allIn) { avReact(s, 'glare', 2200, 0.6); rest.forEach(x => later(() => avReact(x, 'gasp', 1500, 0.4), 150 + Math.random() * 500)); }
+          else if (cls === 'raise') avReact(s, 'smirk', 1700, 0.3);
+          else if (a.type === 'fold') avReact(s, game.street === 'preflop' ? 'yawn' : avPick(s, ['sideL', 'sideR', 'yawn']), 1600, 0.3);
+          else if (a.type === 'check') avReact(s, 'content', 1300, 0.12); }
         if (cls === 'raise' && !a.allIn && fxOn()) { const add = a.amount || 0, before = game.pot - add; if (before >= game.bb * 4 && add > before * 0.25) { const tier = add >= before * 1.5 ? 3 : add >= before * 0.75 ? 2 : 1, b = betEls[s.id]; later(() => { try { const c = rectCenter(b), f = rectCenter($('.plate', seatEls[s.id]) || seatEls[s.id]); PM.fx.flames(c.x, c.y, tier, f.x, f.y); b.classList.add('hot'); later(() => b.classList.remove('hot'), 1900); if (tier >= 2 && S.sizzle) S.sizzle(); } catch (e) { } }, 90); } }
         if (a.allIn) { if (fxOn()) { const c = rectCenter($('.plate', seatEls[s.id])); PM.fx.shock(c.x, c.y); } dealerDo('lean'); dsay(PM.commentary.allIn(s, a, game), 4600); } else if (s.isHuman && a.type === 'fold') dsay(PM.commentary.heroFold(d.info), 4200);
         const line = PM.AI.chat(s, a.allIn ? 'allin' : a.type === 'fold' && game.street !== 'preflop' ? 'fold' : ''); if (line) chat(s, line);
@@ -627,6 +649,7 @@
         const winners = [...new Set(d.awards.map(a => a.seat))];
         if (PM.faceoff && PM.faceoff.active()) PM.faceoff.verdict(d.awards.filter(a => a.pot === 0).map(a => a.seat));
         clearHighlights();
+        { const bigPot = d.awards.some(a => a.amount >= game.bb * 12); game.seats.forEach(x => { if (!winners.includes(x) && !x.isHuman && !x.out && x.folded) later(() => avReact(x, bigPot ? 'gasp' : 'laugh', 1800, 0.3), 300 + Math.random() * 900); }); }
         avMood(winners, 'win', 3400); if (d.showdown) avMood(game.seats.filter(x => !winners.includes(x) && seatEls[x.id] && !seatEls[x.id].classList.contains('folded') && !seatEls[x.id].classList.contains('out') && x.hole && x.hole.length), 'lose', 3400);
         if (!d.showdown && cfg.showWin) { for (const w of winners) if (!w.isHuman && !w.remote && w.hole && w.hole.length) { holeCards(w).forEach((c, k) => { G.setCard(c, w.hole[k]); later(() => c.classList.add('up'), k * 120); }); S.flip(); } } // everyone folded: the winner may show (optional setting)
         if (d.showdown) { const top = d.awards.filter(a => a.pot === 0).map(a => a.seat); const w0 = top[0] || winners[0]; if (w0) highlightBest(w0); }
@@ -787,5 +810,5 @@
     });
     const n = list.find(x => x.kind === 'new'); if (n) { const t = pickOf(HELLO, n); if (!dsay(t, 3000)) say(t, 2800); }
   }
-  PM.UI = { rabbit, seatLeave, seatArrive, hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  PM.UI = { avReact, rabbit, seatLeave, seatArrive, hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);

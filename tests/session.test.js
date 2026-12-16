@@ -50,7 +50,7 @@ ok(/Sharp play/.test(html2) && /8 of 9/.test(html2) && /Work on next/.test(html2
   ok(back && back.reel.best.no === 2 && back.reel.worst.foeImg === 'assets/avatars/sam.jpg', 'the reel survives a save');
   const html2 = S.summaryHtml(S2);
   ok(/Highlight reel/.test(html2) && /Best pot/.test(html2) && /Worst beat/.test(html2) && /sam\.jpg/.test(html2), 'the summary shows both cards');
-  global.PM.avFrames = { sam: ['win', 'lose'] };
-  ok(/sam_lose\.jpg/.test(S.summaryHtml(S2)) && /sam_win\.jpg/.test(S.summaryHtml(S2)), 'the best pot shows the loser wincing and the worst beat shows the winner grinning');
+  global.PM.avSheets = { sam: ['win', 'lose'] };
+  ok(/avCrop\('sam','lose'/.test(S.summaryHtml(S2)) && /avCrop\('sam','win'/.test(S.summaryHtml(S2)), 'the best pot shows the loser wincing and the worst beat shows the winner grinning');
 }
 console.log(fail ? 'session FAIL' : 'session OK'); process.exit(fail ? 1 : 0);

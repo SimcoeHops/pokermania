@@ -10,7 +10,6 @@
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const faceOf = s => (s.isHuman ? (PM.me && PM.me.img && PM.me.img()) : s.persona && s.persona.img) || '';
   const nameOf = s => s.isHuman ? 'YOU' : String((s.persona && s.persona.short) || s.name || '?').toUpperCase();
-  const mood = (s, kind) => { const img = faceOf(s), id = s.persona && s.persona.id; return !s.isHuman && img && /\.jpg$/.test(img) && ((PM.avFrames || {})[id] || []).indexOf(kind) >= 0 ? img.replace(/\.jpg$/, '_' + kind + '.jpg') : img; };
   const fmt = n => (PM.fmt ? PM.fmt(n) : '$' + Math.round(n).toLocaleString());
   const reduced = () => { try { return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
@@ -94,7 +93,7 @@
     pair.forEach((s, i) => {
       const p = el.querySelector('.fo-p[data-i="' + i + '"]'), img = p.querySelector('.fo-pic img'), st = p.querySelector('.fo-stamp'), w = won[i];
       p.classList.add(chop && w ? 'chop' : w ? 'win' : 'lose'); st.textContent = chop && w ? 'SPLIT!' : w ? 'WINNER!!' : 'K.O.';
-      if (img) { const u = mood(s, w ? 'win' : 'lose'); if (u && u !== img.getAttribute('src')) { const pre = new Image(); pre.onload = () => { img.src = u; }; pre.src = u; } }
+      if (img && !s.isHuman && s.persona && PM.avCrop) PM.avCrop(s.persona.id, w ? 'win' : 'lose', u => { img.src = u; });
       if (w) for (let k = 0; k < 9; k++) later(() => puff('✨', 'spk', 6 + Math.random() * 80, 8 + Math.random() * 60, p), k * 90);
     });
     later(() => end(false), 3600);

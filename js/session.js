@@ -97,13 +97,13 @@
 
   /* ---- the highlight reel: best pot and worst beat as two cards, with the other player's winning or losing face ---- */
   const KIND = { bad_beat: 'Bad beat', cooler: 'Cooler' };
-  function faceUrl(id, img, mood) { const has = ((PM.avFrames || {})[id] || []).indexOf(mood) >= 0; return has && /\.jpg$/.test(img) ? img.replace(/\.jpg$/, '_' + mood + '.jpg') : img; }
+  const faceMood = (id, mood) => ((PM.avSheets || {})[id] || []).indexOf(mood) >= 0 ? mood : '';   // win/lose live in the character's sprite sheet; the image swaps in once the crop is ready
   function reelCard(r, best) {
     if (!r) return '';
-    const na = t => String(t || '').replace(/^an? /, ''), who = r.foeName || 'the table', face = r.foeId && r.foeImg ? faceUrl(r.foeId, r.foeImg, best ? 'lose' : 'win') : '';
+    const na = t => String(t || '').replace(/^an? /, ''), who = r.foeName || 'the table', face = r.foeId && r.foeImg ? r.foeImg : '', fm = r.foeId ? faceMood(r.foeId, best ? 'lose' : 'win') : '';
     const line = best ? (r.showdown && r.mine ? `Your ${na(r.mine)} beat ${who}'s ${na(r.theirs) || 'hand'}.` : 'Everyone folded and you took it down.')
       : (r.showdown && r.mine ? `Your ${na(r.mine)} lost to ${who}'s ${na(r.theirs) || 'hand'}.` : `You let this one go and ${who} took the pot.`);
-    return `<div class="rcard ${best ? 'best' : 'worst'}"><div class="rface">${face ? `<img src="${esc(face)}" alt="" draggable="false" onerror="this.onerror=null;this.src='${esc(r.foeImg)}'">` : `<span class="rtro">${best ? '🏆' : '💔'}</span>`}<em>${best ? 'Best pot' : (KIND[r.kind] || 'Worst beat')}</em></div>
+    return `<div class="rcard ${best ? 'best' : 'worst'}"><div class="rface">${face ? `<img src="${esc(face)}" alt="" draggable="false"${fm ? ` onload="this.onload=null;PM.avCrop&&PM.avCrop('${esc(r.foeId)}','${fm}',u=>{this.src=u})"` : ''}>` : `<span class="rtro">${best ? '🏆' : '💔'}</span>`}<em>${best ? 'Best pot' : (KIND[r.kind] || 'Worst beat')}</em></div>
       <div class="rbody"><b class="ramt ${best ? 'up' : 'dn'}">${r.net >= 0 ? '+' : '−'}${fmt(Math.abs(r.net))}</b><span class="rbb">Hand ${r.no} · ${Math.round(r.potBB)} bb pot</span><p>${esc(line)}</p></div></div>`;
   }
   const reelHtml = s => (s.reel && (s.reel.best || s.reel.worst) ? `<h4>Highlight reel</h4><div class="reel">${reelCard(s.reel.best, true)}${reelCard(s.reel.worst, false)}</div>` : '');
