@@ -54,7 +54,7 @@
       play: 'Disciplined, mathematical, and glacially slow. Plays tight, bets for sound reasons, and will explain them afterward whether or not you asked. Beat him on position and patience.' }
   };
   const FALLBACK = { cringe: ['A person. At a table. Making choices.'], play: 'Plays poker, probably. Details forthcoming.' };
-  function bio(id) { return BIO[id] || FALLBACK; }
+  function bio(id) { return BIO[id] || (PM.cast && PM.cast.BIO[id]) || FALLBACK; }
   const bar = (label, v) => `<div class="pf-bar"><span>${label}</span><i><b style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></b></i></div>`;
   const EMPTY = [['Currently unoccupied. The chair has no opinions, no tells and, frankly, no stack.', 'Still warm from the last person. Or maybe that is just the casino air conditioning working in reverse.'],
     ['A fine seat. Great lumbar support, zero bluffing, and it has never once slow-rolled anyone.', 'Statistically the most disciplined player at the table: it folds every single hand.'],

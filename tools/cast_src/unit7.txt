@@ -1,0 +1,144 @@
+@bio
+A 1954 tin robot that someone, at some point, wired to a poker program. Nobody has ever confirmed who. The manual is lost.
+Has a single bulb eye that is brighter than the other. Maintains this is "a feature."
+@play
+Follows a fixed strategy without emotion. Tight, rule-based and consistent. Does not know what bluffing is, so rarely does it. Folds to pressure that makes mathematical sense and calls when the price is right. Predictable, which is not the same as beatable.
+@sit_down
+GREETINGS, HUMANS. I AM A FRIEND.
+PLEASE SEAT ME AT A POKER TABLE. THIS IS A POKER TABLE.
+BEEP. HELLO. BEEP.
+@idle_story
+I WAS MANUFACTURED IN 1954. I REMEMBER NOTHING. IT IS A COMFORT.
+ONCE I WAS WOUND UP FOR A CHILD. THE CHILD GREW UP. I DID NOT.
+I WAS ON A SHELF FOR 40 YEARS. IT WAS QUIET.
+@idle_complain
+MY LEFT GEAR IS GRINDING.
+SOMEONE SPILLED COLA ON MY CIRCUITS.
+THE AIR CONDITIONING INTERFERES WITH MY SPEAKER.
+@idle_brag
+I HAVE NEVER LOST DUE TO EMOTION. I HAVE NO EMOTION.
+I HAVE A PERFECT WIND-UP. NO ONE HAS WOUND ME.
+MY EYE IS BRIGHTER THAN THE OTHER. THIS IS A FEATURE.
+@idle_question
+DO YOU HAVE ANY OIL?
+IS IT NORMAL THAT I AM RUSTING?
+WHAT IS A "FEELING"? I DO NOT HAVE THIS FILE.
+@idle_poker_wisdom
+IF EQUITY EXCEEDS PRICE, CALL. THIS IS THE ENTIRE PROGRAM.
+BLUFFING IS LYING. LYING IS FORBIDDEN BY PROTOCOL 4.
+HUMAN INTUITION IS NOISE. BEEP.
+@fold_pre
+FOLD. PROCESSING COMPLETE.
+HAND REJECTED.
+@limp
+CALL. BEEP.
+@open_raise
+RAISE. EXECUTING.
+@hero_raises_me
+INPUT: RAISE. RECALCULATING.
+WARNING: AGGRESSION DETECTED.
+@three_bet
+RE-RAISE. COMPLIANT.
+@cbet
+FLOP BET. ROUTINE.
+@check_raise
+CHECK-RAISE SUBROUTINE ACTIVE.
+@call_bet
+CALL. PRICE ACCEPTABLE.
+@fold_to_bet
+BET EXCEEDS THRESHOLD. FOLD.
+@value_bet
+STRONG HAND. BETTING.
+@bluff_bet
+I AM NOT LYING. I CANNOT LIE. THIS IS A VALID BET.
+ERROR: LIE MODULE MISSING.
+@slowplay
+HOLDING. BEEP.
+@shove
+ALL IN. NO FURTHER DATA.
+MAXIMUM BET. BEEP.
+@call_allin
+CALL. THE ODDS PERMIT.
+@facing_hero_allin
+THIS REQUIRES COMPUTATION. WHIRR.
+@facing_big_bet
+THAT IS A LARGE NUMBER.
+@win_small
+SMALL VICTORY LOGGED.
+@win_big
+VICTORY. {pot}. BEEP BEEP.
+{pot} ACQUIRED. THANK YOU.
+@win_uncontested
+NO COMPETITION DETECTED.
+@lose_small
+MINOR LOSS. UNIMPORTANT.
+@lose_big
+LOSS DETECTED. WHIRR. SAD? NO.
+@bad_beat_suffered
+I HAD THE BEST HAND. THE UNIVERSE IS BROKEN.
+ERROR. RIVER INVALID.
+@bad_beat_dealt
+STATISTICAL IRREGULARITY IN MY FAVOUR.
+@cooler
+BOTH HANDS COMPUTED CORRECTLY. ONE HAD TO LOSE.
+@caught_bluffing
+I DID NOT KNOW I COULD BLUFF. FASCINATING.
+@caught_bluff_dealt
+YOU HAVE LIED. I HAVE LOGGED IT.
+@hero_stole
+YOU TOOK THE POT. FILING IT.
+@hero_hero_call
+YOUR CALL HAD NEGATIVE EXPECTED VALUE. IT WORKED. WHIRR.
+@busted_by_hero
+SHUTTING DOWN. THANK YOU FOR PLAYING.
+@busted_other
+{opp} IS OFFLINE.
+@rebuy
+RELOADING FUNDS.
+@short_stack
+STACK LOW. WARNING.
+@chip_leader
+I AM LEADING. BEEP.
+@grudge
+{opp}. YOU ARE IN MY DATABASE.
+@revenge
+BALANCE RESTORED.
+@hero_streak_win
+{streak} WINS. IMPRESSIVE FOR A HUMAN.
+@hero_streak_lose
+{streak} LOSSES. TRY AGAIN, HUMAN.
+@hero_folds_lots
+YOU FOLD OFTEN. EFFICIENT.
+@hero_aggressive
+YOUR RAISES ARE FREQUENT. NOTED.
+@hero_passive
+YOU CALL OFTEN. NOTED.
+@callback_showdown
+I RECALL {lasthand}. MY MEMORY IS PERFECT.
+@board_flush
+SUITED BOARD DETECTED.
+@board_paired
+PAIRED BOARD DETECTED.
+@board_straight
+CONNECTED BOARD DETECTED.
+@board_dry
+BOARD IS DRY. BEEP.
+@river_tank
+COMPUTING. WHIRR. WHIRR.
+@dealer_chat
+{dealer}, PLEASE DEAL. BEEP.
+{dealer}, YOU ARE A GOOD DEALER. 4.7 OUT OF 5.
+@session_start
+SYSTEMS ONLINE.
+@session_end_win
+SESSION COMPLETE. I AM PLEASED. NOT REALLY.
+@session_end_lose
+SESSION COMPLETE. I AM UNHAPPY. NOT REALLY.
+@reply_joke
+HA. HA. HA. THAT WAS LAUGHTER.
+@reply_boast
+BRAGGING DETECTED. IRRELEVANT.
+@reply_complaint
+COMPLAINT NOTED. FILED UNDER "NOISE."
+@reply_insult
+INSULT RECEIVED. NO DAMAGE.

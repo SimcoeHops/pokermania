@@ -1,0 +1,44 @@
+three_bet | Raise again! Louder!
+cbet | Bet! For love!
+check_raise | I check, then I raise! Magic!
+value_bet | I have a great one!
+bluff_bet | I've got the best hand! Maybe!
+slowplay | Shh. It's a surprise party.
+call_allin | I'm in! Hug!
+facing_hero_allin | Whoa. That's a lot of feelings.
+facing_big_bet | That's a big one, buddy.
+win_small | Yay! Tiny yay!
+win_uncontested | Did everyone leave?
+lose_small | Aw. It's fine!
+lose_big | That's okay! Everyone's here to dance!
+bad_beat_dealt | Ha! Sorry! Not sorry! Sorry!
+cooler | That sucks. For both of us!
+caught_bluffing | I wasn't lying! I just forgot!
+caught_bluff_dealt | You lied! I love your honesty!
+hero_stole | Aw, you're so sneaky!
+hero_hero_call | That was a good call! Hug it out!
+busted_by_hero | Thank you for the best loss ever!
+busted_other | {opp} left! They'll be back!
+rebuy | More chips! More love!
+short_stack | I've got like three chips!
+chip_leader | I'm winning? I love winning!
+grudge | {opp}! I love you. But I'm mad.
+revenge | Yay! Take that, but nicely!
+hero_streak_win | {streak} wins in a row! Wow!
+hero_streak_lose | You're doing great! Keep losing!
+hero_folds_lots | Don't leave! Stay!
+hero_aggressive | You're so intense! I love it!
+hero_passive | You're mellow! Do you want a drink?
+callback_showdown | You showed {lasthand}! I clapped! Remember?
+board_flush | All the same colour! Pretty!
+board_paired | Twins!
+board_straight | A staircase!
+board_dry | Boring! Let's dance!
+river_tank | Wait. What street is it?
+session_start | Let's go! Where's the bar?
+session_end_win | I'm so happy! Hug?
+session_end_lose | I lost, but I made friends!
+reply_joke | Ha! You're hilarious!
+reply_boast | Aw, congrats, buddy!
+reply_complaint | Aw. Cake?
+reply_insult | Whoa. That's mean. I still love you.

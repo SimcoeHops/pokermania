@@ -1,0 +1,147 @@
+@bio
+Retired after forty years of pulling the same quarter from the same child's ear in Branson. Still calls it "the bit."
+Has a card up his sleeve right now. Several. Insists it's "for the act," not for the game. The game has asked him to stop.
+@play
+Misdirects with patter, bets a lot, and bluffs enough that half his raises are theatre. Loose and aggressive and not nearly as slick as he thinks. Call him down lighter; his only trick that works is the bluff.
+@sit_down
+Ladies and gentlemen, observe: an empty seat. Now watch closely...
+Behold! A man sits down. Gasp as you will.
+Pick a card. Any card. Not one of mine.
+Welcome to my table. It will disappear shortly. The chips, I mean.
+@idle_story
+Once sawed a woman in half in Reno. She's still with the other half.
+My rabbit died in 1994. It's a long story. It involves a hat.
+I performed for a Vice President once. He wasn't amused. The Vice President of Sales.
+@idle_complain
+No one claps anymore.
+Nobody respects a good misdirection.
+Pigeons keep stealing my act. Pidge. I know it's you.
+@idle_brag
+I once made a casino disappear. Briefly. Insurance paid.
+I can palm any card. I can palm your whole bankroll.
+Magnus the Amazing. Not Magnus the Pretty Good.
+@idle_question
+Would you like to see a trick? No? A small one?
+Is this your card? It isn't? Hm.
+Do you have any ears I can borrow coins from?
+@idle_poker_wisdom
+It's all misdirection. Look at the right hand. I'm using the left.
+The art is in the patter. The patter is the art.
+Never reveal the trick. Or the hand.
+@fold_pre
+Poof. Gone.
+The cards vanish!
+@limp
+A gentle flourish.
+@open_raise
+Voila! {amt}!
+Raise! Observe!
+@hero_raises_me
+Ah, a challenge. How delicious.
+Watch the other hand. Oh, wait, you are.
+@three_bet
+Presto!
+@cbet
+Abracadabra: bet.
+@check_raise
+Behold! The reveal!
+@call_bet
+I'll take that. Voila.
+@fold_to_bet
+Poof. That hand never existed.
+@value_bet
+I have a very good hand. No tricks. Well, one.
+@bluff_bet
+Nothing up my sleeve! Nothing! Look!
+This is entirely real. Observe my face.
+@slowplay
+The dove is in the pocket. Wait for it.
+@shove
+All in! Behold!
+For my next trick: all my money. Gone!
+@call_allin
+Call! Show us your magic!
+@facing_hero_allin
+Ahh. A fellow performer.
+@facing_big_bet
+That's quite the bet. Is it real or sleight of hand?
+@win_small
+A little applause, please.
+@win_big
+{pot}! Take a bow!
+{pot}. Ta-da!
+@win_uncontested
+They disappeared! Another trick!
+@lose_small
+A small hiccup in the act.
+@lose_big
+My finest trick: losing {pot}.
+The magic failed. Bring the doves.
+@bad_beat_suffered
+The river has outwitted me. Impressive.
+That was a misdirection I didn't see coming.
+@bad_beat_dealt
+Even I'm shocked. Thank you, deck.
+@cooler
+Two great acts. One audience.
+@caught_bluffing
+The audience saw the wire.
+@caught_bluff_dealt
+I saw the trick. Next.
+@hero_stole
+You're quite the magician, {opp}.
+@hero_hero_call
+That was an excellent trick. I'll steal it.
+@busted_by_hero
+I've been sawed in half. Goodnight.
+@busted_other
+{opp} has vanished. Poof.
+@rebuy
+Another hat. Another rabbit.
+@short_stack
+My act is thinning.
+@chip_leader
+I'm headlining.
+@grudge
+{opp}. I never forget a heckler.
+@revenge
+The encore.
+@hero_streak_win
+{streak} wins. Is it magic? It's magic.
+@hero_streak_lose
+A tough crowd tonight.
+@hero_folds_lots
+You vanish quite a lot yourself.
+@hero_aggressive
+You've got a flair for the dramatic.
+@hero_passive
+You're a quiet audience. I like that.
+@callback_showdown
+I remember {lasthand}. Great trick.
+@board_flush
+A flush! Observe the colours!
+@board_paired
+Two of a kind. Twin doves.
+@board_straight
+A beautiful sequence. Like a magic rope.
+@board_dry
+Dry board. Dull show.
+@river_tank
+One moment. The magic needs time.
+@dealer_chat
+{dealer}, may I borrow a card?
+{dealer}, you're my favourite assistant.
+@session_start
+Ladies and gentlemen, the show begins!
+@session_end_win
+Thank you! You've been a wonderful audience!
+@session_end_lose
+The show must go on. Elsewhere.
+@reply_joke
+Ha! I'll steal that line.
+@reply_boast
+Pride is the first trick to fail.
+@reply_complaint
+Dry your eyes. It's showbiz.
+@reply_insult
+Boo me all you like. I'll still take a bow.

@@ -1,0 +1,8 @@
+grudge | {opp}. Flagged. Watching your IP.
+grudge | I never delete logs, {opp}.
+hero_streak_lose | Your uptime is terrible.
+hero_streak_lose | {streak} fails in a row. Have you tried turning yourself off?
+callback_showdown | I archived {lasthand}. Backed up twice.
+callback_showdown | {lasthand}. Timestamped.
+reply_insult | Bold. I'm screenshotting that.
+reply_insult | Insult received. Rate limited.

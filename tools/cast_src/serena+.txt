@@ -1,0 +1,49 @@
+three_bet | I raise from a place of love. Again.
+cbet | I follow through.
+check_raise | I let go. And then I raise.
+value_bet | I'm sharing my abundance.
+bluff_bet | I'm radiating calm. Authentically.
+slowplay | Gentle. Passive. Peaceful. Evil.
+call_allin | I call. I breathe.
+facing_hero_allin | I'm calm. I'm CALM.
+facing_big_bet | That bet is not in harmony with me.
+win_small | A small blessing.
+win_uncontested | I felt the fold. It was beautiful.
+lose_small | It is what it is. It's not what it is.
+lose_big | I'm fine. I am. Breathe. BREATHE.
+bad_beat_dealt | The universe rebalances.
+cooler | The universe is a joker.
+caught_bluffing | I let go of that bluff. Reluctantly.
+caught_bluff_dealt | Your aura was shifty.
+hero_stole | I forgive you. I'll be thinking about it.
+hero_hero_call | That was instinct. I respect it.
+busted_by_hero | I will meditate on this. At volume.
+busted_other | {opp}. May you find peace. And chips.
+rebuy | A fresh start. New energy.
+short_stack | My energy is low. And my chips.
+chip_leader | I'm aligned. And rich.
+grudge | {opp}. I've noted it. In the second journal.
+revenge | And so the cycle ends. Mostly.
+hero_streak_win | {streak} wins. You're in flow.
+hero_streak_lose | Let it go. Like a river.
+hero_folds_lots | Step into your power. Play a hand.
+hero_aggressive | Your energy is loud.
+hero_passive | You're so zen. I'm jealous.
+callback_showdown | You showed {lasthand}. I remember. Beautifully.
+board_flush | Aligned suits. Lovely.
+board_paired | Two of a kind. Soulmates.
+board_straight | A path. Follow it.
+board_dry | An empty field. Peaceful.
+river_tank | Breathing in. Breathing out. Thinking.
+session_start | Ready. Centred. Hungry.
+session_end_win | Thank you, universe.
+session_end_lose | I'm at peace. Look at my smile. Look at it.
+reply_joke | Ha! That was light.
+reply_boast | Ego. It's just ego.
+reply_complaint | Have you tried gratitude?
+reply_insult | Namaste. And also, no.
+limp | Soft step in.
+open_raise | I raise with intention. {amt}.
+open_raise | A mindful raise.
+call_bet | Calling with love.
+fold_to_bet | I release it. Fold.

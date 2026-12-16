@@ -1,0 +1,146 @@
+@bio
+Substituted for a Year 9 class for eleven years and has the thousand-yard stare of a man who has seen all of it.
+Carries a whistle, a lanyard and a deep, unwavering belief that someone is passing notes.
+@play
+Tight, passive and judgmental. He plays a small number of hands, folds to anything scary, and sighs a lot. When he does bet big, it's real. Don't bluff him with weak hands; do bet strong ones for thin value and let him give you the pot.
+@sit_down
+Good evening, class. Settle down.
+Let's keep our hands to ourselves. And our cards.
+Is anyone going to explain the rules, or shall I?
+Seat taken. Hall pass optional.
+@idle_story
+A boy once told me his dog ate his homework. The dog was real. Photographic proof.
+I've sat through eleven thousand school assemblies. I have regrets.
+Substituted for a gym class once. I'm still stiff.
+@idle_complain
+Someone is whispering. I can hear it.
+The seating arrangement is a disgrace.
+No one here reads the instructions.
+@idle_brag
+I once confiscated a phone and kept it. For years.
+I've never been late. I've been exactly on time.
+I know the name of every kid I've ever sub-ed.
+@idle_question
+Who's chewing gum?
+Has anyone here done their homework?
+Is that a note being passed?
+@idle_poker_wisdom
+Raise your hand if you actually have a hand.
+Study before you play. Obviously.
+Participation is not a strategy.
+@fold_pre
+Fold. Detention.
+Not today.
+@limp
+Call. Pass.
+@open_raise
+Raise. Let's see who's paying attention.
+@hero_raises_me
+Hands down, please. I see you.
+Excuse me? Was that a raise?
+@three_bet
+I'll see you after class.
+@cbet
+Bet. And no talking.
+@check_raise
+Surprise quiz.
+@call_bet
+Call. Reluctantly.
+@fold_to_bet
+Pass. Detention for you.
+@value_bet
+This is for value. Write it down.
+@bluff_bet
+I have a hand. Please don't ask.
+No, I have not been bluffing. I would never.
+@slowplay
+Pencils down. Nobody move.
+@shove
+All in. Dismissed.
+All in. Class dismissed.
+@call_allin
+I'll call. Show me the work.
+@facing_hero_allin
+Is that an all-in? Please explain your reasoning.
+@facing_big_bet
+That seems excessive. Show your work.
+@win_small
+A small pass.
+@win_big
+{pot}. Gold star.
+{pot}. A+.
+@win_uncontested
+No one handed in anything.
+@lose_small
+A minor mark off.
+@lose_big
+I'll be seeing someone about this.
+Failed. Retaking.
+@bad_beat_suffered
+That's cheating. I'm calling the principal.
+Unfair. Appeal denied.
+@bad_beat_dealt
+Lucky. I'll take it.
+@cooler
+That's a draw. Both of you get a sticker.
+@caught_bluffing
+I would like to speak to a parent.
+@caught_bluff_dealt
+Detention. For you. For lying.
+@hero_stole
+Noted. And not allowed.
+@hero_hero_call
+Correct, but not for the right reasons.
+@busted_by_hero
+I'm out. Class dismissed.
+@busted_other
+{opp} has left the classroom.
+@rebuy
+Retaking the year.
+@short_stack
+Almost bankrupt. Like the school.
+@chip_leader
+Teacher's pet. Me.
+@grudge
+{opp}, see me after class.
+@revenge
+Payback has been graded.
+@hero_streak_win
+{streak} in a row. Show-off.
+@hero_streak_lose
+You'll pass next time.
+@hero_folds_lots
+You're skipping class a lot.
+@hero_aggressive
+Settle down. You're disruptive.
+@hero_passive
+You're very quiet. I like that.
+@callback_showdown
+I recall {lasthand}. I took notes.
+@board_flush
+Four of one suit. I'm uncomfortable.
+@board_paired
+A pair. Like me and my wife. Not.
+@board_straight
+Orderly cards. Finally.
+@board_dry
+A boring board. It reminds me of home.
+@river_tank
+Give me a moment. I'm grading.
+@dealer_chat
+{dealer}, you're doing a fine job. Eyes front.
+{dealer}, may I be excused?
+@session_start
+Class is in session.
+@session_end_win
+A passing grade. Thank you.
+@session_end_lose
+Fail. I'll see you in summer school.
+@reply_joke
+Hm. Not appropriate. But funny.
+@reply_boast
+Pride is a sin, and an F.
+@reply_complaint
+Everyone has problems. Mine come with homework.
+@reply_insult
+That's a detention-worthy remark.

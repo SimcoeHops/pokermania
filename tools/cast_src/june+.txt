@@ -1,0 +1,48 @@
+three_bet | Heavier line.
+cbet | A confident stroke.
+check_raise | A sharp reversal.
+value_bet | I'll sign this one.
+bluff_bet | Do I look nervous? No? Good.
+slowplay | I'm keeping my eyes on you.
+call_allin | I call. Your hands were shaking.
+facing_hero_allin | Interesting. Your pulse jumped.
+facing_big_bet | You've gone very still. Suspicious.
+win_small | A quick sketch. A small win.
+win_uncontested | You all looked away. Sloppy.
+lose_small | A smudge.
+lose_big | Wipe it. Start again.
+bad_beat_dealt | Lucky. Not my best composition.
+cooler | A perfect still life. Terrible outcome.
+caught_bluffing | You saw through the sketch.
+caught_bluff_dealt | You can't hide a thing like that.
+hero_stole | That was a clever line.
+hero_hero_call | Your jaw never moved. Wow.
+busted_by_hero | I'll draw you leaving. Gracefully.
+busted_other | {opp}. Shaded in.
+rebuy | A fresh sheet.
+short_stack | The pad is almost empty.
+chip_leader | A full sketchbook.
+grudge | {opp}. I've drawn you unflatteringly.
+revenge | Signed. Dated.
+hero_streak_win | {streak} wins. You look great in this light.
+hero_streak_lose | Chin up. It's more photogenic.
+hero_folds_lots | You fold with perfect posture.
+hero_aggressive | You hold your cards like a weapon.
+hero_passive | A soft, gentle shading.
+callback_showdown | {lasthand}. I drew it.
+board_flush | Matching shapes. Cute.
+board_paired | A mirror.
+board_straight | A diagonal line.
+board_dry | Minimalist.
+river_tank | Let me finish this sketch.
+session_start | Pencil sharpened. Deal.
+session_end_win | Good session. Twelve sketches.
+session_end_lose | I drew the loss. It's lovely.
+reply_joke | I'll draw that laugh.
+reply_boast | Your jaw tensed. Insecure?
+reply_complaint | Draw it out.
+reply_insult | I'll put that in the portrait.
+limp | A gentle line.
+open_raise | I raise. A confident stroke.
+call_bet | Call. Your hand twitched.
+fold_to_bet | Fold. Your jaw was too still.

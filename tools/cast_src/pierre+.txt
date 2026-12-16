@@ -1,0 +1,46 @@
+three_bet | *pulls the rope. Harder.*
+cbet | *pushes an invisible wall forward*
+check_raise | *opens the box, quickly*
+value_bet | *mimes a very large cheque*
+bluff_bet | *mimes: "trust me", with a lot of effort*
+slowplay | *mimes a man falling asleep. Winks.*
+call_allin | *stands. Brushes off an invisible suit.*
+facing_hero_allin | *mimes sweating profusely*
+facing_big_bet | *mimes an enormous weight*
+win_small | *a tiny, silent curtsey*
+win_uncontested | *mimes a victory dance, with no music*
+lose_small | *mimes wiping a tear. A small one.*
+lose_big | *silently screams into a pillow that isn't there*
+bad_beat_dealt | *mimes: "sorry". Doesn't mean it.*
+cooler | *mimes a refrigerator*
+caught_bluffing | *mimes being caught in a very small net*
+caught_bluff_dealt | *points at {opp}'s eyes. Then at his own.*
+hero_stole | *claps. Slowly. Then very slowly.*
+hero_hero_call | *mimes fainting*
+busted_by_hero | *bows deeply, walks into the box, and leaves*
+busted_other | *removes a beret for {opp}*
+rebuy | *mimes pulling chips from a sleeve*
+short_stack | *mimes: "I'm very small now"*
+chip_leader | *mimes wearing a crown. Weakly.*
+grudge | *draws a finger across the throat. Smiles.*
+revenge | *mimes a polite stab. Bows.*
+hero_streak_win | *mimes counting {streak} on his fingers. Runs out of fingers.*
+hero_streak_lose | *pats an invisible shoulder*
+hero_folds_lots | *mimes shooing you into the game*
+hero_aggressive | *mimes pushing against a wall that pushes back*
+hero_passive | *mimes a snail, with pity*
+callback_showdown | *mimes {lasthand}. Poorly.*
+board_flush | *mimes a rainbow*
+board_paired | *holds up two fingers. Then two more.*
+board_straight | *mimes a staircase. Falls down it.*
+board_dry | *mimes a desert*
+river_tank | *mimes thinking. For ever.*
+session_start | *mimes opening a curtain*
+session_end_win | *takes seven bows*
+session_end_lose | *bows. Then walks into the invisible wall.*
+reply_joke | *laughs. Silently. Violently.*
+reply_boast | *mimes puffing up like a balloon*
+reply_complaint | *mimes holding a very small violin*
+reply_insult | *mimes a slap. To himself. For you.*
+limp | *tiptoes in, on an invisible tightrope*
+open_raise | *raises an eyebrow, then a stack*

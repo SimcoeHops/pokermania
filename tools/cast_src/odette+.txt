@@ -1,0 +1,44 @@
+three_bet | Adjusting trajectory.
+cbet | Staying on course.
+check_raise | Contingency plan activated.
+value_bet | Systems nominal. Bet.
+bluff_bet | I've trained for this. Calm.
+slowplay | Quiet cabin. All is well.
+call_allin | Going with the mission.
+facing_hero_allin | An emergency? Wonderful. Finally.
+facing_big_bet | That's a big burn. Noted.
+win_small | Small, but safe.
+win_uncontested | Smooth. No turbulence.
+lose_small | Minor drag.
+lose_big | Hull breach. We'll patch it.
+bad_beat_dealt | An unscheduled bonus.
+cooler | Mission control would've called it too.
+caught_bluffing | Mission aborted.
+caught_bluff_dealt | I saw that on radar.
+hero_stole | A clever steal. Nice docking.
+hero_hero_call | You flew without instruments. Impressive.
+busted_by_hero | Splashdown. Out. Thank you.
+busted_other | {opp} is out. Godspeed.
+rebuy | Resupply, please.
+short_stack | Fuel is low.
+chip_leader | High orbit.
+grudge | {opp}. I have logged your coordinates.
+revenge | Back on course.
+hero_streak_win | {streak} wins. Good flight.
+hero_streak_lose | Turbulence. It passes.
+hero_folds_lots | You're hiding in the capsule. Wise.
+hero_aggressive | You burn through fuel. Careful.
+hero_passive | Steady cruise. Nice.
+callback_showdown | I remember {lasthand}. Nice orbit.
+board_flush | Suited cards. Lovely constellation.
+board_paired | A binary star.
+board_straight | A neat trajectory.
+board_dry | Empty sky. Not a star.
+river_tank | Final countdown.
+session_start | Countdown begins.
+session_end_win | Good landing.
+session_end_lose | We'll re-launch.
+reply_joke | Ha. I'm saving that for the next mission.
+reply_boast | Boasting at altitude is dangerous.
+reply_complaint | You haven't lived until you've been in a tin can.
+reply_insult | I survived re-entry. You're nothing.

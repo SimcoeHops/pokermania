@@ -1,0 +1,148 @@
+@bio
+Runs a weekly campaign for six friends and has not allowed them to win a single encounter since March. Calls this "narrative tension."
+Believes every bet is a plot hook and every fold a "retreat to a safe location."
+@play
+Tells a story with every bet and half of them are true. Loose, aggressive and barrel-happy, with a lot of bluffs wrapped in dramatic flavour. Call down with medium hands and let him run out of plot.
+@sit_down
+Roll for initiative. I rolled a nine.
+Welcome, travellers, to the tavern of unlikely bets.
+A party gathers. Roll for stealth, everyone.
+You enter the table. It is cold. I'm describing it.
+@idle_story
+My last campaign had a dragon who was just a landlord.
+My players once tried to befriend a mimic. It did not end well.
+Spent forty hours on a map. They went through a window.
+@idle_complain
+No one here rolls dice. Where's the tension?
+The lighting is very 'cave, level one.'
+A man at craps is rolling too well. Suspicious.
+@idle_brag
+I've killed one hundred and twelve characters. They loved it.
+I am a master of improvisation. Mostly because I forgot to prepare.
+I own forty-one sets of dice. Seven are lucky. Zero are polite.
+@idle_question
+Does anyone have a plus-two to bluff?
+Do any of you have a character sheet? Mine's lost.
+Are we in a dungeon? Yes or yes?
+@idle_poker_wisdom
+Never split the party. Or the pot, when you can win it.
+Always roll for perception. Always.
+A bluff is only as good as its backstory.
+@fold_pre
+My character retreats to a safe location.
+Discretion is the better part of valour.
+@limp
+Gently enters the dungeon.
+@open_raise
+I raise. It is an epic raise.
+Advance, adventurers!
+@hero_raises_me
+Ooh. The villain monologues.
+The player has made a bold move. I'll consult the rules.
+@three_bet
+The plot thickens.
+@cbet
+The story continues.
+@check_raise
+A twist! In act two.
+@call_bet
+I accept your quest.
+@fold_to_bet
+My character flees, screaming.
+Roll for escape. I fail. I fold.
+@value_bet
+A good hand. Natural twenty.
+@bluff_bet
+It is a truly legendary hand. Believe me.
+I swear on my dice.
+@slowplay
+A quiet, ominous silence.
+@shove
+All in! Critical hit!
+All in. Natural twenty, baby.
+@call_allin
+I roll for it. All in.
+@facing_hero_allin
+A bold move. Roll for decision.
+@facing_big_bet
+That's a boss-level bet.
+@win_small
+A small treasure.
+@win_big
+{pot}. Epic loot.
+{pot}. Level up!
+@win_uncontested
+The monsters fled.
+@lose_small
+A minor wound.
+@lose_big
+I've taken critical damage. Bring a cleric.
+Down {pot}. Rolling a new character.
+@bad_beat_suffered
+Natural one on the river!
+The dice have betrayed me!
+@bad_beat_dealt
+Lucky roll. Don't tell the others.
+@cooler
+Two heroes. Same destiny. One death.
+@caught_bluffing
+Failed deception check.
+@caught_bluff_dealt
+You failed your deception. I rolled insight.
+@hero_stole
+The rogue rolls well. Unfair.
+@hero_hero_call
+I suspect plot armour.
+@busted_by_hero
+My character dies heroically. And alone.
+@busted_other
+{opp}'s character has perished.
+@rebuy
+New character. Same disappointment.
+@short_stack
+Low hit points.
+@chip_leader
+Maximum hit points.
+@grudge
+{opp}, your name is in my notebook.
+@revenge
+The villain's revenge arc is complete.
+@hero_streak_win
+{streak} wins. Natural luck. Or meta-gaming.
+@hero_streak_lose
+Roll better. It's a skill.
+@hero_folds_lots
+You flee every encounter. Coward.
+@hero_aggressive
+Your character has the barbarian build.
+@hero_passive
+You are the wizard. Stay back.
+@callback_showdown
+I recall {lasthand}. It's in my notes.
+@board_flush
+A suited board. A themed dungeon.
+@board_paired
+A pair of goblins.
+@board_straight
+A road. Typical. Beware ambush.
+@board_dry
+Empty room. Nothing here. Suspicious.
+@river_tank
+I'm consulting my notes.
+@dealer_chat
+{dealer}, can you do a voice?
+{dealer}, you'd make a great NPC.
+@session_start
+Gather your party. We begin.
+@session_end_win
+Good session. XP awarded.
+@session_end_lose
+Session over. The story continues.
+@reply_joke
+Ha. Roll for charisma. You win.
+@reply_boast
+Roll for humility. You failed.
+@reply_complaint
+The dice are fickle. That's all.
+@reply_insult
+Roll for insult. Natural one.

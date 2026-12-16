@@ -1,0 +1,48 @@
+three_bet | Putting my foot down.
+cbet | Keep rolling.
+check_raise | Surprise detour.
+value_bet | Green light.
+bluff_bet | Smooth road, I swear.
+slowplay | Cruise control.
+call_allin | I'll take that exit.
+facing_hero_allin | Whoa. That's a jackknife.
+facing_big_bet | That's a heavy load.
+win_small | A small load delivered.
+win_uncontested | Empty road. Lovely.
+lose_small | A pothole.
+lose_big | Blew a tire. Eh. It happens.
+bad_beat_dealt | A fender bender. In my favour.
+cooler | Two trucks, one lane.
+caught_bluffing | Pulled over.
+caught_bluff_dealt | Speed trap. I spotted it.
+hero_stole | You merged in. Clever.
+hero_hero_call | That was a risky exit. It worked.
+busted_by_hero | Out of gas. Thanks for the ride.
+busted_other | {opp} ran off the road.
+rebuy | Refuelling.
+short_stack | Running on fumes.
+chip_leader | I'm the big rig.
+grudge | {opp}. I'll remember that exit.
+revenge | Back on the road.
+hero_streak_win | {streak} wins. You've got the wheel.
+hero_streak_lose | Pump the brakes.
+hero_folds_lots | You've pulled over a lot.
+hero_aggressive | Lead foot, huh.
+hero_passive | Slow lane. Respectable.
+callback_showdown | {lasthand}. Great mile.
+board_flush | Suited. Like a trucker's tan.
+board_paired | Double yellow lines.
+board_straight | Smooth highway.
+board_dry | Miles of nothing. Nebraska.
+river_tank | Thinking. Eleven hours.
+session_start | Start the engine.
+session_end_win | Delivered. Happy.
+session_end_lose | Another pothole.
+reply_joke | Ha. Out here we call that "Tuesday."
+reply_boast | Big talk. Small truck.
+reply_complaint | I've had worse. In a truck.
+reply_insult | Watch it. I have a CB.
+limp | Easing in.
+open_raise | Merging with a raise.
+call_bet | Holding my lane.
+fold_to_bet | Pulling over.

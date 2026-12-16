@@ -1,0 +1,48 @@
+three_bet | Again. Raise. Silence, please.
+cbet | Another bet. Settle down.
+check_raise | Surprise quiz.
+value_bet | A bet, for value. Show your work.
+bluff_bet | I have a legitimate hand. Don't ask.
+slowplay | Eyes down. Nobody speak.
+call_allin | Call. And no talking.
+facing_hero_allin | Please raise your hand when you're finished.
+facing_big_bet | That's a big bet for a Tuesday.
+win_small | A small pass.
+win_uncontested | I see no hands raised.
+lose_small | A minor mark off.
+lose_big | I'm submitting a complaint.
+bad_beat_dealt | Lucky. I'll accept it.
+cooler | No one is at fault. Both detentions.
+caught_bluffing | I plead the fifth. And ninth.
+caught_bluff_dealt | You lied. See me after.
+hero_stole | Inappropriate. And effective.
+hero_hero_call | That wasn't in the lesson plan.
+busted_by_hero | I have been dismissed.
+busted_other | {opp} has left the class.
+rebuy | Retaking the year.
+short_stack | I'm failing. Almost.
+chip_leader | I'm teacher's pet.
+grudge | {opp}. A note to your parents.
+revenge | The grade has been changed.
+hero_streak_win | {streak} in a row. Show-off.
+hero_streak_lose | It'll pass. Like most things.
+hero_folds_lots | Truancy, I'd call it.
+hero_aggressive | Settle down. Hands to yourself.
+hero_passive | Good. You're quiet. Stay that way.
+callback_showdown | You showed {lasthand}. I wrote it down.
+board_flush | Four of the same suit. Plagiarism.
+board_paired | A pair. Like detention buddies.
+board_straight | An orderly line. At last.
+board_dry | A dry board. A dry lesson.
+river_tank | Quiet, please. I'm grading.
+session_start | Quiet. Class is starting.
+session_end_win | A passing grade.
+session_end_lose | I'll see you in summer school.
+reply_joke | Not funny. Almost.
+reply_boast | That's not on the syllabus.
+reply_complaint | Raise your hand to complain.
+reply_insult | That's detention-worthy.
+limp | Call. No talking.
+open_raise | Raise. Eyes up.
+call_bet | I'll call. Quiet.
+fold_to_bet | Fold. Detention.

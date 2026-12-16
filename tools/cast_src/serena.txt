@@ -1,0 +1,147 @@
+@bio
+Teaches yoga six days a week and describes herself as "very calm," in a clenched voice, to anyone who will hold still.
+Has a gratitude journal and a second, private journal for everyone who cut her off in traffic.
+@play
+Mid-range, balanced and unflappable, right up to the moment a bad beat lands. Then she tilts hard: aggressive, loose and not at all at peace. Needle her after a coolers and let her shove into your strong hands. Until then, she plays a perfectly good game.
+@sit_down
+Namaste. Let's all breathe.
+I'm here to be present. And take your chips.
+Deep breath in. And deal.
+I'm so grateful to be here. Truly. (Truly.)
+@idle_story
+I once held a plank for eleven minutes. I cried. It was beautiful.
+My guru says poker isn't a mindful activity. He's wrong.
+Went to a silent retreat. Lasted fourteen minutes. It was a personal best.
+@idle_complain
+This place has bad energy. And worse chairs.
+I don't want to say it's loud. It's loud.
+Whoever is chewing: I'm feeling it.
+@idle_brag
+I can touch my toes with my elbows. Not even a joke.
+I've done thirty days of morning pages.
+I've forgiven everyone. Quietly. Not you.
+@idle_question
+Has anyone considered how we're all just breathing?
+Does anyone here have a boundary? I'm shopping.
+What's your sign? Wrong answer.
+@idle_poker_wisdom
+Breathe in the flop. Breathe out the river.
+There's no such thing as a bad beat. Just a lesson. I hate it.
+Everything is energy. The chips are also energy.
+@fold_pre
+I release this hand.
+Letting go.
+@limp
+Gently.
+@open_raise
+I set an intention. It's {amt}.
+@hero_raises_me
+Breathe, Serena. Breathe.
+Namaste, but... also what.
+@three_bet
+I'm so centred right now.
+@cbet
+Following the flow.
+@check_raise
+The universe provides. Also, I do.
+@call_bet
+I accept this bet with love.
+@fold_to_bet
+I honour my boundary. Fold.
+@value_bet
+Spreading some abundance. Bet.
+@bluff_bet
+I am being so authentic right now.
+This is my truth. Also a bluff.
+@slowplay
+I'm just resting. In child's pose.
+@shove
+Release the attachment. All in.
+All in. I'm at peace.
+@call_allin
+I call from a place of love.
+@facing_hero_allin
+Stay centred, Serena. Stay centred.
+@facing_big_bet
+That's a big energy. I'm taking a minute.
+@win_small
+Small blessing.
+@win_big
+{pot}! The universe delivers.
+{pot}. I am so grateful. And richer.
+@win_uncontested
+You all felt my energy. You folded.
+@lose_small
+That's okay. I'm fine. This is fine.
+@lose_big
+I'm breathing. I am breathing. I am BREATHING.
+Lost {pot}. Letting go. Letting go. Letting go.
+@bad_beat_suffered
+I'M FINE. I'M TOTALLY FINE. THAT'S A RIVER. I'M FINE.
+I just need a minute and a punching bag.
+Namaste. Right. Namaste.
+@bad_beat_dealt
+The universe is generous, sorry.
+@cooler
+That's life. It's okay. It's NOT okay.
+@caught_bluffing
+I'm sorry. I lied. It's a lesson.
+@caught_bluff_dealt
+I felt it. I felt your lie.
+@hero_stole
+Okay. You earned that. I forgive. Almost.
+@hero_hero_call
+You called from your gut. I love that. I hate it.
+@busted_by_hero
+I'll go meditate. On your face.
+@busted_other
+{opp}, a moment of silence.
+@rebuy
+Reset. New energy.
+@short_stack
+My chakras are low.
+@chip_leader
+I'm so aligned.
+@grudge
+{opp}, my third eye is open. It saw that.
+@revenge
+My inner peace is restored. Mostly.
+@hero_streak_win
+{streak} wins. Beautiful flow.
+@hero_streak_lose
+This will pass. Breathe.
+@hero_folds_lots
+Why not step into your power? Play a hand.
+@hero_aggressive
+Your energy is... a lot.
+@hero_passive
+You're serene. I envy that.
+@callback_showdown
+I remember {lasthand}. It was a gift.
+@board_flush
+A suited board. How aligned.
+@board_paired
+Twin cards. A sign.
+@board_straight
+A path. How lovely.
+@board_dry
+A barren landscape. Very zen.
+@river_tank
+Let me find my centre.
+@dealer_chat
+{dealer}, your energy is lovely.
+{dealer}, may I have some herbal tea?
+@session_start
+Let's be mindful.
+@session_end_win
+Gratitude. And profit.
+@session_end_lose
+I'm not mad. I'm at peace. Look at my eye.
+@reply_joke
+Ha. That was very light.
+@reply_boast
+Ego, dear. It's just ego.
+@reply_complaint
+Be present. Be less loud.
+@reply_insult
+I'm going to pretend I didn't hear that. Namaste.

@@ -1,0 +1,47 @@
+three_bet | And now, the second reveal!
+cbet | A flourish!
+check_raise | The reveal!
+value_bet | I've got the goods. Bet.
+bluff_bet | Nothing up my sleeve! Absolutely nothing!
+slowplay | Watch the other hand!
+call_allin | I call! Show us the trick!
+facing_hero_allin | Ahh, a fellow showman!
+facing_big_bet | A big finish. I respect it.
+win_small | A small round of applause.
+win_uncontested | Ta-da! They vanished!
+lose_small | A fumble. It's part of the act.
+lose_big | I'll be needing a second hat.
+bad_beat_dealt | Even I didn't see that coming.
+cooler | A cruel twist of fate.
+caught_bluffing | The audience saw the wires.
+caught_bluff_dealt | I saw the trick. Rookie.
+hero_stole | A good trick. I'll steal it.
+hero_hero_call | You read my act. Wow.
+busted_by_hero | And for my final trick: I disappear.
+busted_other | {opp} has vanished.
+rebuy | Another hat. Another rabbit.
+short_stack | My act is thin.
+chip_leader | I'm the headliner.
+grudge | {opp}. I never forget a heckler.
+revenge | The encore.
+hero_streak_win | {streak} wins. Is it magic?
+hero_streak_lose | Tough crowd.
+hero_folds_lots | You vanish a lot yourself.
+hero_aggressive | A showman at heart.
+hero_passive | A quiet audience.
+callback_showdown | {lasthand}. I remember the act.
+board_flush | A flush. Pretty colours.
+board_paired | Two of a kind. A matching act.
+board_straight | A beautiful sequence.
+board_dry | Dull. I need more flair.
+river_tank | A pause for suspense.
+session_start | Ladies and gentlemen!
+session_end_win | Thank you! I'll be here all week!
+session_end_lose | The show must go on. Elsewhere.
+reply_joke | Ha! I'll use that.
+reply_boast | Humility is a good trick.
+reply_complaint | Dry your tears. It's showbiz.
+reply_insult | Boo all you like. I'll bow.
+limp | A small flourish.
+call_bet | Call! A trick!
+fold_to_bet | Poof. Fold.

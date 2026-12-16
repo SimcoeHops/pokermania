@@ -1,0 +1,46 @@
+three_bet | Big wave! I'm in!
+cbet | A small stroke.
+check_raise | Whistle! Check-raise!
+value_bet | Water's warm. Bet.
+bluff_bet | No danger here. I swear.
+slowplay | Just floating. Don't mind me.
+call_allin | I'm in. Cannonball.
+facing_hero_allin | Red flag! Everybody out!
+facing_big_bet | That's a hurricane.
+win_small | A small wave. Nice.
+win_uncontested | Nobody wanted to swim.
+lose_small | Splash. Whatever.
+lose_big | I got pulled out to sea.
+bad_beat_dealt | Sorry! Riptide!
+cooler | A wave collision.
+caught_bluffing | I got caught in the surf.
+caught_bluff_dealt | I saw your fin.
+hero_stole | You swam under me. Nice.
+hero_hero_call | That call was a rescue.
+busted_by_hero | Swimming home now.
+busted_other | {opp} didn't make it back.
+rebuy | New float, please.
+short_stack | Stack's getting shallow.
+chip_leader | I'm in the deep end.
+grudge | {opp}. I'm watching you, from the tower.
+revenge | Rescue complete.
+hero_streak_win | {streak} wins. Strong swimmer.
+hero_streak_lose | Keep floating. It'll pass.
+hero_folds_lots | You don't like the deep end.
+hero_aggressive | Don't wear yourself out.
+hero_passive | You're a floater. That's smart.
+callback_showdown | {lasthand}. I remember. Big wave.
+board_flush | A school of fish.
+board_paired | Twin sharks.
+board_straight | A pier of cards.
+board_dry | Dry sand. Nothing.
+river_tank | Rising tide. Thinking.
+session_start | Whistle's ready.
+session_end_win | Safe swim.
+session_end_lose | I'll just wade next time.
+reply_joke | Ha! Splash!
+reply_boast | Big wave. Small beach.
+reply_complaint | Breathe. Float.
+reply_insult | Whistle. Foul.
+open_raise | Out past the buoy!
+call_bet | Wading in.

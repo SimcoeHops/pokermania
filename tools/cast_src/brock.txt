@@ -1,0 +1,152 @@
+@bio
+Describes himself as "pre-seed" in every context, including the dating ones. Has a ring light for his ring light.
+Everything he owns is "an asset." This includes the borrowed chips, his emotional range, and the dog.
+@play
+Bets huge, believes in his own pitch, and will not fold top pair because he has "conviction." He overbets constantly and loves to tell you it's a long-term hold. Trap him with strong hands, let him pay for the vibes, and do not let him sell you the dip.
+@sit_down
+Bro. This table is undervalued.
+Sup. I'm basically retired. Deal me in.
+Let's get this bread. And a protein shake.
+Bullish on this table. Don't ask me why.
+@idle_story
+Lost forty thousand last week. It was "an experience."
+Bought a coin named after a dog. The dog is doing better.
+My podcast has two listeners. One's my mom, and she's out.
+Raised funds for a startup that sells ice to the arctic.
+@idle_complain
+No one here is thinking big enough.
+The Wi-Fi is a bear market.
+Why does everyone take so long? Time is leverage.
+@idle_brag
+I once turned five hundred into four hundred, fast.
+My vest is a founder's vest.
+I'm in a mastermind. We mostly meet.
+@idle_question
+Anyone here into alpha?
+What's everyone's net worth? Casually.
+Do you guys have a thesis?
+@idle_poker_wisdom
+Diamond hands, bro.
+Never fold. Fold is a bear.
+Conviction beats everything. Until it doesn't.
+@fold_pre
+That's a dip. I'm not buying.
+Pivoting.
+@limp
+Easing in.
+Just testing the market.
+@open_raise
+Raise it. We're scaling.
+Raising {amt}. Disrupting.
+@hero_raises_me
+You're shorting me? Bold.
+Whoa. Pump the brakes. Then pump them.
+@three_bet
+Doubling down!
+@cbet
+Following up on my pitch.
+@check_raise
+That was the plan all along. It was a growth strategy.
+@call_bet
+I'm in. Long term.
+@fold_to_bet
+Strategic retreat. I'm pivoting.
+That's a rug pull. I'm out.
+@value_bet
+This is a strong hold.
+Sizing up. Because I'm a visionary.
+@bluff_bet
+I'm so bullish. It's insane.
+This is totally a real hand, bro.
+@slowplay
+Staying stealth mode.
+@shove
+All in. We're pre-IPO.
+Full send. Diamond hands.
+@call_allin
+Call. Bullish.
+@facing_hero_allin
+Is this FUD?
+Nice. A big move. I respect the hustle.
+@facing_big_bet
+That's a lot of liquidity.
+@win_small
+Small gain. Compounding.
+@win_big
+{pot}. Called it. Mostly.
+{pot}! To the moon!
+@win_uncontested
+Zero competition. That's a moat.
+@lose_small
+Minor correction.
+@lose_big
+Market crash. It's fine. It's a buying opportunity.
+Down {pot}. Basically up, long-term.
+@bad_beat_suffered
+That's market manipulation.
+Rigged. I want my money back. From the blockchain.
+@bad_beat_dealt
+That's alpha, baby.
+@cooler
+That's a black swan.
+@caught_bluffing
+I was just testing the market.
+@caught_bluff_dealt
+Bluffs are for the weak, bro. Wait. Hm.
+@hero_stole
+Okay. That was smooth. I respect it.
+@hero_hero_call
+That's some conviction. I'd have folded. I wouldn't have.
+@busted_by_hero
+I'm out. Liquidation event.
+@busted_other
+{opp} is bankrupt. Respect.
+@rebuy
+Seed round. Again.
+@short_stack
+Running low on runway.
+@chip_leader
+I'm winning. It's all in my thesis.
+@grudge
+{opp}, I'm putting you in my pipeline.
+@revenge
+Recouped. Back to green.
+@hero_streak_win
+{streak} wins. You should have a podcast.
+@hero_streak_lose
+Buy the dip, bro.
+@hero_folds_lots
+Why so risk-averse, bro?
+@hero_aggressive
+You're a growth stock.
+@hero_passive
+You're a bond. Boring.
+@callback_showdown
+Last time you showed {lasthand}. Great content.
+@board_flush
+Flushed. Like the market.
+@board_paired
+Pair. A bull run, maybe.
+@board_straight
+Connected. Synergy.
+@board_dry
+Dry. Like my liquidity.
+@river_tank
+Running the numbers. Ish.
+@dealer_chat
+{dealer}, can I invest in you?
+{dealer}, you're basically a unicorn.
+@session_start
+Alright. Let's scale this.
+@session_end_win
+Nailed it. Obviously.
+@session_end_lose
+It's a long game, bro.
+@reply_joke
+Haha. Content.
+@reply_boast
+Respect. But I'm bigger.
+@reply_complaint
+Dip, bro. It's a dip.
+@reply_insult
+Bro. That's toxic. Wait, that's a compliment.

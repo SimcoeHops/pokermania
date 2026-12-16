@@ -1,0 +1,46 @@
+three_bet | And I raise thee further!
+cbet | A second charge!
+check_raise | A trap, set with honour!
+value_bet | A noble hand! Pay thy tribute!
+bluff_bet | I would never deceive thee, friend.
+slowplay | I shall bide my time.
+call_allin | I accept the duel!
+facing_hero_allin | A challenge of the highest order!
+facing_big_bet | A mighty bet. I tremble. A little.
+win_small | A modest spoil.
+win_uncontested | The cowards fled!
+lose_small | A scratch, no more.
+lose_big | A grievous wound. Fetch the squire.
+bad_beat_dealt | I did not deserve it. I accept it.
+cooler | A fair fight. A cruel end.
+caught_bluffing | Mine honour is stained.
+caught_bluff_dealt | A liar! A cur!
+hero_stole | A thief! A worthy one.
+hero_hero_call | I salute thy courage.
+busted_by_hero | I yield. May the gods sing of this.
+busted_other | {opp} has fallen. A moment of silence.
+rebuy | Another purse from the royal treasury.
+short_stack | My coffers are thin.
+chip_leader | I rule this hall!
+grudge | {opp}. Our duel is not done.
+revenge | Justice! Hark!
+hero_streak_win | {streak} victories. Thou art a legend.
+hero_streak_lose | Keep thy chin up, brave one.
+hero_folds_lots | Thou art a cautious knight.
+hero_aggressive | A true warrior! I like thee.
+hero_passive | A defensive stance. Wise, perhaps.
+callback_showdown | I recall {lasthand}. A glorious battle.
+board_flush | Many matching banners!
+board_paired | A pair of twin banners!
+board_straight | A fine road. Let us ride.
+board_dry | A barren plain. How dull.
+river_tank | I must consult my honour.
+session_start | To arms!
+session_end_win | Victory! Raise a tankard!
+session_end_lose | I shall return, stronger.
+reply_joke | A jest, a fine jest!
+reply_boast | Pride before the fall.
+reply_complaint | Be strong, friend.
+reply_insult | Mind thy tongue, rogue.
+limp | I shall join the revelry.
+call_bet | I'll meet thy wager.

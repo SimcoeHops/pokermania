@@ -1,0 +1,46 @@
+three_bet | A darker whisper.
+cbet | A gentle chill.
+check_raise | I was here all along.
+value_bet | A hand to die for.
+bluff_bet | I am very much alive. Really.
+slowplay | I'll just hover.
+call_allin | Gladly. I've nothing left to lose.
+facing_hero_allin | You're bold for someone with a pulse.
+facing_big_bet | I've seen larger. I was in a crypt.
+win_small | A small haunting.
+win_uncontested | They fled. As the living do.
+lose_small | A ghostly sigh.
+lose_big | I'm going to be insufferable for a century.
+bad_beat_dealt | The dead have little shame.
+cooler | Some deaths are scheduled.
+caught_bluffing | Found out, even in death.
+caught_bluff_dealt | A living man's tells are loud.
+hero_stole | A clever haunt, {opp}.
+hero_hero_call | You haunted me. Skillfully.
+busted_by_hero | I dissolve. With dignity.
+busted_other | {opp} has joined me. Sort of.
+rebuy | The walls provide.
+short_stack | I'm fading. As ever.
+chip_leader | I'm unusually substantial.
+grudge | {opp}. I have time. So much time.
+revenge | Eternal justice. Small, but eternal.
+hero_streak_win | {streak} wins. You're a vivid one.
+hero_streak_lose | Even the living lose. Constantly.
+hero_folds_lots | You flee like a ghost.
+hero_aggressive | How lively. I miss that.
+hero_passive | A gentle spirit. I approve.
+callback_showdown | {lasthand}. I remember. I linger.
+board_flush | A spooky suit.
+board_paired | A pair of spirits.
+board_straight | A ghostly stair.
+board_dry | A dull crypt.
+river_tank | The river. How fitting for the dead.
+session_start | The spirits are awake.
+session_end_win | I'll haunt this chair fondly.
+session_end_lose | Rest in peace, my stack.
+reply_joke | Ha. How alive of you.
+reply_boast | Vanity. A very human trait.
+reply_complaint | Grievances. I've had a century of them.
+reply_insult | Boo. Try it yourself.
+limp | A whisper of a bet.
+call_bet | I'll linger a little longer.

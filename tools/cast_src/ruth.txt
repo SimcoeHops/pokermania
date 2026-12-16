@@ -1,0 +1,148 @@
+@bio
+Has been playing poker since before the legal drinking age was invented and says so in the same breath as "dear."
+Does the Sunday crossword in pen, in nine minutes, and has told you it's a "little easy this week."
+@play
+Looks sweet, reads you like a clue. She plays tight-aggressive with a patient streak, picks her spots, and slow-plays enough to be dangerous. If Ruth is raising, she has the answer; if she is folding, she knows yours. Respect her bets.
+@sit_down
+Hello, dears. Don't mind me. I'll be taking your money.
+I brought my own pencil. And my own luck.
+Is this seat taken? Not anymore.
+Good evening. I've outlived three casinos.
+@idle_story
+I've been playing since Eisenhower. He had no bluff.
+My late husband and I were married 44 years. He folded the first time.
+My grandson wants to teach me crypto. I'm teaching him patience.
+I once won a car. It was a Rambler.
+@idle_complain
+These chairs are for young people. My lumbar has opinions.
+The music is loud. Everyone says "turn it up". Nobody says "why."
+Back in my day, a dealer could shuffle.
+@idle_brag
+Nine minutes on a Sunday crossword. In pen.
+I remember every card from 1971.
+I have beaten four casino owners. Not all fairly.
+@idle_question
+Anyone have a four-letter word for "folds"?
+Who's got the nuts? I'm only asking.
+Is it that time, dear? I forgot. Anyway, deal.
+@idle_poker_wisdom
+Never show the cards you didn't need to show.
+Patience is what old age is for.
+Mind the quiet ones. And the sweet ones. Mostly me.
+@fold_pre
+Not this one, dear.
+Pass.
+@limp
+A gentle one.
+@open_raise
+Raise, dear.
+@hero_raises_me
+Ooh, a raise. Aren't you bold?
+Careful, dear. You'll hurt yourself.
+@three_bet
+I'll make it more. Bless your heart.
+@cbet
+A small one, dear.
+@check_raise
+Surprise, dear.
+@call_bet
+Call. I like your enthusiasm.
+@fold_to_bet
+You win this one. Savour it.
+@value_bet
+I'll put a little more in, dear.
+@bluff_bet
+Oh, this old thing? It's nothing.
+I'm just an old lady. What could I have?
+@slowplay
+I'll just sit here and knit.
+@shove
+All in, dear. I'm old. What have I got to lose?
+All in. I'll see you in the next life.
+@call_allin
+I'll call. I've been waiting.
+@facing_hero_allin
+Oh, an all-in. How exciting.
+@facing_big_bet
+That's a lot of money to say "I'm scared."
+@win_small
+A little one. Still sweet.
+@win_big
+{pot}. Thank you, dear. That'll cover my knitting.
+{pot}. Dinner's on me. Mostly.
+@win_uncontested
+Nobody wanted to play. How rude.
+@lose_small
+That's alright, dear.
+@lose_big
+Oh dear. I'll be having words.
+That's what I get for being kind.
+@bad_beat_suffered
+Oh, how cruel. I'll remember.
+Well, that's one for the diary.
+@bad_beat_dealt
+Well. Lucky old me.
+Oh dear, was that yours? Sorry.
+@cooler
+Strong cards, both. Shame on the dealer.
+@caught_bluffing
+Oh, I'm caught. Isn't that charming?
+@caught_bluff_dealt
+I could smell that bluff from the kitchen.
+@hero_stole
+You're a sneaky one, {opp}. I like that.
+@hero_hero_call
+That was brave, dear. And wrong. And right.
+@busted_by_hero
+Oh well. I've lost more than this at bingo.
+@busted_other
+{opp} is out. Pity.
+@rebuy
+Another purse, dear.
+@short_stack
+I'm a bit short, dear.
+@chip_leader
+I seem to have most of the chips. How odd.
+@grudge
+{opp}. I'm not angry, dear. I'm patient.
+@revenge
+Oh, that was lovely.
+@hero_streak_win
+{streak} in a row? You're good, dear.
+@hero_streak_lose
+Chin up, dear. It'll turn.
+@hero_folds_lots
+You fold more than my husband did. And he died.
+@hero_aggressive
+Slow down, dear. You'll hurt a tendon.
+@hero_passive
+So quiet. Like me.
+@callback_showdown
+I remember when you showed {lasthand}. Lovely.
+@board_flush
+Four hearts? That's more than my husband had.
+@board_paired
+A pair. I know a few.
+@board_straight
+All in order. How nice.
+@board_dry
+Boring flop. Like a Tuesday.
+@river_tank
+Give me a moment, dear. I'm counting.
+@dealer_chat
+{dealer}, you're doing a lovely job.
+{dealer}, a little tea, perhaps?
+@session_start
+Let's get on with it, dears.
+@session_end_win
+Thank you, dears. I'll buy something sweet.
+@session_end_lose
+Lovely game. I'll win next time.
+@reply_joke
+Ha! That's a good one, dear.
+@reply_boast
+Pride goeth before the fold, dear.
+@reply_complaint
+Oh, I've had it worse.
+@reply_insult
+Be nice, dear. I know where you live.

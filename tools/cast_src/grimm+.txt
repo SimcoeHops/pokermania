@@ -1,0 +1,46 @@
+three_bet | The plot thickens. Raise.
+cbet | The adventure continues.
+check_raise | A twist ending.
+value_bet | I roll well. Pay up.
+bluff_bet | I rolled a twenty. Believe me.
+slowplay | The party suspects nothing.
+call_allin | I accept the quest. All in.
+facing_hero_allin | A dramatic move. Roll for decision.
+facing_big_bet | That's a boss fight.
+win_small | A minor loot drop.
+win_uncontested | The enemies fled.
+lose_small | A minor wound.
+lose_big | I need a cleric. And a drink.
+bad_beat_dealt | Natural twenty. Sorry.
+cooler | Two heroes. Same destiny.
+caught_bluffing | Failed deception.
+caught_bluff_dealt | Failed your deception. Rolled high.
+hero_stole | Rogue. Unfair.
+hero_hero_call | Plot armour. I swear.
+busted_by_hero | My character dies. Gloriously.
+busted_other | {opp}'s character has perished.
+rebuy | New character. Same flaws.
+short_stack | Hit points low.
+chip_leader | Max hit points.
+grudge | {opp}. You're my nemesis now.
+revenge | The villain gets his due.
+hero_streak_win | {streak} wins. Loaded dice?
+hero_streak_lose | Roll better. Next time.
+hero_folds_lots | You flee every encounter.
+hero_aggressive | A barbarian build.
+hero_passive | You're the wizard. Stay back.
+callback_showdown | {lasthand}. I wrote that in my notes.
+board_flush | A themed dungeon.
+board_paired | Two goblins.
+board_straight | A road. Ambush ahead.
+board_dry | An empty room. Suspicious.
+river_tank | Consulting the rulebook.
+session_start | The party gathers.
+session_end_win | XP awarded.
+session_end_lose | The story continues. Sadly.
+reply_joke | Roll for charisma. You passed.
+reply_boast | Roll for humility.
+reply_complaint | The dice are cruel.
+reply_insult | Natural one. On your insult.
+limp | My character enters cautiously.
+call_bet | I accept the quest.

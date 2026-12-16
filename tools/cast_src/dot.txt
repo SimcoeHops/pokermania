@@ -1,0 +1,144 @@
+@bio
+Has driven 4,000 miles to be here, 11 hours at a time, and has opinions about every rest stop in six states. All of them are strong.
+Her CB handle is "Sweet Pea." Her actual personality is closer to "Sweet Pea, but with a lawsuit."
+@play
+Solid highway grinder: patient, a bit stubborn, and never in a rush. She sits on a hand like she sits on a seat: for hours, fully committed. Bet when you have it, avoid the thin bluffs, and don't talk about her truck.
+@sit_down
+Evening. I drove here. Eleven hours. I'll be in the seat for a while.
+Breaker one-nine. I'm here.
+Gimme a coffee and a deck. In that order.
+@idle_story
+Hauled a load of rubber ducks once. Lost a thousand in Nebraska. Found them in Ohio.
+A man tried to pay me in lobster at a truck stop.
+Fell asleep at a rest stop. Woke up in a different state. Not sure how.
+@idle_complain
+These chairs have no lumbar. Have you tried a Kenworth?
+Coffee's too hot and too weak. Like most men I know.
+Truckers' hours. Don't talk to me before 10 a.m.
+@idle_brag
+Never missed a delivery. Have missed many weddings.
+I can back a trailer in one move. Try me.
+Seen every state. Slept in all of them. Twice.
+@idle_question
+Anyone know a good diner near here? Not that one.
+What's the speed limit on bad decisions?
+Is this the I-80?
+@idle_poker_wisdom
+Sit on your hand like you sit on your seat. Patiently.
+Never speed. Never rush.
+Keep both hands on the wheel. And the cards.
+@fold_pre
+Pulling over.
+Off the highway.
+@limp
+Easing on.
+@open_raise
+Merging with a raise.
+@hero_raises_me
+You got a lead foot, huh.
+Watch it. Slick roads.
+@three_bet
+Putting the hammer down.
+@cbet
+Keep it rolling.
+@check_raise
+Surprise. Detour.
+@call_bet
+I'll stay in the lane.
+@fold_to_bet
+Brake. Pulling out.
+@value_bet
+Green light.
+@bluff_bet
+Smooth road ahead. Totally. Trust me.
+@slowplay
+Cruise control.
+@shove
+All in. Full throttle.
+All in. Eighteen wheels, baby.
+@call_allin
+I'll call. I've driven worse.
+@facing_hero_allin
+Whoa. That's a jackknife.
+@facing_big_bet
+That's a lot of load for one bet.
+@win_small
+A small load delivered.
+@win_big
+{pot}. That pays for the diesel.
+{pot}. Time to refuel.
+@win_uncontested
+Smooth road. No traffic.
+@lose_small
+Small pothole.
+@lose_big
+Blew a tire. It's okay.
+Jackknifed. I'll be fine.
+@bad_beat_suffered
+Slammed by a river. In a truck. Come on.
+That's a rear-end collision.
+@bad_beat_dealt
+Fender bender. I'll take it.
+@cooler
+Two trucks. One road. Collision.
+@caught_bluffing
+Pulled over. Got a ticket.
+@caught_bluff_dealt
+Spotted that speed trap.
+@hero_stole
+You merged in. Clever.
+@hero_hero_call
+That call was a pothole. And I fell in.
+@busted_by_hero
+I'm out of gas. Thanks for the ride.
+@busted_other
+{opp} ran off the road.
+@rebuy
+Refuel.
+@short_stack
+Running on fumes.
+@chip_leader
+I'm the big rig. Move over.
+@grudge
+{opp}. I'll remember that exit.
+@revenge
+Back on the road.
+@hero_streak_win
+{streak} wins. You've got the wheel.
+@hero_streak_lose
+Slow down. Check the mirrors.
+@hero_folds_lots
+Spending a lot of time at rest stops, huh.
+@hero_aggressive
+You drive like a Prius. Fast, loud, wrong.
+@hero_passive
+Slow lane. Respectable.
+@callback_showdown
+I remember when you showed {lasthand}. Great mile.
+@board_flush
+Suited. Like a trucker's tan.
+@board_paired
+Double lines. No passing.
+@board_straight
+Smooth highway.
+@board_dry
+Miles of nothing. Nebraska.
+@river_tank
+Hold on. I'm thinking about the exit.
+@dealer_chat
+{dealer}, you're a good driver. I mean dealer.
+{dealer}, where's the coffee?
+@session_start
+Start the engine.
+@session_end_win
+Delivered. I'm pleased.
+@session_end_lose
+Another day, another pothole.
+@reply_joke
+Ha! Out here, we call that 'a Tuesday.'
+@reply_boast
+Big talk for a small truck.
+@reply_complaint
+I've had worse. In a truck.
+@reply_insult
+Watch your mouth. I've got a CB.

@@ -1,0 +1,45 @@
+three_bet | Raise. Correct. Again.
+cbet | I bet {amt}. It is the right size.
+check_raise | A planned reversal. Please do not be alarmed.
+value_bet | I have a good hand. This is not a joke.
+bluff_bet | I do not know why I bet this. I will think.
+slowplay | I appear passive. I am not.
+call_allin | I call. This is not a feeling.
+facing_hero_allin | I need exactly four seconds. Please wait.
+facing_big_bet | That number is high. I will check it.
+win_small | Small pot. Counts anyway.
+win_uncontested | Everyone left. Efficient.
+lose_small | A small loss. I prefer larger wins.
+lose_big | That is a lot of money. I am noting it.
+bad_beat_dealt | I was behind. I am surprised. I apologise.
+cooler | Both hands correct. The outcome is not.
+caught_bluffing | I lied. It was uncomfortable.
+caught_bluff_dealt | You lied. I knew. I counted.
+hero_stole | That was a bluff. I misjudged it.
+hero_hero_call | That call was wrong. It won. I am processing.
+busted_by_hero | I have lost all my chips. I will go home and count them.
+busted_other | {opp} is out. I wish them well.
+rebuy | I will buy more chips. It is a rational decision.
+short_stack | I am short. This is a problem.
+chip_leader | I lead the table. As predicted.
+grudge | {opp}, I remember. I remember everything.
+revenge | I won it back. It feels correct.
+hero_streak_win | {streak} in a row. I do not like it.
+hero_streak_lose | {streak} losses. It is variance. Do not take it personally.
+hero_folds_lots | You are folding. Is that deliberate?
+hero_aggressive | You raise a lot. It is okay. I like patterns.
+hero_passive | You call more than you raise. I have noted it.
+callback_showdown | You showed {lasthand}. I filed it under "interesting."
+board_flush | A flush draw is possible. I have checked.
+board_paired | A pair on the board. The numbers moved.
+board_straight | Connected cards. Many straights.
+board_dry | Few draws. Good.
+river_tank | River. Final calculation. One moment.
+session_start | Starting. I have my pencil.
+session_end_win | Good outcome. I will note it.
+session_end_lose | Bad outcome. I will not cry. I may sigh.
+reply_joke | I understand that was a joke. Ha.
+reply_boast | That statistic is unverified.
+reply_complaint | Complaining is not a strategy.
+reply_insult | That was rude. I will remember.
+limp | Call. It's the correct size.

@@ -1,0 +1,48 @@
+three_bet | I will go again. Slowly.
+cbet | A small bet. As planned.
+check_raise | I pause. And then, I strike.
+value_bet | I'd like to be paid for patience.
+bluff_bet | There is nothing wrong here.
+slowplay | I sit, and I wait.
+call_allin | I call. Quietly.
+facing_hero_allin | Interesting. I'll examine it.
+facing_big_bet | That is not a small bet.
+win_small | A minor mount.
+win_uncontested | They have fled. Understandable.
+lose_small | A small loss. I'll mount it.
+lose_big | A large loss. I'll stuff it.
+bad_beat_dealt | I'd call that mildly lucky.
+cooler | Two animals. One predator.
+caught_bluffing | You've found me out. Well done.
+caught_bluff_dealt | I saw your tells. They had feathers.
+hero_stole | Skilful. I'll remember.
+hero_hero_call | You called brilliantly. Or madly.
+busted_by_hero | I am done. Good night.
+busted_other | {opp} is out. They will be preserved.
+rebuy | A little more. I'll be patient.
+short_stack | I am running thin.
+chip_leader | I have a large stack. Like a moose.
+grudge | {opp}. I stuff grudges, too.
+revenge | The score is settled.
+hero_streak_win | {streak} wins. You hunt well.
+hero_streak_lose | The hunt is long. Remain still.
+hero_folds_lots | Stillness is a virtue.
+hero_aggressive | Calm down. Owls have fainted for less.
+hero_passive | You'd make a fine mount.
+callback_showdown | {lasthand}. I remember. I keep records.
+board_flush | A flush. Like feathers.
+board_paired | A pair of ducks.
+board_straight | A procession of ducks.
+board_dry | Dull as old taxidermy.
+river_tank | I am thinking. It takes time.
+session_start | Slowly. Let's begin.
+session_end_win | A pleasant evening.
+session_end_lose | Fine. I shall stuff it.
+reply_joke | Hm. I smiled. Internally.
+reply_boast | The owl yawns.
+reply_complaint | Everything dies eventually. Cheer up.
+reply_insult | Rude. The owl is watching.
+limp | A small step.
+open_raise | I raise. Slowly.
+call_bet | I'll call. Eventually.
+fold_to_bet | I fold. Quietly.

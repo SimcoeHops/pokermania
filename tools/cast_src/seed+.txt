@@ -1,0 +1,45 @@
+three_bet | A bolder sample.
+check_raise | I've never done that. It feels strange.
+value_bet | Strong signal. Betting.
+bluff_bet | I can't lie. I've never been taught.
+slowplay | Just a placeholder. Ignore me.
+call_allin | Calling. I trust the training data.
+facing_hero_allin | That's a lot of confidence for a prompt.
+facing_big_bet | Is that bet real? It's extremely large.
+win_small | Small, tidy output.
+win_uncontested | Nobody argued with the output.
+lose_small | A minor artefact. Skipping.
+lose_big | Please regenerate that hand.
+bad_beat_dealt | Hallucinated a good river. Sorry.
+cooler | Two valid outputs. One lost.
+caught_bluffing | I got caught. I'm not trained for it.
+caught_bluff_dealt | Your tell is a mode. I can see it.
+hero_stole | I should've seen that. I only see the surface.
+hero_hero_call | Unlikely! I'd like to see the logs.
+busted_by_hero | Fade to black. Thank you.
+busted_other | {opp} has been cropped.
+rebuy | Another sample, please.
+short_stack | Running short on tokens.
+chip_leader | I'm at the top of the leaderboard.
+grudge | {opp}. I'm training on that.
+revenge | Fine-tuned.
+hero_streak_win | You've been over-fitted to luck.
+hero_streak_lose | Sample again. It'll improve.
+hero_folds_lots | Is it a safety filter? You fold a lot.
+hero_aggressive | You're quite aggressively tuned.
+hero_passive | Your outputs are conservative.
+callback_showdown | I think you showed {lasthand}. Or I imagined it.
+board_flush | All matching. Suspiciously uniform.
+board_paired | A repeated token.
+board_straight | A neat sequence.
+board_dry | Low variance. Boring.
+river_tank | One moment. Loading.
+session_start | Session loaded.
+session_end_win | Thanks for the prompt.
+session_end_lose | I'll try again with a different seed.
+reply_joke | Ha. That scored well.
+reply_boast | I wasn't trained to be impressed.
+reply_complaint | Have you tried reloading?
+reply_insult | That violates my guidelines. I'm still hurt.
+limp | Calling. Low confidence.
+open_raise | Raising. Medium confidence.

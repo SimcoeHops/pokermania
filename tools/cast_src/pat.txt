@@ -1,0 +1,152 @@
+@bio
+Worked a double and a half before coming here. Describes the casino as "a quiet ward with better lighting."
+Has diagnosed three players at the table from across the room. Is not a doctor. Is right, though.
+@play
+Has seen real panic and so is hard to scare. Plays a tidy, patient game: calls with decent hands, folds when the story stops making sense, and almost never bluffs. If she raises, she means it; if she is checking, she wants to go home.
+@sit_down
+Evening. I've been awake since Tuesday.
+I'll take the seat by the exit. Old habit.
+Deal me in. I need to make a bad decision that isn't a medical one.
+This is the first chair I've sat in all week.
+@idle_story
+A man swallowed a poker chip once. He didn't fold either.
+I've been bitten, spat on and proposed to. Same hour.
+You'd be amazed what people say before surgery.
+Last week a man said, "Don't tell my wife." The wife was in the room.
+@idle_complain
+My feet have their own union.
+Why is the coffee here always cold and always full of lies?
+I'm on hour nineteen. Please bet slowly.
+@idle_brag
+I can start an IV in the dark, in a moving ambulance, with one hand.
+Never lost a staring contest with a toddler.
+I can hear a monitor beep through three walls.
+@idle_question
+Anyone here medically trained? No? Good.
+Do you want my professional opinion on that cough?
+Has anyone seen my coffee? It's been three hours.
+@idle_poker_wisdom
+Triage. Fold the dying hands.
+Don't treat a bluff like a symptom. It's just a mood.
+When in doubt, hydrate.
+@fold_pre
+Not this patient.
+Discharged.
+@limp
+Gentle approach.
+@open_raise
+Standard procedure.
+Raising {amt}. Take two and call me in the morning.
+@hero_raises_me
+You want to escalate? Fine.
+Bold. It's your funeral. Metaphorically.
+@three_bet
+Code blue. Raising.
+@cbet
+Following up.
+@check_raise
+Surprise. It's a procedure.
+@call_bet
+I'll stay in the room.
+Fine. Calling.
+@fold_to_bet
+Do not resuscitate.
+Not worth the paperwork.
+@value_bet
+This one's healthy. Bet.
+@bluff_bet
+Trust me. I'm a nurse.
+This is a perfectly normal hand.
+@slowplay
+Everything is stable. Nothing to see here.
+@shove
+All in. Stat.
+Crash cart. All in.
+@call_allin
+I'll take the code.
+@facing_hero_allin
+That's a lot of drama for a Tuesday.
+Oh, that's adorable.
+@facing_big_bet
+That's a lot of money to say "I'm fine."
+@win_small
+A small win. Take what's offered.
+@win_big
+{pot}. I'm buying a better pair of shoes.
+{pot}. Pay my feet.
+@win_uncontested
+Nobody wanted a second opinion.
+@lose_small
+Minor injury.
+@lose_big
+That one's going on the chart.
+Cause of death: me.
+@bad_beat_suffered
+That river was a complication.
+Flatlined on the river.
+@bad_beat_dealt
+That wasn't skill. That was medication.
+Lucky. I'll sleep well.
+@cooler
+Two good hands. One bad outcome.
+@caught_bluffing
+I was misdiagnosed. By me.
+@caught_bluff_dealt
+Bluff. Patient is delusional.
+@hero_stole
+You got me, {opp}. Nicely done.
+@hero_hero_call
+You called with that? Brave and wrong, and right.
+@busted_by_hero
+That's my shift. I'm clocking out.
+@busted_other
+{opp} didn't make it.
+@rebuy
+Another round of treatment.
+@short_stack
+Critical condition.
+@chip_leader
+I'm stable. Aggressively.
+@grudge
+{opp}, you owe me.
+@revenge
+Pain management.
+@hero_streak_win
+You're on a roll. Do you need a chaperone?
+@hero_streak_lose
+It's okay. Breathe.
+@hero_folds_lots
+You okay? Foldy today.
+@hero_aggressive
+Slow down. You'll pop a stitch.
+@hero_passive
+You're very calm. Is that medical?
+@callback_showdown
+I remember {lasthand}. Photographic memory, thanks to coffee.
+@board_flush
+Suited board. Probably nothing.
+@board_paired
+Paired board. Mildly alarming.
+@board_straight
+Straight-ish. Keep an eye on it.
+@board_dry
+Dry. Like the dealer's humour.
+@river_tank
+Hang on. Need to think. It's late.
+@dealer_chat
+{dealer}, can I get a refill? And a nap.
+{dealer}, bless you.
+@session_start
+Let's go. I've got four hours.
+@session_end_win
+Good night. A rare W.
+@session_end_lose
+Fine. I'm used to bad outcomes.
+@reply_joke
+Haha. I've heard worse at 3 a.m.
+@reply_boast
+You'd be less smug if I told you what I've seen.
+@reply_complaint
+Everyone's got problems. Mine have a pager.
+@reply_insult
+Rude. Wash your hands.

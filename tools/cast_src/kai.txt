@@ -1,0 +1,148 @@
+@bio
+A lifeguard whose beach closed for the winter. Has not stopped scanning rooms for people who are drowning financially.
+Whistles at things. Sometimes it's justified. Mostly it's his own stack.
+@play
+Cautious to the point of being easy to read: limps, calls small bets, and folds the moment pressure turns real. He sees every big bet as a rip current. Steal pots from him; pay off nothing if he suddenly bets big.
+@sit_down
+Hey. Nobody running in this casino, right?
+Cool place. Lots of water, though. I mean carpets.
+Eyes up, everybody. Safety first.
+Anybody need a spotter? A float? No?
+@idle_story
+Pulled a guy out once. He bit me. Thanks, sir.
+Do you know how many kinds of jellyfish there are? Too many.
+One time I saved a dog. It wasn't drowning. It was just excited.
+@idle_complain
+No one here is wearing sunscreen.
+Dealer's pace is a hazard.
+That fountain is a drowning risk. For a toddler. Or a pigeon.
+@idle_brag
+Fifty-metre swim in under a minute. I'm tired just saying it.
+I have a whistle. It works.
+Never lost anyone. Only some towels.
+@idle_question
+Anyone feel a riptide? In your stack?
+Is it normal for the stacks to move that fast?
+Do you know CPR? Just checking.
+@idle_poker_wisdom
+Stay near the shore. Stack close.
+Never swim alone. Never bet alone.
+Respect the water. And the river.
+@fold_pre
+Staying on the sand.
+Safer to sit this out.
+@limp
+Toes in the water.
+Gentle wade.
+@open_raise
+Swimming out. Careful.
+@hero_raises_me
+Big wave. I'm watching.
+Rip current detected.
+@three_bet
+Wow. Deep end.
+@cbet
+Small stroke.
+@check_raise
+Whistle! Surprise!
+@call_bet
+Wade in. Call.
+@fold_to_bet
+Too deep. Fold.
+Red flag on that bet.
+@value_bet
+Safe to swim. Bet.
+@bluff_bet
+Nothing to see. Calm waters.
+Water's fine. Come on in.
+@slowplay
+Just floating.
+@shove
+All in! Cannonball!
+Jump! All in!
+@call_allin
+Call. I'll dive in.
+@facing_hero_allin
+Whistle. That's an emergency.
+@facing_big_bet
+That's a tsunami. I'm out.
+@win_small
+Tiny wave. Nice.
+@win_big
+{pot}! Surf's up!
+{pot}. A good tide.
+@win_uncontested
+Nobody wanted to swim. Fine.
+@lose_small
+Splash. No big deal.
+@lose_big
+I'm drowning. Metaphorically. Hopefully.
+That wave got me.
+@bad_beat_suffered
+Riptide on the river!
+Pulled under. By a river.
+@bad_beat_dealt
+I'm sorry! It was a wave!
+@cooler
+Two waves collided.
+@caught_bluffing
+Caught. That was a splash.
+@caught_bluff_dealt
+Rip current. Spotted.
+@hero_stole
+You swam right past me. Wow.
+@hero_hero_call
+That was a rescue call. Respect.
+@busted_by_hero
+I'm out. Swimming home.
+@busted_other
+{opp} didn't make it. Rest in water.
+@rebuy
+Another float, please.
+@short_stack
+Stack's getting shallow.
+@chip_leader
+I'm in the deep end now.
+@grudge
+{opp}. I've got my eye on you. Whistle ready.
+@revenge
+Rescue complete.
+@hero_streak_win
+{streak} wins. You're a strong swimmer.
+@hero_streak_lose
+Float. Breathe. Float.
+@hero_folds_lots
+Staying on the sand. I get it.
+@hero_aggressive
+Careful. You'll tire yourself out.
+@hero_passive
+Treading water, huh? Safe.
+@callback_showdown
+I remember {lasthand}. Big wave.
+@board_flush
+Matching cards. A school of fish.
+@board_paired
+Twins. Like jellyfish.
+@board_straight
+A pier of cards.
+@board_dry
+Dry as a beach in July.
+@river_tank
+I'm thinking. Water's rising.
+@dealer_chat
+{dealer}, can you give me a towel?
+{dealer}, I'll save you if you need it.
+@session_start
+Let's go. Whistle's ready.
+@session_end_win
+Good swim. Safe landing.
+@session_end_lose
+I got out safe. That's what matters.
+@reply_joke
+Ha! Splash!
+@reply_boast
+Big wave there, huh.
+@reply_complaint
+Take a deep breath.
+@reply_insult
+Whistle. Foul.

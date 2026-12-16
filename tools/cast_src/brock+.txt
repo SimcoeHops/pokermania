@@ -1,0 +1,45 @@
+three_bet | Doubling down. Always.
+cbet | Pressing the advantage. Scaling.
+check_raise | Pivot! Surprise!
+value_bet | Bullish. Bet.
+bluff_bet | I've got it. It's basically a unicorn.
+slowplay | Stealth mode. Don't tell VCs.
+call_allin | All in on you. Respect.
+facing_hero_allin | Bold. I'll need to run the numbers. Vibes, I mean.
+facing_big_bet | That's a lot of capital.
+win_small | Small, but compounding.
+win_uncontested | Dominated the market.
+lose_small | A paper loss.
+lose_big | It's a loss. On paper. Real paper.
+bad_beat_dealt | Pure alpha.
+cooler | A black swan event.
+caught_bluffing | I was just testing the thesis.
+caught_bluff_dealt | You got called by a visionary.
+hero_stole | Okay. That was disruptive.
+hero_hero_call | Conviction. I respect it. I resent it.
+busted_by_hero | Liquidated. Thanks for the exit.
+busted_other | {opp} is bankrupt. RIP.
+rebuy | Series A, round two.
+short_stack | Burn rate is high.
+chip_leader | I'm the market.
+grudge | {opp}. I'm shorting you.
+revenge | Recouped. Mostly.
+hero_streak_win | {streak} wins. Keep your hands diamond.
+hero_streak_lose | Buy the dip, bro.
+hero_folds_lots | Risk-averse. Boring.
+hero_aggressive | A growth stock.
+hero_passive | A bond. Safe. Dull.
+callback_showdown | You showed {lasthand}. I tweeted about it.
+board_flush | A flush. Liquid.
+board_paired | A pair. Bull signal.
+board_straight | Trending. Up.
+board_dry | Illiquid.
+river_tank | Running the model. It's mostly vibes.
+session_start | Let's disrupt this table.
+session_end_win | Up. As expected.
+session_end_lose | It's a long game. Hold.
+reply_joke | Ha. Great content.
+reply_boast | Okay, founder.
+reply_complaint | Dip. It's a dip.
+reply_insult | That's negative alpha, bro.
+call_bet | In. It's a long-term hold.

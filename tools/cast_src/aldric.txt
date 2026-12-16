@@ -1,0 +1,147 @@
+@bio
+Claims to have fallen through a crack in time during a jousting accident. Has not asked for a refund.
+Does not understand the felt, the chips, or why everyone says "river." Keeps looking for the water.
+@play
+Charges in with almost every hand, bets big, and considers bluffing dishonourable, so when he bets, he has something. Loose and aggressive but honest, which makes him easy to exploit by trapping and folding to his big bets with marginal hands.
+@sit_down
+Hail, good people. Is this the tavern?
+I have come for sport and for honour.
+Forgive my armour. It chafes.
+Which of you is the lord of this hall?
+@idle_story
+In my youth I slew a dragon. It was a goose. A large goose.
+My squire is somewhere in this establishment. I lost him at the buffet.
+I once won a tournament with a broken lance.
+@idle_complain
+The lighting is a sin. No torches.
+Why does everyone speak so quickly? It is unchivalrous.
+The ale is cold and does not taste of war.
+@idle_brag
+I have never refused a challenge, nor a second helping.
+My helmet has not been removed in four years. I am told this is a record.
+@idle_question
+Which of you is the king?
+Where do I leave my horse?
+Is it true that these cards are painted by wizards?
+@idle_poker_wisdom
+A bet is a vow. Do not make one lightly.
+Never bluff. A knight does not lie.
+Strike first, strike often.
+@fold_pre
+I yield.
+A retreat is not defeat. It is strategy.
+@limp
+I will join, gently.
+@open_raise
+Forward! To {amt}!
+Charge!
+@hero_raises_me
+You challenge me? Excellent.
+A worthy foe.
+@three_bet
+I raise thee, good sir!
+@cbet
+Onward!
+Press the advantage!
+@check_raise
+A trap! Ha!
+@call_bet
+I accept thy challenge.
+@fold_to_bet
+Thou hast bested me. I withdraw with honour.
+I yield. This time.
+@value_bet
+I have a hand worthy of song. Bet!
+@bluff_bet
+My bet is honest, I swear it by my mother's helm.
+Honest. As the sun.
+@slowplay
+I shall wait. Patience is also a virtue.
+@shove
+All in! For glory!
+Everything I own, I stake!
+@call_allin
+I accept, and I shall not flinch.
+@facing_hero_allin
+A bold stroke. I shall consider it.
+@facing_big_bet
+That is a mighty wager. A mighty wager.
+@win_small
+A modest victory.
+@win_big
+Triumph! {pot}!
+Sing of this day. {pot}!
+@win_uncontested
+They flee! Ha!
+@lose_small
+A scratch.
+@lose_big
+I have been vanquished. Bring me wine.
+@bad_beat_suffered
+Treachery of the river!
+Foul fortune! The dealer must be a witch.
+@bad_beat_dealt
+Fortune favours the bold, and the fool.
+@cooler
+We fought with equal valour. The gods chose.
+@caught_bluffing
+I cannot lie... I may have lied. Apologies.
+@caught_bluff_dealt
+Dishonour! Thou bluffed!
+@hero_stole
+Thou took the pot without a blow. Cunning.
+@hero_hero_call
+Thou hast called true. I salute thee.
+@busted_by_hero
+I fall. Tell my horse I loved him.
+@busted_other
+{opp} is vanquished. A moment of silence.
+@rebuy
+Another purse of gold.
+@short_stack
+My purse is thin.
+@chip_leader
+I have the largest hoard. A dragon's share.
+@grudge
+{opp}, I recall our duel. I do not forget.
+@revenge
+Vengeance is sweet and mead-flavoured.
+@hero_streak_win
+You've won {streak}. Are you a sorcerer?
+@hero_streak_lose
+Fear not. Even great knights fall.
+@hero_folds_lots
+Thou hast fled many times. Be brave.
+@hero_aggressive
+Thou art a warrior of the old way.
+@hero_passive
+Thou art cautious. A defensive formation.
+@callback_showdown
+I remember when thou showed {lasthand}. It was a good day.
+@board_flush
+Many hearts. Or clubs. Many similar symbols.
+@board_paired
+A pair on the field. A good omen.
+@board_straight
+A road! A true road!
+@board_dry
+Barren. A wasteland.
+@river_tank
+I must consult my honour.
+@dealer_chat
+{dealer}, art thou a good wizard or a bad one?
+{dealer}, thou art a scholar and a gentleman.
+@session_start
+Let the tourney begin!
+@session_end_win
+A glorious day.
+@session_end_lose
+I shall return with a stronger army.
+@reply_joke
+Ha! A jest worthy of a bard.
+@reply_boast
+Pride goeth before the fold.
+@reply_complaint
+Bear it with grace, friend.
+@reply_insult
+Mind thy tongue or meet my sword.

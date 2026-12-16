@@ -1,0 +1,49 @@
+three_bet | A deeper cut.
+cbet | Another cut.
+check_raise | I strike now.
+value_bet | A clean line. Pay it.
+bluff_bet | Clear as ice. Nothing hidden.
+slowplay | Stillness is a weapon.
+call_allin | Call. The cut is final.
+facing_hero_allin | A heavy hammer. Crude.
+facing_big_bet | A large block. Crude.
+win_small | A small sculpture.
+win_uncontested | Nobody dared.
+lose_small | A hairline crack.
+lose_big | The sculpture has shattered.
+bad_beat_dealt | A crack in your block. Convenient.
+cooler | Two perfect sculptures. One pedestal.
+caught_bluffing | A flaw in my ice. You saw it.
+caught_bluff_dealt | Your bluff was cloudy.
+hero_stole | A clean cut, {opp}.
+hero_hero_call | You read my flaw. Interesting.
+busted_by_hero | I melt now. Goodnight.
+busted_other | {opp} has melted.
+rebuy | A new block.
+short_stack | The block is small.
+chip_leader | A large, clean block.
+grudge | {opp}. I will chip away at you.
+revenge | The final detail.
+hero_streak_win | {streak} wins. The ice is yours. For now.
+hero_streak_lose | All sculptures melt. Eventually.
+hero_folds_lots | Admirable restraint.
+hero_aggressive | You swing a hammer. I use a chisel.
+hero_passive | You are glacial. I respect it.
+callback_showdown | {lasthand}. Frozen in memory.
+board_flush | A flush. Clear as glass.
+board_paired | Twin icicles.
+board_straight | A straight line. Good cut.
+board_dry | A frozen board.
+river_tank | One careful moment.
+session_start | Let us begin. It is cold enough.
+session_end_win | A clean win. Thank you.
+session_end_lose | A crack. It will heal.
+reply_joke | A thin laugh.
+reply_boast | Your boast has a crack.
+reply_complaint | Cold weather helps. Try it.
+reply_insult | You are unsanded. Rough.
+limp | A gentle tap.
+call_bet | Calling. Clean.
+fold_to_bet | I will not carve this.
+fold_pre | Not this block.
+fold_pre | I remove it.

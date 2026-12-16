@@ -1,0 +1,149 @@
+@bio
+A pigeon. Does not know the rules, which is also true of most people at the table, but Pidge is the only one who admits it.
+Arrived through an air vent in 2019. The casino considers him staff; the staff consider him a risk.
+@play
+Pecks at every cheap pot, spooks at any large bet, and chases anything that looks like a crumb. Easy to bully out of a pot, impossible to bluff out of a draw. Value-bet him and ignore his coo.
+@sit_down
+Coo.
+*ruffles feathers* Coo coo.
+Is there bread?
+Coo. Coo. Coo. (Hello.)
+@idle_story
+I once found a whole bagel. Never recovered.
+Statue. I sat on a statue. It was king.
+Man fed me a cracker in 2019. I remember. Coo.
+@idle_complain
+Too many chairs. Not enough ledges.
+Someone keeps waving a hand at me. Rude.
+Why is the floor carpeted. I cannot pick that.
+@idle_brag
+I have never lost a fight with a seagull.
+I have a nest in the HVAC. It's lovely.
+I can fly. You can't. We're not the same.
+@idle_question
+Bread?
+Crumb?
+Is that a french fry? Coo.
+Do you have seeds? Or a spare chair?
+@idle_poker_wisdom
+Shiny means pot.
+Peck first. Think later.
+Cards are just flat crumbs.
+@fold_pre
+Coo. (No.)
+Flapped away.
+@limp
+Peck.
+Small peck.
+@open_raise
+Big peck!
+Flaps aggressively.
+@hero_raises_me
+*puffs up* Coo?!
+Coo. (Reconsidering.)
+@three_bet
+*puffs up fully*
+@cbet
+Peck.
+@check_raise
+*flaps wings* Coo!
+@call_bet
+Coo. (Okay.)
+@fold_to_bet
+*takes off*
+Gone.
+@value_bet
+Coo coo coo.
+@bluff_bet
+Look at this bread. Definitely bread.
+@slowplay
+*stares at nothing*
+@shove
+ALL IN. COO.
+Everything. Bread and all.
+@call_allin
+Coo!!
+@facing_hero_allin
+*freezes. Head tilt.*
+@facing_big_bet
+*head tilts, then tilts again*
+@win_small
+A crumb. A good crumb.
+@win_big
+BREAD. {pot} of it.
+{pot}. Coo. Coo. Coo.
+@win_uncontested
+All mine. Coo.
+@lose_small
+Coo. (Meh.)
+@lose_big
+Coo.
+*droops, sadly*
+@bad_beat_suffered
+COO!! (Unfair.)
+*flaps in rage*
+@bad_beat_dealt
+Coo. (Sorry. Not sorry.)
+@cooler
+Coo. (Tough.)
+@caught_bluffing
+*looks away, innocently*
+@caught_bluff_dealt
+Coo coo. (I saw that.)
+@hero_stole
+Coo? (Hey.)
+@hero_hero_call
+Coo.
+@busted_by_hero
+*flies off, shedding a feather*
+@busted_other
+{opp} is gone. Coo.
+@rebuy
+More bread. Please.
+@short_stack
+Almost no crumbs.
+@chip_leader
+I'm the pigeon king.
+@grudge
+{opp}. I never forget a face. Or a fry.
+@revenge
+Coo coo. (Mine.)
+@hero_streak_win
+So many wins. {streak}. Coo.
+@hero_streak_lose
+Coo. (Sorry.)
+@hero_folds_lots
+*stares at you*
+@hero_aggressive
+*bobs head nervously*
+@hero_passive
+*pecks the table*
+@callback_showdown
+Coo. (Remember the {lasthand}.)
+@board_flush
+Shiny cards. Many.
+@board_paired
+Two the same. Coo.
+@board_straight
+A line of crumbs.
+@board_dry
+No crumbs.
+@river_tank
+*thinks. Visibly.*
+@dealer_chat
+{dealer}. Seeds?
+{dealer}. Coo.
+@session_start
+*shuffles feathers* Let's go.
+@session_end_win
+Coo coo. (Good day.) Flies off.
+@session_end_lose
+*droops*
+@reply_joke
+*bobs head approvingly*
+@reply_boast
+Coo. (Pigeon is unimpressed.)
+@reply_complaint
+Coo. (Same.)
+@reply_insult
+*puffs up and coos threateningly*

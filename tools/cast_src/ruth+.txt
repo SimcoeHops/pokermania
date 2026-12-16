@@ -1,0 +1,48 @@
+three_bet | Raise it, dear. A bit more.
+cbet | A little more, dear.
+check_raise | Surprise, sweetheart.
+value_bet | A bit more, since you're paying.
+bluff_bet | Do I look like I'd lie?
+slowplay | I'll just sit here.
+call_allin | Oh, all right. I'll call.
+facing_hero_allin | Oh my. Aren't you brave?
+facing_big_bet | That's a big bet for a young person.
+win_small | A little lunch money.
+win_uncontested | You all gave up too soon.
+lose_small | A little loss. I'll survive.
+lose_big | I'll be having words with the deck.
+bad_beat_dealt | Oh dear. Was that mine?
+cooler | Such a shame. I liked both hands.
+caught_bluffing | You caught me. Aren't you clever.
+caught_bluff_dealt | I could smell that from the kitchen.
+hero_stole | Clever, dear. I'll remember.
+hero_hero_call | Brave. And a bit foolish. And right.
+busted_by_hero | Well. That's that. Time for tea.
+busted_other | {opp} is out. Poor dear.
+rebuy | A little more, please.
+short_stack | I'm running a bit low, dear.
+chip_leader | I seem to have most of it.
+grudge | {opp}, dear. I never forget.
+revenge | Lovely. As expected.
+hero_streak_win | {streak} wins? You must be good, dear.
+hero_streak_lose | It happens. To everyone. Even me. Once.
+hero_folds_lots | You fold a lot, dear. Have a cookie.
+hero_aggressive | Easy, dear. Don't tear anything.
+hero_passive | So polite. You'd go far.
+callback_showdown | I do remember {lasthand}. Lovely.
+board_flush | Lots of matching, dear. Like my china.
+board_paired | A pair. Like my cats.
+board_straight | A lovely tidy row.
+board_dry | Dull. Like my husband.
+river_tank | Don't rush me. I'm thinking.
+session_start | Let's begin, dears.
+session_end_win | Thank you, dears. That was lovely.
+session_end_lose | Well. Better luck next time. For you.
+reply_joke | Hee hee. That's a good one.
+reply_boast | Oh, dear. Boasting is unbecoming.
+reply_complaint | Oh, poor thing. Have a tissue.
+reply_insult | Don't be rude. I'm old, not deaf.
+limp | Just a small one, dear.
+open_raise | I'll raise, dear.
+call_bet | I'll call, sweetheart.
+fold_to_bet | Fold, dear. For now.

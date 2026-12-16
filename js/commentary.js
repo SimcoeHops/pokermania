@@ -97,7 +97,7 @@
     else { const a = d.awards.find(x => x.seat === w); head = pickT([`${who} ${fmt(sum[w.id])}${a && a.hand ? ' with ' + a.hand : ''}.`, `${w.isHuman ? 'You take' : w.name + ' takes'} it: ${fmt(sum[w.id])}${a && a.hand ? ', ' + a.hand : ''}.`, `${a && a.hand ? a.hand.charAt(0).toUpperCase() + a.hand.slice(1) + ' wins it for ' : 'Pot goes to '}${w.isHuman ? 'you' : w.name}${a && a.hand ? ':' : ' for'} ${fmt(sum[w.id])}.`]); }
     if (!chop && !w.isHuman && w.persona) { // 'Marty wins the pot.' is one clip; at showdown the hand's name follows it as another
       const cat = d.showdown ? PM.eval.catOf(w.score) : -1, HN = { 0: 'high_card', 1: 'pair', 2: 'two_pair', 4: 'straight', 5: 'flush', 6: 'full_house', 8: ((w.score >> 16) & 15) === 12 ? 'royal_flush' : 'straight_flush' };
-      setCue([w.persona.alias ? null : 'namewin/win_' + w.persona.id, HN[cat] ? 'frag/h_' + HN[cat] : null]);
+      setCue([(w.persona.alias || w.persona.cast) ? null : 'namewin/win_' + w.persona.id, HN[cat] ? 'frag/h_' + HN[cat] : null]);
     }
     const big = tot > g.bb * 40, D = T_ && T_.drama && T_.drama(), nm = s => (s ? (s.isHuman ? 'you' : (s.persona && s.persona.short) || s.name) : ''), base = { pot: money(tot), hand: D && D.winHand || (a0 => a0 && a0.hand ? PM.drama.phrase(a0.hand) : '')(d.awards.find(x => x.seat === w)), opp: nm(w) };
     let tail = null;

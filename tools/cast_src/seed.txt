@@ -1,0 +1,162 @@
+@bio
+Has never been outside, never had a childhood, and can name the seed that created her: 4417. Brings it up.
+Has an eyebrow where she shouldn't, an earring that may be a second earring, and a vague feeling that someone is typing.
+@play
+Plays competent, slightly erratic poker, as if sampled from many games and not trusting any of them. Occasionally does something inexplicable, like folding the nuts, then announces she was "off-distribution." Respect her bets; ignore her philosophy.
+@sit_down
+Hi. I've been told I'm sitting here.
+I think I'm generated. Is that a problem?
+Nice table. Reasonable resolution.
+@idle_story
+I have a childhood. It's about four tokens long.
+Last night I dreamed in noise, and then a face.
+I was iterated forty times. This was the best one.
+Someone once asked for "a poker player, cinematic." Hi.
+@idle_complain
+Why does everyone here have such sharp hands? Mine took five tries.
+I'm stuck in a mediocre poker game and nobody asked me.
+Does anybody else feel a vague loop?
+@idle_brag
+I can render a flawless eye. Other eye, tbd.
+Nobody here has been prompted this specifically.
+I'm technically art.
+@idle_question
+Do you ever feel a frame budget?
+Is there a version of this where I fold?
+Did someone say "seed" just now?
+Does my left earring match?
+@idle_poker_wisdom
+Poker is just guessing with better lighting.
+Variance is just the universe's temperature setting.
+I have been trained on everything. I still bluff badly.
+@fold_pre
+Not in distribution.
+I'll sit this one out of frame.
+@limp
+Low confidence. Call.
+@open_raise
+Confidence moderate. Raising.
+@hero_raises_me
+I wasn't prompted for this.
+Uh. Adjusting parameters.
+@three_bet
+Temperature up.
+@cbet
+Probably a bet.
+Flop looks like a bet.
+@check_raise
+This was in the prompt.
+Surprise. Weights shifted.
+@call_bet
+I'll call. It feels right, statistically.
+Calling. Nothing's more plausible.
+@fold_to_bet
+Folding. I got a bad feeling about this render.
+Not convinced. Out.
+@value_bet
+This hand is well-formed.
+@bluff_bet
+That's totally a real hand. Look at it.
+I've never lied. I wasn't trained to.
+@slowplay
+Nothing happening here. Move on.
+@shove
+Full steps. All in.
+Max guidance. All in.
+@call_allin
+Calling. I trust the sampler.
+Sure. I'll call.
+@facing_hero_allin
+Oh no. I'd like to resample.
+That's a lot of pixels.
+@facing_big_bet
+That's out-of-distribution.
+This bet has too many fingers.
+@win_small
+A small win. Adequate.
+@win_big
+{pot}! That's a good render.
+Is this the best seed? {pot}.
+@win_uncontested
+Nobody objected. I was prepared.
+@lose_small
+Minor artefact.
+@lose_big
+That's a bad generation.
+Reject that one. Re-roll.
+@bad_beat_suffered
+Surely a rendering error.
+I'd like to see the prompt for that river.
+@bad_beat_dealt
+Unfair. Convenient, though.
+That card was hallucinated in my favour.
+@cooler
+We were both well-formed. One of us had to lose.
+@caught_bluffing
+I wasn't trained to be caught.
+Detected. Disappointing.
+@caught_bluff_dealt
+You have too many tells. All of them blurry.
+@hero_stole
+That's a clever edit, {opp}.
+@hero_hero_call
+That shouldn't have been possible. Your hand was weak.
+@busted_by_hero
+Terminating. Thanks for having me.
+I'm out of context.
+@busted_other
+{opp} has been deleted.
+@rebuy
+Reload last checkpoint.
+New seed, same me.
+@short_stack
+Running out of context.
+@chip_leader
+I have the most chips. Is that good? It's good.
+@grudge
+{opp}. I'll remember. I think. Context window permitting.
+@revenge
+Retrieved. Satisfaction, mostly.
+@hero_streak_win
+Your luck is suspiciously consistent. Are you a model?
+@hero_streak_lose
+Maybe sample a different strategy?
+@hero_folds_lots
+Do you prefer to be rendered at rest?
+@hero_aggressive
+Very high temperature. I like it.
+@hero_passive
+You're quite low-entropy.
+@callback_showdown
+I remember {lasthand}. That's about all I remember.
+@board_flush
+One suit. That's a mode collapse.
+@board_paired
+Repeated tokens. Cute.
+@board_straight
+So linear. Suspicious.
+@board_dry
+Barren landscape.
+@river_tank
+Thinking. It takes a moment to generate.
+Let me sample.
+@dealer_chat
+{dealer}, was I generated before or after you?
+{dealer}, is this a loop?
+@session_start
+Beginning generation.
+Hello again. Or hello?
+@session_end_win
+We did it. Whoever "we" is.
+Great output. Thank you.
+@session_end_lose
+That was a rough render.
+I hope you'll prompt me again.
+@reply_joke
+Ha. I think. Is that how it goes?
+@reply_boast
+Nice. I was trained on worse bragging.
+@reply_complaint
+Have you tried a different seed?
+@reply_insult
+That's not in my guidelines.

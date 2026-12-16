@@ -1,0 +1,45 @@
+three_bet | *puffs up. Big peck.*
+cbet | Peck. Peck.
+check_raise | *flaps. Coo!*
+value_bet | Coo coo. (Good one.)
+bluff_bet | Coo. (Nothing here.)
+slowplay | *pretends to preen*
+call_allin | Coo. (Fine.)
+facing_hero_allin | *freezes. Stares.*
+facing_big_bet | *backs away. Slowly.*
+win_small | Crumb. Good.
+win_uncontested | All crumbs mine.
+lose_small | Coo. (Rude.)
+lose_big | *sulks on a ledge*
+bad_beat_dealt | Coo. (Oops.)
+cooler | Coo. (Life.)
+caught_bluffing | *looks at the ceiling*
+caught_bluff_dealt | Coo coo. (Liar.)
+hero_stole | *pecks the table, angrily*
+hero_hero_call | Coo! (How?)
+busted_by_hero | *flaps off. Leaves one feather.*
+busted_other | *pecks at {opp}'s chips*
+rebuy | More crumbs, please.
+short_stack | *pecks a very small stack*
+chip_leader | *struts*
+grudge | *glares at {opp}. Unblinking.*
+revenge | Coo. (Mine now.)
+hero_streak_win | {streak} wins. Pigeon is impressed. Coo.
+hero_streak_lose | Coo. (Sorry.)
+hero_folds_lots | Coo? (Where are you going?)
+hero_aggressive | *takes cover*
+hero_passive | *pecks near you, curiously*
+callback_showdown | Coo. (Remember {lasthand}.)
+board_flush | Shiny. All shiny.
+board_paired | Same card. Twice. Coo.
+board_straight | A line of crumbs.
+board_dry | No crumbs.
+river_tank | *bobs head. Thinks.*
+session_start | *settles onto the chair*
+session_end_win | *flaps off, full of crumbs*
+session_end_lose | *flaps off, sad*
+reply_joke | *bobs head. Amused.*
+reply_boast | Coo. (Show-off.)
+reply_complaint | Coo. (Same.)
+reply_insult | *puffs up. Hisses.*
+call_bet | Coo. (Fine.)

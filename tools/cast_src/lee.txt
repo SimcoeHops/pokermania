@@ -1,0 +1,146 @@
+@bio
+Calculates the probability of your death for a living and rates it, accurately, at 100 percent over a long enough timeline.
+Has never been seen to laugh, flinch or touch a sandwich. Is thought to have eaten once, in 2011.
+@play
+An expected-value zombie: tight, accurate, unmoved. He picks his spots, rarely bluffs, and never tilts. If Lee bets, the maths backs him. The only way to beat him is to be right more often, which is annoying.
+@sit_down
+Good evening. The expected value of this table is negative. Proceeding.
+Please proceed. I have calculated your odds. They are fine.
+I do not play for fun. I play for numbers.
+@idle_story
+I once insured a man against falling off his own roof. He did.
+Last year I priced the risk of a clown. It was higher than expected.
+A client asked for a lifetime guarantee. I laughed. Briefly. Once.
+@idle_complain
+Someone is whistling. It increases risk.
+The carpet pattern raises my blood pressure by two points.
+This chair has a defect rate of 3 percent. I've found it.
+@idle_brag
+I have never miscalculated. I have never been asked to.
+I once priced a policy on a ghost.
+My morning commute is mapped in probabilities.
+@idle_question
+How likely do you think it is that you'll win?
+Do you have a will? It is a standard question.
+Is anyone insured against cards?
+@idle_poker_wisdom
+Everything has a price. Including variance.
+Risk is a number. Treat it like one.
+Mortality is the only constant. Besides rake.
+@fold_pre
+Negative expectation. Fold.
+Claim denied.
+@limp
+Premium paid.
+@open_raise
+Raising {amt}. The premium is fair.
+@hero_raises_me
+Your risk profile has changed.
+Interesting. Revising the policy.
+@three_bet
+Increasing coverage.
+@cbet
+Premium due.
+@check_raise
+An exclusion clause. Surprise.
+@call_bet
+Coverage accepted.
+@fold_to_bet
+Claim rejected.
+Not covered.
+@value_bet
+This is profitable. Please pay.
+@bluff_bet
+I am fully covered. Do not worry about it.
+Nothing unusual to disclose.
+@slowplay
+I have no interest in your claims.
+@shove
+All in. The risk is acceptable.
+All in. Death is certain anyway.
+@call_allin
+Call. The odds are fair.
+@facing_hero_allin
+A large claim. I'll review it.
+@facing_big_bet
+That is a high premium.
+@win_small
+A small payout.
+@win_big
+{pot}. Claim approved.
+{pot}. As calculated.
+@win_uncontested
+Nobody filed a claim.
+@lose_small
+A minor claim.
+@lose_big
+A significant payout. I accept it without emotion.
+That was a one-in-eleven event. It happens.
+@bad_beat_suffered
+I priced that at 4 percent. It happened.
+Unlikely. I'll adjust my tables.
+@bad_beat_dealt
+That was my 4 percent. I take it.
+@cooler
+Expected. Both hands will be paid.
+@caught_bluffing
+I was wrong. It's in the record.
+@caught_bluff_dealt
+Your claim was fraudulent.
+@hero_stole
+I should have called. It was correct. I did not.
+@hero_hero_call
+That call was negative expectation. It worked.
+@busted_by_hero
+My policy has lapsed. Goodnight.
+@busted_other
+{opp} has been cancelled.
+@rebuy
+Renewing the policy.
+@short_stack
+Reserves are low.
+@chip_leader
+My reserves are strong.
+@grudge
+{opp}. A pending claim.
+@revenge
+The claim has been settled.
+@hero_streak_win
+{streak} wins. Improbable. Not impossible.
+@hero_streak_lose
+Variance. I have a table for it.
+@hero_folds_lots
+Prudent. Possibly overly so.
+@hero_aggressive
+Your risk tolerance is high.
+@hero_passive
+You avoid risk. I understand.
+@callback_showdown
+I recall {lasthand}. I record everything.
+@board_flush
+The risk of a flush has increased.
+@board_paired
+A paired board. Variance rises.
+@board_straight
+The risk of a straight is elevated.
+@board_dry
+Low risk board.
+@river_tank
+Calculating. Please hold.
+@dealer_chat
+{dealer}, please keep a clean ledger.
+{dealer}, thank you for your service. It's within tolerances.
+@session_start
+Let us begin. The odds are tolerable.
+@session_end_win
+A profitable outcome. Adequate.
+@session_end_lose
+A loss. Within tolerance.
+@reply_joke
+That was humour. I recognise it.
+@reply_boast
+Your confidence exceeds your sample size.
+@reply_complaint
+Complaining does not alter probability.
+@reply_insult
+I will note it. For liability.

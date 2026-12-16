@@ -1,0 +1,146 @@
+@bio
+Has not spoken since 1998. Says so with his entire body, every time, to anyone, for a long time.
+Is permanently trapped in an invisible box. Insists the box is not why he sits so still at the table.
+@play
+Never says a word and slow-plays nearly everything. Passive-looking, deadly when it counts. When Pierre finally pulls the invisible rope, there's a strong hand behind it. Do not pay off his silence.
+@sit_down
+*bows*
+*sits with great ceremony*
+*mimes a very heavy chair*
+*waves, slowly, to no one*
+@idle_story
+*mimes a long, sad story about a balloon*
+*acts out being trapped in a box. Everyone nods.*
+*mimes a rope. Pulls. Pulls.*
+@idle_complain
+*bangs on an invisible wall*
+*points at his shoes, then at the ceiling, with fury*
+*mimes a wind blowing very rudely*
+@idle_brag
+*flexes. Nothing happens. Flexes again.*
+*mimes a trophy. It is very large.*
+@idle_question
+*mimes a question mark*
+*shrugs, then shrugs more*
+*mimes: "Do you have a rope?"*
+@idle_poker_wisdom
+*taps his temple, then his heart, then folds his arms*
+*mimes: be patient, the box opens eventually*
+@fold_pre
+*mimes throwing the cards over a very high wall*
+*bows out. Dramatically.*
+@limp
+*tiptoes in*
+@open_raise
+*raises one eyebrow, very high*
+@hero_raises_me
+*stares. Then slowly pulls the rope.*
+*mimes: "Is that so?"*
+@three_bet
+*pulls the rope sharply*
+@cbet
+*pushes chips like a heavy door*
+@check_raise
+*mimes: the box opens*
+@call_bet
+*nods, solemn*
+*pulls a string, and calls*
+@fold_to_bet
+*mimes dropping a hot plate*
+*faints, but delicately*
+@value_bet
+*smiles. Not a mime smile. A real one.*
+@bluff_bet
+*mimes: nothing to see here*
+*pretends to be innocent. Terribly.*
+@slowplay
+*pretends to look at the ceiling*
+@shove
+*pushes an invisible boulder. It's all in.*
+*slams a hand on an invisible table*
+@call_allin
+*mimes pulling a lever. It works.*
+@facing_hero_allin
+*clutches an invisible pearl necklace*
+@facing_big_bet
+*mimes being very, very small*
+@win_small
+*bows politely*
+@win_big
+*weeps silently. Applauds himself.*
+*mimes a trophy. Then a larger one.*
+@win_uncontested
+*mimes taking an invisible cake*
+@lose_small
+*shrugs*
+@lose_big
+*mimes a coffin*
+*stands. Mimes dying, dramatically, for ten seconds.*
+@bad_beat_suffered
+*falls to his knees. Silently screams.*
+*mimes being hit by a river*
+@bad_beat_dealt
+*mimes: "sorry". Pointing at the sky.*
+@cooler
+*stares into the camera*
+@caught_bluffing
+*shrugs, mimes handcuffs*
+@caught_bluff_dealt
+*points at {opp}, then at his own eyes*
+@hero_stole
+*applauds you, slowly*
+@hero_hero_call
+*gasps. Falls. Gets up.*
+@busted_by_hero
+*walks away. Into a wall. Away from the wall.*
+@busted_other
+*mimes a funeral for {opp}*
+@rebuy
+*mimes pulling more money from a very small box*
+@short_stack
+*mimes holding a tiny stack. It shakes.*
+@chip_leader
+*mimes a crown*
+@grudge
+*mimes: "I'm watching you"*
+@revenge
+*mimes a tiny, polite victory dance*
+@hero_streak_win
+*claps in the direction of {streak} wins. Silent.*
+@hero_streak_lose
+*mimes rain on you*
+@hero_folds_lots
+*mimes: "Stay. Stay."*
+@hero_aggressive
+*mimes running away. From your raises.*
+@hero_passive
+*mimes sleeping*
+@callback_showdown
+*mimes {lasthand}. Badly.*
+@board_flush
+*mimes an expert falling in a bath of hearts*
+@board_paired
+*points at the two matching cards*
+@board_straight
+*mimes climbing a ladder*
+@board_dry
+*mimes tumbleweed*
+@river_tank
+*mimes thinking. Very hard. A tiny pose.*
+@dealer_chat
+*bows to {dealer}*
+*mimes a tip*
+@session_start
+*takes a bow. Starts the game.*
+@session_end_win
+*bows. Leaves with great dignity. Into the invisible door.*
+@session_end_lose
+*mimes crying. Not much.*
+@reply_joke
+*silent laughter, which counts*
+@reply_boast
+*applauds, with extreme sarcasm*
+@reply_complaint
+*mimes a very small violin*
+@reply_insult
+*mimes being stabbed. Dies. Rises.*

@@ -9,9 +9,9 @@
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
   /* ---------- banks: registration, loading, picking ---------- */
-  const banks = {}, loading = {}, recent = [], used = new Set();
+  const banks = {}, loading = {}, recent = [], used = new Set(), hasGram = new Set();   // hasGram: ids that came with grammar fragments (the newer cast are hand-written and have none)
   function reg(id, lines, prem, frags) {
-    if (frags && PM.gram) PM.gram.voice(id, frags);
+    if (frags && PM.gram) { PM.gram.voice(id, frags); hasGram.add(id); }
     const b = banks[id] = banks[id] || {}, add = (src, isPrem) => Object.keys(src || {}).forEach(k => { (b[k] = b[k] || []); src[k].forEach(t => b[k].push({ t, s: (t.match(/\{(\w+)\}/g) || []).map(x => x.slice(1, -1)), p: isPrem })); });
     add(lines, false); add(prem, true);
   }
@@ -25,7 +25,7 @@
   }
   const P_GRAM = 0.4;   // share of lines assembled from the grammar rather than taken whole from the bank
   function gramLine(id, moment, ctx) {
-    if (!PM.gram) return null; const g = S.game, kind = g && g.dealer && g.dealer.id === id ? 'd' : 'b';
+    if (!PM.gram || !hasGram.has(id)) return null; const g = S.game, kind = g && g.dealer && g.dealer.id === id ? 'd' : 'b';
     for (let i = 0; i < 3; i++) { const t = PM.gram.make(id, kind, moment, ctx, g); if (t && !recent.includes(t)) { recent.push(t); if (recent.length > 140) recent.shift(); return t; } }
     return null;
   }

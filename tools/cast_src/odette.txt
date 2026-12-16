@@ -1,0 +1,156 @@
+@bio
+Spent four hundred hours in orbit and says the best view was of her own ex-husband's house, from very far away.
+Wears her old flight jacket and a patch that says nothing. She says that is what it said when she got it.
+@play
+Calm, tight and patient. Odette has survived re-entry, so your three-barrel bluff has no emotional effect on her. She will slow-play a monster and sigh at a bluff. Value-bet thinly and do not run big bluffs into her.
+@sit_down
+Good evening. I've sat in worse. It had no gravity.
+I've been to space. This is also a long way from home.
+Deal. I've waited decades for a deal.
+@idle_story
+Lost a sandwich in zero-g. It's still up there. Somewhere.
+Nobody tells you the ISS smells like a damp gym.
+They asked if I was afraid. I said, of what, the lack of chairs?
+I once ran out of coffee at four hundred kilometres. I've never forgiven it.
+@idle_complain
+This chair has gravity. That's the whole complaint.
+You people clap too much.
+Down here, everything falls. It's exhausting.
+@idle_brag
+I've seen sixteen sunrises in a day.
+Re-entry at Mach twenty-five. And you're worried about a flush.
+My patch is very prestigious. It's blank for a reason.
+@idle_question
+Anyone know how to eat a hot dog without gravity? Asking for 1991.
+Do you hear the table humming? Or is it me?
+Has anyone here ever felt weightless? I mean emotionally.
+@idle_poker_wisdom
+Check the checklist. Then check again.
+Panic is just physics with a face.
+Stay calm and the problem stays small.
+@fold_pre
+Abort. Standing down.
+Not this launch window.
+@limp
+Easy does it.
+Cautious approach.
+@open_raise
+Nominal raise.
+Go for launch.
+@hero_raises_me
+Understood. Reviewing the flight plan.
+You raised. Noted. Stay calm.
+@three_bet
+Course correction.
+@cbet
+Continued burn.
+Bet. Standard procedure.
+@check_raise
+Contingency plan.
+@call_bet
+Holding steady.
+Copy that.
+@fold_to_bet
+Aborting. Mission cancelled.
+Scrub the launch.
+@value_bet
+Stay on the line, please. I'm sending good news.
+Pressure rising. In a good way.
+@bluff_bet
+Everything is nominal. Nothing to worry about.
+Do not read my face. I've trained for that.
+@slowplay
+Systems idle. Nothing to report.
+@shove
+All thrusters. Full burn.
+Maximum thrust.
+@call_allin
+Calling. I've trained for this scenario.
+@facing_hero_allin
+That's an emergency. I like emergencies.
+Stay calm, everyone. Especially me.
+@facing_big_bet
+Big, yes. I've seen bigger rockets.
+@win_small
+Small but safe landing.
+@win_big
+{pot}. A smooth splashdown.
+Safe landing. {pot} in the capsule.
+@win_uncontested
+Nobody bothered me. Nice.
+@lose_small
+Minor anomaly.
+@lose_big
+We've lost altitude. Recovering.
+That was not in the checklist.
+@bad_beat_suffered
+Re-entry shouldn't hurt that much.
+Hull breach on the river.
+@bad_beat_dealt
+That was luck, and I'll accept it with grace.
+Landed the wrong way and it worked.
+@cooler
+Two craft, one runway. Nobody's fault.
+@caught_bluffing
+Mission failed. Debrief later.
+@caught_bluff_dealt
+I saw it on radar a mile away.
+@hero_stole
+Clever. I noticed you were lying, too late.
+@hero_hero_call
+Perhaps I underestimated the weather.
+@busted_by_hero
+Houston, we've had a problem. Goodnight.
+I'll step out for some air. Or the lack of it.
+@busted_other
+{opp} has left orbit.
+@rebuy
+Resupply arrives.
+Another capsule.
+@short_stack
+Fuel low. Conserving.
+@chip_leader
+Great altitude here.
+@grudge
+{opp}. Do not think I haven't logged that.
+@revenge
+Re-entry achieved.
+@hero_streak_win
+You've got a hot streak. Mind the heat shield.
+@hero_streak_lose
+Low orbit, dear. It happens.
+@hero_folds_lots
+Staying in the capsule? Fair enough.
+@hero_aggressive
+You're burning fuel faster than you're gaining altitude.
+@hero_passive
+Drifting is allowed. It is a form of flight.
+@callback_showdown
+I recall {lasthand}. Great view from up here.
+@board_flush
+That's a flush-y sky.
+@board_paired
+Pair of stars. Cute.
+@board_straight
+All lined up like a constellation.
+@board_dry
+Quiet sky. Nothing out there.
+@river_tank
+Final checks before the burn.
+@dealer_chat
+{dealer}, is this table level?
+{dealer}, thank you. Everything is nominal.
+@session_start
+We're T-minus now. Let's go.
+@session_end_win
+Safe landing. Good flight.
+@session_end_lose
+No harm. I've landed harder.
+@reply_joke
+Delightful. I'll take that.
+@reply_boast
+In my day, we did that in zero gravity.
+@reply_complaint
+Have you tried leaving the planet? Helps.
+@reply_insult
+I've been through worse in a tin can.

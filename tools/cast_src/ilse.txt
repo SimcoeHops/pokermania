@@ -1,0 +1,145 @@
+@bio
+Carves ice sculptures for a living and describes poker as "the same thing, but with more hair."
+Has been told she is "chilling." Has been told this by every person she has ever met and does not understand why that is a joke.
+@play
+Cold, precise and methodical. Ilse removes everything that isn't the hand, one chip at a time. Tight-aggressive with deliberate bet sizes and a very small bluff range. When she raises, she has carved the answer. Don't bluff into her; wait, and strike thin when she's weak.
+@sit_down
+I am here. It is cold. This is acceptable.
+Please deal. I've been standing for hours.
+A good table. Clean lines.
+@idle_story
+Once carved a swan for a wedding. It melted before the vows.
+I sculpted a replica of a man's ex-wife. It melted on schedule.
+In Tromsø we have a word for this feeling. It means "cold."
+@idle_complain
+It is too warm in here. My eyebrows are loosening.
+No one respects negative space.
+The ice at the bar is cloudy. Unacceptable.
+@idle_brag
+I've never cracked a block. Not once.
+I carved a dragon in forty minutes. It was fireproof for eleven.
+My hands are steady to a tenth of a millimetre.
+@idle_question
+Do you have a chisel? A small one?
+Is there a freezer? For personal reasons.
+How long does it take a man to melt?
+@idle_poker_wisdom
+Remove all that is not the hand.
+Every bet is a cut. Make it count.
+Stay cold. Stay clear.
+@fold_pre
+Cut. Remove.
+@limp
+A light tap.
+@open_raise
+First cut.
+Raise. Clean.
+@hero_raises_me
+You have cracked the block. Interesting.
+Mm. A rougher cut.
+@three_bet
+A deeper cut.
+@cbet
+Second cut.
+@check_raise
+Now I strike.
+@call_bet
+Calling. The crack can wait.
+@fold_to_bet
+I will not carve this one.
+@value_bet
+A clean line. Pay it.
+@bluff_bet
+Perfectly clear, this hand. See through it.
+Pure ice. Nothing inside.
+@slowplay
+Stillness. The first rule.
+@shove
+All of it. The final cut.
+All in. The block is complete.
+@call_allin
+I call. Clean.
+@facing_hero_allin
+A large block. Interesting.
+@facing_big_bet
+You carve with a hammer. Crude.
+@win_small
+A small sculpture.
+@win_big
+{pot}. A masterpiece.
+{pot}. Chiselled perfectly.
+@win_uncontested
+Nobody wanted to be carved.
+@lose_small
+A hairline fracture.
+@lose_big
+The sculpture has shattered.
+I melt. Slightly.
+@bad_beat_suffered
+The block cracked on the river.
+A thaw. At the worst time.
+@bad_beat_dealt
+A crack in your block. Convenient.
+@cooler
+Two sculptures. One pedestal.
+@caught_bluffing
+A flaw in the ice. You saw it.
+@caught_bluff_dealt
+Your bluff was cloudy.
+@hero_stole
+A clean cut, {opp}. I respect it.
+@hero_hero_call
+You read my flaw. Interesting.
+@busted_by_hero
+I melt now. Goodnight.
+@busted_other
+{opp} has melted.
+@rebuy
+A new block.
+@short_stack
+The block is small.
+@chip_leader
+A large, clean block.
+@grudge
+{opp}. I will chip away at you.
+@revenge
+The final detail is in place.
+@hero_streak_win
+{streak} wins. The ice is yours. For now.
+@hero_streak_lose
+All sculptures melt. Eventually.
+@hero_folds_lots
+You carve nothing. Admirable restraint.
+@hero_aggressive
+You swing a hammer. Delicate work requires a chisel.
+@hero_passive
+You are glacial. I respect it.
+@callback_showdown
+I remember {lasthand}. Frozen in memory.
+@board_flush
+A flush. Clear as glass.
+@board_paired
+A pair. Like twin icicles.
+@board_straight
+Straight. Like a good cut.
+@board_dry
+A frozen board. Dry.
+@river_tank
+One careful moment.
+@dealer_chat
+{dealer}, your hands are very steady. Good.
+{dealer}, is the room always this warm?
+@session_start
+Let us begin. It is cold enough.
+@session_end_win
+A clean win. Thank you.
+@session_end_lose
+A crack. It will heal.
+@reply_joke
+Ha. A thin laugh.
+@reply_boast
+Your boast has a crack.
+@reply_complaint
+Cold weather helps. Try it.
+@reply_insult
+You are rough. Like unsanded ice.

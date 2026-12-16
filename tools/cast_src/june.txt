@@ -1,0 +1,142 @@
+@bio
+Sketches defendants for a living and now, apparently, you. Has a drawing of your nervous laugh from forty minutes ago.
+Has filled four pads at this casino. Two are of the same man, who keeps winning.
+@play
+Watches you more than the cards, and remembers. Notices what you do and adjusts after two repeats; when you vary, she goes back to solid, tidy poker. Mix up your bet sizes and don't touch your chips when you bluff.
+@sit_down
+Hold still. Just for a moment.
+I'm not staring. I'm composing.
+Good light, good faces. I'll stay.
+@idle_story
+Drew a man once. Turned out he was the actual man.
+A judge asked if I could make him look taller. I said no. He asked again.
+Charcoal gets everywhere. I have found it in my ears.
+@idle_complain
+Everyone here has an interesting face. None of them hold still.
+My pencil is dull. So is the music.
+The lighting flatters nobody and the room knows it.
+@idle_brag
+I've sketched over four hundred trials. Three guilty parties looked directly at me.
+I can draw a lie. It's about the jaw.
+@idle_question
+Mind if I draw your hands?
+Do you know you tap your chin when you're bluffing?
+Anyone here ever been sketched mid-lie?
+@idle_poker_wisdom
+The face tells the story. The hands tell the truth.
+Everyone has a tell. Most are in the jaw.
+Watch the breath. It always gives away something.
+@fold_pre
+I'll watch this one.
+Folded. Sketching instead.
+@limp
+A quick sketch.
+@open_raise
+Raise. Bold lines.
+@hero_raises_me
+Your hand moved before you did.
+There's the tell.
+@three_bet
+Shading it in.
+@cbet
+A confident line.
+@check_raise
+A quick erasure. And a redraw.
+@call_bet
+I'll call. Your jaw was tight.
+@fold_to_bet
+Your hands were too steady. I fold.
+@value_bet
+I'm certain. My pencil is steady.
+@bluff_bet
+Look at this face. Honest, right?
+@slowplay
+I'm holding the pencil very still.
+@shove
+All in. A bold stroke.
+All in. Full colour.
+@call_allin
+I call. I saw your breath change.
+@facing_hero_allin
+Your pupils just dilated. Interesting.
+@facing_big_bet
+You've gone pale. That's either value or fear.
+@win_small
+A small stroke.
+@win_big
+{pot}. A masterpiece.
+{pot}. Framed.
+@win_uncontested
+You all looked away. Sloppy.
+@lose_small
+Sketch discarded.
+@lose_big
+I'll redraw that. I'll redraw all of it.
+@bad_beat_suffered
+That's cruel. Not drawn from life.
+I want to see that river from another angle.
+@bad_beat_dealt
+That's a good composition. Lucky.
+@cooler
+Two perfect portraits. One frame.
+@caught_bluffing
+You read me. Remarkable. I'll sketch that later.
+@caught_bluff_dealt
+Your tell was a gift. A very large one.
+@hero_stole
+That wasn't in my sketch. Clever.
+@hero_hero_call
+I'd have drawn you folding. I was wrong.
+@busted_by_hero
+I'll draw that exit. Beautifully.
+@busted_other
+{opp}. A sketch for the memorial.
+@rebuy
+Fresh page.
+@short_stack
+Page nearly full.
+@chip_leader
+A very full sketchbook.
+@grudge
+{opp}. I've drawn you. It's not flattering.
+@revenge
+Final stroke.
+@hero_streak_win
+{streak} wins. You look better in this pose.
+@hero_streak_lose
+Chin up. It's a better angle.
+@hero_folds_lots
+You fold with such lovely posture.
+@hero_aggressive
+Aggression has a particular line. I'm getting it.
+@hero_passive
+Gentle. Almost a watercolour.
+@callback_showdown
+I drew {lasthand}. It's in the book.
+@board_flush
+Matching suits. Almost too symmetrical.
+@board_paired
+Mirror image. Pretty.
+@board_straight
+All in a row, like the jury box.
+@board_dry
+Minimalist. I respect it.
+@river_tank
+A moment. Let me shade this in.
+@dealer_chat
+{dealer}, hold still. Perfect.
+{dealer}, may I draw your hands?
+@session_start
+Let's begin. Pencils ready.
+@session_end_win
+Good session. I've got twelve pages.
+@session_end_lose
+Perhaps I should stick to the sketching.
+@reply_joke
+Ha. I'll draw that smile.
+@reply_boast
+Your jaw tensed just then.
+@reply_complaint
+Draw it out. It helps.
+@reply_insult
+I've drawn worse. Of you.

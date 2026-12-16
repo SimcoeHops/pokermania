@@ -1,0 +1,47 @@
+three_bet | Stat. Again.
+cbet | Cutting further.
+check_raise | Emergency procedure.
+value_bet | Healthy. Bet.
+bluff_bet | It's nothing serious. Trust me.
+slowplay | Stable. No rush.
+call_allin | Call. We'll operate.
+facing_hero_allin | That's a lot of blood. Fine.
+facing_big_bet | A large incision.
+win_small | Minor procedure. Success.
+win_uncontested | The patient is quiet.
+lose_small | Minor complication.
+lose_big | The patient died. I'll live.
+bad_beat_dealt | I lost a patient. Won a hand. Balanced.
+cooler | A necessary loss.
+caught_bluffing | I misdiagnosed myself.
+caught_bluff_dealt | Misdiagnosis. Yours.
+hero_stole | You operated without anaesthetic. Clever.
+hero_hero_call | You gambled and succeeded.
+busted_by_hero | Paged. I'm out.
+busted_other | {opp} has flatlined.
+rebuy | Resuscitating.
+short_stack | Critical condition.
+chip_leader | Excellent vitals.
+grudge | {opp}. I'll see you in the OR.
+revenge | Operation successful.
+hero_streak_win | {streak} wins. Steady hands.
+hero_streak_lose | Apply pressure to the wound.
+hero_folds_lots | Nothing wrong with caution. Until it's chronic.
+hero_aggressive | You're operating without a licence.
+hero_passive | Low maintenance patient.
+callback_showdown | {lasthand}. It's in my chart.
+board_flush | Suited. Looks nasty.
+board_paired | Paired. Like kidneys.
+board_straight | A clean incision.
+board_dry | Dry. Like the OR in July.
+river_tank | Reviewing the imaging.
+session_start | Scrub in. Let's go.
+session_end_win | A successful procedure.
+session_end_lose | A complication. Not fatal.
+reply_joke | Ha. Medical humour is better.
+reply_boast | Delusions of grandeur. Treatable.
+reply_complaint | Take two aspirin.
+reply_insult | Watch it. I have a scalpel.
+limp | Small incision.
+call_bet | Call. I've got ten minutes.
+fold_to_bet | Not operable.

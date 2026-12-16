@@ -1,0 +1,47 @@
+three_bet | Increasing the premium.
+cbet | A routine bet.
+check_raise | A calculated reversal.
+value_bet | Profitable. Please call.
+bluff_bet | No irregularities. None.
+slowplay | Normal. Inactive. Unremarkable.
+call_allin | Odds acceptable. Calling.
+facing_hero_allin | I'll need a moment. Exactly four seconds.
+facing_big_bet | A high-risk wager.
+win_small | A small claim paid.
+win_uncontested | Unchallenged. Efficient.
+lose_small | A minor claim.
+lose_big | A major claim. I accept it without emotion.
+bad_beat_dealt | A rare event. In my favour.
+cooler | Statistically, this was due.
+caught_bluffing | Fraud detected. Mine.
+caught_bluff_dealt | Your claim is invalid.
+hero_stole | A clean steal. Noted.
+hero_hero_call | A negative-expectation call that worked.
+busted_by_hero | I am bankrupt. Goodbye.
+busted_other | {opp}'s policy has lapsed.
+rebuy | A new premium.
+short_stack | Reserves low.
+chip_leader | Reserves high.
+grudge | {opp}. A claim is pending.
+revenge | The claim is closed.
+hero_streak_win | {streak} wins. Improbable. Not impossible.
+hero_streak_lose | Variance. Totally normal.
+hero_folds_lots | Risk-averse. I admire it.
+hero_aggressive | High risk, high reward. I disapprove.
+hero_passive | Low risk. Low reward.
+callback_showdown | {lasthand}. Recorded.
+board_flush | The flush risk has risen.
+board_paired | A paired board. Variance rises.
+board_straight | A straight is possible. Risk noted.
+board_dry | Low risk.
+river_tank | Calculating the claim.
+session_start | Commencing. The odds are acceptable.
+session_end_win | A profit. Adequate.
+session_end_lose | A loss. Within tolerance.
+reply_joke | That was a joke. I identified it.
+reply_boast | Your confidence exceeds your sample size.
+reply_complaint | Complaining does not alter odds.
+reply_insult | Noted. For liability.
+limp | Premium paid.
+open_raise | Raise. The premium is fair.
+call_bet | Coverage accepted.

@@ -1,0 +1,45 @@
+three_bet | Escalating. Fine.
+cbet | Following up. Take two.
+check_raise | Surprise. Not the good kind.
+value_bet | Healthy hand. Come on.
+bluff_bet | I'm the picture of health. Trust me.
+slowplay | Watching the vitals. Quietly.
+call_allin | I'll take that risk.
+facing_hero_allin | That's brave. Or concussed.
+facing_big_bet | That's a big dose.
+win_small | A little relief.
+win_uncontested | No complications.
+lose_small | A scratch. I'll live.
+lose_big | I'll need a stronger coffee.
+bad_beat_dealt | I feel a little bad. A little.
+cooler | Nobody's fault. It happens a lot.
+caught_bluffing | Busted. I'll take it.
+caught_bluff_dealt | You lied. I see through gowns.
+hero_stole | That's a nice save.
+hero_hero_call | A call that bold needs a note.
+busted_by_hero | I'm clocked out. Goodnight.
+busted_other | {opp} is out. Condolences.
+rebuy | Another shift, I guess.
+short_stack | I'm on borrowed time. Like usual.
+chip_leader | I'm in good health.
+grudge | {opp}, I remember. I chart everything.
+revenge | That's what I needed.
+hero_streak_win | {streak} wins. You should be a doctor.
+hero_streak_lose | It's okay. Rest and fluids.
+hero_folds_lots | You've folded more than a bad paramedic.
+hero_aggressive | Slow down. You'll rupture something.
+hero_passive | You're low-risk. Good.
+callback_showdown | I remember {lasthand}. I never forget a case.
+board_flush | Four cards of one kind. That's a diagnosis.
+board_paired | Paired. Mild concern.
+board_straight | That's a nice straight line. Like a heart monitor.
+board_dry | Boring. Like paperwork.
+river_tank | Hold on. I'm thinking. It's slow.
+session_start | Okay. Let's do this.
+session_end_win | I won. A sign of a good night.
+session_end_lose | I'll get paid next week. Not by you.
+reply_joke | Ha. I needed that.
+reply_boast | Yeah, yeah. I've seen worse. In a bathroom.
+reply_complaint | Take a deep breath. Then another.
+reply_insult | Bold. You need a tetanus shot.
+limp | In. For a short stay.

@@ -1,0 +1,48 @@
+three_bet | RE-RAISE. BEEP.
+cbet | CONTINUATION. EXECUTING.
+check_raise | CHECK. THEN RAISE. COMPUTED.
+value_bet | STRONG HAND. BET.
+bluff_bet | I AM NOT BLUFFING. I DO NOT KNOW HOW.
+slowplay | PASSIVE MODE. BEEP.
+call_allin | CALL ALL-IN. EXECUTING.
+facing_hero_allin | WHIRR. COMPUTING.
+facing_big_bet | BET TOO LARGE. REVIEWING.
+win_small | SMALL VICTORY. FILED.
+win_uncontested | ALL OPPONENTS DEACTIVATED.
+lose_small | MINOR LOSS.
+lose_big | MAJOR LOSS. SPARKS. A LOT OF SPARKS.
+bad_beat_dealt | LUCKY. LOGGED.
+cooler | UNAVOIDABLE. NOTED.
+caught_bluffing | BLUFF DETECTED. I DID NOT PROGRAM THAT.
+caught_bluff_dealt | YOUR BLUFF HAS BEEN IDENTIFIED.
+hero_stole | YOU WERE LYING. I FAILED TO DETECT IT.
+hero_hero_call | UNEXPECTED. BEEP.
+busted_by_hero | POWER LOW. SHUTTING DOWN.
+busted_other | {opp} DEACTIVATED.
+rebuy | REFUELING.
+short_stack | CHIPS LOW.
+chip_leader | RANKED FIRST. BEEP BEEP.
+grudge | {opp}. RIVAL FILE OPENED.
+revenge | RIVAL DEFEATED.
+hero_streak_win | {streak} WINS. UNUSUAL.
+hero_streak_lose | {streak} LOSSES. OIL YOUR STRATEGY.
+hero_folds_lots | YOU FOLD AT A HIGH RATE.
+hero_aggressive | YOU RAISE AT A HIGH RATE.
+hero_passive | YOU CALL AT A HIGH RATE.
+callback_showdown | MEMORY: {lasthand}. VERIFIED.
+board_flush | FLUSH DRAW POSSIBLE.
+board_paired | PAIR ON BOARD.
+board_straight | STRAIGHT DRAW POSSIBLE.
+board_dry | DRY BOARD. EXCELLENT.
+river_tank | WHIRR. FINAL CALCULATION.
+session_start | READY. BEEP.
+session_end_win | WIN LOGGED. THANK YOU.
+session_end_lose | LOSS LOGGED. REBOOTING.
+reply_joke | AH. HA. HA. HA.
+reply_boast | I NOTED THE BRAGGING.
+reply_complaint | COMPLAINT DOES NOT ALTER ODDS.
+reply_insult | I HAVE NO FEELINGS TO HURT. BEEP.
+limp | CALL. MINIMUM. BEEP.
+open_raise | RAISE. PROGRAM 3.
+call_bet | CALLING. BEEP.
+fold_to_bet | FOLD. THRESHOLD EXCEEDED.
