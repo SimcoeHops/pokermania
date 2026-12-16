@@ -1028,3 +1028,10 @@ body[data-table=sky] .card .back{background:url(../assets/gfx/tables/sky_cardbac
 /* long hand names: the pill grows to fit its text (wrapping to two short lines at most) instead of the text spilling out of it */
 .seat .act{width:max-content;max-width:calc(var(--u)*17);white-space:normal;text-align:center;line-height:1.12}
 .pp .seat:not(.hero) .act{width:max-content;max-width:calc(var(--u)*12.5);font-size:calc(var(--u)*.82);padding:calc(var(--u)*.35) calc(var(--u)*.9);overflow:visible}
+#aRabbit{flex:0 0 auto;margin-right:8px;min-width:0;padding-left:14px;padding-right:14px;background:linear-gradient(#27422f,#16281c)}#aRabbit[hidden]{display:none}
+@media (max-width:430px){#pDpm{padding:4px 6px;font-size:10.5px;letter-spacing:0}}
+
+/* phone: the hand-and-equity badge sits just above your cards instead of on top of your stack */
+.pp .hbadge{top:calc(var(--u)*-2.9);bottom:auto;left:50%;right:auto;transform:translateX(-50%);padding:calc(var(--u)*.3) calc(var(--u)*1);gap:calc(var(--u)*.6);font-size:calc(var(--u)*1.1)}
+.pp .hbadge b{font-size:calc(var(--u)*1.5)}
+.pp .hbadge .hn{max-width:none}

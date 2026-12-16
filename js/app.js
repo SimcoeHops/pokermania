@@ -12,7 +12,7 @@
     sharks: { n: 'Shark tank', d: 'Pros who adapt to you and bluff the river. Bring your A-game.', w: { Fish: 0, Regular: .35, Nit: 0, Shark: .65 } },
     custom: { n: 'Pick my opponents', d: 'Choose every seat yourself.', w: null },
   };
-  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, dealer: 'random', banter: false, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'off', talk: 'basic', drills: false, session: 'free', showHand: true, handSecs: 0, fx: 'auto' };
+  const DEF = { opps: 5, stakeIdx: 0, buyin: 100, field: 'mix', custom: [], coach: 'coach', speed: 'normal', fourColor: false, sound: true, hud: false, profiles: false, reveal: false, auto: true, foldSkip: false, dealer: 'random', banter: false, theme: 'vegas', rake: 'off', straddle: 'off', runTwice: 'off', commentary: 'off', talk: 'basic', drills: false, session: 'free', showHand: true, handSecs: 0, fx: 'auto' };
   const SCENES = [['alley', 'Alley'], ['jungle', 'Jungle'], ['dive', 'Dive bar'], ['pirate', 'Pirate'], ['space', 'Space'], ['beach', 'Beach'], ['water', 'Water'], ['sky', 'Sky']], SCENE_IDS = SCENES.map(x => x[0]);   // themed table scenes (assets/gfx/tables)
   const THEMES = { vegas: ['Strip classic', 'Emerald green felt', '#12714a', '#0a4a2f', '#052a1a'], fremont: ['Fremont neon', 'Deep midnight blue', '#1c5a9a', '#0f3563', '#061a33'], noir: ['High-roller noir', 'Charcoal and smoke', '#4a4f57', '#292d33', '#101215'], wine: ['Velvet lounge', 'Burgundy', '#8a2a3d', '#561726', '#2a0a12'], royal: ['Royal salon', 'Deep amethyst', '#5d3392', '#3b1c63', '#1a0b31'], jade: ['Jade lounge', 'Teal jade', '#14796d', '#0b4d46', '#04262a'] };
   let tToasts = [], tourney = null, tPend = null;   // a live tournament (js/tourney.js) and what the last hand changed, applied once you've read the result
@@ -125,7 +125,7 @@
 
   /* ---------- session ---------- */
   /* read every checkbox in the settings sheet into a draft (shared by Apply and Start over so they can't disagree) */
-  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.showHand = v('#cShowHand', d.showHand); { const hs = $('#hSecs'); if (hs) d.handSecs = +hs.value >= 35 ? 0 : +hs.value; } d.haptics = v('#cHaptic', d.haptics); d.chimeHint = v('#cChime', d.chimeHint); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
+  function readChecks(d) { const v = (id, def) => { const e = $(id); return e ? e.checked : def; }; d.fourColor = v('#cFour', d.fourColor); d.auto = v('#cAuto', d.auto); d.foldSkip = v('#cFoldSkip', d.foldSkip); d.banter = v('#cBanter', d.banter); d.hud = v('#cHud', d.hud); d.profiles = v('#cProf', d.profiles); d.reveal = v('#cRev', d.reveal); d.showWin = v('#cShowWin', d.showWin); d.showHand = v('#cShowHand', d.showHand); { const hs = $('#hSecs'); if (hs) d.handSecs = +hs.value >= 35 ? 0 : +hs.value; } d.haptics = v('#cHaptic', d.haptics); d.chimeHint = v('#cChime', d.chimeHint); d.stacks = (d.stackMode || 'auto') !== 'off'; return d; }
   /* a 12-hand session gets a fresh look every time: one of the six rooms or the high-stakes table, never the same one twice running */
   function randomLook() {
     const looks = Object.keys(THEMES).map(t => ({ theme: t, tableStyle: 'classic' })).concat([{ theme: cfg.theme, tableStyle: 'hs' }], SCENE_IDS.map(k => ({ theme: cfg.theme, tableStyle: k })));
@@ -358,6 +358,7 @@
       const b = $('#aNext'); b.innerHTML = over ? 'See your result <kbd>Space</kbd>' : 'Deal next hand <kbd>Space</kbd>';
       const done = () => { clearTimeout(autoTimer); nextResolve = null; bar.classList.add('hidden'); res(); };
       b.onclick = done; nextResolve = done;
+      { const rb = $('#aRabbit'), rc = !tourney && PM.pnet && PM.pnet.role === 'solo' && game.rabbit ? game.rabbit() : null; if (rb) { rb.hidden = !rc; rb.onclick = () => { clearTimeout(autoTimer); if (wait) autoTimer = setTimeout(done, 7000); UI.rabbit(rc, hf ? h.hole : null); rb.hidden = true; }; } }
       if (wait && UI.revealActive && UI.revealActive()) UI.onRevealGone(() => { if (nextResolve === done) autoTimer = setTimeout(done, 900); });   // the winning hand stays up for ten seconds or until tapped; the next deal waits for that
       else if (wait) autoTimer = setTimeout(done, wait);
     });
@@ -409,7 +410,7 @@
     if (type === 'blinds' && tourney && !tourney.finished) { tourney.hp = { posted: Math.max(0, game.seats[0].total || 0) }; tStore(); }   // a hand is live: leaving now counts as a fold
     if (type === 'action' && tourney && !tourney.finished && d.seat && d.seat.id === 0 && tourney.hp) { tourney.hp.posted = Math.max(0, game.seats[0].total || 0); tourney.hp.allIn = !!game.seats[0].allIn; tStore(); }   // what you have committed is saved after every action of yours, so leaving can't refund a bet
     if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
-    if (type === 'action' && !skipping) { if (canSkip(d)) showSkip(my); else $('#skipBar').classList.add('hidden'); }
+    if (type === 'action' && !skipping) { if (canSkip(d)) { if (cfg.foldSkip && d.seat && d.seat.isHuman && d.action.type === 'fold') doSkip(my); else showSkip(my); } else $('#skipBar').classList.add('hidden'); }
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
     if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); $('#skipBar').classList.add('hidden'); }
     if (PM.talk) PM.talk.prepare(type, d);
@@ -439,19 +440,24 @@
   }
   function showSkip(my) {
     const bar = $('#skipBar'), b = $('#aSkip'); bar.classList.remove('hidden');
-    b.onclick = () => { if (my !== sid) return; skipping = true; UI.cfg.speed = 0.02; bar.classList.add('hidden'); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } };
+    b.onclick = () => doSkip(my);
   }
+  function doSkip(my) { if (my !== sid) return; skipping = true; UI.cfg.speed = 0.02; $('#skipBar').classList.add('hidden'); try { PM.voice && PM.voice.stop && PM.voice.stop(); PM.commentary && PM.commentary.stop && PM.commentary.stop(); } catch (e) { } }
 
   /* ---------- decisions ---------- */
   async function onAct(my, seat, info) {
     if (my !== sid) throw new Abort();
-    if (seat.isHuman) return humanAct(my, info);
+    if (seat.isHuman) { const t0 = Date.now(); const r = await humanAct(my, info); decLog(Date.now() - t0); return r; }
     if (seat.remote && PM.pnet) return PM.pnet.act(seat, info);
     const a = A.decide(info); const h = game.seats[0];
     let ms = Math.min(6500, A.thinkTime(info, a, speedMul() * (skipping ? 0.05 : h.folded ? 0.45 : 1))); await UI.sleep(ms); // capped: a slow persona on Relaxed could otherwise take 20s+
     if (my !== sid) throw new Abort(); return a;
   }
 
+  /* decisions per minute: your last 20 decisions (a fold you queue up counts too); shown once there are a few to average */
+  const decs = [];
+  function decLog(ms) { decs.push({ at: Date.now(), ms }); if (decs.length > 20) decs.shift(); const p = $('#pDpm'); if (!p) return; const n = decs.length; if (n < 4) { p.classList.add('hidden'); return; }
+    const mins = Math.max(0.2, (decs[n - 1].at - decs[0].at) / 60000), rate = Math.round((n - 1) / mins), avg = decs.reduce((a, d) => a + d.ms, 0) / n / 1000; p.classList.remove('hidden'); p.textContent = '⚡' + Math.min(99, rate); p.title = Math.min(99, rate) + ' decisions per minute. Your average decision takes ' + avg.toFixed(1) + 's (last ' + n + ')'; }
   function humanAct(my, info) {
     return new Promise(resolve => {
       const bar = $('#actionBar'), bb = game.bb, q = A.chipQ(bb);
@@ -628,6 +634,7 @@
         <div class="chk"><input type="checkbox" id="cFour" ${draft.fourColor ? 'checked' : ''}><label for="cFour">Four-color deck (clubs green, diamonds blue)</label></div>
         <div class="chk"><input type="checkbox" id="cBanter" ${draft.banter ? 'checked' : ''}><label for="cBanter">Random off-topic table banter (players blurt odd thoughts now and then)</label></div>
         <div class="chk"><input type="checkbox" id="cAuto" ${draft.auto ? 'checked' : ''}><label for="cAuto">Auto-deal the next hand</label></div>
+        <div class="chk"><input type="checkbox" id="cFoldSkip" ${draft.foldSkip ? 'checked' : ''}><label for="cFoldSkip">After I fold, skip straight to the next hand</label></div>
         <div class="chk"><input type="checkbox" id="cHud" ${draft.hud ? 'checked' : ''}><label for="cHud">Show opponent VPIP/PFR on seats (online-style HUD)</label></div>
         <div class="chk"><input type="checkbox" id="cProf" ${draft.profiles ? 'checked' : ''}><label for="cProf">Reveal opponent play-styles (study mode)</label></div>
         <div class="chk"><input type="checkbox" id="cRev" ${draft.reveal ? 'checked' : ''}><label for="cRev">Show opponents’ hole cards (study mode — spoils the hand!)</label></div>

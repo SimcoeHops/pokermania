@@ -38,6 +38,13 @@
     }
 
     draw() { const c = this.deck.pop(); this.dealtThisHand.push(c); return c; }
+    /** the board cards that never came out because the hand ended early, in the order they would have been dealt (a burn card before each street); null if the hand reached the river */
+    rabbit() {
+      if (!this.deck || this.board.length >= 5 || this.board.length === 1 || this.board.length === 2) return null;
+      const d = this.deck.slice(), out = []; let need = this.board.length === 0 ? [3, 1, 1] : this.board.length === 3 ? [1, 1] : [1];
+      for (const n of need) { d.pop(); for (let k = 0; k < n; k++) out.push(d.pop()); }
+      return out.every(c => c != null) ? out : null;
+    }
 
     async playHand() {
       const alive = this.seats.filter(s => s.stack > 0 && !s.sittingOut);

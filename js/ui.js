@@ -659,6 +659,14 @@
   }
   let revealT = 0, revealCbs = [];
   const clearReveal = () => { clearTimeout(revealT); const rv = $('#reveal'); if (rv) rv.remove(); const cbs = revealCbs; revealCbs = []; cbs.forEach(f => { try { f(); } catch (e) { /* a listener must not break the table */ } }); };
+  /** "rabbit hunt": show the board cards that never came out, and (if you folded) what your hand would have made */
+  function rabbit(cards, hole) {
+    clearReveal();
+    const rv = el('div', 'opp'); rv.id = 'reveal';   // it borrows the winning-hand card's look, and goes away the same ways const hd = el('div', 'rv-h'); hd.appendChild(el('span', 'rv-who')).textContent = '🐇 Rabbit hunt · it would have come'; rv.appendChild(hd);
+    const row = el('div', 'rv-cards'); cards.forEach((c, i) => { const cell = el('div', 'rv-c'), k = G.cardEl(c, false); G.setCard(k, c); k.classList.add('up'); k.style.setProperty('--i', i); cell.appendChild(k); row.appendChild(cell); }); rv.appendChild(row);
+    if (hole && hole.length === 2) { const all = game.board.concat(cards); if (all.length >= 5) { const five = bestFive(hole.concat(all)), nm = PM.eval.describe(PM.eval.evalCards(five, 5)).replace(/^an? /, ''); rv.appendChild(el('div', 'rv-why')).textContent = 'You would have made ' + nm + '.'; } }
+    rv.onclick = clearReveal; table.appendChild(rv); revealT = setTimeout(clearReveal, 6500);
+  }
   const revealActive = () => !!$('#reveal');
   const onRevealGone = f => { if (!revealActive()) f(); else revealCbs.push(f); };   // the pace of the next hand waits for the reveal to be read
   function showReveal(d) {
@@ -681,7 +689,7 @@
     if (beat.length) rv.appendChild(el('div', 'rv-beat')).textContent = 'Beat: ' + beat.map(x => (x.isHuman ? 'You' : x.name) + ' ' + x.handName.replace(/^an? /, '')).join(' · ');
     if (tops.length > 1) rv.appendChild(el('div', 'rv-beat')).textContent = 'Split with ' + tops.filter(x => x !== w).map(x => x.isHuman ? 'you' : x.name).join(' & ');
     const cr = $('#critique'); if (cr && cr.classList.contains('on')) { cr.classList.remove('on'); revealCbs.push(() => { cr.classList.add('on'); setTimeout(() => cr.classList.remove('on'), 6000); }); }   // the coach's note waits until the winning hand has been read
-    rv.onclick = clearReveal; table.appendChild(rv); { const secs = cfg.handSecs > 0 ? cfg.handSecs : (PM.pnet && PM.pnet.role !== 'solo' ? 8 : 0); if (secs > 0) revealT = setTimeout(clearReveal, secs * 1000); }   // at a shared table the winning hand never holds everyone up   // stays up until you tap or click it, or for the number of seconds chosen in Settings
+    rv.onclick = clearReveal; table.appendChild(rv); { const secs = cfg.handSecs > 0 ? cfg.handSecs : (PM.pnet && PM.pnet.role !== 'solo' ? 8 : (me && (me.folded || me.out) ? 3.2 : 0)); if (secs > 0) revealT = setTimeout(clearReveal, secs * 1000); }   // at a shared table the winning hand never holds everyone up   // stays up until you tap or click it, or for the number of seconds chosen in Settings
   }
   /** pixel effects for how a hand ended: coins for every pot, then fireworks, confetti, storm clouds or poofs when the story calls for it */
   function fxAward(winners, bigPot, heroWin, DR) {
@@ -752,5 +760,5 @@
     });
     const n = list.find(x => x.kind === 'new'); if (n) { const t = pickOf(HELLO, n); if (!dsay(t, 3000)) say(t, 2800); }
   }
-  PM.UI = { seatLeave, seatArrive, hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  PM.UI = { rabbit, seatLeave, seatArrive, hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);
