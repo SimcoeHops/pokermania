@@ -9,7 +9,7 @@ A play-money casino practice room that runs entirely in the browser, with no bac
 ## What's in it
 - **Texas Hold'em** (`poker.html`): $1/$2 up to $25/$50, 2-10 handed, side pots, straddles, optional rake and run-it-twice.
   - **Modes:** a 12-hand session with goals and an end summary, free play, or a tournament with blind levels (each level changes the room and dealer).
-  - **Opponents:** 24 illustrated personas (fish, nits, maniacs, sharks…) and six dealers. Opponent stats and profiles are hidden unless you turn them on.
+  - **Opponents:** 48 illustrated personas (fish, nits, maniacs, sharks…) and six dealers. Opponent stats and profiles are hidden unless you turn them on.
   - **Coach:** live equity, outs, pot odds, hand ranges implied by betting, a raise-vs-call comparison and a plain-English recommendation, with levels from full coach down to "Vegas mode" (no help). Review tools include a hand log, graded decisions and a leaks report.
   - **Drills (opt-in):** preflop, pot-odds, outs and equity questions.
   - **Feel:** win-streak "on fire" effects, card and chip physics, all-in face-offs, sound effects, optional dealer voices and table banter.

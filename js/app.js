@@ -410,7 +410,7 @@
     if (type === 'blinds' && tourney && !tourney.finished) { tourney.hp = { posted: Math.max(0, game.seats[0].total || 0) }; tStore(); }   // a hand is live: leaving now counts as a fold
     if (type === 'action' && tourney && !tourney.finished && d.seat && d.seat.id === 0 && tourney.hp) { tourney.hp.posted = Math.max(0, game.seats[0].total || 0); tourney.hp.allIn = !!game.seats[0].allIn; tStore(); }   // what you have committed is saved after every action of yours, so leaving can't refund a bet
     if (type === 'hand_start') { skipping = false; UI.cfg.speed = speedMul(); $('#skipBar').classList.add('hidden'); }
-    if (type === 'action' && !skipping) { if (canSkip(d)) { if (cfg.foldSkip && d.seat && d.seat.isHuman && d.action.type === 'fold') doSkip(my); else showSkip(my); } else $('#skipBar').classList.add('hidden'); }
+    if (type === 'action' && !skipping) { if (canSkip(d)) { if (cfg.foldSkip && !cfg.foldReveal && d.seat && d.seat.isHuman && d.action.type === 'fold') doSkip(my); else showSkip(my); } else $('#skipBar').classList.add('hidden'); }
     if (type === 'hand_start') { PM.panel.state.myTurn = false; planBlurts(); Pn.clearBadge(); PM.panel.state.lastAdvice = null; Pn.hideCoach(); }
     if (type === 'hand_end') { Pn.clearBadge(); Pn.hideCoach(); $('#skipBar').classList.add('hidden'); }
     if (PM.talk) PM.talk.prepare(type, d);
@@ -424,7 +424,7 @@
     if (type === 'award' && gActive && gSess) { try { PM.session.onHandEnd(gSess, game, d, { decs: Pn.state.decisions.filter(x => x.hand === game.handNo) }); } catch (e) { console.error('gsum', e); } }   // a friend's own session record
     switch (type) {
       case 'deal_hole': Pn.renderCards(); if (!h.out) Pn.refreshOdds(); break;
-      case 'turn': if (d.seat.isHuman) { Pn.state.myTurn = true; turnChime(my, Pn.refreshOdds()); } break;
+      case 'turn': if (d.seat.isHuman) { Pn.state.myTurn = true; const co = Pn.refreshOdds(); if (!q) turnChime(my, co); } break;
       case 'street': Pn.state.myTurn = false; Pn.renderCards(); if (!h.folded && !h.out) Pn.refreshOdds(); break;
       case 'showdown': Pn.renderCards(); break;
       case 'action': updatePills(); if (d.seat && d.seat.isHuman) { Pn.state.myTurn = false; Pn.state.lastAdvice = null; Pn.hideCoach(); } break;
@@ -466,11 +466,12 @@
      Pre-select what you will do when the action reaches you. Only choices that cannot hurt you are offered:
      Check/Fold (check if it is free, fold if there is a bet) and a Call for the exact amount (or a Check).
      No raises, never an all-in call. Anything that changes the price cancels it and hands the decision back. */
-  let q = null, qLive = false;
+  let q = null, qLive = false, lastQTap = 0;
   const qToCall = () => { const h = game && game.seats[0]; return h ? Math.max(0, Math.min(game.currentBet - h.bet, h.stack)) : 0; };
   const qLabel = k => k.k === 'cf' ? 'Check/Fold' : (k.amt ? 'Call ' + fmt(k.amt) : 'Check');
   function qClear() { q = null; qSync(); }
   function qCancel(msg) { const l = q && qLabel(q); q = null; qSync(); if (l && msg) toast(msg.replace('%', l)); }
+  let qPriceAt = 0;
   function qCheck() { if (q && q.k === 'call' && qToCall() !== q.amt) qCancel('The bet changed, so your queued % was cancelled.'); }
   function qSync() {
     const bar = $('#qBar'); if (!bar) return; const h = game && game.seats[0];
@@ -478,23 +479,23 @@
     bar.classList.toggle('hidden', !on); if (!on) return;
     const tc = qToCall(), can = tc < h.stack;   // an all-in call is never queued
     const cf = $('#qCF'), ca = $('#qCall');
-    cf.classList.toggle('on', !!q && q.k === 'cf'); ca.hidden = !can; ca.textContent = tc ? 'Call ' + fmt(tc) : 'Check'; ca.dataset.amt = tc; ca.classList.toggle('on', !!q && q.k === 'call');
+    cf.classList.toggle('on', !!q && q.k === 'cf'); ca.hidden = !can; ca.textContent = tc ? 'Call ' + fmt(tc) : 'Check'; if (ca.dataset.amt !== String(tc)) qPriceAt = Date.now(); ca.dataset.amt = tc; ca.classList.toggle('on', !!q && q.k === 'call');
     $('#qHint').textContent = q ? (q.k === 'cf' ? 'Auto: ' + qLabel(q) + ' when it\'s your turn. Tap to undo.' : 'Auto: ' + qLabel(q) + ' unless the bet changes. Tap to undo.') : 'Pre-select your move, or just wait for your turn';
   }
-  function qPick(k) { const same = q && q.k === k.k && (k.k === 'cf' || q.amt === k.amt); q = same ? null : k; qSync(); try { S.check(); } catch (e) { } }
+  function qPick(k) { lastQTap = Date.now(); const same = q && q.k === k.k && (k.k === 'cf' || q.amt === k.amt); q = same ? null : k; qSync(); try { S.check(); } catch (e) { } }
   /* at your turn: what the queue does (null = hand the decision back to you) */
   function qResolve(info) {
     if (!q) return null; const k = q; q = null; qSync(); const tc = info.toCall;
     if (k.k === 'cf') {
       if (tc === 0) return { a: { type: 'check' }, label: 'Check/Fold → check' };
-      const need = tc / (info.callPot + tc);
-      if (need < 0.15) { toast('Small bet: it costs under 15% of the pot. Your call, not the queue\'s.'); return null; }   // a nearly-free price deserves a look
+      const cheap = tc <= info.pot * 0.15 || (info.street === 'preflop' && tc <= game.bb / 2);
+      if (cheap) { toast('Small bet, so it\'s your call, not the queue\'s.'); return null; }   // a nearly-free price deserves a look
       return { a: { type: 'fold' }, label: 'Check/Fold → fold' };
     }
     if (tc !== k.amt || tc >= info.stack) { toast('The bet changed, so your queued ' + qLabel(k) + ' was cancelled.'); return null; }
     return { a: { type: tc ? 'call' : 'check' }, label: qLabel(k) };
   }
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#qCF,#qCall'); if (!b) return; qPick(b.id === 'qCF' ? { k: 'cf' } : { k: 'call', amt: +b.dataset.amt || 0 }); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#qCF,#qCall'); if (!b) return; if (b.id === 'qCall' && Date.now() - qPriceAt < 300) return; qPick(b.id === 'qCF' ? { k: 'cf' } : { k: 'call', amt: +b.dataset.amt || 0 }); });
   function humanAct(my, info) {
     return new Promise(resolve => {
       const bar = $('#actionBar'), bb = game.bb, q = A.chipQ(bb);
@@ -523,7 +524,7 @@
         const pre = game.street === 'preflop', lim = info.limpers || 0, seen = new Set();
         const defs = pre ? [3, 4, 5].map(m => ({ top: (m + lim) + 'bb', to: (m + lim) * bb })) : [[1 / 3, '\u2153 pot'], [2 / 3, '\u2154 pot'], [1, 'Pot']].map(([f, t]) => ({ top: t, to: potTo(f) }));
         for (const df of defs) { const to = clampAmt(Math.round(df.to / q) * q), allin = to >= hi; if (seen.has(to)) continue; seen.add(to);
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'act pre'; b.dataset.g = 'potbet'; b.innerHTML = `<span class="lbl"><b>${allin ? 'All-in' : df.top}</b><small>${fmt(to)}</small></span>`; b.onclick = () => wrap({ type: 'raise', to }); presets.appendChild(b); if (allin) break; }
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'act pre'; b.dataset.g = 'potbet'; b.innerHTML = `<span class="lbl"><b>${allin ? 'All-in' : df.top}</b><small>${fmt(to)}</small></span>`; b.onclick = () => tap({ type: 'raise', to }); presets.appendChild(b); if (allin) break; }
         if (presets.children.length) bar.classList.add('presets');
       }
       $('#actInfo').innerHTML = `Pot <b>${fmt(potEff)}</b> · ${toCall > 0 ? `To call <b>${fmt(toCall)}</b>${cfg.coach !== 'blind' ? ` · need <b>${(need * 100).toFixed(0)}%</b> equity (${(potEff / toCall).toFixed(1)}:1)` : ''}` : 'Check is free'} · Your stack <b>${fmt(info.stack)}</b>${info.stack / bb ? ` (${(info.stack / bb).toFixed(0)} bb)` : ''}`;
@@ -539,16 +540,18 @@
       let settled = false;
       const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); bar.dataset.advice = ''; PM.panel.onCoach = null; PM.panel.onAdvice = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
           if (!a.cancel) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); } resolve(a); };
+      const armAt = Date.now() - lastQTap < 800 ? Date.now() + 450 : 0;   // the queue strip sits where the action bar appears: a tap that was meant for it must never land on Raise
+      const tap = a => { if (Date.now() < armAt) return; wrap(a); };
       const key = e => {
         if (my !== sid) { settled = true; document.removeEventListener('keydown', key); return; }
         if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Enter') return;
         if (!$('#modal').classList.contains('hidden') || e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'number' || e.ctrlKey || e.metaKey || e.altKey) return;   // never act from behind a dialog / while typing
         const k = e.key.toLowerCase();
-        if (k === 'f' && toCall > 0) wrap({ type: 'fold' }); else if (k === 'c') wrap({ type: toCall ? 'call' : 'check' });
-        else if ((k === 'r' || k === 'enter') && canRaise) wrap({ type: 'raise', to: cur }); else if (k === 'a' && canRaise) wrap({ type: 'raise', to: hi });
+        if (k === 'f' && toCall > 0) tap({ type: 'fold' }); else if (k === 'c') tap({ type: toCall ? 'call' : 'check' });
+        else if ((k === 'r' || k === 'enter') && canRaise) tap({ type: 'raise', to: cur }); else if (k === 'a' && canRaise) tap({ type: 'raise', to: hi });
         else if (k === 'arrowup' && canRaise) { userAmt(cur + bb); e.preventDefault(); } else if (k === 'arrowdown' && canRaise) { userAmt(cur - bb); e.preventDefault(); }
       };
-      $('#aSize').onclick = () => bar.classList.toggle('sizing'); $('#aFold').onclick = () => wrap({ type: 'fold' }); $('#aCall').onclick = () => wrap({ type: toCall ? 'call' : 'check' }); rbtn.onclick = () => wrap({ type: 'raise', to: cur });
+      $('#aSize').onclick = () => bar.classList.toggle('sizing'); $('#aFold').onclick = () => tap({ type: 'fold' }); $('#aCall').onclick = () => tap({ type: toCall ? 'call' : 'check' }); rbtn.onclick = () => tap({ type: 'raise', to: cur });
       humanResolve = wrap; document.addEventListener('keydown', key);
       if (auto) { const bt = auto.a.type === 'fold' ? $('#aFold') : $('#aCall'); bt.classList.add('auto'); setTimeout(() => { bt.classList.remove('auto'); wrap(auto.a); }, skipping ? 0 : 480); }   // a short beat: you can see it happen, and tapping anything else takes over
     });
@@ -673,7 +676,7 @@
         <div class="chk"><input type="checkbox" id="cFour" ${draft.fourColor ? 'checked' : ''}><label for="cFour">Four-color deck (clubs green, diamonds blue)</label></div>
         <div class="chk"><input type="checkbox" id="cBanter" ${draft.banter ? 'checked' : ''}><label for="cBanter">Random off-topic table banter (players blurt odd thoughts now and then)</label></div>
         <div class="chk"><input type="checkbox" id="cAuto" ${draft.auto ? 'checked' : ''}><label for="cAuto">Auto-deal the next hand</label></div>
-        <div class="chk"><input type="checkbox" id="cFoldSkip" ${draft.foldSkip ? 'checked' : ''}><label for="cFoldSkip">After I fold, skip straight to the next hand</label></div>
+        <div class="chk"><input type="checkbox" id="cFoldSkip" ${draft.foldSkip ? 'checked' : ''}><label for="cFoldSkip">After I fold, skip straight to the next hand (off while the bots&rsquo; cards are shown)</label></div>
         <div class="chk"><input type="checkbox" id="cFoldRev" ${draft.foldReveal ? 'checked' : ''}><label for="cFoldRev">After I fold, show the bots’ cards with live win odds</label></div>
         <div class="chk"><input type="checkbox" id="cQueue" ${draft.queue !== false ? 'checked' : ''}><label for="cQueue">Pre-select Check/Fold or Call before my turn</label></div>
         <div class="chk"><input type="checkbox" id="cHud" ${draft.hud ? 'checked' : ''}><label for="cHud">Show opponent VPIP/PFR on seats (online-style HUD)</label></div>

@@ -144,8 +144,8 @@
   }
 
   /** everyone's chance to win (ties split) when all the hole cards are known: holes = [[c,c],...]; Monte Carlo over the cards still to come */
-  function knownEq(holes, board, sims) {
-    const used = new Uint8Array(52); holes.forEach(h => h.forEach(c => { used[c] = 1; })); board.forEach(c => { used[c] = 1; });
+  function knownEq(holes, board, sims, dead) {
+    const used = new Uint8Array(52); (dead || []).forEach(c => { used[c] = 1; }); holes.forEach(h => h.forEach(c => { used[c] = 1; })); board.forEach(c => { used[c] = 1; });
     const pool = []; for (let c = 0; c < 52; c++) if (!used[c]) pool.push(c);
     const need = 5 - board.length, n = holes.length, w = new Array(n).fill(0), hs = [0, 0, 0, 0, 0, 0, 0]; let done = 0;
     const runs = need === 0 ? 1 : sims;

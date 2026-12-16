@@ -511,15 +511,18 @@
   const peekClear = () => { peekOn = false; $$('.peq').forEach(e => e.parentNode && e.parentNode.removeChild(e)); };
   function peekRender() {
     if (!peekOn || !cfg.foldReveal || !game) return;
+    if (!game.seats[0].folded) { peekClear(); return; }   // a stale flag must never turn the bots' cards over while you are still in
     const strip = () => $$('.peq').forEach(e => e.parentNode && e.parentNode.removeChild(e));
     const live = game.seats.filter(s => !s.folded && !s.out); if (live.length < 2) { strip(); return; }
     const known = s => !isHumanSeat(s) && s.hole && s.hole.length === 2 && s.hole.every(c => typeof c === 'number' && c >= 0);
     live.forEach(s => { if (!known(s)) return; holeCards(s).forEach((c, k) => { if (!c.classList.contains('up')) { G.setCard(c, s.hole[k]); later(() => c.classList.add('up'), k * 140); } }); });
     if (!live.every(known)) { strip(); return; }   // a human is still live and their cards are secret, so any percentage would be a guess
-    const eq = PM.odds.knownEq(live.map(s => s.hole), game.board, 1400);
+    const deadCards = []; game.seats.forEach(s => { if ((s.folded || s.out) && s.hole && s.hole.length) s.hole.forEach(c => { if (typeof c === 'number' && c >= 0) deadCards.push(c); }); });   // cards that are out of play can't come on the board
+    const eq = PM.odds.knownEq(live.map(s => s.hole), game.board, 1400, deadCards);
     live.forEach((s, i) => { const d = seatEls[s.id]; let b = $('.peq', d); if (!b) { b = document.createElement('div'); b.className = 'peq'; d.appendChild(b); } const pct = Math.round(eq[i] * 100); b.textContent = pct + '%'; b.dataset.lv = pct >= 60 ? 'hi' : pct <= 25 ? 'lo' : 'mid'; });
   }
   async function onEvent(type, d) {
+    if (type === 'hand_start' || type === 'showdown' || type === 'award') peekClear();   // before the animation, so no percentage hangs over the result
     await onEvent0(type, d);
     if (type === 'hand_start' || type === 'showdown' || type === 'hand_end' || type === 'award') peekClear();
     else if (type === 'action' && d.seat && d.seat.isHuman && d.action.type === 'fold' && cfg.foldReveal) { peekOn = true; peekRender(); }
