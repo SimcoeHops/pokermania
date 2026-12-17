@@ -11,7 +11,10 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let st = { done: {}, at: null, level: null, voice: false, teacher: 'pearl', grad: false, quiz: {}, seen: {} };
   try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object') st = Object.assign(st, o); } catch (e) { }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
+  const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+  st.done = obj(st.done); st.quiz = obj(st.quiz); st.seen = obj(st.seen); st.at = st.at && typeof st.at === 'object' ? st.at : null; if (typeof st.teacher !== 'string') st.teacher = 'pearl';
+  let saveWarned = false;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { if (!saveWarned) { saveWarned = true; try { const t = document.getElementById('toast'); if (t) { t.textContent = "Can't save your place in this browser (private mode?). Lessons still work."; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4500); } } catch (e2) { } } } };
   const teacher = () => PM.dealers.byId[st.teacher] || PM.dealers.byId.pearl;
 
   /* ---------- helpers handed to the lesson text ---------- */
@@ -31,21 +34,26 @@
   function dots() { const ch = chapters()[cur.c]; return ch.steps.map((_, i) => `<u class="${i < cur.s ? 'on' : i === cur.s ? 'cur' : ''}"></u>`).join(''); }
   function frame(title, html, o) {
     o = o || {}; const ch = chapters()[cur.c], t = teacher(); if (typeof html === 'function') html = html(H);
-    lc().innerHTML = `<div class="lc-head"><img class="lc-av" src="${t.img}" alt=""><div><b>${esc(t.name)}</b><small>Chapter ${cur.c + 1} · ${esc(ch.title)}</small></div><span class="lc-dots">${dots()}</span></div>
-      <div class="lc-body" id="lBody">${title ? `<h3>${title}</h3>` : ''}<div class="lc-text" id="lText">${html || ''}</div></div><div id="lExtra"></div>
-      <div class="lc-foot"><button class="lb ghost" id="lBack" aria-label="Previous step">◂ Back</button><button class="lb ghost" id="lAgain" title="Restart this step">↻</button><button class="lb go" id="lNext" ${o.wait ? 'disabled' : ''}>${o.next || 'Next ▸'}</button></div>`;
+    lc().innerHTML = `<div class="lc-head"><img class="lc-av" src="${t.img}" alt=""><div><b>${esc(t.name)}</b><small>Chapter ${cur.c + 1} · ${esc(ch.title)}</small></div><span class="lc-dots">${dots()}</span><button class="lb ghost" id="lAgain" title="Restart this step" aria-label="Restart this step">↻</button></div>
+      <div class="lc-body" id="lBody">${title ? `<h3>${title}</h3>` : ''}<div class="lc-text" id="lText" aria-live="polite">${html || ''}</div></div><div id="lExtra"></div>
+      <div class="lc-foot"><button class="lb ghost" id="lBack" aria-label="Previous step">◂ Back</button><button class="lb go" id="lNext" ${o.wait ? 'disabled' : ''}>${o.next || 'Next ▸'}</button></div>`;
     $('#lBack').onclick = () => back(); $('#lAgain').onclick = () => go(cur.c, cur.s);
     $('#lNext').onclick = () => { if (!$('#lNext').disabled) { S && S.check && S.check(); (o.onNext || adv)(); } };
     $('#lPill').textContent = `Ch ${cur.c + 1} · ${cur.s + 1}/${ch.steps.length}`;
+    glx(); try { const hh = $('#lBody h3'); if (hh) { hh.tabIndex = -1; hh.focus({ preventScroll: true }); } } catch (e) { }
     if (o.say !== false) speak(html);
   }
+  /* lesson terms that carry a glossary tip become tappable (the glossary only opens on tap for .gl) */
+  function glx() { $$('#lcard [data-g]').forEach(e => { if (!e.classList.contains('gl')) { e.classList.add('gl'); e.tabIndex = 0; } }); }
   const setNext = (label, fn, dis) => { const b = $('#lNext'); if (!b) return; b.textContent = label || 'Next ▸'; b.disabled = !!dis; b.onclick = () => { if (!b.disabled) { S && S.check && S.check(); (fn || adv)(); } }; };
-  const setText = (title, html) => { const b = $('#lBody'); if (!b) return; if (scn) { if (scn.rv >= 0) reviewEnd(true); scn.hist.push({ t: title || (b.querySelector('h3') && b.querySelector('h3').innerHTML) || '', s: html, h: null }); } b.querySelector('h3') ? (title ? b.querySelector('h3').innerHTML = title : 0) : (title && b.insertAdjacentHTML('afterbegin', `<h3>${title}</h3>`)); $('#lText').innerHTML = html; $('#lExtra').innerHTML = ''; b.scrollTop = 0; speak(html); };
+  const setText = (title, html) => { const b = $('#lBody'); if (!b) return; if (scn) { if (scn.rv >= 0) reviewEnd(true); scn.hist.push({ t: title || (b.querySelector('h3') && b.querySelector('h3').innerHTML) || '', s: html, h: null }); } b.querySelector('h3') ? (title ? b.querySelector('h3').innerHTML = title : 0) : (title && b.insertAdjacentHTML('afterbegin', `<h3>${title}</h3>`)); $('#lText').innerHTML = html; $('#lExtra').innerHTML = ''; b.scrollTop = 0; glx(); speak(html); };
 
   /* ---------- reading aloud (optional) ---------- */
+  const GL = { '♠': ' spades', '♥': ' hearts', '♦': ' diamonds', '♣': ' clubs', '÷': ' divided by ', '≈': ' about ', '→': ' then ', '≠': ' is not ', '×': ' times ', '·': ', ', '▸': '', '◂': '' };
+  const plain = h => String(h).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/[♠♥♦♣÷≈→≠×·▸◂]/g, c => GL[c]).replace(/\bUTG\b/g, 'under the gun').replace(/\bBTN\b/g, 'button').replace(/\bSB\b/g, 'small blind').replace(/\bBB\b/g, 'big blind').replace(/\$(\d+)/g, '$1 dollars').replace(/\s+/g, ' ').trim();
   function speak(html) {
     speakTok++; try { speechSynthesis.cancel(); } catch (e) { } if (!st.voice || !root.speechSynthesis || !html) return;
-    const t = teacher(), u = new SpeechSynthesisUtterance(String(html).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()); u.pitch = t.pitch || 1; u.rate = Math.min(1.05, (t.rate || 1) * .98); u.volume = .95;
+    const t = teacher(), u = new SpeechSynthesisUtterance(plain(html)); u.pitch = t.pitch || 1; u.rate = Math.min(1.05, (t.rate || 1) * .98); u.volume = .95;
     try { const vs = speechSynthesis.getVoices(); const v = vs.find(x => /^en[-_]US/i.test(x.lang) && /Samantha|Google US|Aaron|Alex|Daniel/i.test(x.name)) || vs.find(x => /^en/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { }
   }
 
@@ -66,28 +74,29 @@
     return [];
   }
   function drawHl() {
-    const box = $('#lhl'), tb = $('#table'); if (!box || !tb) return; const tr = tb.getBoundingClientRect(); box.innerHTML = '';
+    const box = $('#lhl'), tb = $('#table'); if (!box || !tb) return; const tr = tb.getBoundingClientRect(); let k = 0;
     hlSpec.forEach(sp => {
       const els = targets(sp.t).filter(e => e && e.getBoundingClientRect().width > 2); if (!els.length) return;
       let l = 1e9, t = 1e9, r = -1e9, b = -1e9; els.forEach(e => { const q = e.getBoundingClientRect(); l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
-      const d = document.createElement('div'); d.className = 'hl' + (sp.round ? ' round' : ''); const pad = sp.pad == null ? 5 : sp.pad;
-      d.style.cssText = `left:${l - tr.left - pad}px;top:${t - tr.top - pad}px;width:${r - l + pad * 2}px;height:${b - t + pad * 2}px`;
-      if (sp.lbl) d.innerHTML = `<em class="${t - tr.top < 34 ? 'below' : ''}">${esc(sp.lbl)}</em>`; box.appendChild(d);
+      let d = box.children[k++]; if (!d) { d = document.createElement('div'); box.appendChild(d); }   // rings are reused, so the pulse animation is never restarted
+      const cls = 'hl' + (sp.round ? ' round' : ''), pad = sp.pad == null ? 5 : sp.pad, css = `left:${Math.round(l - tr.left - pad)}px;top:${Math.round(t - tr.top - pad)}px;width:${Math.round(r - l + pad * 2)}px;height:${Math.round(b - t + pad * 2)}px`, lab = sp.lbl ? `<em class="${t - tr.top < 34 ? 'below' : ''}">${esc(sp.lbl)}</em>` : '';
+      if (d.className !== cls) d.className = cls; if (d.getAttribute('style') !== css) d.style.cssText = css; if (d.innerHTML !== lab) d.innerHTML = lab;
     });
+    while (box.children.length > k) box.lastChild.remove();
   }
-  function hl(list) { if (scn && scn.hist.length && scn.rv < 0 && !scn.hist[scn.hist.length - 1].h) scn.hist[scn.hist.length - 1].h = (list || []).slice(); hlSpec = (list || []).map(x => typeof x === 'string' ? { t: x } : x); clearInterval(hlTimer); drawHl(); if (hlSpec.length) hlTimer = setInterval(drawHl, 240); else { const b = $('#lhl'); if (b) b.innerHTML = ''; } }
+  function hl(list) { const prev = JSON.stringify(hlSpec); if (scn && scn.hist.length && scn.rv < 0 && !scn.hist[scn.hist.length - 1].h) scn.hist[scn.hist.length - 1].h = (list || []).slice(); hlSpec = (list || []).map(x => typeof x === 'string' ? { t: x } : x); if (JSON.stringify(hlSpec) !== prev) { const b = $('#lhl'); if (b) b.innerHTML = ''; } clearInterval(hlTimer); drawHl(); if (hlSpec.length) hlTimer = setInterval(drawHl, 240); else { const b = $('#lhl'); if (b) b.innerHTML = ''; } }
 
   /* ---------- flow ---------- */
   const lastStep = () => { const cs = chapters(); return cur.c === cs.length - 1 && cur.s === cs[cur.c].steps.length - 1; };
   function adv() { const cs = chapters(), ch = cs[cur.c]; if (cur.s < ch.steps.length - 1) return go(cur.c, cur.s + 1); st.done[ch.id] = true; save(); if (cur.c === cs.length - 1) return graduate(); chapterDone(cur.c); }
   function reviewShow(i) {
-    const h = scn.hist[i], b = $('#lBody'); if (b.querySelector('h3')) b.querySelector('h3').innerHTML = h.t; $('#lText').innerHTML = h.s; b.scrollTop = 0; hl(h.h || []);
+    const h = scn.hist[i], b = $('#lBody'); scn.rv = i; if (b.querySelector('h3')) b.querySelector('h3').innerHTML = h.t; $('#lText').innerHTML = h.s; b.scrollTop = 0; glx(); hl(h.h || []); speak(h.s);
     const nb = $('#lNext'); nb.disabled = false; nb.textContent = 'Continue ▸'; nb.onclick = () => { if (i + 1 >= scn.hist.length - 1) reviewEnd(); else { scn.rv = i + 1; reviewShow(i + 1); } };
-    scn.rv = i; $('#lcard').classList.add('rv');
+    $('#lcard').classList.add('rv');
   }
   function reviewEnd(drop) {
     const L = scn.live; scn.rv = -1; $('#lcard').classList.remove('rv'); if (!L) return;
-    if (!drop) { const b = $('#lBody'); if (b.querySelector('h3')) b.querySelector('h3').innerHTML = L.t; $('#lText').innerHTML = L.s; $('#lExtra').innerHTML = ''; $('#lExtra').appendChild(L.ex); const nb = $('#lNext'); nb.textContent = L.nt; nb.disabled = L.nd; nb.onclick = L.no; hl(L.h); }
+    if (!drop) { const b = $('#lBody'); if (b.querySelector('h3')) b.querySelector('h3').innerHTML = L.t; $('#lText').innerHTML = L.s; $('#lExtra').innerHTML = ''; $('#lExtra').appendChild(L.ex); const nb = $('#lNext'); nb.textContent = L.nt; nb.disabled = L.nd; nb.onclick = L.no; hl(L.h); glx(); speak(L.s); }
     scn.live = null;
   }
   function back() {
@@ -96,9 +105,10 @@
       if (scn.rv > 0) return reviewShow(scn.rv - 1);
     }
     if (cur.s > 0) return go(cur.c, cur.s - 1); if (cur.c > 0) return go(cur.c - 1, chapters()[cur.c - 1].steps.length - 1); }
-  function stop() { tk++; hl([]); try { speechSynthesis.cancel(); } catch (e) { } try { PM.fx && PM.fx.clear && PM.fx.clear(); } catch (e) { } }
+  function stop() { tk++; try { UI.halt && UI.halt(); } catch (e) { } hl([]); try { speechSynthesis.cancel(); } catch (e) { } try { PM.fx && PM.fx.clear && PM.fx.clear(); } catch (e) { } }
   function go(c, s) {
-    stop(); scn = null; lc().classList.remove('rv'); const my = tk; cur = { c, s }; st.at = { c, s }; save(); const step = chapters()[c].steps[s];
+    c = Math.max(0, Math.min(chapters().length - 1, Number.isInteger(c) ? c : 0)); s = Math.max(0, Math.min(chapters()[c].steps.length - 1, Number.isInteger(s) ? s : 0));
+    stop(); scn = null; lc().classList.remove('rv'); const my = tk; cur = { c, s }; st.at = { c, s, id: chapters()[c].id }; save(); const step = chapters()[c].steps[s];
     const stage = $('#lstage'); stage.classList.add('hidden'); stage.innerHTML = '';
     const K = KINDS[step.k]; if (!K) { console.error('unknown step', step); return adv(); }
     K(step, my);
@@ -118,7 +128,7 @@
     ladder(step) {
       frame(step.t, step.s); const rows = step.rows; let seen = 0;
       showStage(`<div class="ladder">${rows.map((r, i) => `<button class="rung" data-i="${i}"><span class="n">${rows.length - i}</span><span><b>${esc(r.n)}</b><small>${esc(r.d)}</small></span><span class="rc">${r.ex ? cards(r.ex).replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '') : ''}</span><span class="more">${r.more}${r.odds ? ` <span class="odds">· ${esc(r.odds)}</span>` : ''}</span></button>`).join('')}</div>`);
-      $$('#lstage .rung').forEach(b => b.onclick = () => { const was = b.classList.contains('open'); $$('#lstage .rung').forEach(x => x.classList.remove('open')); if (!was) { b.classList.add('open'); if (!b.classList.contains('seen')) { b.classList.add('seen'); seen++; } } S && S.chip && S.chip(1); setNext(seen >= rows.length ? 'Next ▸' : `Tap them all (${seen}/${rows.length})`, adv, seen < Math.min(rows.length, 4)); if (seen >= rows.length) $('#lNext').disabled = false; });
+      $$('#lstage .rung').forEach(b => b.onclick = () => { const was = b.classList.contains('open'); $$('#lstage .rung').forEach(x => x.classList.remove('open')); if (!was) { b.classList.add('open'); if (!b.classList.contains('seen')) { b.classList.add('seen'); seen++; } } S && S.chip && S.chip(1); setNext(seen >= rows.length ? 'Next ▸' : `Tap at least 4 (${seen}/${rows.length}) · all of them is better`, adv, seen < Math.min(rows.length, 4)); if (seen >= rows.length) $('#lNext').disabled = false; });
       setNext(`Tap the hands to see them (0/${rows.length})`, adv, true);
     },
     quiz(step) {
@@ -169,8 +179,8 @@
     const seats = [{ name: 'You', isHuman: true, stack: stacks[0] || sp.stack || 200 }].concat(bots.map((id, i) => { const p = PM.AI.byId[id] || PM.AI.ROSTER[i]; return { name: p.name, persona: p, stack: stacks[i + 1] || sp.stack || 200, face: p.id }; }));
     const beats = (step.beats || []).map(b => Object.assign({}, b)), script = {}, heroQ = (sp.hero || []).slice(); Object.keys(sp.script || {}).forEach(k => script[k] = sp.script[k].slice());
     const deck = PM.learn.rigDeck(sp, n, btn); let heroPick = null;
-    const check = () => { if (my !== tk) throw new PM.Abort(); }; scn = { hist: [], rv: -1, live: null };
-    UI.cfg.speed = 1; UI.cfg.reveal = !!sp.reveal; UI.cfg.hud = false; UI.cfg.profiles = false;
+    const check = () => { if (my !== tk) throw new PM.Abort(); }; scn = { hist: [], rv: -1, live: null }; scn.hist.push({ t: step.t, s: typeof step.s === 'function' ? step.s(H) : step.s, h: [] });
+    UI.cfg.speed = 1; UI.cfg.commentary = 'text'; UI.cfg.showHand = false; UI.cfg.reveal = !!sp.reveal; UI.cfg.hud = false; UI.cfg.profiles = false;
     game = new PM.Game({ sb: (sp.blinds || [1, 2])[0], bb: (sp.blinds || [1, 2])[1], seats, button: (btn + n - 1) % n, makeDeck: () => deck.slice(), hooks: { event: onEvent, act: onAct } });
     game.dealer = PM.dealers.byId[sp.dealer || st.teacher] || PM.dealers.byId.pearl; PM.game = game; document.body.dataset.room = 'vegas';
     UI.setDealer(game.dealer); UI.init(game); $('#lstage').classList.add('hidden');
@@ -214,7 +224,7 @@
   }
 
   /* ---------- menu, placement, resume, graduation ---------- */
-  const sheet = html => { const m = $('#modal'), s = $('#sheet'); s.className = 'sheet lsheet'; s.innerHTML = html; m.classList.remove('hidden'); return s; };
+  const sheet = html => { const m = $('#modal'), s = $('#sheet'); s.className = 'sheet lsheet'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.innerHTML = html; m.classList.remove('hidden'); const f = $('h2', s); if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); } return s; };
   const closeSheet = () => $('#modal').classList.add('hidden');
   const totalMin = () => chapters().reduce((a, c) => a + c.min, 0);
   function menu() {
@@ -269,11 +279,13 @@
     $('#bGloss').onclick = glossary;
     document.addEventListener('pointerdown', () => { try { S.unlock && S.unlock(); } catch (e) { } }, { once: true });
     $('#modal').addEventListener('click', e => { if (e.target === $('#modal') && cur) closeSheet(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeSheet(); });
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button,a,input') && $('#modal').classList.contains('hidden')) { const n = $('#lNext'); if (n && !n.disabled) n.click(); } });
     addEventListener('resize', () => { drawHl(); fitStage(); }); try { new ResizeObserver(fitStage).observe($('#table')); } catch (e) { }
     const dummy = new PM.Game({ sb: 1, bb: 2, seats: [{ name: 'You', isHuman: true, stack: 200 }, { name: 'Ana', persona: PM.AI.byId.ana, stack: 200, face: 'ana' }, { name: 'Gus', persona: PM.AI.byId.gus, stack: 200, face: 'gus' }] }); dummy.dealer = teacher(); UI.setDealer(dummy.dealer); UI.init(dummy);   // an empty table behind the welcome sheet
+    if (st.at) { let i = chapters().findIndex(c => c.id === st.at.id); if (i < 0 && Number.isInteger(st.at.c) && !st.at.id) i = st.at.c; const ch = chapters()[i]; if (ch && Number.isInteger(st.at.s) && st.at.s >= 0 && st.at.s < ch.steps.length) st.at = { c: i, s: st.at.s, id: ch.id }; else st.at = null; }
     const q = new URLSearchParams(location.search), jump = q.get('c');
-    if (jump != null && chapters()[+jump]) go(+jump, +(q.get('s') || 0)); else welcome();
+    if (jump !== null && /^\d{1,2}$/.test(jump) && chapters()[+jump]) go(+jump, /^\d{1,3}$/.test(q.get('s') || '') ? +q.get('s') : 0); else welcome();
     PM.learn.api = { go, adv, menu, state: () => st, cur: () => cur };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

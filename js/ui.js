@@ -810,5 +810,7 @@
     });
     const n = list.find(x => x.kind === 'new'); if (n) { const t = pickOf(HELLO, n); if (!dsay(t, 3000)) say(t, 2800); }
   }
-  PM.UI = { avReact, rabbit, seatLeave, seatArrive, hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
+  /* stop everything the table is still doing (animations, sleeps, bubbles, voice) without starting a new table; used when a lesson leaves a scene */
+  function halt() { epoch++; bq.length = 0; clearTimeout(placeT); clearTimeout(beatTimer); clearTimeout(sayTimer); pendingBeat = null; if (PM.voice) PM.voice.stop(); }
+  PM.UI = { halt, avReact, rabbit, seatLeave, seatArrive, hydrate, avMood, revealActive, onRevealGone, setDealer, tidy, dsay, blurt, init, onEvent, refreshSeat, setAct, say, chat, layout, cfg, fmt, sleep: sleepRaw, setPot, clearHighlights, bestFive, seatEl: i => seatEls[i], el, $, $$ };
 })(window);

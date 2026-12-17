@@ -2,14 +2,15 @@
 body.learn{--lcw:380px}
 body.learn #ctl{height:auto;min-height:0;max-height:none;display:flex}
 body.learn #lcard{flex:1;display:flex;flex-direction:column;min-height:0;background:linear-gradient(#0b1a12f2,#050d09);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:7px;position:relative;overflow:hidden}
-@media (min-width:700px) and (min-aspect-ratio:11/10){
+body.learn #ctl,body.learn #lcard{max-height:46dvh}body.learn .lc-text{font-size:13.5px;line-height:1.45}body.learn .lc-body h3{font-size:16px}
+@media (min-width:600px) and (min-aspect-ratio:11/10),(max-height:480px) and (orientation:landscape){
  body.learn{--lcw:clamp(310px,38vw,430px)}
  body.learn #tableWrap{flex-direction:row}
  body.learn #table{flex:1;min-width:0}
  body.learn #ctl{width:var(--lcw);flex:none;border-left:1px solid var(--line)}
- body.learn #lcard{border-top:0;padding:16px 18px 18px;gap:10px}
+ body.learn #lcard{border-top:0;padding:16px calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) 18px;gap:10px;max-height:none}
+ body.learn #ctl{max-height:none} body.learn .lc-text{font-size:14px;line-height:1.5} body.learn .lc-body h3{font-size:17px}
 }
-@media (max-width:699px),(max-aspect-ratio:11/10){ body.learn #ctl{max-height:42dvh} body.learn #lcard{max-height:42dvh} body.learn .lc-text{font-size:13.5px;line-height:1.45} body.learn .lc-body h3{font-size:16px} }
 .lc-head{display:flex;align-items:center;gap:9px;flex:none}
 .lc-av{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:1.5px solid #e6c36a;flex:none;background:#000}
 .lc-head b{display:block;font:700 13px Inter;color:#f4e3b0;line-height:1.1}.lc-head small{display:block;font:600 10.5px Inter;color:var(--mut);letter-spacing:.04em;margin-top:2px}
@@ -24,11 +25,13 @@ body.learn #lcard{flex:1;display:flex;flex-direction:column;min-height:0;backgro
 .lc-text .yes{display:block;margin:8px 0 0;padding:7px 10px;border-radius:10px;background:#2fbf7118;border:1px solid #2fbf7155;color:#c8f5dc;font-size:13px}
 .lc-text [data-g]{border-bottom:1px dotted #e6c36a99;cursor:help}
 .lc-foot{display:flex;gap:8px;align-items:center;flex:none}
-.lb{white-space:nowrap;appearance:none;border:1px solid #ffffff30;background:#ffffff0d;color:#eaf1ec;font:700 13px Inter;border-radius:12px;padding:10px 14px;cursor:pointer;min-height:42px}
+.lb{white-space:nowrap;appearance:none;border:1px solid #ffffff30;background:#ffffff0d;color:#eaf1ec;font:700 13px Inter;border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
 .lb:active{transform:translateY(1px)}.lb[disabled]{opacity:.35;cursor:default}
 .lb.go{margin-left:auto;background:linear-gradient(#f3d27a,#c9972b);border-color:#f3d27a;color:#241a05;padding:10px 20px;box-shadow:0 2px 10px #c9972b55}
 .lb.go[disabled]{background:#ffffff14;color:#ffffff66;box-shadow:none;border-color:#ffffff22}
-.lb.ghost{border-color:transparent;background:transparent;color:var(--mut);padding:10px 8px}
+.lb.ghost{border-color:transparent;background:transparent;color:var(--mut);padding:10px 12px}
+.lc-head #lAgain{margin-left:6px;min-width:44px;padding:8px;font-size:16px}
+.lc-head .lc-dots{margin-left:auto}
 .lc-opts{display:flex;flex-wrap:wrap;gap:8px}#lExtra{flex:none}
 .lc-opts .lb{white-space:normal;flex:1 1 auto;min-width:92px;text-align:center}
 .lc-opts .lb.fold{border-color:#e0483f88;color:#ffd0cb}.lc-opts .lb.call{border-color:#2fbf7188;color:#c8f5dc}.lc-opts .lb.raise{border-color:#e6c36a99;color:#f4e3b0}
@@ -97,7 +100,10 @@ body.learn #lcard{flex:1;display:flex;flex-direction:column;min-height:0;backgro
 .cheat h4{margin:10px 0 4px;font:800 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:#e6c36a}
 .badge{margin:10px auto;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:radial-gradient(circle at 35% 30%,#fff2b8,#e6c36a 45%,#8a6a1a);box-shadow:0 0 0 4px #0008,0 0 30px #f3d27a88}
 @media (max-width:420px){.st-in{--cw:40px}.rung .rc{--cw:19px}}
-@media (prefers-reduced-motion:reduce){#lhl .hl{animation:none}#lstage{animation:none}}
+@media (prefers-reduced-motion:reduce){#lhl .hl{animation:none}#lstage{animation:none}.lc-opts .lb.bad{animation:none}.flip.on .fb{animation:none}}
+.rung.seen .n::after,.flip.seen .ff::after{content:' ✓';font-size:.8em;opacity:.8}
+.lb:focus-visible,.rung:focus-visible,.flip:focus-visible,.lc-body h3:focus-visible{outline:2px solid #f3d27a;outline-offset:2px}
+.lc-body h3:focus{outline:none}
 
 #lcard.rv #lExtra{display:none}
 #lcard.rv .lc-text{opacity:.85}

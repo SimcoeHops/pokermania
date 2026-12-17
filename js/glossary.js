@@ -10,7 +10,7 @@
     blinds: ['Blinds', "Forced bets posted by the two players left of the dealer button before cards are dealt. They create something to win. Small blind (SB) is half the big blind (BB).", ''],
     sb: ['Small blind (SB)', "The player left of the button posts half a big blind before the deal. Acts first after the flop, so it's a difficult seat.", ''],
     bb: ['Big blind (BB)', "Posts the full forced bet. Gets the last say preflop (the “option”) if nobody raises. Also the unit poker players measure money in: “100 bb” = 100 big blinds.", ''],
-    button: ['Dealer button', "The white “D” disc marks the nominal dealer. It moves one seat clockwise each hand. The player on it acts last after the flop, the best seat in poker.", ''],
+    button: ['Dealer button', "A “BTN” tag (or, on wider screens, a white “D” disc) marks the nominal dealer. It moves one seat clockwise each hand. The player on it acts last after the flop, the best seat in poker.", ''],
     stack: ['Stack', "The chips you have in front of you. Most players think about it in big blinds (bb): $200 at $1/$2 is 100 bb.", ''],
     pot: ['Pot', "All the chips bet so far this hand. The winner of the showdown takes it.", ''],
     handno: ['Hand number', 'How many hands have been dealt this session.', ''],
