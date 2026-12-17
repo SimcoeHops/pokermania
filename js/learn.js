@@ -25,7 +25,7 @@
   const H = { cards, parse, score, name, esc, E, st: () => st };
 
   /* ---------- the card (bottom on a phone, right-hand side on a wide screen) ---------- */
-  let tk = 0, cur = null, game = null, hlSpec = [], hlTimer = 0, speakTok = 0;
+  let scn = null, tk = 0, cur = null, game = null, hlSpec = [], hlTimer = 0, speakTok = 0;
   const chapters = () => PM.learn.chapters;
   const lc = () => $('#lcard');
   function dots() { const ch = chapters()[cur.c]; return ch.steps.map((_, i) => `<u class="${i < cur.s ? 'on' : i === cur.s ? 'cur' : ''}"></u>`).join(''); }
@@ -40,7 +40,7 @@
     if (o.say !== false) speak(html);
   }
   const setNext = (label, fn, dis) => { const b = $('#lNext'); if (!b) return; b.textContent = label || 'Next ▸'; b.disabled = !!dis; b.onclick = () => { if (!b.disabled) { S && S.check && S.check(); (fn || adv)(); } }; };
-  const setText = (title, html) => { const b = $('#lBody'); if (!b) return; b.querySelector('h3') ? (title ? b.querySelector('h3').innerHTML = title : 0) : (title && b.insertAdjacentHTML('afterbegin', `<h3>${title}</h3>`)); $('#lText').innerHTML = html; $('#lExtra').innerHTML = ''; b.scrollTop = 0; speak(html); };
+  const setText = (title, html) => { const b = $('#lBody'); if (!b) return; if (scn) { if (scn.rv >= 0) reviewEnd(true); scn.hist.push({ t: title || (b.querySelector('h3') && b.querySelector('h3').innerHTML) || '', s: html, h: null }); } b.querySelector('h3') ? (title ? b.querySelector('h3').innerHTML = title : 0) : (title && b.insertAdjacentHTML('afterbegin', `<h3>${title}</h3>`)); $('#lText').innerHTML = html; $('#lExtra').innerHTML = ''; b.scrollTop = 0; speak(html); };
 
   /* ---------- reading aloud (optional) ---------- */
   function speak(html) {
@@ -54,7 +54,7 @@
     const seat = i => UI.seatEl(+i);
     let m;
     if (t === 'hole') return $$('.seat.hero .hole .card');
-    if (t === 'pot') return [$('#potBox')]; if (t === 'btn') return [$('.dbtn')]; if (t === 'dealer') return [$('.dealerFig')];
+    if (t === 'pot') return [$('#potBox')]; if (t === 'btn') return $$('#table .seat .tag').filter(e => /BTN/.test(e.textContent)).slice(0, 1); if (t === 'dealer') return [$('.dealerFig')];
     if (t === 'board') { const c = $$('#board .card'); return c.length ? c : [$('#board')]; }
     if ((m = /^board:(\d)-(\d)$/.exec(t))) return $$('#board .card').slice(+m[1], +m[2] + 1);
     if ((m = /^board:(\d)$/.exec(t))) return $$('#board .card').slice(+m[1], +m[1] + 1);
@@ -75,15 +75,30 @@
       if (sp.lbl) d.innerHTML = `<em class="${t - tr.top < 34 ? 'below' : ''}">${esc(sp.lbl)}</em>`; box.appendChild(d);
     });
   }
-  function hl(list) { hlSpec = (list || []).map(x => typeof x === 'string' ? { t: x } : x); clearInterval(hlTimer); drawHl(); if (hlSpec.length) hlTimer = setInterval(drawHl, 240); else { const b = $('#lhl'); if (b) b.innerHTML = ''; } }
+  function hl(list) { if (scn && scn.hist.length && scn.rv < 0 && !scn.hist[scn.hist.length - 1].h) scn.hist[scn.hist.length - 1].h = (list || []).slice(); hlSpec = (list || []).map(x => typeof x === 'string' ? { t: x } : x); clearInterval(hlTimer); drawHl(); if (hlSpec.length) hlTimer = setInterval(drawHl, 240); else { const b = $('#lhl'); if (b) b.innerHTML = ''; } }
 
   /* ---------- flow ---------- */
   const lastStep = () => { const cs = chapters(); return cur.c === cs.length - 1 && cur.s === cs[cur.c].steps.length - 1; };
   function adv() { const cs = chapters(), ch = cs[cur.c]; if (cur.s < ch.steps.length - 1) return go(cur.c, cur.s + 1); st.done[ch.id] = true; save(); if (cur.c === cs.length - 1) return graduate(); chapterDone(cur.c); }
-  function back() { if (cur.s > 0) return go(cur.c, cur.s - 1); if (cur.c > 0) return go(cur.c - 1, chapters()[cur.c - 1].steps.length - 1); }
+  function reviewShow(i) {
+    const h = scn.hist[i], b = $('#lBody'); if (b.querySelector('h3')) b.querySelector('h3').innerHTML = h.t; $('#lText').innerHTML = h.s; b.scrollTop = 0; hl(h.h || []);
+    const nb = $('#lNext'); nb.disabled = false; nb.textContent = 'Continue ▸'; nb.onclick = () => { if (i + 1 >= scn.hist.length - 1) reviewEnd(); else { scn.rv = i + 1; reviewShow(i + 1); } };
+    scn.rv = i; $('#lcard').classList.add('rv');
+  }
+  function reviewEnd(drop) {
+    const L = scn.live; scn.rv = -1; $('#lcard').classList.remove('rv'); if (!L) return;
+    if (!drop) { const b = $('#lBody'); if (b.querySelector('h3')) b.querySelector('h3').innerHTML = L.t; $('#lText').innerHTML = L.s; $('#lExtra').innerHTML = ''; $('#lExtra').appendChild(L.ex); const nb = $('#lNext'); nb.textContent = L.nt; nb.disabled = L.nd; nb.onclick = L.no; hl(L.h); }
+    scn.live = null;
+  }
+  function back() {
+    if (scn && scn.hist.length > 1) {
+      if (scn.rv < 0) { const b = $('#lBody'), nb = $('#lNext'), ex = $('#lExtra'), fr = document.createDocumentFragment(); while (ex.firstChild) fr.appendChild(ex.firstChild); scn.live = { t: b.querySelector('h3') ? b.querySelector('h3').innerHTML : '', s: $('#lText').innerHTML, ex: fr, nt: nb.textContent, nd: nb.disabled, no: nb.onclick, h: hlSpec.slice() }; return reviewShow(scn.hist.length - 2); }
+      if (scn.rv > 0) return reviewShow(scn.rv - 1);
+    }
+    if (cur.s > 0) return go(cur.c, cur.s - 1); if (cur.c > 0) return go(cur.c - 1, chapters()[cur.c - 1].steps.length - 1); }
   function stop() { tk++; hl([]); try { speechSynthesis.cancel(); } catch (e) { } try { PM.fx && PM.fx.clear && PM.fx.clear(); } catch (e) { } }
   function go(c, s) {
-    stop(); const my = tk; cur = { c, s }; st.at = { c, s }; save(); const step = chapters()[c].steps[s];
+    stop(); scn = null; lc().classList.remove('rv'); const my = tk; cur = { c, s }; st.at = { c, s }; save(); const step = chapters()[c].steps[s];
     const stage = $('#lstage'); stage.classList.add('hidden'); stage.innerHTML = '';
     const K = KINDS[step.k]; if (!K) { console.error('unknown step', step); return adv(); }
     K(step, my);
@@ -154,7 +169,7 @@
     const seats = [{ name: 'You', isHuman: true, stack: stacks[0] || sp.stack || 200 }].concat(bots.map((id, i) => { const p = PM.AI.byId[id] || PM.AI.ROSTER[i]; return { name: p.name, persona: p, stack: stacks[i + 1] || sp.stack || 200, face: p.id }; }));
     const beats = (step.beats || []).map(b => Object.assign({}, b)), script = {}, heroQ = (sp.hero || []).slice(); Object.keys(sp.script || {}).forEach(k => script[k] = sp.script[k].slice());
     const deck = PM.learn.rigDeck(sp, n, btn); let heroPick = null;
-    const check = () => { if (my !== tk) throw new PM.Abort(); };
+    const check = () => { if (my !== tk) throw new PM.Abort(); }; scn = { hist: [], rv: -1, live: null };
     UI.cfg.speed = 1; UI.cfg.reveal = !!sp.reveal; UI.cfg.hud = false; UI.cfg.profiles = false;
     game = new PM.Game({ sb: (sp.blinds || [1, 2])[0], bb: (sp.blinds || [1, 2])[1], seats, button: (btn + n - 1) % n, makeDeck: () => deck.slice(), hooks: { event: onEvent, act: onAct } });
     game.dealer = PM.dealers.byId[sp.dealer || st.teacher] || PM.dealers.byId.pearl; PM.game = game; document.body.dataset.room = 'vegas';
