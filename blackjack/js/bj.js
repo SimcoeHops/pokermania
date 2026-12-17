@@ -52,6 +52,23 @@
     if (up !== o.up) { o.up = up; requestAnimationFrame(() => requestAnimationFrame(() => o.el.classList.toggle('up', up))); }
     return o.el;
   }
+  /* ---------- expression medallions: the portrait plus a face layer cropped from its sprite sheets ---------- */
+  const AK = ['blink', 'talk', 'win', 'lose'];
+  const avHas = (id, k) => !!(PM.avSheets && PM.avSheets[id] && PM.avSheets[id].indexOf(k) >= 0) || !!(PM.avX && PM.avX[id] && PM.avX[id].indexOf(k) >= 0);
+  function avFace(id, k) {
+    const a = AK.indexOf(k), x = PM.avXK ? PM.avXK.indexOf(k) : -1;
+    if (a >= 0 && PM.avSheets && PM.avSheets[id] && PM.avSheets[id].indexOf(k) >= 0) return 'url(assets/avatars/' + id + '_anim.jpg) ' + (a * 100 / 3) + '% 0/400% auto';
+    if (x >= 0 && PM.avX && PM.avX[id] && PM.avX[id].indexOf(k) >= 0) return 'url(assets/avatars/' + id + '_x.jpg) ' + (x * 100 / 9) + '% 0/1000% auto';
+    return '';
+  }
+  const avHtml = (id, k) => { const f = k ? avFace(id, k) : ''; return '<span class="bjav" style="background-image:url(assets/avatars/' + id + '.jpg)">' + (f ? '<b class="af" style="background:' + f + '"></b>' : '') + '</span>'; };
+  const pickFace = (id, list) => { const ok = list.filter(k => avHas(id, k)); return ok.length ? ok[PM.rng.randInt(ok.length)] : ''; };
+  const botId = i => BOTS[i === 0 ? 0 : 1].id;
+  function mood(i, kind, ms) {   // a short reaction at a bot's seat (timed; the next hand clears it too)
+    const r = NETST.roster[i]; if (!V || i === MY || !r || !r.bot) return; const s = V.seats[i], k = pickFace(botId(i), [].concat(kind)); if (!k) return;
+    s.face = k; draw(); clearTimeout(s.ft); s.ft = setTimeout(() => { if (V && V.seats[i] === s && s.face === k) { s.face = ''; draw(); } }, ms || 1700);
+  }
+  function moodAll(kind, ms, chance, except) { V.seats.forEach((s, i) => { if (i !== except && PM.rng.rand() < (chance == null ? 1 : chance)) mood(i, kind, ms); }); }
   function draw() {
     const dh = $('#dHand'); dh.textContent = '';
     V.dealer.forEach((k, i) => dh.appendChild(cardNode('d' + i, k.c, k.up)));
@@ -70,7 +87,7 @@
         hs.appendChild(hd);
       });
       const w = $('.bjwho', se), r = NETST.roster[i] || { bot: true, name: '' }, bt = BOTS[i === 0 ? 0 : 1];
-      if (i === MY) w.innerHTML = '<span>You</span>'; else if (r.bot) w.innerHTML = '<img src="assets/avatars/' + bt.id + (s.face ? '_' + s.face : '') + '.jpg" alt=""><span>' + bt.name + '</span>'; else w.innerHTML = '<i class="av">' + (r.name || '?').charAt(0).toUpperCase() + '</i><span>' + r.name + (NETST.auto && NETST.auto[i] && inRound ? ' (sitting out)' : '') + '</span>';
+      if (i === MY) w.innerHTML = '<span>You</span>'; else if (r.bot) w.innerHTML = avHtml(bt.id, s.face) + '<span>' + bt.name + '</span>'; else w.innerHTML = '<i class="av">' + (r.name || '?').charAt(0).toUpperCase() + '</i><span>' + r.name + (NETST.auto && NETST.auto[i] && inRound ? ' (sitting out)' : '') + '</span>';
     });
   }
   function tot(cs) { const e = E.evalHand(cs); return e.bust ? 'BUST ' + e.total : (e.soft && e.total < 21 ? 'soft ' + e.total : e.total); }
@@ -85,10 +102,10 @@
         case 'flip': { V.dealer[1].c = ev.card; V.dealer[1].up = true; vsee(ev.card); sfx('flip'); draw(); updateHUD(); await sleep(700); break; }
         case 'split': { const h = getH(ev.seat, ev.hand), k = h.cards.pop(); V.seats[ev.seat].hands.splice(ev.hand + 1, 0, { cards: [k], bet: h.bet }); sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'poof'); await sleep(300); break; }
         case 'double': getH(ev.seat, ev.hand).dbl = true; sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'sparkle'); await sleep(250); break;
-        case 'bust': getH(ev.seat, ev.hand).msg = 'BUST'; sfx('lose'); draw(); await sleep(120); burnHand(ev.seat, ev.hand); await sleep(650); break;
+        case 'bust': getH(ev.seat, ev.hand).msg = 'BUST'; sfx('lose'); draw(); if (ev.seat === MY) moodAll(['gasp', 'laugh', 'smirk'], 1800, .45, MY); else mood(ev.seat, ['gasp', 'worry', 'lose'], 2000); await sleep(120); burnHand(ev.seat, ev.hand); await sleep(650); break;
         case 'surrender': getH(ev.seat, ev.hand).msg = 'SURRENDER'; draw(); await sleep(250); break;
         case 'peek': await sleep(300); break;
-        case 'dealerBJ': toast('Dealer has Blackjack'); fxDealer('bj'); sfx('allin'); await sleep(500); break;
+        case 'dealerBJ': toast('Dealer has Blackjack'); fxDealer('bj'); moodAll(['gasp', 'worry'], 2200, .8, MY); sfx('allin'); await sleep(500); break;
       }
     }
   }
@@ -112,6 +129,7 @@
     else if (kind === 'fire') PM.fx.firework(r.cx, r.cy - 30);
   }
   function fxDealer(kind) {
+    dealerPose(kind === 'bust' ? 2300 : 1500);
     if (!fxOk()) return; const d = rel($('#dHand'));
     if (kind === 'bust') { PM.fx.confetti(40); PM.fx.firework(d.cx, d.y); setTimeout(() => PM.fx.firework(d.cx - 80, d.y + 20), 250); setTimeout(() => PM.fx.firework(d.cx + 80, d.y + 20), 450); }
     else if (kind === 'bj') PM.fx.shock(d.cx, d.cy);
@@ -264,7 +282,7 @@
   }
   async function showResults(m) {
     const R = m.R, me = R[MY], sitting = !!(NETST.auto && NETST.auto[MY] && NETST.role === 'guest'); let net = sitting ? 0 : me.net;
-    V.seats.forEach((s, i) => { const r = R[i]; r.hands.forEach((hr, hi) => { const h = s.hands[hi]; if (!h) return; h.res = hr.net > 0 ? 'win' : hr.net < 0 ? 'lose' : 'push'; h.msg = { blackjack: 'BLACKJACK +' + fmt(hr.net), win: 'WIN +' + fmt(hr.net), lose: 'LOSE ' + fmt(hr.net), bust: 'BUST ' + fmt(hr.net), push: 'PUSH', surrender: 'SURRENDER ' + fmt(hr.net), evenmoney: 'EVEN MONEY +' + fmt(hr.net) }[hr.outcome] || ''; }); s.face = i === MY ? '' : (r.net > 0 ? 'win' : r.net < 0 ? 'lose' : ''); });
+    V.seats.forEach((s, i) => { const r = R[i]; r.hands.forEach((hr, hi) => { const h = s.hands[hi]; if (!h) return; h.res = hr.net > 0 ? 'win' : hr.net < 0 ? 'lose' : 'push'; h.msg = { blackjack: 'BLACKJACK +' + fmt(hr.net), win: 'WIN +' + fmt(hr.net), lose: 'LOSE ' + fmt(hr.net), bust: 'BUST ' + fmt(hr.net), push: 'PUSH', surrender: 'SURRENDER ' + fmt(hr.net), evenmoney: 'EVEN MONEY +' + fmt(hr.net) }[hr.outcome] || ''; }); s.face = i === MY || !(NETST.roster[i] || {}).bot ? '' : r.net > 0 ? pickFace(botId(i), ['win', 'win', 'laugh', 'smirk']) : r.net < 0 ? pickFace(botId(i), ['lose', 'lose', 'worry', 'gasp']) : pickFace(botId(i), ['content', 'think']); });
     $('#dTot').textContent = tot(V.dealer.map(k => k.c)); draw(); TURN = null;
     const anyBJ = me.hands.some(h => h.outcome === 'blackjack'), dealerBust = m.dTot > 21;
     if (dealerBust && !m.dBJ) fxDealer('bust');
@@ -330,16 +348,18 @@
     s.innerHTML = `<h2>Table <em>rules</em></h2><p class="lead">Pick the game. The strategy advice is re-derived from these exact rules, so the chart changes with them.</p>
       <div class="presets">${Object.keys(E.PRESETS).map(k => `<button class="preset ${k === cfg.preset ? 'on' : ''}" data-p="${k}"><b>${E.PRESETS[k].name}</b><small>${E.PRESETS[k].blurb}</small></button>`).join('')}</div>
       <h3>Mode</h3><div class="seg" id="modeSeg"><button data-m="learn" class="${cfg.mode === 'learn' ? 'on' : ''}">Learn<small>count + coach shown</small></button><button data-m="practice" class="${cfg.mode === 'practice' ? 'on' : ''}">Practice<small>you count, coach grades</small></button><button data-m="casino" class="${cfg.mode === 'casino' ? 'on' : ''}">Casino<small>no help</small></button></div>
+      <h3>Table view</h3><div class="seg" id="viewSeg"><button data-v="scene" class="${SCENE ? 'on' : ''}">Scene<small>painted table, dealer up front</small></button><button data-v="classic" class="${SCENE ? '' : 'on'}">Classic<small>the original felt</small></button></div>
       <p class="mut small">Starting bankroll (play money): <select id="selBank">${[500, 1000, 5000, 10000].map(v => `<option ${v === cfg.bankroll ? 'selected' : ''}>${v}</option>`).join('')}</select> &nbsp; Max ramp (units): <select id="selSprd">${[4, 6, 8, 12].map(v => `<option ${v === cfg.sprd ? 'selected' : ''}>${v}</option>`).join('')}</select></p>
       <button class="act raise wide" id="sDone"><span>Done</span></button>`;
     $$('.preset', s).forEach(b => b.onclick = () => { if (inRound || busy || NETST.role === 'guest') { toast && toast(NETST.role === 'guest' ? 'The host picks the rules.' : 'Finish the round first, then change the rules.'); return; } cfg.preset = b.dataset.p; save(); buildRules(); newShoe(); stage(); $$('.preset', s).forEach(x => x.classList.toggle('on', x === b)); });
     $$('#modeSeg button', s).forEach(b => b.onclick = () => { cfg.mode = b.dataset.m; save(); $$('#modeSeg button', s).forEach(x => x.classList.toggle('on', x === b)); updateHUD(); betInfo(); });
+    $$('#viewSeg button', s).forEach(b => b.onclick = () => { if ((b.dataset.v === 'scene') === SCENE) return; if (inRound || busy || NETST.role !== 'solo') { toast('Finish the round (and leave any shared table) first, then switch the view.'); return; } cfg.view = b.dataset.v; save(); location.reload(); });
     $('#selBank').onchange = e => { cfg.bankroll = +e.target.value; bankroll = cfg.bankroll; save(); showBank(); }; $('#selSprd').onchange = e => { cfg.sprd = +e.target.value; save(); };
     $('#sDone').onclick = () => m.classList.add('hidden'); m.onclick = e => { if (e.target === m) m.classList.add('hidden'); };
   }
   function stage() { // re-stage the table after a rules change
     $('#pRules').textContent = `${rules.csm ? 'CSM' : rules.decks + 'D'} · ${rules.s17 ? 'S17' : 'H17'} · ${rules.bjPays === 1.5 ? '3:2' : rules.bjPays === 1.2 ? '6:5' : '1:1'}${rules.surrender === 'late' ? ' · LS' : ''}`;
-    $('.feltlogo').textContent = rules.bjPays === 1.5 ? 'BLACKJACK PAYS 3 TO 2' : rules.bjPays === 1.2 ? 'BLACKJACK PAYS 6 TO 5' : 'BLACKJACK PAYS EVEN MONEY';
+    { const tx = rules.bjPays === 1.5 ? 'BLACKJACK PAYS 3 TO 2' : rules.bjPays === 1.2 ? 'BLACKJACK PAYS 6 TO 5' : 'BLACKJACK PAYS EVEN MONEY'; $('.feltlogo').textContent = tx; const a = $('#scArc1'); if (a) a.textContent = tx; }
     V = newV(); elCache.clear(); $('#seats').textContent = ''; draw(); buildChips(); updateHUD(); if (!busy) { setBars('betBar'); betInfo(); }
   }
   /* ---------- trainers ---------- */
@@ -642,6 +662,39 @@
     if (st0 && st0.indexOf('link:') === 0) linkJoin(st0.slice(5), false); else if (st0 && st0.indexOf('auto:') === 0) linkJoin(st0.slice(5), true); else home();
   }
 
+
+  /* ---------- scene view (painted table plate + cut-out dealer); the classic felt stays available in Settings ---------- */
+  const SCENE = (() => { const v = cfg.view; return v ? v === 'scene' : innerWidth / Math.max(1, innerHeight) < .8; })();
+  let poseT = 0;
+  function dealerPose(ms) { const w = $('#scWrap'); if (!w) return; w.classList.add('pose'); clearTimeout(poseT); poseT = setTimeout(() => w.classList.remove('pose'), ms || 1500); }
+  function fitScene() {
+    const t = $('#table'), w = t.clientWidth, h = t.clientHeight; if (!w || !h) return;
+    let sx = w / 923, sy = h / 1470;
+    if (sy < sx * .8) sx = sy / .8; else if (sy > sx * 1.15) sy = sx * 1.15;
+    t.style.setProperty('--sx', sx.toFixed(4)); t.style.setProperty('--sy', sy.toFixed(4)); t.style.setProperty('--sc', Math.min(sx, sy * 1.1).toFixed(4));
+    const ww = 923 * sx, sw = $('#scWrap'); sw.style.left = ((w - ww) / 2) + 'px'; sw.style.width = ww + 'px';
+  }
+  function sceneInit() {
+    if (!SCENE) return; document.body.classList.add('scene');
+    const t = $('#table'), sc = document.createElement('div'); sc.id = 'scene';
+    sc.innerHTML = '<div class="sc-back"></div><div id="scWrap">' +
+      '<img class="sc-plate" src="assets/bj/plate.jpg" alt="">' +
+      '<svg class="sc-svg" viewBox="0 270 923 1470" preserveAspectRatio="none"><defs><path id="scA1" d="M190 1196A900 900 0 0 1 734 1196"/><path id="scA2" d="M268 1252A700 700 0 0 1 656 1252"/></defs>' +
+      '<g font-family="Cinzel,serif" font-weight="800" fill="#ecd48c" fill-opacity=".82" stroke="#0006" stroke-width=".6">' +
+      '<text font-size="36" textLength="520" lengthAdjust="spacingAndGlyphs"><textPath href="#scA1" startOffset="50%" text-anchor="middle" id="scArc1">BLACKJACK PAYS 3 TO 2</textPath></text>' +
+      '<text font-size="25" textLength="360" lengthAdjust="spacingAndGlyphs"><textPath href="#scA2" startOffset="50%" text-anchor="middle">INSURANCE PAYS 2 TO 1</textPath></text></g>' +
+      '<g fill="#ffffff08" stroke="#e6c36a" stroke-opacity=".55" stroke-width="3"><circle cx="245" cy="1372" r="56"/><circle cx="678" cy="1372" r="56"/><circle cx="462" cy="1462" r="66" stroke-opacity=".9" stroke-width="4"/></g></svg>' +
+      '<img class="sc-art" id="scDealer" src="assets/bj/dealer.webp" alt="Dealer" style="--x:248;--y:279;--w:532;--h:555">' +
+      '<img class="sc-art" id="scDealerB" src="assets/bj/dealer_bust.webp" alt="" style="--x:147;--y:279;--w:676;--h:514">' +
+      '<img class="sc-art" src="assets/bj/tray.webp" alt="" style="--x:268;--y:808;--w:388;--h:77">' +
+      '<img class="sc-art" src="assets/bj/shoe.webp" alt="" style="--x:675;--y:737;--w:196;--h:149">' +
+      '<div id="scTap" title="Tap the dealer"></div></div>';
+    t.insertBefore(sc, t.firstChild);
+    const wrap = $('#scWrap'); ['dealerArea', 'shoeBox', 'coachLine', 'seats'].forEach(id => wrap.appendChild($('#' + id)));
+    fitScene(); addEventListener('resize', fitScene); if (window.ResizeObserver) new ResizeObserver(fitScene).observe(t);
+    const quips = ['Place your bets.', 'Cards speak, friend.', 'Insurance is for the house.', 'Never split tens.', 'Dealer stands on 17.', 'Count carefully.'];
+    $('#scTap').onclick = () => { dealerPose(1100); sfx('shuffle'); toast('Dealer: ' + quips[PM.rng.randInt(quips.length)]); };
+  }
   /* ---------- boot ---------- */
   function dealerInit() {
     const D = PM.dealers.DEALERS; let i = Math.max(0, D.findIndex(d => d.id === cfg.dealer)); if (i < 0) i = 0; if (!cfg.dealer) i = PM.rng.randInt(D.length);
@@ -649,7 +702,7 @@
     set(); $('#dFig').onclick = () => { i = (i + 1) % D.length; set(); sfx('shuffle'); toast('New dealer: ' + D[i].name + ', ' + D[i].tag.toLowerCase()); };
   }
   function init() {
-    document.body.insertAdjacentHTML('afterbegin', PM.gfx.DEFS); dealerInit(); buildRules(); newShoe(); V = newV(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
+    document.body.insertAdjacentHTML('afterbegin', PM.gfx.DEFS); dealerInit(); sceneInit(); buildRules(); newShoe(); V = newV(); PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇';
     $('#bSound').onclick = () => { cfg.sound = !cfg.sound; PM.sfx.set(cfg.sound); $('#bSound').textContent = cfg.sound ? '🔊' : '🔇'; save(); };
     $('#bSettings').onclick = settings; const bm = $('#bMulti'); if (bm) bm.onclick = () => multiUI(); { const hc = BJ.net && BJ.net.hashCode(); if (hc) { BJ.net.clearHash(); setTimeout(() => { multiUI.start = 'link:' + hc; multiUI(); }, 700); } } $('#bPanel').onclick = () => $('#panel').classList.toggle('open'); $('#pClose').onclick = () => $('#panel').classList.remove('open');
     $$('.tabs button[data-t]').forEach(b => b.onclick = () => tab(b.dataset.t));
