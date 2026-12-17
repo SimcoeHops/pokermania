@@ -17,6 +17,15 @@ A play-money casino practice room that runs entirely in the browser, with no bac
 - **Blackjack** (`blackjack/`): Vegas rules, basic-strategy feedback and a card-counting trainer.
 - **Play together:** host a table and share a link or QR code with friends, with bots filling empty seats. Cards and bets travel directly between browsers (WebRTC). A small Cloudflare Worker (`worker/relay.js`) only passes the connection handshake and keeps anonymous daily totals of rooms created and joins (a date and two numbers, nothing about people). To use your own relay, deploy it (see `worker/README.md`) and set `window.PM_RELAY`.
 
+## Learn Hold'em
+
+`learn.html` is an interactive tutorial for people new to poker, taught by Nana Pearl. It runs on the real table with the real game engine, using a rigged deck and scripted opponents so each lesson plays out the same way every time.
+
+- 16 chapters in two tracks: the hands, then Hold'em itself. A short placement quiz picks the starting point.
+- Quizzes, a hand ladder, pot-odds sliders, "who wins?" picks, and guided hands with spotlight rings and questions.
+- Leave any time and resume (progress lives in `localStorage`), jump to any chapter from the menu, with a cheat sheet, glossary tooltips and optional read-aloud.
+- Content is in `js/learn_content.js`; `tests/learn.test.js` plays every scene through the real engine.
+
 ## Fair dealing
 Every hand is a Fisher-Yates shuffle of all 52 cards using `crypto.getRandomValues` with rejection sampling. Opponents' hole cards never enter the page until showdown (or the opt-in reveal), and the bots only see what a person at the table could. The evaluator is checked against all 2,598,960 five-card hands, and the engine has side-pot, chop and chip-conservation tests.
 

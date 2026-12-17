@@ -21,6 +21,7 @@
     const st = JSON.parse(localStorage.getItem('pm.bj.v1.stats') || 'null');
     if (st && st.hands) $('#metaB').textContent = 'Last session: ' + st.hands + ' hands · ' + (st.net >= 0 ? '+' : '−') + '$' + Math.abs(Math.round(st.net));
     const pk = JSON.parse(localStorage.getItem('pokermania.v1') || 'null'); if (pk && Object.keys(pk).length) $('#metaP').textContent = 'Welcome back';
+    const ln = JSON.parse(localStorage.getItem('pm.learn.v1') || 'null'); if (ln) { const m = $('#metaL'); if (ln.grad) m.textContent = 'Replay'; else if (ln.at) m.textContent = 'Continue · Ch ' + (ln.at.c + 1); }
   } catch (e) { }
 
   /* tilt + glare following the pointer, and the sparkle ring on hover */
