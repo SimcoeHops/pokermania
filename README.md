@@ -21,7 +21,7 @@ A play-money casino practice room that runs entirely in the browser, with no bac
 
 `learn.html` is an interactive tutorial for people new to poker, taught by Nana Pearl. It runs on the real table with the real game engine, using a rigged deck and scripted opponents so each lesson plays out the same way every time.
 
-- 16 chapters in two tracks: the hands, then Hold'em itself. A short placement quiz picks the starting point.
+- 17 chapters in two tracks: the hands, then Hold'em itself. A short placement quiz picks the starting point.
 - Quizzes, a hand ladder, pot-odds sliders, "who wins?" picks, and guided hands with spotlight rings and questions.
 - Leave any time and resume (progress lives in `localStorage`), jump to any chapter from the menu, with a cheat sheet, glossary tooltips and optional read-aloud.
 - Content is in `js/learn_content.js`; `tests/learn.test.js` plays every scene through the real engine.
