@@ -105,6 +105,3 @@ body.learn #ctl,body.learn #lcard{max-height:46dvh}body.learn .lc-text{font-size
 .lb:focus-visible,.rung:focus-visible,.flip:focus-visible,.lc-body h3:focus-visible{outline:2px solid #f3d27a;outline-offset:2px}
 .lc-body h3:focus{outline:none}
 
-#lcard.rv #lExtra{display:none}
-#lcard.rv .lc-text{opacity:.85}
-#lcard.rv #lBody h3::after{content:' · earlier';font:600 .6em Inter,sans-serif;color:#9fb9a8}

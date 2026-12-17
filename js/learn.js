@@ -46,7 +46,7 @@
   /* lesson terms that carry a glossary tip become tappable (the glossary only opens on tap for .gl) */
   function glx() { $$('#lcard [data-g]').forEach(e => { if (!e.classList.contains('gl')) { e.classList.add('gl'); e.tabIndex = 0; } }); }
   const setNext = (label, fn, dis) => { const b = $('#lNext'); if (!b) return; b.textContent = label || 'Next ▸'; b.disabled = !!dis; b.onclick = () => { if (!b.disabled) { S && S.check && S.check(); (fn || adv)(); } }; };
-  const setText = (title, html) => { const b = $('#lBody'); if (!b) return; if (scn) { if (scn.rv >= 0) reviewEnd(true); scn.hist.push({ t: title || (b.querySelector('h3') && b.querySelector('h3').innerHTML) || '', s: html, h: null }); } b.querySelector('h3') ? (title ? b.querySelector('h3').innerHTML = title : 0) : (title && b.insertAdjacentHTML('afterbegin', `<h3>${title}</h3>`)); $('#lText').innerHTML = html; $('#lExtra').innerHTML = ''; b.scrollTop = 0; glx(); speak(html); };
+  const setText = (title, html) => { const b = $('#lBody'); if (!b) return;  b.querySelector('h3') ? (title ? b.querySelector('h3').innerHTML = title : 0) : (title && b.insertAdjacentHTML('afterbegin', `<h3>${title}</h3>`)); $('#lText').innerHTML = html; $('#lExtra').innerHTML = ''; b.scrollTop = 0; glx(); speak(html); };
 
   /* ---------- reading aloud (optional) ---------- */
   const GL = { '♠': ' spades', '♥': ' hearts', '♦': ' diamonds', '♣': ' clubs', '÷': ' divided by ', '≈': ' about ', '→': ' then ', '≠': ' is not ', '×': ' times ', '·': ', ', '▸': '', '◂': '' };
@@ -84,34 +84,28 @@
     });
     while (box.children.length > k) box.lastChild.remove();
   }
-  function hl(list) { const prev = JSON.stringify(hlSpec); if (scn && scn.hist.length && scn.rv < 0 && !scn.hist[scn.hist.length - 1].h) scn.hist[scn.hist.length - 1].h = (list || []).slice(); hlSpec = (list || []).map(x => typeof x === 'string' ? { t: x } : x); if (JSON.stringify(hlSpec) !== prev) { const b = $('#lhl'); if (b) b.innerHTML = ''; } clearInterval(hlTimer); drawHl(); if (hlSpec.length) hlTimer = setInterval(drawHl, 240); else { const b = $('#lhl'); if (b) b.innerHTML = ''; } }
+  function hl(list) { const prev = JSON.stringify(hlSpec); hlSpec = (list || []).map(x => typeof x === 'string' ? { t: x } : x); if (JSON.stringify(hlSpec) !== prev) { const b = $('#lhl'); if (b) b.innerHTML = ''; } clearInterval(hlTimer); drawHl(); if (hlSpec.length) hlTimer = setInterval(drawHl, 240); else { const b = $('#lhl'); if (b) b.innerHTML = ''; } }
 
   /* ---------- flow ---------- */
   const lastStep = () => { const cs = chapters(); return cur.c === cs.length - 1 && cur.s === cs[cur.c].steps.length - 1; };
   function adv() { const cs = chapters(), ch = cs[cur.c]; if (cur.s < ch.steps.length - 1) return go(cur.c, cur.s + 1); st.done[ch.id] = true; save(); if (cur.c === cs.length - 1) return graduate(); chapterDone(cur.c); }
-  function reviewShow(i) {
-    const h = scn.hist[i], b = $('#lBody'); scn.rv = i; if (b.querySelector('h3')) b.querySelector('h3').innerHTML = h.t; $('#lText').innerHTML = h.s; b.scrollTop = 0; glx(); hl(h.h || []); speak(h.s);
-    const nb = $('#lNext'); nb.disabled = false; nb.textContent = 'Continue ▸'; nb.onclick = () => { if (i + 1 >= scn.hist.length - 1) reviewEnd(); else { scn.rv = i + 1; reviewShow(i + 1); } };
-    $('#lcard').classList.add('rv');
-  }
-  function reviewEnd(drop) {
-    const L = scn.live; scn.rv = -1; $('#lcard').classList.remove('rv'); if (!L) return;
-    if (!drop) { const b = $('#lBody'); if (b.querySelector('h3')) b.querySelector('h3').innerHTML = L.t; $('#lText').innerHTML = L.s; $('#lExtra').innerHTML = ''; $('#lExtra').appendChild(L.ex); const nb = $('#lNext'); nb.textContent = L.nt; nb.disabled = L.nd; nb.onclick = L.no; hl(L.h); glx(); speak(L.s); }
-    scn.live = null;
-  }
+  /* Back inside a lesson hand rewinds the TABLE too: the hand is dealt again from the start, silently and fast, with the same answers you gave,
+     until it reaches the moment before the one you are leaving, so every card, chip and button is exactly where it was. */
   function back() {
     if (scn && scn.hist.length > 1) {
-      if (scn.rv < 0) { const b = $('#lBody'), nb = $('#lNext'), ex = $('#lExtra'), fr = document.createDocumentFragment(); while (ex.firstChild) fr.appendChild(ex.firstChild); scn.live = { t: b.querySelector('h3') ? b.querySelector('h3').innerHTML : '', s: $('#lText').innerHTML, ex: fr, nt: nb.textContent, nd: nb.disabled, no: nb.onclick, h: hlSpec.slice() }; return reviewShow(scn.hist.length - 2); }
-      if (scn.rv > 0) return reviewShow(scn.rv - 1);
+      const t = scn.hist.length - 3;   // hist[0] is the intro, hist[k+1] is beat k; the live beat is hist.length - 2, so go to the one before it
+      if (t < 0) return go(cur.c, cur.s);
+      return go(cur.c, cur.s, { replay: { to: t, picks: scn.picks.slice(), hist: scn.hist.slice(0, t + 1) } });
     }
-    if (cur.s > 0) return go(cur.c, cur.s - 1); if (cur.c > 0) return go(cur.c - 1, chapters()[cur.c - 1].steps.length - 1); }
+    if (cur.s > 0) return go(cur.c, cur.s - 1); if (cur.c > 0) return go(cur.c - 1, chapters()[cur.c - 1].steps.length - 1);
+  }
   function stop() { tk++; try { UI.halt && UI.halt(); } catch (e) { } hl([]); try { speechSynthesis.cancel(); } catch (e) { } try { PM.fx && PM.fx.clear && PM.fx.clear(); } catch (e) { } }
-  function go(c, s) {
+  function go(c, s, opt) {
     c = Math.max(0, Math.min(chapters().length - 1, Number.isInteger(c) ? c : 0)); s = Math.max(0, Math.min(chapters()[c].steps.length - 1, Number.isInteger(s) ? s : 0));
     stop(); scn = null; lc().classList.remove('rv'); const my = tk; cur = { c, s }; st.at = { c, s, id: chapters()[c].id }; save(); const step = chapters()[c].steps[s];
     const stage = $('#lstage'); stage.classList.add('hidden'); stage.innerHTML = '';
     const K = KINDS[step.k]; if (!K) { console.error('unknown step', step); return adv(); }
-    K(step, my);
+    K(step, my, opt);
   }
   const fitStage = () => { const s = $('#lstage'), t = $('#table'), w = $('#tableWrap'); if (!s || !t || !w) return; const a = t.getBoundingClientRect(), b = w.getBoundingClientRect(); s.style.cssText = `left:${a.left - b.left}px;top:${a.top - b.top}px;width:${a.width}px;height:${a.height}px`; };
   const showStage = (html) => { const s = $('#lstage'); s.innerHTML = `<div class="st-in">${html}</div>`; fitStage(); s.classList.remove('hidden'); s.scrollTop = 0; return s; };
@@ -162,7 +156,7 @@
       const upd = () => { const P = +$('#cP').value, B = +$('#cB').value, need = B / (P + B + B) * 100; $('#oP').textContent = '$' + P; $('#oB').textContent = '$' + B; $('#cBar').style.width = Math.min(100, need) + '%'; $('#cRes').innerHTML = `Pot before their bet <b>$${P}</b>, they bet <b>$${B}</b>.<br>You pay <b>$${B}</b> to win <b>$${P + B + B}</b>: you must win <b>${need.toFixed(0)}%</b> of the time to break even.`; };
       $('#cP').oninput = $('#cB').oninput = upd; upd();
     },
-    scene(step, my) { runScene(step, my); }
+    scene(step, my, opt) { runScene(step, my, opt); }
   };
 
   /* ---------- scenes: a real hand, rigged and narrated ---------- */
@@ -174,24 +168,25 @@
     if (m) return [(info.currentBet ? 'Raise to ' : 'Bet ') + UI.fmt(+m[1]), 'raise']; if (o === 'allin') return [`All-in ${UI.fmt(info.stack + info.bet)}`, 'raise']; return [o, ''];
   }
   const keyOf = o => /^(raise|bet):/.test(o) ? 'raise' : o;
-  async function runScene(step, my) {
+  async function runScene(step, my, opt) {
     const sp = step.scene, bots = sp.bots || ['ana', 'gus', 'chad'], n = bots.length + 1, btn = sp.button == null ? 0 : sp.button, stacks = sp.stacks || [];
     const seats = [{ name: 'You', isHuman: true, stack: stacks[0] || sp.stack || 200 }].concat(bots.map((id, i) => { const p = PM.AI.byId[id] || PM.AI.ROSTER[i]; return { name: p.name, persona: p, stack: stacks[i + 1] || sp.stack || 200, face: p.id }; }));
     const beats = (step.beats || []).map(b => Object.assign({}, b)), script = {}, heroQ = (sp.hero || []).slice(); Object.keys(sp.script || {}).forEach(k => script[k] = sp.script[k].slice());
     const deck = PM.learn.rigDeck(sp, n, btn); let heroPick = null;
-    const check = () => { if (my !== tk) throw new PM.Abort(); }; scn = { hist: [], rv: -1, live: null }; scn.hist.push({ t: step.t, s: typeof step.s === 'function' ? step.s(H) : step.s, h: [] });
+    const check = () => { if (my !== tk) throw new PM.Abort(); }; const rp = opt && opt.replay; let bi = 0; scn = { hist: rp ? rp.hist.slice() : [{ t: step.t, s: typeof step.s === 'function' ? step.s(H) : step.s, h: [] }], picks: rp ? rp.picks.slice() : [] };
     UI.cfg.speed = 1; UI.cfg.commentary = 'text'; UI.cfg.showHand = false; UI.cfg.reveal = !!sp.reveal; UI.cfg.hud = false; UI.cfg.profiles = false;
     game = new PM.Game({ sb: (sp.blinds || [1, 2])[0], bb: (sp.blinds || [1, 2])[1], seats, button: (btn + n - 1) % n, makeDeck: () => deck.slice(), hooks: { event: onEvent, act: onAct } });
     game.dealer = PM.dealers.byId[sp.dealer || st.teacher] || PM.dealers.byId.pearl; PM.game = game; document.body.dataset.room = 'vegas';
     UI.setDealer(game.dealer); UI.init(game); $('#lstage').classList.add('hidden');
-    frame(step.t, step.s, { wait: !!step.autostart, next: step.n || 'Deal the cards ▸', onNext: () => { play(); } }); if (step.q) quip(step.q);
-    if (step.vis && !step.autostart) showStage(typeof step.vis === 'function' ? step.vis(H) : step.vis);
+    frame(step.t, step.s, { wait: !!(step.autostart || rp), next: step.n || 'Deal the cards ▸', onNext: () => { play(); }, say: !rp }); if (step.q && !rp) quip(step.q);
+    if (rp) { UI.cfg.speed = 0.02; S.set(false); }   // rewinding: replay the hand silently and fast
+    if (step.vis && !step.autostart && !rp) showStage(typeof step.vis === 'function' ? step.vis(H) : step.vis);
     let started = false;
     async function play() {
       if (started) return; started = true; $('#lstage').classList.add('hidden'); hl([]); setNext('…', null, true);
       try { await game.playHand(); check(); const eb = beats.find(b => b.on === 'end' && !b.used); if (eb) { eb.used = true; await beat(eb, {}, true); } else setNext('Next ▸', adv, false); } catch (e) { if (!(e instanceof PM.Abort)) console.error(e); }
     }
-    if (step.autostart) play();
+    if (step.autostart || rp) play();
     async function onEvent(type, d) {
       check(); await UI.onEvent(type, d); check();
       const keys = PM.learn.eventKeys(type, d);
@@ -203,21 +198,25 @@
     }
     /* one narrated moment: text, spotlights, and either a Next button or a question */
     function beat(b, d, isEnd) {
+      const idx = bi++;
+      if (rp && idx < rp.to) return Promise.resolve(b.ask ? toAct(rp.picks[idx]) : undefined);   // already seen: pass straight through with the same answer
+      if (rp && idx === rp.to) { UI.cfg.speed = 1; S.set(true); }
       return new Promise(res => {
         if (b.t || b.s) setText(b.t || $('#lBody h3') && $('#lBody h3').innerHTML, b.s || ''); hl(b.hl); quip(b.q);
-        if (b.ask) return ask(b.ask, d.info, res);
+        if (!rp || idx >= rp.hist.length - 1) scn.hist[idx + 1] = { t: b.t || ($('#lBody h3') ? $('#lBody h3').innerHTML : ''), s: b.s || '', h: b.hl || [] };
+        if (b.ask) return ask(b.ask, d.info, res, idx);
         if (isEnd) return setNext(b.n || 'Next ▸', adv, false);   // the last word of a scene: the game stops here
         if (b.auto) return setTimeout(res, b.auto);
         setNext(b.n || 'Continue ▸', () => { hl([]); setNext('…', null, true); res(); }, false);
       });
     }
-    function ask(a, info, res) {
+    function ask(a, info, res, idx) {
       const right = [].concat(a.right || []), ex = $('#lExtra'); let tries = 0, done = false;
       ex.innerHTML = '<div class="lc-opts">' + a.opts.map((o, i) => { const l = label(o, info); return `<button class="lb ${l[1]}" data-o="${esc(o)}">${esc(l[0])}</button>`; }).join('') + '</div>'; setNext('Choose a move', null, true);
       $$('.lc-opts .lb', ex).forEach(btn => btn.onclick = () => {
         if (done) return; const o = btn.dataset.o, k = keyOf(o), good = a.free || right.includes(o) || right.includes(k);
         const fb = (a.fb || {})[o] || (a.fb || {})[k];
-        if (good) { done = true; btn.classList.add('good'); $$('.lc-opts .lb', ex).forEach(x => x.disabled = true); S && S.win && S.win(); const tx = $('#lText'); tx.insertAdjacentHTML('beforeend', `<span class="yes">${fb || a.ok || 'Right.'}</span>`); $('#lBody').scrollTop = 1e5; hl(a.hlOk || []); setNext(a.go || 'Make the move ▸', () => { hl([]); setNext('…', null, true); res(toAct(o)); }, false); }
+        if (good) { done = true; btn.classList.add('good'); $$('.lc-opts .lb', ex).forEach(x => x.disabled = true); S && S.win && S.win(); const tx = $('#lText'); tx.insertAdjacentHTML('beforeend', `<span class="yes">${fb || a.ok || 'Right.'}</span>`); $('#lBody').scrollTop = 1e5; hl(a.hlOk || []); setNext(a.go || 'Make the move ▸', () => { hl([]); setNext('…', null, true); scn.picks[idx] = o; res(toAct(o)); }, false); }
         else { tries++; btn.classList.add('bad'); btn.disabled = true; $('#lText').insertAdjacentHTML('beforeend', `<span class="oops">${fb || 'Not the best choice here. Have another look.'}</span>`); $('#lBody').scrollTop = 1e5; if (tries >= 2 && right.length) { const rb = $$('.lc-opts .lb', ex).find(x => right.includes(x.dataset.o) || right.includes(keyOf(x.dataset.o))); if (rb) rb.classList.add('good'); } }
       });
     }
