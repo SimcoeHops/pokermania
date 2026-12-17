@@ -664,7 +664,7 @@
 
 
   /* ---------- scene view (painted table plate + cut-out dealer); the classic felt stays available in Settings ---------- */
-  const SCENE = (() => { const v = cfg.view; return v ? v === 'scene' : innerWidth / Math.max(1, innerHeight) < .8; })();
+  const SCENE = (() => { return cfg.view !== 'classic'; })();
   let poseT = 0;
   function dealerPose(ms) { const w = $('#scWrap'); if (!w) return; w.classList.add('pose'); clearTimeout(poseT); poseT = setTimeout(() => w.classList.remove('pose'), ms || 1500); }
   function fitScene() {
