@@ -165,49 +165,63 @@ body.bj{--cw:var(--cwb)}
 #sheet .who{margin:6px 0;padding-left:18px;font:600 13px Inter}#sheet .who small{color:#9db8a8}
 .bjseat:not(.me) .bjcs.tight .card+.card{margin-left:calc(var(--cw)*-.64)!important}
 
-/* ---- scene view: a painted plate (room + half-moon table), a cut-out dealer, and the live cards/seats positioned on it.
-   Every position is in "plate units" (the 923-wide artwork); --sx / --sy are pixels per unit, set from the table's size by bj.js. ---- */
+/* ---- scene view: a painted plate (room + half-moon table), a cut-out dealer that changes pose, and the live cards/seats positioned on it.
+   Every position is in "plate units" (the artwork's own pixels); --sx / --sy are pixels per unit and --oy the plate row at the top of the table area, all set by bj.js.
+   Two plates: portrait (923 wide) and wide (2000 wide, shown when the table area is landscape). ---- */
+body.bj.scene{--ctlh:112px;
+  --W:923;--py:150;--ph:1650;
+  --dx:145.5;--dy:346;--dw:726.7;--dh:478.4;
+  --tx:268;--ty:808;--tw:388;--th:77;--hx:675;--hy:737;--hw:196;--hh:149;
+  --dcy:884;--dcw:108;--dchh:151;--shx:675;--shy:893;--shw:196;
+  --cy:1096;--cinset:120;--cfs:27;
+  --s1y:1205;--s2y:1342;--sidew:330;--lx:6;--rx:6;--cs:100;--cm:158;--meW:640;--medal:112;--tfs:30}
+body.bj.scene.wide{--W:2000;--py:0;--ph:960;
+  --dx:719;--dy:123;--dw:636;--dh:418.7;
+  --tx:830;--ty:506;--tw:340;--th:68;--hx:1185;--hy:445;--hw:172;--hh:131;
+  --dcy:560;--dcw:92;--dchh:128;--shx:1190;--shy:585;--shw:172;
+  --cy:14;--cinset:520;--cfs:24;
+  --s1y:535;--s2y:706;--sidew:420;--lx:330;--rx:330;--cs:84;--cm:104;--meW:420;--medal:104;--tfs:26}
 #scene{position:absolute;inset:0;overflow:hidden;background:#0c2d26;z-index:0}
 .sc-back{position:absolute;inset:-20px;background:url(../../assets/bj/plate.jpg) center/cover;filter:blur(14px) brightness(.5)}
-#scWrap{position:absolute;top:0;bottom:0;left:0;width:100%;--U:calc(var(--sx)*1px)}
-#scWrap .sc-plate{position:absolute;left:0;top:calc(-120*var(--sy)*1px);width:100%;height:calc(1650*var(--sy)*1px);display:block;pointer-events:none}
+body.bj.scene.wide .sc-back{background-image:url(../../assets/bj/plate_wide.jpg)}
+#scWrap{position:absolute;top:0;bottom:0;left:0;width:100%}
+#scWrap .sc-plate{position:absolute;left:0;top:calc((var(--py) - var(--oy))*var(--sy)*1px);width:100%;height:calc(var(--ph)*var(--sy)*1px);display:block;pointer-events:none}
 #scWrap .sc-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#scWrap .sc-art{position:absolute;left:calc(var(--x)*var(--sx)*1px);top:calc((var(--y) - 270)*var(--sy)*1px);width:calc(var(--w)*var(--sx)*1px);height:calc(var(--h)*var(--sy)*1px);pointer-events:none;filter:drop-shadow(0 calc(6*var(--sy)*1px) calc(10*var(--sx)*1px) #0008)}
-#scWrap #scDealerB{opacity:0}#scWrap #scDealer,#scWrap #scDealerB{transition:opacity .18s}
-#scWrap.pose #scDealerB{opacity:1}#scWrap.pose #scDealer{opacity:0}
-#scWrap #scDealer,#scWrap #scDealerB{transform-origin:50% 100%;animation:scbreath 4.6s ease-in-out infinite}
-@keyframes scbreath{50%{transform:scale(1.012,1.018)}}
-@media (prefers-reduced-motion:reduce){#scWrap #scDealer,#scWrap #scDealerB{animation:none}}
-#scTap{position:absolute;left:calc(250*var(--sx)*1px);top:0;width:calc(520*var(--sx)*1px);height:calc(560*var(--sy)*1px);cursor:pointer;z-index:5;-webkit-tap-highlight-color:transparent}
+.sc-art,.sc-pose{position:absolute;pointer-events:none}
+.sc-art{left:calc(var(--x)*var(--sx)*1px);top:calc((var(--y) - var(--oy))*var(--sy)*1px);width:calc(var(--w)*var(--sx)*1px);height:calc(var(--h)*var(--sy)*1px);filter:drop-shadow(0 calc(6*var(--sy)*1px) calc(10*var(--sx)*1px) #0008)}
+#scTray{--x:var(--tx);--y:var(--ty);--w:var(--tw);--h:var(--th)}#scShoe{--x:var(--hx);--y:var(--hy);--w:var(--hw);--h:var(--hh)}
+.sc-pose{left:calc(var(--dx)*var(--sx)*1px);top:calc((var(--dy) - var(--oy))*var(--sy)*1px);width:calc(var(--dw)*var(--sx)*1px);height:calc(var(--dh)*var(--sy)*1px);background-repeat:no-repeat;background-size:400% 300%;transform-origin:50% 100%;animation:scbreath 4.6s ease-in-out infinite;filter:drop-shadow(0 calc(6*var(--sy)*1px) calc(10*var(--sx)*1px) #0008)}
+@keyframes scbreath{50%{transform:scale(1.01,1.016)}}
+@media (prefers-reduced-motion:reduce){.sc-pose{animation:none}}
+#scTap{position:absolute;left:calc((var(--dx) + var(--dw)*.2)*var(--sx)*1px);top:calc((var(--dy) - var(--oy))*var(--sy)*1px);width:calc(var(--dw)*.6*var(--sx)*1px);height:calc(var(--dh)*.85*var(--sy)*1px);cursor:pointer;z-index:5;-webkit-tap-highlight-color:transparent}
 body.bj.scene #bjTable{display:none}
-body.bj.scene #dealerArea{position:absolute;left:0;right:0;top:calc((884 - 270)*var(--sy)*1px);z-index:6;gap:calc(var(--sc)*2px);--cw:calc(var(--sc)*108px)}
+.sc-svg.w{display:none}body.bj.scene.wide .sc-svg.w{display:block}body.bj.scene.wide .sc-svg.p{display:none}
+body.bj.scene #dealerArea{position:absolute;left:0;right:0;top:calc((var(--dcy) - var(--oy))*var(--sy)*1px);z-index:6;gap:calc(var(--sc)*2px);--cw:calc(var(--sc)*var(--dcw)*1px)}
 body.bj.scene .plaque{font-size:calc(var(--sc)*26px);padding:calc(var(--sc)*2px) calc(var(--sc)*18px)}
-body.bj.scene #dHand{min-height:calc(var(--sc)*151px)}
-body.bj.scene #shoeBox{left:calc(675*var(--sx)*1px);right:auto;top:calc((893 - 270)*var(--sy)*1px);width:calc(196*var(--sc)*1px);z-index:6}
+body.bj.scene #dHand{min-height:calc(var(--sc)*var(--dchh)*1px)}
+body.bj.scene #shoeBox{left:calc(var(--shx)*var(--sx)*1px);right:auto;top:calc((var(--shy) - var(--oy))*var(--sy)*1px);width:calc(var(--shw)*var(--sx)*1px);z-index:6}
 body.bj.scene #shoeBox .shoe{display:none}
 body.bj.scene #shoeBox small{font-size:calc(var(--sc)*21px);line-height:1.15;display:block;text-align:right}
-body.bj.scene #coachLine{position:absolute;left:calc(var(--sx)*120px);right:calc(var(--sx)*120px);width:auto;max-width:none;transform:none;top:calc((1096 - 270)*var(--sy)*1px);font-size:calc(var(--sc)*27px);border-radius:calc(var(--sc)*28px);padding:calc(var(--sc)*12px) calc(var(--sc)*24px);z-index:9}
+body.bj.scene #coachLine{position:absolute;left:calc(var(--cinset)*var(--sx)*1px);right:calc(var(--cinset)*var(--sx)*1px);width:auto;max-width:none;transform:none;top:calc((var(--cy) - var(--oy))*var(--sy)*1px);font-size:calc(var(--sc)*var(--cfs)*1px);border-radius:calc(var(--sc)*28px);padding:calc(var(--sc)*12px) calc(var(--sc)*24px);z-index:9}
 body.bj.scene #seats{position:absolute;inset:0;display:block;z-index:7}
-body.bj.scene .bjseat{position:absolute;display:flex;max-width:none;flex:none;margin:0;gap:calc(var(--sc)*6px);align-items:flex-start;top:calc((1205 - 270)*var(--sy)*1px)}
-body.bj.scene .bjseat:nth-child(1){left:calc(var(--sx)*6px);width:calc(var(--sc)*330px);flex-direction:row-reverse;justify-content:flex-end}
-body.bj.scene .bjseat:nth-child(3){right:calc(var(--sx)*6px);width:calc(var(--sc)*330px);flex-direction:row;justify-content:flex-end}
-body.bj.scene .bjseat.me{left:calc(var(--sx)*462px);transform:translateX(-50%);width:calc(var(--sc)*640px);top:calc((1342 - 270)*var(--sy)*1px);flex-direction:column;align-items:center}
+body.bj.scene .bjseat{position:absolute;display:flex;max-width:none;flex:none;margin:0;gap:calc(var(--sc)*6px);align-items:flex-start;top:calc((var(--s1y) - var(--oy))*var(--sy)*1px)}
+body.bj.scene .bjseat:nth-child(1){left:calc(var(--lx)*var(--sx)*1px);width:calc(var(--sidew)*var(--sx)*1px);flex-direction:row-reverse;justify-content:flex-end}
+body.bj.scene .bjseat:nth-child(3){right:calc(var(--rx)*var(--sx)*1px);width:calc(var(--sidew)*var(--sx)*1px);flex-direction:row;justify-content:flex-end}
+body.bj.scene .bjseat.me{left:calc(var(--W)/2*var(--sx)*1px);transform:translateX(-50%);width:calc(var(--meW)*var(--sx)*1px);top:calc((var(--s2y) - var(--oy))*var(--sy)*1px);flex-direction:column;align-items:center}
 body.bj.scene .bjseat.me .bjwho{display:none}
 body.bj.scene .bjseat .bjhands{flex:1;min-width:0;gap:calc(var(--sc)*4px);align-content:flex-start;justify-content:center}
-body.bj.scene .bjseat:not(.me) .card{--cw:calc(var(--sc)*100px)}
-body.bj.scene .bjseat.me .card{--cw:calc(var(--sc)*158px)}
-body.bj.scene .bjh .bjtot{font-size:calc(var(--sc)*30px);padding:calc(var(--sc)*2px) calc(var(--sc)*14px);min-height:0}
+body.bj.scene .bjseat:not(.me) .card{--cw:calc(var(--sc)*var(--cs)*1px)}
+body.bj.scene .bjseat.me .card{--cw:calc(var(--sc)*var(--cm)*1px)}
+body.bj.scene .bjh .bjtot{font-size:calc(var(--sc)*var(--tfs)*1px);padding:calc(var(--sc)*2px) calc(var(--sc)*14px);min-height:0}
 body.bj.scene .bjh .bjbet{font-size:calc(var(--sc)*27px)}
 body.bj.scene .bjh .bjbet i{padding:calc(var(--sc)*2px) calc(var(--sc)*14px) calc(var(--sc)*2px) calc(var(--sc)*38px);background:radial-gradient(circle at calc(var(--sc)*18px) 50%,#e0483f 0 calc(var(--sc)*11px),#fff calc(var(--sc)*11px) calc(var(--sc)*13px),transparent calc(var(--sc)*13px)),#000a}
 body.bj.scene .bjh{padding:calc(var(--sc)*4px) calc(var(--sc)*4px) calc(var(--sc)*2px)}
 body.bj.scene .bjwho{flex-direction:column;gap:calc(var(--sc)*3px);width:calc(var(--sc)*124px);flex:none;font-size:calc(var(--sc)*26px)}
 body.bj.scene .bjwho span{white-space:nowrap}
-/* the expression medallion (used in both views): a portrait with a live face layer on top */
 .bjav{position:relative;width:26px;height:26px;border-radius:50%;background:#111 center/cover;border:1px solid #e6c36a88;overflow:hidden;flex:none;display:inline-block}
 .bjav .af{position:absolute;inset:0;animation:afin .16s ease-out}
 @keyframes afin{from{opacity:0}to{opacity:1}}
-body.bj.scene .bjwho .bjav{width:calc(var(--sc)*112px);height:calc(var(--sc)*112px);border-width:calc(var(--sc)*4px);border-color:#e6c36a;box-shadow:0 calc(var(--sc)*6px) calc(var(--sc)*14px) #000c}
-body.bj.scene .bjwho .av{width:calc(var(--sc)*112px);height:calc(var(--sc)*112px);font-size:calc(var(--sc)*54px)}
-
-body.bj.scene{--ctlh:112px}
+body.bj.scene .bjwho .bjav{width:calc(var(--sc)*var(--medal)*1px);height:calc(var(--sc)*var(--medal)*1px);border-width:calc(var(--sc)*4px);border-color:#e6c36a;box-shadow:0 calc(var(--sc)*6px) calc(var(--sc)*14px) #000c}
+body.bj.scene .bjwho .av{width:calc(var(--sc)*var(--medal)*1px);height:calc(var(--sc)*var(--medal)*1px);font-size:calc(var(--sc)*54px)}
 body.bj.scene #ctl>#betBar,body.bj.scene #ctl>#insBar{padding-top:2px;gap:3px}
+@media (max-height:560px) and (orientation:landscape){body.bj.scene{--ctlh:68px}}

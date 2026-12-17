@@ -97,15 +97,15 @@
     if (NETST.role === 'host') bcast({ t: 'ev', evs: events.map(e => e.t === 'dealer' && !e.up ? Object.assign({}, e, { card: 0 }) : e) });
     for (const ev of events) {
       switch (ev.t) {
-        case 'deal': { const h = getH(ev.seat, ev.hand); if (!h.bet) h.bet = roundBets[ev.seat]; h.cards.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(ev.seat === MY ? 330 : 230); break; }
-        case 'dealer': V.dealer.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(330); break;
-        case 'flip': { V.dealer[1].c = ev.card; V.dealer[1].up = true; vsee(ev.card); sfx('flip'); draw(); updateHUD(); await sleep(700); break; }
+        case 'deal': { dealerPose(['dealL', 'flick', 'dealR'][dispOf(ev.seat)], 420); const h = getH(ev.seat, ev.hand); if (!h.bet) h.bet = roundBets[ev.seat]; h.cards.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(ev.seat === MY ? 330 : 230); break; }
+        case 'dealer': dealerPose('present', 420); V.dealer.push({ c: ev.card, up: ev.up }); if (ev.up) vsee(ev.card); sfx('deal'); draw(); updateHUD(); await sleep(330); break;
+        case 'flip': { dealerPose(['peek', 'slam'], 900); V.dealer[1].c = ev.card; V.dealer[1].up = true; vsee(ev.card); sfx('flip'); draw(); updateHUD(); await sleep(700); break; }
         case 'split': { const h = getH(ev.seat, ev.hand), k = h.cards.pop(); V.seats[ev.seat].hands.splice(ev.hand + 1, 0, { cards: [k], bet: h.bet }); sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'poof'); await sleep(300); break; }
-        case 'double': getH(ev.seat, ev.hand).dbl = true; sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'sparkle'); await sleep(250); break;
-        case 'bust': getH(ev.seat, ev.hand).msg = 'BUST'; sfx('lose'); draw(); if (ev.seat === MY) moodAll(['gasp', 'laugh', 'smirk'], 1800, .45, MY); else mood(ev.seat, ['gasp', 'worry', 'lose'], 2000); await sleep(120); burnHand(ev.seat, ev.hand); await sleep(650); break;
+        case 'double': dealerPose(['impressed', 'wink'], 900); getH(ev.seat, ev.hand).dbl = true; sfx('chips'); draw(); fxHand(ev.seat, ev.hand, 'sparkle'); await sleep(250); break;
+        case 'bust': getH(ev.seat, ev.hand).msg = 'BUST'; sfx('lose'); draw(); if (ev.seat === MY) { dealerPose(['wince', 'shrug', 'tsk', 'wag'], 1500); moodAll(['gasp', 'laugh', 'smirk'], 1800, .45, MY); } else mood(ev.seat, ['gasp', 'worry', 'lose'], 2000); await sleep(120); burnHand(ev.seat, ev.hand); await sleep(650); break;
         case 'surrender': getH(ev.seat, ev.hand).msg = 'SURRENDER'; draw(); await sleep(250); break;
         case 'peek': await sleep(300); break;
-        case 'dealerBJ': toast('Dealer has Blackjack'); fxDealer('bj'); moodAll(['gasp', 'worry'], 2200, .8, MY); sfx('allin'); await sleep(500); break;
+        case 'dealerBJ': toast('Dealer has Blackjack'); fxDealer('bj'); dealerPose('slam', 1700); moodAll(['gasp', 'worry'], 2200, .8, MY); sfx('allin'); await sleep(500); break;
       }
     }
   }
@@ -129,7 +129,6 @@
     else if (kind === 'fire') PM.fx.firework(r.cx, r.cy - 30);
   }
   function fxDealer(kind) {
-    dealerPose(kind === 'bust' ? 2300 : 1500);
     if (!fxOk()) return; const d = rel($('#dHand'));
     if (kind === 'bust') { PM.fx.confetti(40); PM.fx.firework(d.cx, d.y); setTimeout(() => PM.fx.firework(d.cx - 80, d.y + 20), 250); setTimeout(() => PM.fx.firework(d.cx + 80, d.y + 20), 450); }
     else if (kind === 'bj') PM.fx.shock(d.cx, d.cy);
@@ -187,6 +186,7 @@
   }
   /* insurance (and "even money"): asked of every human seat at once */
   function insuranceUI(bj, cost) {
+    dealerPose('whisper', 2200);
     return new Promise(res => {
       const tc = tcNow();
       $('#insInfo').innerHTML = bj ? 'Blackjack vs. an Ace: take <b>even money</b> (a sure win) or play it out?' : `Dealer shows an Ace. Insurance <b>${fmt(cost)}</b> pays 2:1 if a ten is underneath.`;
@@ -239,6 +239,7 @@
   }
   const upLabel = c => { const r = RANKS[c >> 2]; return r === 'T' ? '10' : r; };
   function userTurn(info) {
+    dealerPose(['point', 'watching'], 1200);
     return new Promise(res => {
       const legal = info.legal.filter(a => (a !== 'double' && a !== 'split') || bankroll - committed() >= info.bet);
       const e = E.evalHand(info.cards); curInfo = info;
@@ -285,7 +286,8 @@
     V.seats.forEach((s, i) => { const r = R[i]; r.hands.forEach((hr, hi) => { const h = s.hands[hi]; if (!h) return; h.res = hr.net > 0 ? 'win' : hr.net < 0 ? 'lose' : 'push'; h.msg = { blackjack: 'BLACKJACK +' + fmt(hr.net), win: 'WIN +' + fmt(hr.net), lose: 'LOSE ' + fmt(hr.net), bust: 'BUST ' + fmt(hr.net), push: 'PUSH', surrender: 'SURRENDER ' + fmt(hr.net), evenmoney: 'EVEN MONEY +' + fmt(hr.net) }[hr.outcome] || ''; }); s.face = i === MY || !(NETST.roster[i] || {}).bot ? '' : r.net > 0 ? pickFace(botId(i), ['win', 'win', 'laugh', 'smirk']) : r.net < 0 ? pickFace(botId(i), ['lose', 'lose', 'worry', 'gasp']) : pickFace(botId(i), ['content', 'think']); });
     $('#dTot').textContent = tot(V.dealer.map(k => k.c)); draw(); TURN = null;
     const anyBJ = me.hands.some(h => h.outcome === 'blackjack'), dealerBust = m.dTot > 21;
-    if (dealerBust && !m.dBJ) fxDealer('bust');
+    if (dealerBust && !m.dBJ) { fxDealer('bust'); dealerPose(['tear', 'faint', 'wince', 'sweat', 'laugh'], 2400); }
+    else if (!sitting) dealerPose(anyBJ ? ['clap', 'thumbs', 'cheer', 'salute'] : net > 0 ? ['payout', 'thumbs', 'clap', 'heart'] : net < 0 ? ['rake', 'smug', 'wink', 'toothpick'] : ['shrug', 'skeptic'], 2000);
     R.forEach((r, i) => r.hands.forEach((hr, hi) => { if (hr.net > 0) { setTimeout(() => fxHand(i, hi, 'coins'), 120 + dispOf(i) * 140); if (i === MY && hr.outcome === 'blackjack') { fxHand(i, hi, 'ring'); setTimeout(() => fxHand(i, hi, 'fire'), 350); } } }));
     if (net > 0) { sfx(anyBJ || net >= myBet * 2 ? 'kaching' : 'win'); sfx('potpush'); if (anyBJ) sfx('shine'); } else if (net < 0) sfx('lose');
     bankroll += net; if (bankroll < rules.minBet) { bankroll = cfg.bankroll; toast('Out of chips. The pit boss comped you a fresh stack.'); }
@@ -296,7 +298,7 @@
     bet = Math.min(lastBet || rules.minBet, bankroll); busy = false; inRound = false; placed = false; showBank(); betInfo(); buildChips();
     setBars('nextBar');
   }
-  function newHand() { bet = Math.min(lastBet || rules.minBet * 1, bankroll); placed = false; $('#coachLine').className = ''; setBars('betBar'); betInfo(); }
+  function newHand() { dealerPose(['placeBets', 'announce', 'noMore'].slice(0, 2), 1800); bet = Math.min(lastBet || rules.minBet * 1, bankroll); placed = false; $('#coachLine').className = ''; setBars('betBar'); betInfo(); }
 
   /* ---------- the count dashboard ---------- */
   function updateHUD() {
@@ -359,7 +361,7 @@
   }
   function stage() { // re-stage the table after a rules change
     $('#pRules').textContent = `${rules.csm ? 'CSM' : rules.decks + 'D'} · ${rules.s17 ? 'S17' : 'H17'} · ${rules.bjPays === 1.5 ? '3:2' : rules.bjPays === 1.2 ? '6:5' : '1:1'}${rules.surrender === 'late' ? ' · LS' : ''}`;
-    { const tx = rules.bjPays === 1.5 ? 'BLACKJACK PAYS 3 TO 2' : rules.bjPays === 1.2 ? 'BLACKJACK PAYS 6 TO 5' : 'BLACKJACK PAYS EVEN MONEY'; $('.feltlogo').textContent = tx; const a = $('#scArc1'); if (a) a.textContent = tx; }
+    { const tx = rules.bjPays === 1.5 ? 'BLACKJACK PAYS 3 TO 2' : rules.bjPays === 1.2 ? 'BLACKJACK PAYS 6 TO 5' : 'BLACKJACK PAYS EVEN MONEY'; $('.feltlogo').textContent = tx; $$('.scArc').forEach(a => { a.textContent = tx; }); }
     V = newV(); elCache.clear(); $('#seats').textContent = ''; draw(); buildChips(); updateHUD(); if (!busy) { setBars('betBar'); betInfo(); }
   }
   /* ---------- trainers ---------- */
@@ -664,36 +666,66 @@
 
 
   /* ---------- scene view (painted table plate + cut-out dealer); the classic felt stays available in Settings ---------- */
-  const SCENE = (() => { return cfg.view !== 'classic'; })();
-  let poseT = 0;
-  function dealerPose(ms) { const w = $('#scWrap'); if (!w) return; w.classList.add('pose'); clearTimeout(poseT); poseT = setTimeout(() => w.classList.remove('pose'), ms || 1500); }
+  const SCENE = cfg.view !== 'classic';
+  /* the dealer's poses: letter = sprite sheet (A faces, B gestures, C dealing, S specials), number = cell 1..12 */
+  const POSES = { neutral: 'A1', blink: 'A2', talk: 'A3', announce: 'A4', laugh: 'A5', skeptic: 'A6', wince: 'A7', impressed: 'A8', lookL: 'A9', lookR: 'A10', yawn: 'A11', wink: 'A12',
+    placeBets: 'B1', sweep: 'B2', point: 'B3', thumbs: 'B4', clap: 'B5', shrug: 'B6', tsk: 'B7', wag: 'B8', noMore: 'B9', smug: 'B10', heart: 'B11', salute: 'B12',
+    present: 'C1', flick: 'C2', dealL: 'C3', dealR: 'C4', peek: 'C5', slam: 'C6', payout: 'C7', rake: 'C8', shuffle: 'C9', watch: 'C10', whisper: 'C11', cheer: 'C12',
+    cardFace: 'S1', faint: 'S2', shades: 'S3', sweat: 'S4', toothpick: 'S5', martini: 'S6', fan: 'S7', shush: 'S8', watching: 'S9', dance: 'S10', tear: 'S11', goldchip: 'S12' };
+  let poseT = 0, poseHold = 0;
+  function setPose(name) { const c = POSES[name], el = $('#scDealer'); if (!c || !el) return; const n = +c.slice(1) - 1; el.style.backgroundImage = 'url(assets/bj/dealer_' + c[0].toLowerCase() + '.webp)'; el.style.backgroundPosition = ((n % 4) * 100 / 3) + '% ' + (Math.floor(n / 4) * 100 / 2) + '%'; }
+  function dealerPose(name, ms) {   // a pose (or a random one from a list), held for ms, then back to his default look
+    if (!$('#scDealer')) return; if (Array.isArray(name)) name = name[PM.rng.randInt(name.length)];
+    setPose(name); poseHold = Date.now() + (ms || 1400); clearTimeout(poseT); poseT = setTimeout(() => { poseHold = 0; setPose('neutral'); }, ms || 1400);
+  }
+  const IDLE = [['lookL', 1500], ['lookR', 1500], ['wink', 1100], ['smug', 1800], ['skeptic', 1500], ['yawn', 1900], ['watch', 2000], ['shuffle', 2200], ['whisper', 1800], ['shades', 2000], ['dance', 2200], ['toothpick', 2000]];
+  function dealerIdle() {
+    if (!$('#scDealer') || document.hidden || Date.now() < poseHold) return;
+    if (PM.rng.rand() < .62) { setPose('blink'); poseHold = Date.now() + 140; clearTimeout(poseT); poseT = setTimeout(() => { poseHold = 0; setPose('neutral'); }, 140); return; }
+    const i = IDLE[PM.rng.randInt(IDLE.length)]; dealerPose(i[0], i[1]);
+  }
   function fitScene() {
     const t = $('#table'), w = t.clientWidth, h = t.clientHeight; if (!w || !h) return;
-    let sx = w / 923, sy = h / 1470;
-    if (sy < sx * .8) sx = sy / .8; else if (sy > sx * 1.15) sy = sx * 1.15;
-    t.style.setProperty('--sx', sx.toFixed(4)); t.style.setProperty('--sy', sy.toFixed(4)); t.style.setProperty('--sc', Math.min(sx, sy * 1.1).toFixed(4));
-    const ww = 923 * sx, sw = $('#scWrap'); sw.style.left = ((w - ww) / 2) + 'px'; sw.style.width = ww + 'px';
+    const wide = w / h >= 1.15, b = document.body; if (b.classList.contains('wide') !== wide) { b.classList.toggle('wide', wide); $('#scPlate').src = wide ? 'assets/bj/plate_wide.jpg' : 'assets/bj/plate.jpg'; }
+    let sx, sy, sc, oy, W;
+    if (wide) {
+      W = 2000; sx = sy = Math.min(Math.max(w / 2000, h / 960), h / 850); const vis = h / sx;   // the wide plate is 2000 x 960 units; always show from the dealer's head down to the player's chips
+      sc = sx < .36 ? sx * 1.2 : sx; oy = Math.max(0, 960 - vis);
+    } else {
+      W = 923; sx = w / 923; sy = h / 1470;
+      if (sy < sx * .8) sx = sy / .8; else if (sy > sx * 1.15) sy = sx * 1.15;
+      sc = Math.min(sx, sy * 1.1); oy = 270;
+    }
+    t.style.setProperty('--sx', sx.toFixed(4)); t.style.setProperty('--sy', sy.toFixed(4)); t.style.setProperty('--sc', sc.toFixed(4)); t.style.setProperty('--oy', oy.toFixed(2));
+    const ww = W * sx, sw = $('#scWrap'); sw.style.left = ((w - ww) / 2) + 'px'; sw.style.width = ww + 'px';
+    $$('.sc-svg').forEach(v => v.setAttribute('viewBox', '0 ' + oy.toFixed(1) + ' ' + W + ' ' + (h / sy).toFixed(1)));
   }
   function sceneInit() {
     if (!SCENE) return; document.body.classList.add('scene');
     const t = $('#table'), sc = document.createElement('div'); sc.id = 'scene';
+    const grp = '<g font-family="Cinzel,serif" font-weight="800" fill="#ecd48c" fill-opacity=".82" stroke="#0006" stroke-width=".6">';
     sc.innerHTML = '<div class="sc-back"></div><div id="scWrap">' +
-      '<img class="sc-plate" src="assets/bj/plate.jpg" alt="">' +
-      '<svg class="sc-svg" viewBox="0 270 923 1470" preserveAspectRatio="none"><defs><path id="scA1" d="M190 1196A900 900 0 0 1 734 1196"/><path id="scA2" d="M268 1252A700 700 0 0 1 656 1252"/></defs>' +
-      '<g font-family="Cinzel,serif" font-weight="800" fill="#ecd48c" fill-opacity=".82" stroke="#0006" stroke-width=".6">' +
-      '<text font-size="36" textLength="520" lengthAdjust="spacingAndGlyphs"><textPath href="#scA1" startOffset="50%" text-anchor="middle" id="scArc1">BLACKJACK PAYS 3 TO 2</textPath></text>' +
+      '<img class="sc-plate" id="scPlate" src="assets/bj/plate.jpg" alt="">' +
+      '<svg class="sc-svg p" preserveAspectRatio="none"><defs><path id="scA1" d="M190 1196A900 900 0 0 1 734 1196"/><path id="scA2" d="M268 1252A700 700 0 0 1 656 1252"/></defs>' + grp +
+      '<text font-size="36" textLength="520" lengthAdjust="spacingAndGlyphs"><textPath href="#scA1" startOffset="50%" text-anchor="middle" class="scArc">BLACKJACK PAYS 3 TO 2</textPath></text>' +
       '<text font-size="25" textLength="360" lengthAdjust="spacingAndGlyphs"><textPath href="#scA2" startOffset="50%" text-anchor="middle">INSURANCE PAYS 2 TO 1</textPath></text></g>' +
       '<g fill="#ffffff08" stroke="#e6c36a" stroke-opacity=".55" stroke-width="3"><circle cx="245" cy="1372" r="56"/><circle cx="678" cy="1372" r="56"/><circle cx="462" cy="1462" r="66" stroke-opacity=".9" stroke-width="4"/></g></svg>' +
-      '<img class="sc-art" id="scDealer" src="assets/bj/dealer.webp" alt="Dealer" style="--x:248;--y:279;--w:532;--h:555">' +
-      '<img class="sc-art" id="scDealerB" src="assets/bj/dealer_bust.webp" alt="" style="--x:147;--y:279;--w:676;--h:514">' +
-      '<img class="sc-art" src="assets/bj/tray.webp" alt="" style="--x:268;--y:808;--w:388;--h:77">' +
-      '<img class="sc-art" src="assets/bj/shoe.webp" alt="" style="--x:675;--y:737;--w:196;--h:149">' +
+      '<svg class="sc-svg w" preserveAspectRatio="none"><defs><path id="scW1" d="M700 742A900 900 0 0 1 1300 742"/><path id="scW2" d="M760 776A800 800 0 0 1 1240 776"/></defs>' + grp +
+      '<text font-size="30" textLength="480" lengthAdjust="spacingAndGlyphs"><textPath href="#scW1" startOffset="50%" text-anchor="middle" class="scArc">BLACKJACK PAYS 3 TO 2</textPath></text>' +
+      '<text font-size="21" textLength="300" lengthAdjust="spacingAndGlyphs"><textPath href="#scW2" startOffset="50%" text-anchor="middle">INSURANCE PAYS 2 TO 1</textPath></text></g>' +
+      '<g fill="#ffffff08" stroke="#e6c36a" stroke-opacity=".55" stroke-width="3"><circle cx="560" cy="640" r="44"/><circle cx="1440" cy="640" r="44"/><circle cx="1000" cy="790" r="54" stroke-opacity=".9" stroke-width="4"/></g></svg>' +
+      '<div class="sc-pose" id="scDealer" role="img" aria-label="Dealer"></div>' +
+      '<img class="sc-art" id="scTray" src="assets/bj/tray.webp" alt="">' +
+      '<img class="sc-art" id="scShoe" src="assets/bj/shoe.webp" alt="">' +
       '<div id="scTap" title="Tap the dealer"></div></div>';
     t.insertBefore(sc, t.firstChild);
     const wrap = $('#scWrap'); ['dealerArea', 'shoeBox', 'coachLine', 'seats'].forEach(id => wrap.appendChild($('#' + id)));
-    fitScene(); addEventListener('resize', fitScene); if (window.ResizeObserver) new ResizeObserver(fitScene).observe(t);
-    const quips = ['Place your bets.', 'Cards speak, friend.', 'Insurance is for the house.', 'Never split tens.', 'Dealer stands on 17.', 'Count carefully.'];
-    $('#scTap').onclick = () => { dealerPose(1100); sfx('shuffle'); toast('Dealer: ' + quips[PM.rng.randInt(quips.length)]); };
+    setPose('neutral'); fitScene(); addEventListener('resize', fitScene); if (window.ResizeObserver) new ResizeObserver(fitScene).observe(t);
+    setInterval(dealerIdle, 3300);
+    setTimeout(() => ['b', 'c', 's'].forEach((k, i) => setTimeout(() => { const im = new Image(); im.src = 'assets/bj/dealer_' + k + '.webp'; }, i * 700)), 2500);
+    const fun = ['dance', 'martini', 'shades', 'toothpick', 'fan', 'shush', 'watching', 'goldchip', 'cardFace', 'salute', 'heart', 'shuffle', 'cheer', 'faint', 'laugh', 'announce'];
+    const quips = ['Place your bets.', 'Cards speak, friend.', 'Insurance is for the house.', 'Never split tens.', 'Dealer stands on 17.', 'Count carefully.', 'The house always smiles.', 'Lady Luck is watching.'];
+    $('#scTap').onclick = () => { dealerPose(fun, 2200); sfx('shuffle'); toast('Dealer: ' + quips[PM.rng.randInt(quips.length)]); };
   }
   /* ---------- boot ---------- */
   function dealerInit() {
