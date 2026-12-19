@@ -6,7 +6,7 @@
   const PM = root.PM, G = PM.gfx, S = PM.sfx;
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
-  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+  const fmt = n => Math.abs(n) >= 1e6 ? '$' + (Math.round(n / 1e4) / 100).toString() + 'M' : '$' + Math.round(n).toLocaleString('en-US');   // seven digits become $1.25M so a big tournament stack still fits a nameplate
   const cfg = { speed: 1, reveal: false, hud: false, profiles: false, showWin: true, showHand: true, fx: true, handSecs: 0, stacks: true, voiceMute: false, faceoff: 'hero' };
   let game, table, seatsEl, boardEl, potBox, banner, dealerSay, fx, dealerBtn;
   let compact = false, seatEls = [], betEls = [], spotEls = [], rackEls = [], pos = [], W = 0, H = 0, sayTimer = 0, ro = null;

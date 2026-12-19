@@ -16,8 +16,9 @@
     { id: 'highroller', name: 'High Roller Invitational', sub: 'Sharks only. Bring your A-game.', field: 96, lvl: 10, buyin: 5000, paid: 14, skill: [0.45, 0.95], icon: '💎', trophy: 'silver' },
     { id: 'main', name: 'World Series of PokerMania', sub: 'The Main Event. One champion. One trophy.', field: 180, lvl: 10, buyin: 10000, paid: 27, skill: [0.3, 0.95], icon: '👑', trophy: 'gold' }
   ];
-  const START = 10000;
-  const LEVELS = [[50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [400, 800], [500, 1000], [700, 1400], [1000, 2000], [1500, 3000], [2000, 4000], [3000, 6000], [4000, 8000], [6000, 12000], [8000, 16000], [12000, 24000], [16000, 32000], [25000, 50000], [40000, 80000], [60000, 120000], [100000, 200000], [150000, 300000], [250000, 500000]];
+  const SCALE = 5;   // tournament chips are scaled so the numbers feel like a big event (50,000 start, 250/500 first blinds); every ratio (and so every rule and bot) is unchanged
+  const START = 10000 * SCALE;
+  const LEVELS = [[50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [400, 800], [500, 1000], [700, 1400], [1000, 2000], [1500, 3000], [2000, 4000], [3000, 6000], [4000, 8000], [6000, 12000], [8000, 16000], [12000, 24000], [16000, 32000], [25000, 50000], [40000, 80000], [60000, 120000], [100000, 200000], [150000, 300000], [250000, 500000]].map(l => [l[0] * SCALE, l[1] * SCALE]);
   const blindsFor = lv => LEVELS[Math.min(lv, LEVELS.length - 1)];
 
   const FIRST = ['Dale', 'Rosa', 'Mack', 'Ines', 'Theo', 'Gwen', 'Hugo', 'Nell', 'Omar', 'Tess', 'Boyd', 'Lena', 'Cole', 'Nina', 'Walt', 'Ivy', 'Reid', 'Maya', 'Stu', 'Dina', 'Abe', 'Cora', 'Finn', 'Gail', 'Hal', 'Jade', 'Karl', 'Lola', 'Milo', 'Nora', 'Otis', 'Pia', 'Quinn', 'Ruth', 'Seth', 'Tara', 'Ugo', 'Vera', 'Wes', 'Yara', 'Zed', 'Bea', 'Cruz', 'Dex', 'Elsa', 'Fritz', 'Greta', 'Hiro', 'Iris', 'Jax'];

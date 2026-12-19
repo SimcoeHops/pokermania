@@ -40,6 +40,6 @@ const pay = Tn.payouts(Tn.TIERS[4]); ok(pay.length === 27 && pay[0] > pay[1] && 
 const V = JSON.parse(JSON.stringify(Tn.create(2, { rand, personas: pers }))); ok(Tn.valid(V) === V, 'fresh event is a valid save');
 const V2 = JSON.parse(JSON.stringify(V)); V2.players[0].chips += 50000; ok(!Tn.valid(V2), 'tampered chips are rejected');
 const V3 = JSON.parse(JSON.stringify(V)); V3.seatMap[2] = V3.seatMap[1]; ok(!Tn.valid(V3), 'duplicate seat is rejected');
-const V4 = JSON.parse(JSON.stringify(V)); V4.hp = { posted: 200 }; const tot0 = Tn.totalChips(V4); Tn.resumeFold(V4); ok(V4.players[0].chips === 9800 && Tn.totalChips(V4) === tot0 && !V4.hp, 'leaving mid-hand folds and conserves chips');
+const V4 = JSON.parse(JSON.stringify(V)); V4.hp = { posted: 200 }; const tot0 = Tn.totalChips(V4); Tn.resumeFold(V4); ok(V4.players[0].chips === Tn.START - 200 && Tn.totalChips(V4) === tot0 && !V4.hp, 'leaving mid-hand folds and conserves chips');
 const rr = Tn.record({ unlocked: 3 }, Object.assign(JSON.parse(JSON.stringify(V)), { tier: 1, heroPlace: 2 })); ok(!rr.unlockedNew, 'no second "new seat" message once the tier is open');
 process.exit(bad ? 1 : 0);
