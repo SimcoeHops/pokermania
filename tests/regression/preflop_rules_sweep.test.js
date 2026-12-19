@@ -12,11 +12,16 @@ for (let i = 0; i < 3; i++) for (const c of classes) if (R.open(ORDER[i], c, 6) 
 for (const c of ['AA', 'KK', 'QQ', 'JJ', 'TT', 'AKs', 'AKo', 'AQs']) for (const p of ['UTG', 'UTG+1', 'MP', 'HJ', 'CO', 'BTN', 'SB']) for (const n of [2, 3, 4, 6, 9]) if (!R.open(p, c, n)) fail('premium hand is not an opening hand', [c, p, n]);
 for (const c of ['72o', '82o', '92o', '32o', '42o', '83o', '73o', '62o']) for (const p of ['UTG', 'UTG+1', 'MP', 'HJ', 'CO', 'BTN', 'SB']) for (const n of [4, 6, 9]) if (R.open(p, c, n)) fail('trash hand opens', [c, p, n]);
 // --- facing a raise ---
+/* JJ and TT re-raise for value only against a late-position or small-blind opener, never against an early one or an unknown one */
+for (const c of ['JJ', 'TT']) for (const eff of [20, 35, 100, 250]) for (const rp of ['UTG', 'MP', 'HJ', 'CO', 'BTN', 'SB', undefined]) {
+  const bb = 2, r = CR.preVsRaise({ cls: c, pos: 'BTN', raises: 1, toCall: 6, effStack: eff * bb, bb, need: 6 / 15, canRaise: true, raiserPos: rp }), want = ['CO', 'BTN', 'SB'].includes(rp);
+  if ((r.act === 'raise') !== want) fail('JJ/TT 3-bet only against a late or small-blind opener', [c, eff, rp, r.act]);
+}
 const SIZES = [2, 3, 6, 10, 25];
 for (const c of classes) for (const pos of ['UTG', 'MP', 'CO', 'BTN', 'SB', 'BB']) for (const raises of [1, 2, 3]) for (const eff of [20, 35, 100, 250]) for (const raiseTo of SIZES) {
   const bb = 2, effStack = eff * bb, toCall = raiseTo * bb - (pos === 'BB' ? 2 : pos === 'SB' ? 1 : 0); if (toCall > effStack || toCall <= 0) continue;
   const pot = 3 + raiseTo * bb + (raises > 1 ? raiseTo * bb : 0), need = toCall / (pot + toCall), k = [c, pos, raises, eff, raiseTo];
-  const r = CR.preVsRaise({ cls: c, pos, raises, toCall, effStack, bb, need, canRaise: true });
+  const r = CR.preVsRaise({ cls: c, pos, raises, toCall, effStack, bb, need, canRaise: true, raiserPos: 'UTG' });   // an early raiser (or an unknown one): only the very best hands re-raise
   if (!r || !['raise', 'call', 'fold'].includes(r.act) || !r.head || !r.why) { fail('malformed result', [k, r]); continue; }
   if (/NaN|undefined|\[object/.test(r.head + r.why)) fail('placeholder leaked into the text', [k, r.why]);
   if ((c === 'AA' || c === 'KK') && r.act === 'fold') fail('AA/KK fold to a raise', k);
