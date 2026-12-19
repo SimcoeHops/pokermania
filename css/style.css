@@ -1052,3 +1052,6 @@ body[data-table=sky] .card .back{background:url(../assets/gfx/tables/sky_cardbac
 .seat .peq{position:absolute;left:50%;top:calc(var(--u)*.6);transform:translateX(-50%);z-index:9;padding:calc(var(--u)*.2) calc(var(--u)*.9);border-radius:99px;font:800 calc(var(--u)*1.35)/1.1 Inter;color:#eaf3ee;background:#06110bdd;border:1.5px solid #ffffff40;pointer-events:none;white-space:nowrap;box-shadow:0 2px 6px #000a;transition:color .3s,border-color .3s}
 .seat .peq[data-lv=hi]{color:#8dffb4;border-color:#4fd88a}.seat .peq[data-lv=lo]{color:#ff9a8f;border-color:#d4584c}
 .seat.hero .peq{display:none}
+
+.cp-say,.advice .cp-say{margin:8px 0 0;padding:7px 10px;border-left:3px solid #e6c36a;background:#e6c36a14;border-radius:8px;font-size:.95em;color:#f4e3b0}
+.cp-say small{display:block;margin-top:3px;color:#a9bdb1;font-size:.85em}

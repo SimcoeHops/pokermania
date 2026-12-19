@@ -13,6 +13,43 @@
   const postIdx = p => POST.indexOf(p);
   const pc = v => (v * 100 < 10 ? (v * 100).toFixed(1) : Math.round(v * 100)) + '%';
   const RK = 'AKQJT98765432';
+  /* the plain-words layer: how a hand is SPOKEN at a table, how strong it is in everyday words, and the one-line "say it like a regular" phrase */
+  const RN = { A: 'ace', K: 'king', Q: 'queen', J: 'jack', T: 'ten', 9: 'nine', 8: 'eight', 7: 'seven', 6: 'six', 5: 'five', 4: 'four', 3: 'three', 2: 'two' }, RP = { A: 'aces', K: 'kings', Q: 'queens', J: 'jacks', T: 'tens', 9: 'nines', 8: 'eights', 7: 'sevens', 6: 'sixes', 5: 'fives', 4: 'fours', 3: 'threes', 2: 'twos' };
+  const spoken = c => c[0] === c[1] ? 'pocket ' + RP[c[0]] : RN[c[0]] + '-' + RN[c[1]] + (c[2] === 's' ? ' suited' : ' offsuit');
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const SEATSAY = { UTG: 'under the gun', 'UTG+1': 'early position', 'UTG+2': 'early position', MP: 'middle position', LJ: 'the lojack', HJ: 'the hijack', CO: 'the cutoff', BTN: 'the button', SB: 'the small blind', BB: 'the big blind' };
+  const seatSay = p => SEATSAY[p] || p;
+  /** a starting hand's strength in everyday words (pc is its percentile: 0 = best) */
+  function strength(pc) {
+    return pc <= 0.03 ? 'one of the very best starting hands' : pc <= 0.08 ? 'a premium hand' : pc <= 0.2 ? 'a strong hand' : pc <= 0.35 ? 'a good hand' : pc <= 0.45 ? 'a bit above average' : pc <= 0.55 ? 'about average' : pc <= 0.7 ? 'below average' : pc <= 0.85 ? 'weak' : 'one of the weakest starting hands';
+  }
+  /** the "your hand" bullet, in plain words, with the percentile as a footnote */
+  function handLine(cls, pc, trait) {
+    const w = strength(pc), meh = pc > 0.2 ? ` That can sound fine, but the players who stay in a pot hold better-than-average hands, so an average hand loses money over time.` : '';
+    return `${cls} is ${w}: it beats ${Math.round((1 - pc) * 100)}% of starting hands.${meh}${trait ? ' It’s ' + trait + '.' : ''}`;
+  }
+  /** one sentence on why a weak hand is weak */
+  function whyWeak(cls) {
+    const hi = cls[0], lo = cls[1], pair = hi === lo, suited = cls[2] === 's', r2 = RK.indexOf(lo);
+    if (pair) return 'a small pair mostly wins by flopping three of a kind, which is rare';
+    if (!suited && (hi === 'A' || hi === 'K' || hi === 'Q') && r2 >= 3) return `if you pair your ${RN[hi]}, anyone holding a better ${RN[hi]} beats you, and they are the players who stay in`;
+    if (suited) return 'even suited, it rarely turns into a hand worth the chips it costs from here';
+    return 'two low cards that don’t connect or match in suit rarely turn into a strong hand';
+  }
+  /** "say it like a regular": the phrase a player would use for this decision, plus a one-line gloss of any slang in it */
+  function say(kind, x) {
+    const c = x.cls, h = spoken(c), seat = seatSay(x.pos), r = x.raiserPos ? seatSay(x.raiserPos) : '';
+    switch (kind) {
+      case 'open-fold': return { q: `“${cap(h)} is outside my ${seat} opening range. It’s a fold.”`, gloss: '“Opening range” = the hands you’re willing to raise with when nobody has entered the pot yet.' };
+      case 'open-raise': return { q: `“Open-raise ${h} from ${seat}${x.mult ? ', about ' + x.mult + ' big blinds' : ''}.”`, gloss: '“Open” = be the first to raise.' };
+      case 'iso': return { q: `“Iso-raise the limper${x.limpers > 1 ? 's' : ''} with ${h}.”`, gloss: '“Iso-raise” = raise to play against the weak limper alone. A “limp” is just calling the big blind.' };
+      case 'bb-check': return { q: '“I’ll check my option.”', gloss: 'The big blind’s “option” is the right to check, or raise, when nobody has raised.' };
+      case 'flat': return { q: `“I’ll flat the open from ${r} with ${h}.”`, gloss: '“Flat” = just call, without raising.' };
+      case 'vs-fold': return { q: `“${cap(h)} is a fold ${r ? 'against an open from ' + r : 'against a raise'}.”`, gloss: '“Open” = the first raise before the flop.' };
+      case 'reraise': return { q: `“Facing a 3-bet, ${h} is ${x.act === 'fold' ? 'a fold' : x.act === 'raise' ? 'a 4-bet' : 'a call'}.”`, gloss: '“3-bet” = a re-raise of an open. The blinds count as the 1st bet, the open is the 2nd.' };
+    }
+    return null;
+  }
 
   /** the share of all hands you can sensibly continue with, given the situation (a threshold on the "top X% of hands" scale) */
   function threshold(x) {
@@ -59,8 +96,9 @@
       : dominated ? 'offsuit, so it’s often dominated: if they hold the same top card with a better kicker you lose a lot when you hit'
         : suited && conn ? 'suited and connected, which makes straights and flushes and wins big pots when it hits'
           : suited ? 'suited, so it gains flush draws and some implied odds' : conn ? 'connected, so it can make straights' : 'a plain offsuit hand with little to make it special';
-    pts.push(['Your hand', `${cls} is in the top ${pc(x.pc)} of starting hands, and it’s ${trait}.`]);
-    const verdict = `From ${x.pos === 'BTN' ? 'the button' : x.pos} against a ${rpos} raise you can continue with roughly the top ${pc(T.t)} of hands. ${cls} ${adj !== 1 ? `counts as about the top ${pc(pcE)} once ${pair ? (adj < 1 ? 'you credit it for the chance to flop a set when the price is small next to your stack' : 'you count that the raise is too big next to your stack to profitably chase a set') : 'you credit it for being ' + (suited && conn ? 'suited and connected' : suited ? 'suited' : 'connected')}` : `is the top ${pc(x.pc)}`}, ${call ? (score >= 1.25 ? 'comfortably inside that' : 'just inside that, so it’s close') : (score >= 0.8 ? 'just outside that, so it’s close' : 'well outside that')}.`;
+    pts.push(['Your hand', handLine(cls, x.pc, trait)]);
+    const seatNm = x.pos === 'BTN' ? 'the button' : seatSay(x.pos), upside = pair ? (adj < 1 ? 'the chance to flop a set when the raise is small next to your stack' : 'that the raise is too big next to your stack to profitably chase a set') : suited && conn ? 'being suited and connected' : suited ? 'being suited' : 'being connected';
+    const verdict = `Against a raise from ${rpos}, a sensible calling range from ${seatNm} is about the best ${pc(T.t)} of hands. ${cls} ${adj !== 1 ? `ranks about ${pc(pcE)} once you count ${upside}` : `ranks about ${pc(x.pc)}`}, ${call ? (score >= 1.25 ? 'so it’s comfortably inside that' : 'so it’s just inside that, and close') : (score >= 0.8 ? 'so it’s just outside that, and close' : 'so it’s well outside that')}.`;
     let flip = '';
     if (rpos !== 'UTG' && call && !early.call) flip = ` If the same raise came from under the gun (a tighter range) this would be a fold.`;
     else if (rpos !== 'BTN' && !call && late.call && rpos !== 'SB') flip = ` Against a button raise (a much wider range) it would be a call.`;
@@ -81,19 +119,19 @@
     const cls = x.cls, pair = cls[0] === cls[1], suited = cls[2] === 's', n = x.nPl, pos = x.pos, behind = x.behind || [], limpers = x.limpers || 0;
     const inChart = PM.ranges.open(pos, cls, n), width = PM.ranges.width(pos, n), pts = [];
     const nb = behind.length, S = SEAT[pos] || pos;
-    pts.push(['Your seat', pos === 'BTN' ? 'You’re on the button: the best seat. Only the two blinds are left to act, and after the flop you act last on every street. That’s why the button opens the most hands.'
-      : pos === 'CO' ? 'You’re in the cutoff, right before the button. Only the button and the blinds are left to act, and you’ll usually have position after the flop, so you can open fairly wide.'
+    pts.push(['Your seat', pos === 'BTN' ? 'You’re on the button: the best seat. Only the two blinds are left to act, and after the flop you act last on every street (so you see what everyone does first). That’s why the button can play the most hands.'
+      : pos === 'CO' ? 'You’re in the cutoff, the seat right before the button. Only the button and the blinds are left to act, and you’ll often act after most of your opponents once the flop is out, so you can play more hands than from an early seat.'
       : pos === 'SB' ? 'You’re in the small blind: you already paid half a blind, but you’ll act first after the flop against whoever calls, which is a real handicap. Raise or fold is usually better than just completing.'
       : pos === 'BB' ? 'You’re in the big blind: you already posted a full blind, and you close the preflop action, but you act first after the flop.'
       : `You’re ${S}. ${nb} players are still to act behind you, so there’s a good chance one of them has a real hand. That’s why early seats open only strong hands.`]);
-    if (pos !== 'BB' && nb) pts.push(['Behind you', `${nb === 1 ? behind[0] + ' is' : behind.slice(0, -1).join(', ') + ' and ' + behind[nb - 1] + ' are'} still to act. ${nb <= 3 ? 'Few players behind means it’s likely everyone folds and you win the blinds, or you play a small pot against one or two opponents.' : 'With this many players behind, you’re more likely to get called or re-raised, so you need a hand that holds up.'}`]);
+    if (pos !== 'BB' && nb) pts.push(['Behind you', `${nb === 1 ? behind[0] + ' is' : behind.slice(0, -1).join(', ') + ' and ' + behind[nb - 1] + ' are'} still to act. ${nb <= 3 ? 'The fewer players behind you, the likelier everyone folds and you win the blinds.' : 'With this many players behind you, someone is more likely to have a real hand, so you need a hand that holds up.'}${inChart ? '' : ' Even then, a raise only works if you can stand being called, and this hand can’t.'}`]);
     if (limpers) pts.push(['Limpers', `${limpers} player${limpers > 1 ? 's' : ''} limped in. Limpers show weak or uncertain hands, so raising takes the initiative and isolates you against fewer, weaker players. Add one big blind to your raise for each limper.`]);
     const top = pc(x.pc), trait = pair ? 'a pair' : suited ? 'suited' : 'offsuit';
-    pts.push(['Your hand', `${cls} is in the top ${top} of starting hands (${trait}).`]);
+    pts.push(['Your hand', handLine(cls, x.pc, trait === 'a pair' ? 'a pair' : trait)]);
     const earliest = FROM.find(p => PM.ranges.open(p, cls, n)), wid = pc(width);
     const where = inChart ? (earliest && earliest !== pos ? ` It’s also a raise from as early as ${SEAT[earliest].replace(/ \(.*/, '')}.` : earliest === pos ? ` This is about as early as you can open it: from a seat earlier than this, it’s a fold.` : '')
       : (earliest ? ` It becomes a raise from ${SEAT[earliest].replace(/ \(.*/, '')} and later, but not from here.` : ' It’s too weak to open from any seat.');
-    pts.push(['Putting it together', `A standard opening range from ${pos === 'BTN' ? 'the button' : pos} is roughly the top ${wid} of hands. ${cls} is ${inChart ? 'inside that' : 'outside that'}.${where}`]);
+    pts.push(['Putting it together', `Regulars open roughly the best ${wid} of hands from ${pos === 'BTN' ? 'the button' : seatSay(pos)}. ${cls} is ${inChart ? 'inside that' : 'outside that'}${inChart ? '' : ', so it’s a fold'}.${where}`]);
     if (inChart && x.canRaise) pts.push(['Sizing', `Raise to ${x.fmt(x.openTo)} (${(x.openTo / x.bb).toFixed(1)}x). At low-stakes live tables callers come cheap, so a bigger raise (about 4–5 big blinds, plus one per limper) thins the field and builds the pot when you’re ahead. Limping just invites cheap callers and takes away your initiative.`]);
     return pts;
   }
@@ -103,7 +141,7 @@
     pts.push(['What a re-raise means', x.raises >= 3 ? 'A re-raise of a re-raise is almost always aces, kings or ace-king at low-stakes tables. It’s the strongest signal in poker.' : 'A re-raise after an open usually shows a strong hand (queens or better, ace-king, sometimes ace-queen). Most players at this level don’t bluff here.']);
     const commit = x.toCall / Math.max(1, x.eff), spr = (x.pot + x.toCall) > 0 ? (x.eff - x.toCall) / (x.pot + x.toCall) : 0;
     pts.push(['The price', `Calling costs ${x.fmt(x.toCall)}, about ${Math.round(commit * 100)}% of your ~${effBB} big-blind stack, to win ${x.fmt(x.pot)}. ${commit > 0.3 ? 'That’s a big piece of your stack, so you’re close to committed if you call.' : 'You’d still have room to play after the flop, which matters for hands that win by hitting.'} Stack to pot after calling is about ${spr.toFixed(1)}.`]);
-    pts.push(['Your hand', `${cls} is in the top ${pc(x.pc)}. ${x.pc <= 0.03 ? 'It’s one of the very best hands, so you want the chips in.' : x.pc <= 0.06 ? 'It’s strong, but against a re-raising range it’s often behind or flipping.' : 'It’s a hand that plays well against weak ranges, not against one that re-raises.'}`]);
+    pts.push(['Your hand', `${cls} is ${strength(x.pc)} (it beats ${Math.round((1 - x.pc) * 100)}% of starting hands). ${x.pc <= 0.03 ? 'It’s one of the very best hands, so you want the chips in.' : x.pc <= 0.06 ? 'It’s strong, but against a re-raising range it’s often behind or flipping.' : 'It’s a hand that plays well against weak ranges, not against one that re-raises.'}`]);
     pts.push(['Position', x.inPos ? 'You act last after the flop, which helps you get to showdown cheaply.' : 'You’ll act first after the flop, which makes it harder to continue without a strong hand.']);
     return pts;
   }
@@ -126,5 +164,5 @@
     const plain = act === 'check' ? `You can see the flop for free from the big blind. With M ${Math.round(M)} you could shove ${cls} to take the pot now, but a free flop is usually better unless you want to push someone out; the shoving range from here is the top ${pc(pushR)}.` : act === 'raise' ? `${cls} is inside the shoving range for M ${Math.round(M)} from ${pos}. Move all-in: ${x.fmt(x.maxTo)}.` : act === 'call' ? `${cls} is strong enough to call off at M ${Math.round(M)}.` : facing ? `${cls} is outside the calling range at M ${Math.round(M)}. Let this one go and wait for a better spot.` : `${cls} is just outside the shoving range from ${pos} at M ${Math.round(M)}. Fold now and shove the next good one; as M falls the range widens quickly.`;
     return { cls: act, act, head, plain, close, points: pts };
   }
-  PM.coachPre = { read, readOpen, readReraise, readPush, html, threshold };
+  PM.coachPre = { read, readOpen, readReraise, readPush, html, threshold, say, spoken, whyWeak, strength, seatSay };
 })(typeof window !== 'undefined' ? window : globalThis);
