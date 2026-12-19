@@ -228,6 +228,10 @@
         cls = 'fold'; head = 'Fold (bluff-catcher)'; plain = `A bet this big this late is rarely a bluff at this level, and ${nOpp >= 2 ? 'with several players still in, ' : ''}your hand mostly loses to what bets like this. Save the ${fmt(toCall)}.`; body = '';
       }
     }
+    /* a short-stack call-off must also clear its own price: if the equity shown is clearly under what the pot needs, the chart's "strong enough" is overruled */
+    if (P.tnPush === g.handNo + ':' + g.street && cls === 'call' && toCall > 0 && typeof eq === 'number' && eq < toCall / (pot + toCall) - 0.04) {
+      cls = 'fold'; head = 'Fold (close)'; plain = `The chart says this hand can call at this stack, but the price is too steep here: you win about ${pct(eq, 0)} and need ${pct(toCall / (pot + toCall), 0)}. Losing the call-off ends your tournament, so wait for a better spot.`; recFlags = { action: 'fold', close: true };
+    }
     // the read: what they likely have, your odds, your move (plus at most one a-ha per decision)
     const CI = PM.coachInsight; let rem = null, aha = null;
     if (CI) {
