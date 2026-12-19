@@ -1055,3 +1055,28 @@ body[data-table=sky] .card .back{background:url(../assets/gfx/tables/sky_cardbac
 
 .cp-say,.advice .cp-say{margin:8px 0 0;padding:7px 10px;border-left:3px solid #e6c36a;background:#e6c36a14;border-radius:8px;font-size:.95em;color:#f4e3b0}
 .cp-say small{display:block;margin-top:3px;color:#a9bdb1;font-size:.85em}
+
+/* ---- phone on its side: the controls move to a side column so the table gets the full height (buttons left half-width, a plain-words summary above them) ---- */
+@media (max-height:480px) and (orientation:landscape) and (pointer:coarse){
+  :root{--ctlh:0px}
+  #tableWrap{flex-direction:row}
+  #tableWrap>#table{flex:1;min-width:0;height:auto}
+  #ctl{flex:none;width:clamp(210px,30vw,270px);height:auto;border-left:1px solid var(--line);background:linear-gradient(#0b1a13,#07110c);padding:0 max(8px,env(safe-area-inset-right)) 6px 8px}
+  #ctl>#actionBar,#ctl>#nextBar,#ctl>#skipBar,#ctl>#qBar{position:absolute;inset:0 max(8px,env(safe-area-inset-right)) 6px 8px;justify-content:flex-end;gap:6px;background:none;border:0;padding:0}
+  #ctl>#nextBar,#ctl>#skipBar{flex-direction:column;align-items:stretch}
+  #actionBar .info{order:-1;flex:1;min-height:0;overflow:auto;text-align:left;font:500 12px/1.4 Inter;margin:0 0 4px;padding-top:6px;color:#cfdcd3}
+  #actionBar .info b{color:var(--gold)}
+  #actionBar .info .asay{display:block;margin-top:6px;padding:6px 8px;border-left:3px solid var(--gold);background:#e6c36a14;border-radius:8px;color:#f4e3b0}
+  #actionBar .info,#actInfo{display:block!important}
+  #actionBar .row{flex-direction:column;gap:6px;max-width:none;margin:0;max-height:none;align-items:stretch}
+  #actionBar .row .act.fold,#actionBar .row .act.call,#actionBar .row .act.check{height:40px!important;max-height:40px;align-self:stretch}
+  #actionBar{padding:0}
+  #actionBar .row .act,#actionBar .raisego .act{height:40px!important;max-height:40px;min-width:0;width:100%;font-size:14px}
+  #actionBar .raisebox{max-width:none;width:100%;flex:none}
+  #actionBar .raisego{display:flex;gap:6px}
+  #actionBar .raisego .act.raise{flex:1;width:auto}
+  #aSize{width:44px!important;flex:none}
+  #actionBar .sizer{left:auto;right:calc(100% + 10px);bottom:0;width:min(330px,46vw)}
+}
+#actionBar .info .asay{display:none}
+@media (max-height:480px) and (orientation:landscape) and (pointer:coarse){#actionBar .info .asay{display:block}}

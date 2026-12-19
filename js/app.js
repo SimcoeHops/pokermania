@@ -536,7 +536,7 @@
       let adv = Pn.state.lastAdvice, cEq = null;
       const shape = () => { let v = ''; if (cfg.coach === 'coach' && toCall > 0 && adv && adv.handNo === stamp.handNo && adv.street === stamp.street) { if (adv.cls === 'fold') v = 'fold'; else if (adv.cls === 'raise' || (adv.cls === 'call' && cEq != null && cEq >= need + 0.1)) v = 'go'; } bar.dataset.advice = v; };
       const coachSize = a => { if (!touched && a && a.sizeTo && a.handNo === stamp.handNo && a.street === stamp.street) setAmt(a.sizeTo); };   // the Bet / Raise button starts at the size the coach quotes
-      shape(); coachSize(adv); PM.panel.onAdvice = a => { adv = a; shape(); coachSize(a); };
+      shape(); coachSize(adv); PM.panel.onAdvice = a => { adv = a; shape(); coachSize(a); const ai = $('#actInfo'); if (ai && a && a.plain && !ai.querySelector('.asay')) ai.insertAdjacentHTML('beforeend', `<span class="asay"><b>${a.head}.</b> ${String(a.plain).replace(/<[^>]+>/g, '')}</span>`); };
       let settled = false;
       const wrap = (a) => { if (settled) return; settled = true; humanResolve = null; document.removeEventListener('keydown', key); bar.classList.add('hidden'); bar.classList.remove('sizing'); bar.dataset.advice = ''; PM.panel.onCoach = null; PM.panel.onAdvice = null; if (my === sid) { const c = Pn.state.coach, shove = (a.type === 'raise' && a.to >= hi) || (a.type === 'call' && toCall >= info.stack); if (shove && c && c.handNo === stamp.handNo && c.street === stamp.street && c.eq !== undefined) Pn.state.allInSnap = { handNo: stamp.handNo, eq: c.eq };   // the equity you really had when the chips went in
           if (!a.cancel) Pn.whenCoachReady(() => Pn.grade(a, info, stamp)); } resolve(a); };
