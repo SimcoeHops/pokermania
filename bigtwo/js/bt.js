@@ -118,7 +118,8 @@
   let fitCW = 60;
   function layoutHand(animateIn) {
     const row = $('#handRow'), A = row.clientWidth || 360, order = handOrder(), n = order.length, gaps = order.filter(o => o.gap).length;
-    const cw = Math.max(40, Math.min(sortMode === 'smart' ? 74 : 84, A / (1 + 0.46 * 12 + (sortMode === 'smart' ? 0.3 * 4 : 0))));
+    const land = innerHeight <= 560 && innerWidth > innerHeight;   /* a phone on its side: the hand must leave room for the table */
+    const cw = Math.max(land ? 34 : 40, Math.min(land ? Math.max(34, innerHeight * 0.17) : sortMode === 'smart' ? 74 : 84, A / (1 + 0.46 * 12 + (sortMode === 'smart' ? 0.3 * 4 : 0))));
     fitCW = cw; $('#handBar').style.setProperty('--cw', cw + 'px');
     const gap = sortMode === 'smart' ? cw * 0.3 : 0, step = n > 1 ? Math.min(cw * 0.78, (A - cw - gaps * gap) / (n - 1)) : 0, total = cw + (n - 1) * step + gaps * gap, x0 = Math.max(0, (A - total) / 2);
     const want = new Set(order.map(o => o.c));
