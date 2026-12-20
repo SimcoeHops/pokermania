@@ -130,8 +130,8 @@
     if (my && cfg.ghost && G.table) { playable = new Set(); G.legal(0).forEach(cb => cb.cards.forEach(c => playable.add(c))); }
     cardEls.forEach((el, c) => { el.classList.toggle('sel', sel.has(c)); el.classList.toggle('hintc', !!(hintSet && hintSet.has(c))); el.classList.toggle('dimc', !!(playable && !playable.has(c))); });
   }
-  $('#handRow').addEventListener('click', e => {
-    const el = e.target.closest('.card'); if (!el || !inHand) return; const c = +el.dataset.bc;
+  onTap($('#handRow'), e => {
+    const el = (e.target.closest && e.target.closest('.card')); if (!el || !inHand) return; const c = +el.dataset.bc;
     if (sel.has(c)) sel.delete(c); else { if (sel.size >= 5) { toast('Five cards is the most you can play at once.'); return; } sel.add(c); }
     hintSet = null; sfx('flip'); paintHandStates(); updateChip(); updateButtons(); renderCoach();
   });
@@ -176,16 +176,32 @@
   }
   function updateButtons() {
     const my = humanLive && inHand && !G.done, why = my && sel.size ? G.why(0, [...sel]) : 'x';
-    $('#bPlay').disabled = !(my && sel.size && !why); $('#bPass').disabled = !(my && G.canPass(0)); $('#bClear').disabled = !sel.size; $('#bHint').disabled = !my;
+    $('#bPlay').classList.toggle('off', !(my && sel.size && !why)); $('#bPass').classList.toggle('off', !(my && G.canPass(0))); $('#bClear').disabled = !sel.size; $('#bHint').classList.toggle('off', !my);
     $('#bPlay span').textContent = sel.size ? 'Play ' + sel.size + (sel.size === 1 ? ' card' : ' cards') : 'Play';
     $('#turnTag').textContent = my ? (G.table ? 'YOUR TURN' : 'YOU LEAD') : ''; $('#turnTag').classList.toggle('on', my);
   }
   function waitHuman() { return new Promise(res => { myTurnPending = res; }); }
   function submit(mv) { if (myTurnPending) { const r = myTurnPending; myTurnPending = null; humanLive = false; updateButtons(); updateChip(); paintHandStates(); r(mv); } }
-  $('#bPlay').onclick = () => { if ($('#bPlay').disabled) return; submit({ cards: [...sel] }); };
-  $('#bPass').onclick = () => { if ($('#bPass').disabled) return; submit({ pass: true }); };
-  $('#bClear').onclick = () => { sel.clear(); hintSet = null; paintHandStates(); updateChip(); updateButtons(); renderCoach(); };
-  $('#bHint').onclick = () => hint();
+  /* Taps fire on pointerup (iOS drops clicks when the layout moves under a finger); the click that follows is ignored. */
+  let lastTap = 0;
+  function onTap(el, fn) {
+    let sx = 0, sy = 0, down = false;
+    el.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; });
+    el.addEventListener('pointercancel', () => { down = false; });
+    el.addEventListener('pointerup', e => { if (!down) return; down = false; if (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12) return; lastTap = Date.now(); fn(e); });
+    el.addEventListener('click', e => { if (Date.now() - lastTap < 600) return; fn(e); });
+  }
+  function whyNot(what) {
+    if (!inHand || G.done) return;
+    if (!humanLive) { toast('Hold on, it is not your turn yet.'); return; }
+    if (what === 'pass') { toast(G.table ? 'You cannot pass here.' : 'You have the lead, so you have to play something.'); return; }
+    if (!sel.size) { toast('Tap the cards you want to play first.'); return; }
+    toast(G.why(0, [...sel]) || 'That is not a legal play.'); sfx('fold');
+  }
+  onTap($('#bPlay'), () => { if ($('#bPlay').classList.contains('off')) return whyNot('play'); submit({ cards: [...sel] }); });
+  onTap($('#bPass'), () => { if ($('#bPass').classList.contains('off')) return whyNot('pass'); submit({ pass: true }); });
+  onTap($('#bClear'), () => { sel.clear(); hintSet = null; paintHandStates(); updateChip(); updateButtons(); renderCoach(); });
+  onTap($('#bHint'), () => hint());
   $$('#sortRow button').forEach(b => b.onclick = () => { sortMode = b.dataset.sort; cfg.sort = sortMode; save(); paintSort(); layoutHand(); });
   const paintSort = () => $$('#sortRow button').forEach(b => b.classList.toggle('on', b.dataset.sort === sortMode));
   function hint() {

@@ -204,3 +204,7 @@ body.th-night .btmark{color:#7fe9ff}
 .tally .left .minis{display:flex}.tally .left .minis .card{--cw:22px;margin-left:-12px;flex:none}.tally .left .minis .card:first-child{margin-left:0}
 @media(max-width:520px){.tally .who span{font-size:12.5px}.tally .who img{width:28px;height:28px}.tally .left .minis .card{--cw:18px;margin-left:-10px}.tally .amt{font-size:14px}}
 @media(min-width:760px){.tally .left .minis .card{--cw:30px;margin-left:-14px}}
+
+#btnRow .act.off{opacity:.38;filter:saturate(.6)}
+#btnRow .act,#handRow .card,#sortRow button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#btnRow .act:hover{filter:none}
