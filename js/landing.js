@@ -36,11 +36,13 @@
     if (!reduce) { t.addEventListener('pointermove', move); t.addEventListener('pointerleave', () => { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); }); }
     t.addEventListener('pointerenter', enter); t.addEventListener('focus', enter);
     t.addEventListener('click', e => {
+      const ll = e.target.closest && e.target.closest('.learnlink'); if (ll) { e.preventDefault(); if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(ll.dataset.href, '_blank'); else location.href = ll.dataset.href; return; }
       if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (t.classList.contains('go')) return; t.classList.add('go'); document.body.classList.add('leaving');
       try { PM.sfx.unlock(); PM.sfx.deal(); setTimeout(() => PM.sfx.potpush && PM.sfx.potpush(), 120); const r = art.getBoundingClientRect(); PM.fx.sparkles(r.left + r.width / 2, r.top + r.height / 2, 90, 60); PM.fx.coins(r.left + r.width / 2, r.top + r.height * .7, 12); } catch (er) { }
       setTimeout(() => { location.href = t.getAttribute('href'); }, reduce ? 0 : 520);
     });
   });
+  $$('.learnlink').forEach(l => l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); location.href = l.dataset.href; } }));
   try { PM.fx.enable(true); } catch (e) { }
 
   /* embers: warm sparks and drifting suit marks */
