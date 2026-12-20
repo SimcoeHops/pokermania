@@ -115,7 +115,7 @@
     }
     return h.sort((a, b) => E.key(a, G.R) - E.key(b, G.R)).map(c => ({ c }));
   }
-  let fitCW = 60;
+  let fitCW = 60, slots = [];   /* slots: the strip of the row each card owns, so a tap is matched by position and not by whichever card happens to be on top */
   function layoutHand(animateIn) {
     const row = $('#handRow'), A = row.clientWidth || 360, order = handOrder(), n = order.length, gaps = order.filter(o => o.gap).length;
     const land = innerHeight <= 560 && innerWidth > innerHeight;   /* a phone on its side: the hand must leave room for the table */
@@ -125,15 +125,16 @@
     const want = new Set(order.map(o => o.c));
     cardEls.forEach((el, c) => { if (!want.has(c)) { el.remove(); cardEls.delete(c); } });
     $$('.glbl', row).forEach(e => e.remove());
-    let x = x0;
+    let x = x0; slots = [];
     order.forEach((o, i) => {
       let el = cardEls.get(o.c), fresh = false;
       if (!el) { el = cardNode(o.c); el.style.setProperty('--cw', cw + 'px'); row.appendChild(el); cardEls.set(o.c, el); fresh = true; }
       el.style.setProperty('--cw', cw + 'px'); if (o.gap) x += gap; el.style.setProperty('--x', x.toFixed(1) + 'px'); el.style.zIndex = i + 1; el.classList.toggle('sel', sel.has(o.c));
       if (o.label) { const l = document.createElement('div'); l.className = 'glbl'; l.textContent = o.label; l.style.left = x.toFixed(1) + 'px'; row.appendChild(l); }
       if (fresh && animateIn && !reduce) { el.style.transition = 'none'; el.animate([{ opacity: 0, transform: 'translate(' + x + 'px,-90px) rotate(-8deg) scale(.7)' }, { opacity: 1, transform: 'translate(' + x + 'px,0)' }], { duration: 380, delay: i * 45, easing: 'cubic-bezier(.2,.9,.3,1.1)', fill: 'backwards' }); setTimeout(() => { el.style.transition = ''; }, 420 + i * 45); }
-      x += step;
+      slots.push({ c: o.c, x0: x }); x += step;
     });
+    slots.forEach((sl, i) => { sl.x1 = i < slots.length - 1 ? slots[i + 1].x0 : sl.x0 + cw; });
     paintHandStates();
   }
   function paintHandStates() {
@@ -141,8 +142,34 @@
     if (my && cfg.ghost && G.table) { playable = new Set(); G.legal(0).forEach(cb => cb.cards.forEach(c => playable.add(c))); }
     cardEls.forEach((el, c) => { el.classList.toggle('sel', sel.has(c)); el.classList.toggle('hintc', !!(hintSet && hintSet.has(c))); el.classList.toggle('dimc', !!(playable && !playable.has(c))); });
   }
-  onTap($('#handRow'), e => {
-    const el = (e.target.closest && e.target.closest('.card')); if (!el || !inHand) return; const c = +el.dataset.bc;
+  /* Cards are picked by where the finger is along the row. On a phone a held finger shows a magnified copy of the card under it;
+     slide to the one you want and let go to select it. Lifted cards no longer steal taps from their neighbours. */
+  function slotAt(clientX) {
+    const r = $('#handRow').getBoundingClientRect(), x = clientX - r.left; if (!slots.length) return null;
+    if (x < slots[0].x0 - 10 || x > slots[slots.length - 1].x1 + 10) return null;
+    for (let i = 0; i < slots.length; i++) if (x < slots[i].x1) return slots[i];
+    return slots[slots.length - 1];
+  }
+  let peekC = -1, pressId = null;
+  function peek(c, clientX) {
+    let el = $('#peek');
+    if (c < 0 || c == null) { if (el) el.remove(); cardEls.forEach(e => e.classList.remove('peeked')); peekC = -1; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'peek'; $('#handBar').appendChild(el); }
+    if (peekC !== c) { peekC = c; el.textContent = ''; const n = cardNode(c); n.style.setProperty('--cw', Math.min(110, fitCW * 1.7) + 'px'); el.appendChild(n); cardEls.forEach((e, k) => e.classList.toggle('peeked', k === c)); }
+    const hb = $('#handBar').getBoundingClientRect(), w = el.offsetWidth || 90;
+    el.style.left = Math.max(4, Math.min(hb.width - w - 4, clientX - hb.left - w / 2)) + 'px';
+  }
+  const rowEl = $('#handRow');
+  rowEl.addEventListener('pointerdown', e => {
+    if (!inHand || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    pressId = e.pointerId; try { rowEl.setPointerCapture(e.pointerId); } catch (er) { }
+    const sl = slotAt(e.clientX); if (e.pointerType !== 'mouse' && sl) peek(sl.c, e.clientX);
+  });
+  rowEl.addEventListener('pointermove', e => { if (e.pointerId !== pressId || e.pointerType === 'mouse') return; const sl = slotAt(e.clientX); peek(sl ? sl.c : -1, e.clientX); });
+  rowEl.addEventListener('pointercancel', e => { if (e.pointerId === pressId) { pressId = null; peek(-1); } });
+  rowEl.addEventListener('pointerup', e => {
+    if (e.pointerId !== pressId) return; pressId = null; peek(-1);
+    if (!inHand) return; const sl = slotAt(e.clientX); if (!sl) return; const c = sl.c;
     if (sel.has(c)) sel.delete(c); else { if (sel.size >= 5) { toast('Five cards is the most you can play at once.'); return; } sel.add(c); }
     hintSet = null; sfx('flip'); paintHandStates(); updateChip(); updateButtons(); renderCoach();
   });
@@ -188,7 +215,7 @@
   function updateButtons() {
     const my = humanLive && inHand && !G.done, why = my && sel.size ? G.why(0, [...sel]) : 'x';
     $('#bPlay').classList.toggle('off', !(my && sel.size && !why)); $('#bPass').classList.toggle('off', !(my && G.canPass(0))); $('#bClear').disabled = !sel.size; $('#bHint').classList.toggle('off', !my);
-    $('#bPlay span').textContent = sel.size ? 'Play ' + sel.size + (sel.size === 1 ? ' card' : ' cards') : 'Play';
+    $('#bPlay span').textContent = sel.size ? (innerWidth < 400 && !(innerHeight <= 560 && innerWidth > innerHeight) ? 'Play ' + sel.size : 'Play ' + sel.size + (sel.size === 1 ? ' card' : ' cards')) : 'Play';
     $('#turnTag').textContent = my ? (G.table ? 'YOUR TURN' : 'YOU LEAD') : ''; $('#turnTag').classList.toggle('on', my);
   }
   function waitHuman() { return new Promise(res => { myTurnPending = res; }); }
