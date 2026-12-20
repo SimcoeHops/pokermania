@@ -280,3 +280,7 @@ body.th-night .btmark{color:#7fe9ff}
   .tally .left .minis .card{--cw:17px;margin-left:-12px}
   .tally td:nth-child(1){width:36%}.tally td:nth-child(3){width:22%}
 }
+
+/* no double-tap zoom while playing (taps on cards and buttons stay instant) */
+html,body.bt,body.bt *{touch-action:manipulation}
+#handRow{touch-action:none}

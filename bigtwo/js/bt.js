@@ -37,6 +37,8 @@
   const G = new E.Game(rules, PM.rng);
   let TOK = 0, humanLive = false, sel = new Set(), hintSet = null, myTurnPending = null, sortMode = cfg.sort, busy = false, inHand = false, handLeader, streakShown = 0;
   let dreaded = new Set(), cardEls = new Map(), lastRows = [], seatFace = {}, bubTimer = {}, anTimer = 0, anFlick = 0, lastRoast = 0, sheetOpen = false;
+  /* iOS Safari ignores user-scalable=no: stop pinch gestures explicitly (double-tap zoom is off via touch-action: manipulation) */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
   const onTap = (el, fn) => el.addEventListener('click', fn);
   let handOpps = cfg.opps.slice();   /* the faces at the table for the hand in progress; a reroll waits for the next deal */
   const persona = i => CASTX.byId[handOpps[i - 1]];
