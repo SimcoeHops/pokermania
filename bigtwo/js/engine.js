@@ -186,7 +186,7 @@
       if (!Array.isArray(cards) || !cards.length) return 'Select at least one card.';
       const own = this.hands[seat]; if (cards.some(c => !Number.isInteger(c) || own.indexOf(c) < 0)) return 'You do not hold those cards.';
       const cb = classify(cards, R);
-      if (!cb) return cards.length === 4 && !R.bombs ? 'Four cards is not a play here. Add a fifth for four of a kind.' : cards.length > 5 ? 'Five cards at most.' : 'Those cards do not make a play.';
+      if (!cb) return cards.length === 4 && !R.bombs ? 'Four cards need a fifth to play as four of a kind.' : cards.length > 5 ? 'Five cards at most.' : 'Those cards do not make a play.';
       if (this.openPending && cards.indexOf(lowestCard(R)) < 0) return 'The opening play must include the ' + label(lowestCard(R)) + '.';
       if (this.table && !beats(cb, this.table)) return this.table.n !== cb.n && !(cb.type === 'bomb' || cb.type === 'sflush') ? 'You need ' + this.table.n + (this.table.n === 1 ? ' card' : ' cards') + ' to answer that.' : 'That does not beat ' + name(this.table) + '.';
       if (this.guardOn(seat) && cb.n === 1) { const h = this.hands[seat], hi = h.reduce((b, c) => key(c, R) > key(b, R) ? c : b, h[0]); if (cards[0] !== hi) return 'Next player has one card left: a single must be your highest card.'; }

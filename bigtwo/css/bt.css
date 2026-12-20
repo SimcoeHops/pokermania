@@ -284,3 +284,9 @@ body.th-night .btmark{color:#7fe9ff}
 /* no double-tap zoom while playing (taps on cards and buttons stay instant) */
 html,body.bt,body.bt *{touch-action:manipulation}
 #handRow{touch-action:none}
+
+/* two lines of room for the status text, still a fixed height so nothing moves (portrait only) */
+@media(orientation:portrait){
+  #statusChip{height:46px;min-height:46px;max-height:46px}
+  #statusChip span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis;border-radius:16px;line-height:1.25;max-width:96%}
+}

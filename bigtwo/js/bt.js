@@ -232,7 +232,7 @@
       const guardNote = G.guardOn(0) ? ' · ' + nameOf(G.peekNext(0)) + ' has one card: singles must be your highest' : '';
       if (!sel.size) h = '<span class="you">' + (G.openPending ? 'You start. Include the ' + E.label(E.lowestCard(G.R)) : G.table ? 'Beat ' + E.name(G.table) + ' or pass' : 'You lead — play anything') + guardNote + '</span>';
       else { const cb = E.classify([...sel], G.R), why = G.why(0, [...sel]);
-        if (!cb) h = '<span>' + (sel.size === 1 ? '' : 'Not a play yet — ') + (why || '') + '</span>';
+        if (!cb) h = '<span>' + (why || 'Not a play yet') + '</span>';
         else if (why) h = '<span class="bad">' + E.name(cb) + ' — ' + why + '</span>';
         else h = '<span class="good">✓ ' + E.name(cb) + (G.table ? ' beats ' + E.name(G.table) : '') + '</span>'; }
     }
