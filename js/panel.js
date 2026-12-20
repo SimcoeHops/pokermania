@@ -461,5 +461,60 @@
       <div class="mut" style="margin-top:6px">Every card comes from a Fisher–Yates shuffle of all 52 cards driven by the browser’s cryptographic RNG (rejection-sampled, no modulo bias). A fair deck shows p-values scattered between 0 and 1; persistent values below 0.001 would signal a problem.</div></div>`;
   }
 
+  /* ---------- collapsible + re-orderable sections ----------
+     Every panel card with an <h4> title can be collapsed (tap the title) and, in Arrange mode, moved up/down.
+     State is keyed by the title text so it survives the panel's frequent innerHTML re-renders; order uses CSS `order`. */
+  const FK = 'pm.panel.fold.v1';
+  const F = (() => { try { return Object.assign({ fold: {}, order: {} }, JSON.parse(localStorage.getItem(FK) || '{}')); } catch (e) { return { fold: {}, order: {} }; } })();
+  const fsave = () => { try { localStorage.setItem(FK, JSON.stringify(F)); } catch (e) { } };
+  const headOf = c => c.id === 'advBox' ? c.querySelector('.advice > b') : c.querySelector(':scope > h4');   // the Coach tile's title is its "Coach: Fold" line
+  const cardKey = c => { if (c.id === 'advBox') return headOf(c) ? 'coach' : null; const h = headOf(c); if (!h) return null; const k = h.cloneNode(true); k.querySelectorAll('em,.mv').forEach(x => x.remove()); return k.textContent.trim().toLowerCase().replace(/\s+/g, ' ') || null; };
+  function decorate(tab) {
+    const cards = [...tab.children].filter(c => c.classList.contains('card-b') || c.id === 'advBox');
+    cards.forEach(c => { if (c.dataset.fk && !cardKey(c)) { delete c.dataset.fk; c.classList.remove('folded'); } });
+    const keyed = cards.map(c => ({ c, k: cardKey(c) })).filter(x => x.k);
+    keyed.forEach(({ c, k }) => {
+      const h = headOf(c); c.dataset.fk = k;
+      c.classList.toggle('folded', !!F.fold[k]); h.setAttribute('role', 'button'); h.setAttribute('aria-expanded', F.fold[k] ? 'false' : 'true'); h.tabIndex = 0;
+      if (!h.querySelector('.mv')) { const m = document.createElement('span'); m.className = 'mv'; m.innerHTML = '<button type="button" data-mv="-1" aria-label="Move section up">▲</button><button type="button" data-mv="1" aria-label="Move section down">▼</button>'; h.appendChild(m); }
+    });
+    // keyed cards fill the slots keyed cards already occupy, in saved order; everything else keeps its place
+    const saved = F.order[tab.id] || [], rank = k => { const i = saved.indexOf(k); return i < 0 ? 1e6 : i; };
+    const sorted = keyed.slice().sort((a, b) => rank(a.k) - rank(b.k) || keyed.indexOf(a) - keyed.indexOf(b));
+    const slots = [...tab.children].map((c, i) => ({ c, i })).filter(x => keyed.some(y => y.c === x.c)).map(x => x.i);
+    const pos = new Map(); [...tab.children].forEach((c, i) => pos.set(c, i)); sorted.forEach((x, j) => pos.set(x.c, slots[j]));
+    tab.style.display = ''; tab.classList.add('foldable'); [...tab.children].forEach(c => { c.style.order = pos.get(c); });
+  }
+  function moveCard(card, dir) {
+    const tab = card.parentElement, vis = [...tab.children].filter(c => c.dataset.fk).sort((a, b) => a.style.order - b.style.order);
+    const i = vis.indexOf(card), j = i + dir; if (j < 0 || j >= vis.length) return;
+    vis.splice(j, 0, vis.splice(i, 1)[0]); F.order[tab.id] = vis.map(c => c.dataset.fk); fsave(); decorate(tab);
+  }
+  function initFold() {
+    const body = document.querySelector('#panel .pbody'); if (!body || body.querySelector('#foldBar')) return;
+    const bar = document.createElement('div'); bar.id = 'foldBar';
+    bar.innerHTML = '<button type="button" data-f="collapse">Collapse all</button><button type="button" data-f="expand">Expand all</button><button type="button" data-f="arrange" aria-pressed="false">Arrange ⇅</button><button type="button" data-f="reset">Reset</button>';
+    body.prepend(bar);
+    const tabs = [...body.querySelectorAll('.tab')], active = () => body.querySelector('.tab.on');
+    const redo = () => tabs.forEach(decorate);
+    let q = 0; const mo = new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; redo(); }); });
+    tabs.forEach(t => mo.observe(t, { childList: true, subtree: true })); redo();
+    const toggle = h => { const c = h.closest('[data-fk]'), k = c && c.dataset.fk; if (!k) return; F.fold[k] = !F.fold[k]; if (!F.fold[k]) delete F.fold[k]; fsave(); c.classList.toggle('folded', !!F.fold[k]); h.setAttribute('aria-expanded', F.fold[k] ? 'false' : 'true'); };
+    body.addEventListener('click', e => {
+      const mv = e.target.closest('.mv button'); if (mv) { e.stopPropagation(); moveCard(mv.closest('[data-fk]'), +mv.dataset.mv); return; }
+      if (e.target.closest('.gl,a,button')) return;                     // glossary terms etc. keep their own behaviour
+      const h = e.target.closest('.card-b > h4, #advBox .advice > b'); if (h && body.contains(h)) toggle(h);
+    });
+    body.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.card-b > h4, #advBox .advice > b')) { e.preventDefault(); toggle(e.target); } });
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const t = active(), act = b.dataset.f;
+      if (act === 'arrange') { const on = !document.getElementById('panel').classList.contains('arranging'); document.getElementById('panel').classList.toggle('arranging', on); b.setAttribute('aria-pressed', on); return; }
+      if (act === 'reset') { t.querySelectorAll('[data-fk]').forEach(c => delete F.fold[c.dataset.fk]); delete F.order[t.id]; }
+      else t.querySelectorAll('[data-fk]').forEach(c => { if (act === 'collapse') F.fold[c.dataset.fk] = 1; else delete F.fold[c.dataset.fk]; });
+      fsave(); decorate(t);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFold); else initFold();
+
   PM.panel = { critiqueData, renderLog, whenCoachReady, showCoach, hideCoach, clearBadge, init, initTabs, refreshOdds, renderCards, logHand, renderStats, grade, state: P, setLevel(l) { P.level = l; P.peek = false; }, bust: () => { P.token++; } };
 })(window);

@@ -1080,3 +1080,29 @@ body[data-table=sky] .card .back{background:url(../assets/gfx/tables/sky_cardbac
 }
 #actionBar .info .asay{display:none}
 @media (max-height:480px) and (orientation:landscape) and (pointer:coarse){#actionBar .info .asay{display:block}}
+
+/* collapsible / re-orderable panel sections (js/panel.js) */
+#foldBar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+#foldBar button{background:#ffffff0a;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:4px 10px;font:600 11px Inter;cursor:pointer}
+#foldBar button:hover,#foldBar button[aria-pressed=true]{color:#fff;border-color:#e6c36a88}
+.tab.foldable{display:none;flex-direction:column}.tab.foldable.on{display:flex}
+.card-b>h4[role=button]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.card-b>h4[role=button]::before{content:"▾";margin-right:7px;font-size:11px;opacity:.7;transition:transform .15s}
+.card-b>h4[role=button]{justify-content:flex-start;gap:.35em}
+.card-b>h4[role=button]>em{margin-left:auto}
+.card-b.folded>h4[role=button]::before{transform:rotate(-90deg)}
+.card-b.folded>:not(h4){display:none}
+.card-b.folded>h4{margin-bottom:0}
+.card-b>h4 .mv{display:none;margin-left:8px;gap:2px}
+#panel.arranging .card-b>h4 .mv{display:inline-flex}
+.card-b>h4 .mv button{background:#ffffff12;border:1px solid var(--line);color:#fff;border-radius:6px;width:26px;height:22px;font-size:10px;cursor:pointer;padding:0}
+#advBox>.card-b{margin-bottom:10px}
+#advBox{margin-bottom:0}
+#advBox .advice>b[role=button]{cursor:pointer;user-select:none;display:flex;align-items:center}
+#advBox .advice>b[role=button]::before{content:"▾";margin-right:7px;font:11px Inter;opacity:.7;transition:transform .15s}
+#advBox.folded .advice>b[role=button]::before{transform:rotate(-90deg)}
+#advBox.folded .advice>:not(b){display:none}
+#advBox.folded .advice>b{margin-bottom:0}
+#advBox .advice>b .mv{display:none;margin-left:auto;gap:2px}
+#panel.arranging #advBox .advice>b .mv{display:inline-flex}
+#advBox .advice>b .mv button{background:#ffffff12;border:1px solid #ffffff30;color:#fff;border-radius:6px;width:26px;height:22px;font-size:10px;cursor:pointer;padding:0}
