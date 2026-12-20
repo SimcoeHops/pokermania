@@ -1106,3 +1106,8 @@ body[data-table=sky] .card .back{background:url(../assets/gfx/tables/sky_cardbac
 #advBox .advice>b .mv{display:none;margin-left:auto;gap:2px}
 #panel.arranging #advBox .advice>b .mv{display:inline-flex}
 #advBox .advice>b .mv button{background:#ffffff12;border:1px solid #ffffff30;color:#fff;border-radius:6px;width:26px;height:22px;font-size:10px;cursor:pointer;padding:0}
+#panel.arranging [data-fk]>h4,#panel.arranging #advBox .advice>b{cursor:grab}
+#panel.arranging [data-fk]{outline:1px dashed #e6c36a44;outline-offset:2px}
+[data-fk].dragging{opacity:.4}
+[data-fk].drop-above{box-shadow:0 -3px 0 #e6c36a}
+[data-fk].drop-below{box-shadow:0 3px 0 #e6c36a}

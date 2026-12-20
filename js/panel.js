@@ -474,7 +474,7 @@
     cards.forEach(c => { if (c.dataset.fk && !cardKey(c)) { delete c.dataset.fk; c.classList.remove('folded'); } });
     const keyed = cards.map(c => ({ c, k: cardKey(c) })).filter(x => x.k);
     keyed.forEach(({ c, k }) => {
-      const h = headOf(c); c.dataset.fk = k;
+      const h = headOf(c); c.dataset.fk = k; c.draggable = document.getElementById('panel').classList.contains('arranging');
       c.classList.toggle('folded', !!F.fold[k]); h.setAttribute('role', 'button'); h.setAttribute('aria-expanded', F.fold[k] ? 'false' : 'true'); h.tabIndex = 0;
       if (!h.querySelector('.mv')) { const m = document.createElement('span'); m.className = 'mv'; m.innerHTML = '<button type="button" data-mv="-1" aria-label="Move section up">▲</button><button type="button" data-mv="1" aria-label="Move section down">▼</button>'; h.appendChild(m); }
     });
@@ -490,11 +490,30 @@
     const i = vis.indexOf(card), j = i + dir; if (j < 0 || j >= vis.length) return;
     vis.splice(j, 0, vis.splice(i, 1)[0]); F.order[tab.id] = vis.map(c => c.dataset.fk); fsave(); decorate(tab);
   }
+  // desktop: drag a tile by its header (Arrange mode) and drop it above/below another tile
+  function initDrag(body) {
+    let drag = null; const clear = () => body.querySelectorAll('.drop-above,.drop-below,.dragging').forEach(x => x.classList.remove('drop-above', 'drop-below', 'dragging'));
+    const arranging = () => document.getElementById('panel').classList.contains('arranging');
+    let downHead = false; body.addEventListener('mousedown', e => { downHead = !!e.target.closest('h4,.advice>b'); }, true);
+    body.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('[data-fk]'); if (!c || !arranging() || !downHead) { if (c) e.preventDefault(); return; } drag = c; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', c.dataset.fk); } catch (x) { } });
+    body.addEventListener('dragover', e => {
+      if (!drag) return; const t = e.target.closest('[data-fk]'); if (!t || t === drag || t.parentElement !== drag.parentElement) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move'; const r = t.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+      body.querySelectorAll('.drop-above,.drop-below').forEach(x => x.classList.remove('drop-above', 'drop-below')); t.classList.add(after ? 'drop-below' : 'drop-above');
+    });
+    body.addEventListener('drop', e => {
+      if (!drag) return; const t = e.target.closest('[data-fk]'); if (!t || t === drag || t.parentElement !== drag.parentElement) { clear(); drag = null; return; }
+      e.preventDefault(); const tab = drag.parentElement, r = t.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+      const vis = [...tab.children].filter(c => c.dataset.fk).sort((a, b) => a.style.order - b.style.order).filter(c => c !== drag);
+      vis.splice(vis.indexOf(t) + (after ? 1 : 0), 0, drag); F.order[tab.id] = vis.map(c => c.dataset.fk); fsave(); clear(); drag = null; decorate(tab);
+    });
+    body.addEventListener('dragend', () => { clear(); drag = null; });
+  }
   function initFold() {
     const body = document.querySelector('#panel .pbody'); if (!body || body.querySelector('#foldBar')) return;
     const bar = document.createElement('div'); bar.id = 'foldBar';
     bar.innerHTML = '<button type="button" data-f="collapse">Collapse all</button><button type="button" data-f="expand">Expand all</button><button type="button" data-f="arrange" aria-pressed="false">Arrange ⇅</button><button type="button" data-f="reset">Reset</button>';
-    body.prepend(bar);
+    body.prepend(bar); initDrag(body);
     const tabs = [...body.querySelectorAll('.tab')], active = () => body.querySelector('.tab.on');
     const redo = () => tabs.forEach(decorate);
     let q = 0; const mo = new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; redo(); }); });
@@ -508,7 +527,7 @@
     body.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.card-b > h4, #advBox .advice > b')) { e.preventDefault(); toggle(e.target); } });
     bar.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; const t = active(), act = b.dataset.f;
-      if (act === 'arrange') { const on = !document.getElementById('panel').classList.contains('arranging'); document.getElementById('panel').classList.toggle('arranging', on); b.setAttribute('aria-pressed', on); return; }
+      if (act === 'arrange') { const on = !document.getElementById('panel').classList.contains('arranging'); document.getElementById('panel').classList.toggle('arranging', on); b.setAttribute('aria-pressed', on); redo(); return; }
       if (act === 'reset') { t.querySelectorAll('[data-fk]').forEach(c => delete F.fold[c.dataset.fk]); delete F.order[t.id]; }
       else t.querySelectorAll('[data-fk]').forEach(c => { if (act === 'collapse') F.fold[c.dataset.fk] = 1; else delete F.fold[c.dataset.fk]; });
       fsave(); decorate(t);
