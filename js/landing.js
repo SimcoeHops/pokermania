@@ -11,15 +11,18 @@
   }
   fan($('#fanP'), [35, 39, 43, 47, 51], 46, 54);      // T J Q K A of spades
   fan($('#fanB'), [51, 46], 20, 56);                  // A spades + K hearts
+  fan($('#fanT'), [0, 1, 2, 3], 36, 44);              // the four 2s: the highest cards in Big Two
 
   /* a few of the table characters */
   const who = (id, ids) => { const w = $(id); ids.forEach(a => { const i = document.createElement('img'); i.src = 'assets/avatars/' + a + '.jpg'; i.alt = ''; i.loading = 'lazy'; w.appendChild(i); }); };
-  who('#whoP', ['ana', 'gus', 'chad', 'zora', 'rex']); who('#whoB', ['sal', 'vex', 'dale']);
+  who('#whoP', ['ana', 'gus', 'chad', 'zora', 'rex']); who('#whoB', ['sal', 'vex', 'dale']); who('#whoT', ['mei', 'hank', 'brock', 'gloria']);
 
   /* what you did last time */
   try {
     const st = JSON.parse(localStorage.getItem('pm.bj.v1.stats') || 'null');
     if (st && st.hands) $('#metaB').textContent = 'Last session: ' + st.hands + ' hands · ' + (st.net >= 0 ? '+' : '−') + '$' + Math.abs(Math.round(st.net));
+    const bt = JSON.parse(localStorage.getItem('pm.bt.v1.stats') || 'null');
+    if (bt && bt.hands) $('#metaT').textContent = bt.hands + ' hands · ' + (bt.wins || 0) + ' wins';
     const pk = JSON.parse(localStorage.getItem('pokermania.v1') || 'null'); if (pk && Object.keys(pk).length) $('#metaP').textContent = 'Welcome back';
     const ln = JSON.parse(localStorage.getItem('pm.learn.v1') || 'null'); if (ln) { const m = $('#metaL'); if (ln.grad) m.textContent = 'Replay'; else if (ln.at) m.textContent = 'Continue · Ch ' + (ln.at.c + 1); }
   } catch (e) { }
@@ -27,7 +30,7 @@
   /* tilt + glare following the pointer, and the sparkle ring on hover */
   const lastRing = new WeakMap();
   $$('.tile').forEach(t => {
-    const art = $('.art', t), tier = t.classList.contains('bj') ? 2 : 1;
+    const art = $('.art', t), tier = t.classList.contains('poker') ? 1 : 2;
     const move = e => { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; t.style.setProperty('--ry', ((x - .5) * 10).toFixed(2) + 'deg'); t.style.setProperty('--rx', ((.5 - y) * 8).toFixed(2) + 'deg'); t.style.setProperty('--mx', (x * 100) + '%'); t.style.setProperty('--my', (y * 100) + '%'); };
     const enter = () => { const now = Date.now(); if (reduce || now - (lastRing.get(t) || 0) < 2600) return; lastRing.set(t, now); try { const r = $('.cta', t).getBoundingClientRect(); const w = r.width * 1.05, h = r.height * 1.5; PM.fx.ring({ x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2, w, h }, tier); PM.sfx.shine(); } catch (e) { } };
     if (!reduce) { t.addEventListener('pointermove', move); t.addEventListener('pointerleave', () => { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); }); }
