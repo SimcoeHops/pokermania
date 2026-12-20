@@ -1,4 +1,4 @@
-/* Browser regression for Big Two (needs Playwright and a static server on :8099): npx playwright-capable node tests/e2e/bt_ui.e2e.js */
+/* Big Two browser regression: Hint then Play, malformed storage, a dead Play button explains itself (Playwright, static server on :8099) */
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();let bad=0;const ck=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 // malformed storage
@@ -25,5 +25,5 @@ const {chromium}=require('playwright');
 // off-turn tap on Play gives feedback instead of nothing
 {const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true});await ctx.addInitScript(()=>{localStorage.setItem('pm.bt.v1.cfg',JSON.stringify({seen:true}))});
  const p=await ctx.newPage();await p.goto('http://localhost:8099/bigtwo/index.html');await p.waitForTimeout(400);await p.click('#gGo').catch(()=>{});await p.waitForTimeout(1500);
- await p.tap('#bPlay');await p.waitForTimeout(150);ck(await p.evaluate(()=>document.querySelector('#toast').classList.contains('on')),'dead Play button explains itself');await ctx.close()}
+ await p.tap('#bPlay',{force:true});await p.waitForTimeout(150);ck(await p.evaluate(()=>document.querySelector('#toast').classList.contains('on')),'dead Play button explains itself');await ctx.close()}
 console.log(bad?'REG FAIL':'REG OK');await b.close()})();

@@ -269,3 +269,14 @@ body.th-night .btmark{color:#7fe9ff}
 @media(max-height:560px) and (orientation:landscape){#statusChip{height:auto;min-height:0;max-height:none}}
 #btnRow .act{white-space:nowrap}
 @media(orientation:portrait){#btnRow{height:44px;align-items:stretch}#btnRow .act{padding-top:0;padding-bottom:0}}
+
+/* ---------- very narrow phones ---------- */
+@media(max-width:420px){
+  .row2{flex-wrap:wrap;gap:6px 10px}.row2>div:first-child{flex:1 1 100%}
+  .seg{flex-wrap:wrap;max-width:100%}.seg button{flex:1 1 auto;min-height:38px}
+  .pres{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+  .tally .left .minis .card{--cw:17px;margin-left:-12px}
+  .tally td:nth-child(1){width:36%}.tally td:nth-child(3){width:22%}
+}

@@ -52,12 +52,21 @@
     const R = G.R, hand = G.hands[seat], legal = G.legal(seat), canPass = G.canPass(seat);
     if (!legal.length) return { pass: true, why: 'Nothing you hold beats that.' };
     const pl = planner(hand, R), base = pl.cost(pl.full), lead = G.table === null;
-    const left = [1, 2, 3].map(k => G.hands[(seat + k) % 4].length), minOpp = Math.min.apply(null, left), nextLeft = G.hands[G.peekNext(seat)].length;
+    const others = [1, 2, 3].map(k => (seat + k) % 4), locked = s => R.pass === 'lock' && G.passed[s] && G.table !== null;
+    const live = others.filter(s => !locked(s));   // a player locked out of this trick cannot answer it, but still matters for the next lead
+    const left = others.map(s => G.hands[s].length), minAll = Math.min.apply(null, left), nextLeft = G.hands[G.peekNext(seat)].length;
+    const minOpp = G.table === null || !live.length ? minAll : Math.min.apply(null, live.map(s => G.hands[s].length).concat([minAll + 2]));   // while answering a play: the players who can still answer; leading: everybody
     const danger = minOpp <= 1 ? 3 : minOpp <= 2 ? 2 : minOpp <= 4 ? 1 : 0;
     const spend = 0.95 - 0.55 * P.bold, noise = (1 - P.skill) * 0.9;
     const hi = hand.reduce((b, c) => E.key(c, R) > E.key(b, R) ? c : b, hand[0]);
     let best = null, bestV = -1e9, scored = [];
     const unseenHi = (() => { let m = -1; (G.unseen ? G.unseen(seat) : []).forEach(c => { m = Math.max(m, E.key(c, R)); }); return m; })();
+    const unseen = G.unseen ? G.unseen(seat) : [], unseenKeys = unseen.map(c => E.key(c, R));
+    const sStrength = cb => {   // how often a single of this size is still the best card out there, given what has been played
+      const base = strength(cb); if (cb.n !== 1 || !unseenKeys.length) return base;
+      const k = E.key(cb.cards[0], R), higher = unseenKeys.filter(x => x > k).length;
+      return Math.max(0, Math.min(1, 1 - higher / unseenKeys.length));
+    };
     const forcedWin = (cb, rem) => {
       if (R.bombs || cb.n !== 1 || G.unseen === undefined) return false;           // keep this to the plain, certain case: an unbeatable single
       if (E.key(cb.cards[0], R) < unseenHi) return false;
@@ -69,7 +78,7 @@
       if (rem === 0) v = 1000;                      // going out always wins the game
       else if (forcedWin(cb, rem)) v = 900;         // an unbeatable play followed by one last play: nobody can stop it
       else {
-        const s = strength(cb);
+        const s = sStrength(cb);
         v = -pl.cost(rem) + 0.1 * cb.n - spend * s * s * (1 - 0.3 * danger);
         if (!lead) v += 0.3 + 0.3 * danger;
         if (lead) {   // do not hand a nearly-out opponent a free dump

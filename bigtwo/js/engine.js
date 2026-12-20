@@ -18,7 +18,7 @@
   const DEFAULTS = {
     suits: 'dchs',        // suit order low -> high: d c h s = diamonds, clubs, hearts, spades
     straights: 'hk',      // hk: A-2-3-4-5 and 2-3-4-5-6 are the two highest straights | plain: 3 up to A only, no 2s
-    flush: 'rank',        // rank: the highest card decides | suit: the suit decides first (Singapore)
+    flush: 'rank',        // rank: compare all five ranks from the top, suit last | suit: the suit decides first (Singapore)
     bombs: false,         // four of a kind as four cards beats anything except a straight flush or a bigger bomb
     pass: 'lock',         // lock: after you pass you are out until the trick is won | free: you may jump back in
     open: true,           // the very first play of a hand that the holder of the lowest card starts must include that card
@@ -31,7 +31,7 @@
     hk: { name: 'Hong Kong', blurb: 'The classic. No bombs.', rules: {} },
     sg: { name: 'Singapore', blurb: 'Flushes go by suit first.', rules: { flush: 'suit' } },
     pd: { name: 'Pusoy Dos', blurb: 'Filipino order, free passing.', rules: { suits: 'cshd', straights: 'plain', pass: 'free', guard: false } },
-    tw: { name: 'Taiwan Bombs', blurb: 'Four matching cards blow up any ordinary play (only a higher bomb or a straight flush beats them).', rules: { suits: 'cdhs', bombs: true } }
+    tw: { name: 'Taiwan Bombs', blurb: 'Four of a kind (four cards) bombs any play.', rules: { suits: 'cdhs', bombs: true } }
   };
   function makeRules(o) {
     const r = Object.assign({}, DEFAULTS, o || {});

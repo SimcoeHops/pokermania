@@ -287,25 +287,25 @@
         youStuck: ['Darling, every great performer has a bad night.', 'Chin up. It is only a catastrophe.'],
         idle: ['Darling, the audience is waiting. So am I.']
       } },
-    { id: 'xander', name: 'Xander', tag: 'Overconfident Crypto Bro', from: 'San Diego, CA', skill: 0.35, bold: 0.9, patience: 0.15,
+    { id: 'xander', name: 'Xander', tag: 'Middle Manager, Q4 Review', from: 'Columbus, OH', skill: 0.35, bold: 0.9, patience: 0.15,
       L: {
-        deal: ['I put my entire bankroll into this hand. Not really. But in spirit.', 'Big Two is basically the blockchain. You would not get it.', 'I am bullish. On myself.'],
-        lead: ['I am leading. Decentralised.', 'Lead. It is an early adopter move.', 'Starting with a pair. It is a strong fundamental.'],
-        pass: ['I am HODLing. Pass.', 'Pass. Not selling my cards.', 'Pass. I will buy more later.'],
-        two: ['Two. This is the pump.', 'Big two. Moon.', 'Two. I call this “a catalyst.”'],
-        big: ['Five-card combo? That is a rug pull. In the best way.', 'Look at that portfolio!'],
-        quad: ['FOUR OF A KIND. WE ARE SO EARLY.'],
-        last2: ['Two cards. Approaching all-time high.', 'Two left. The chart is vertical.'],
-        last1: ['ONE CARD. THAT IS A 100X.', 'One card. Not financial advice.'],
-        win: ['I WON. Remember who called it.', 'Out! That is a 10x on my initial cards.', 'Winner! Wen lambo?'],
-        lose: ['{w} won? Probably a bot. Probably an exploit.', 'Congrats {w}. You are early. Barely.'],
-        stuck: ['This is a healthy correction.', 'I am down 90 percent. It is basically a discount.'],
-        beaten: ['That was a flash crash.', 'Respect. I will buy the dip.'],
-        youBig: ['Okay okay okay. That is an actual alpha move.', 'Dang. Teach me how to do it.'],
-        youLast1: ['One card? You are going parabolic.', 'You are on one. This is not financial advice. Run.'],
-        youWin: ['You won. I am rolling this loss into the next trade.', 'GG. I will sell you my course for the rematch.'],
-        youStuck: ['That hand is unrecoverable. Not financial advice.', 'Bag holder. Respectfully.'],
-        idle: ['Time is money. I have neither.']
+        deal: ['Let us circle back on these cards after the deal. Actually, let us not.', 'I have blocked out thirty minutes for this hand. I will need forty.', 'Per my last shuffle, this should be a straightforward win.'],
+        lead: ['Leading, in the spirit of ownership.', 'I will take this lead offline. Not literally. Here it is.', 'Starting with a pair. Let us align on that.'],
+        pass: ['I will table this. Pass.', 'Passing. Please note that for the minutes.', 'Pass. I will loop back.'],
+        two: ['Two. That is what I call a deliverable.', 'A two! We are moving the needle.', 'Two. Synergy.'],
+        big: ['Five cards in one turn. That is operational efficiency.', 'A full combination. I would like that in the quarterly report.'],
+        quad: ['FOUR OF A KIND. SOMEONE GET HR. THIS IS TOO GOOD.'],
+        last2: ['Two cards remaining. Wrapping up.', 'Two left. I can see the finish line from my cubicle.'],
+        last1: ['ONE CARD. I WILL BE EXPENSING THIS WIN.', 'One card. Please hold your questions until the end.'],
+        win: ['I win. I will be sending a follow-up email.', 'Out! Let me know if you need me to repeat that.', 'Winner. I will be taking the rest of the day off. (I will not.)'],
+        lose: ['{w} won? Let us schedule a post-mortem.', 'Congrats, {w}. I will cc my manager.'],
+        stuck: ['This is a learning opportunity. A very large one.', 'I have thirteen action items and zero cards played.'],
+        beaten: ['I see. I will take that as feedback.', 'Noted. That is a blocker.'],
+        youBig: ['That was a strong play. I will say so on your review.', 'Impressive. Can you document your process?'],
+        youLast1: ['One card? Please send me the slide deck.', 'You are on one. Let us pretend this is not a performance review.'],
+        youWin: ['You won. I am rolling this loss into next quarter.', 'Good game. I will send the invite for the rematch.'],
+        youStuck: ['That hand is unrecoverable. I will not put it in writing.', 'Let us take that offline. For your dignity.'],
+        idle: ['I have another meeting at the top of the hour.']
       } }
   ];
 
@@ -316,7 +316,8 @@
     pass: ['Pass.', 'Not this time.', 'I will sit this one out.'],
     two: ['Big two.', 'There is the two.', 'Two, thank you very much.'],
     big: ['Combination!', 'Five cards, one turn.', 'That is a lot of cards.'],
-    quad: ['Four of a kind!', 'Are you kidding me?'],
+    quad: ['Four of a kind!', 'Are you kidding me?', 'That is a bomb of a play.'],
+    sflush: ['Straight flush! In THIS economy?', 'A straight flush. Somebody check the deck.', 'Five in a row, all one suit. That is just showing off.'],
     last2: ['Two cards left.', 'Almost there.'],
     last1: ['One card!', 'Down to one.'],
     win: ['Out!', 'That is the game.', 'Done and done.'],
@@ -419,8 +420,13 @@
   const NAMES_TIPS = 'Tips come up between hands.';
 
   /* ---------- picking lines ---------- */
-  const lastPick = {};
-  const pick = (arr, tag) => { if (!arr || !arr.length) return ''; let i = Math.floor(Math.random() * arr.length); if (arr.length > 1 && lastPick[tag] === arr[i]) i = (i + 1) % arr.length; return (lastPick[tag] = arr[i]); };
+  const lastPick = {}, bag = {};
+  /* a shuffle bag: every line in a pool is used once before any repeats, and the same line never comes up twice in a row */
+  const pick = (arr, tag) => {
+    if (!arr || !arr.length) return '';
+    let b = bag[tag]; if (!b || !b.length || b.some(i => i >= arr.length)) { b = bag[tag] = arr.map((_, i) => i); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = b[i]; b[i] = b[j]; b[j] = t; } if (arr.length > 1 && arr[b[b.length - 1]] === lastPick[tag]) { const t = b[0]; b[0] = b[b.length - 1]; b[b.length - 1] = t; } }
+    return (lastPick[tag] = arr[b.pop()]);
+  };
   const fill = (s, ctx) => s.replace(/\{(\w+)\}/g, (m, k) => ctx && ctx[k] !== undefined ? ctx[k] : m);
   const byId = {}; CAST.forEach(p => { byId[p.id] = p; });
   /** what an opponent says for an event ('' when there is nothing to say) */

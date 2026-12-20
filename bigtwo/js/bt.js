@@ -4,13 +4,15 @@
   'use strict';
   const E = BT.engine, AI = BT.ai, CASTX = BT.cast, CAST = CASTX.CAST;
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [].slice.call((r || document).querySelectorAll(s));
+  const later = (fn, ms) => { const t = TOK; return setTimeout(() => { if (t === TOK) fn(); }, ms); };   /* a timer that dies with its hand */
   const sleepRaw = ms => new Promise(r => setTimeout(r, ms));
   const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString();
   const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + '$' + Math.abs(Math.round(n)).toLocaleString();
   const rnd = (a, b) => a + Math.random() * (b - a), chance = p => Math.random() < p, pickOne = a => a[Math.floor(Math.random() * a.length)];
   const sfx = (n, a) => { try { PM.sfx[n] && PM.sfx[n](a); } catch (e) { } };
-  const fx = (n, ...a) => { try { PM.fx[n] && PM.fx[n](...a); } catch (e) { } };
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOTION = ['shake', 'fireworks', 'firework', 'storm', 'flames', 'confetti', 'shock', 'impact', 'coins', 'poof', 'ring'];
+  const fx = (n, ...a) => { if (reduce && MOTION.indexOf(n) >= 0) return; try { PM.fx[n] && PM.fx[n](...a); } catch (e) { } };
+  const mql = matchMedia('(prefers-reduced-motion: reduce)'); let reduce = mql.matches; try { mql.addEventListener('change', e => { reduce = e.matches; }); } catch (e) { }
   const KEY = 'pm.bt.v1';
 
   /* ---------- saved settings and stats ---------- */
@@ -76,12 +78,13 @@
     $('.n', el).textContent = n; el.classList.toggle('low', n > 0 && n <= 2); el.classList.toggle('low1', n === 1);
   }
   function paintTurn() {
-    for (let s = 1; s < 4; s++) { const el = $('#seat' + s); el.classList.toggle('turn', G.turn === s && !G.done && inHand); el.classList.toggle('passed', G.passed[s] && rules.pass === 'lock' && !G.done); }
+    for (let s = 1; s < 4; s++) { const el = $('#seat' + s); el.classList.toggle('turn', G.turn === s && !G.done && inHand); el.classList.toggle('passed', G.passed[s] && G.R.pass === 'lock' && !G.done); }
   }
+  const talkIv = {};
   function bubble(s, text, ms) {
     if (!text || !cfg.talk) return; const el = $('#bub' + s); if (!el) return; el.textContent = text; el.classList.add('on'); clearTimeout(bubTimer[s]);
     const dur = ms || Math.min(4200, 1700 + text.length * 48); bubTimer[s] = setTimeout(() => el.classList.remove('on'), dur / ({ chill: 0.8, normal: 1, fast: 1.3 }[cfg.speed] || 1));
-    const id = persona(s).id; if (avHas(id, 'talk')) { let k = 0; const base = seatFace[s] || ''; const iv = setInterval(() => { k++; seatFace[s] = k % 2 ? 'talk' : base; paintAvatar(s); if (k > Math.min(14, text.length / 4)) { clearInterval(iv); seatFace[s] = base; paintAvatar(s); } }, 150); }
+    const id = persona(s).id; if (avHas(id, 'talk')) { let k = 0; const base = seatFace[s] || ''; clearInterval(talkIv[s]); const iv = talkIv[s] = setInterval(() => { k++; seatFace[s] = k % 2 ? 'talk' : base; paintAvatar(s); if (k > Math.min(14, text.length / 4)) { clearInterval(iv); seatFace[s] = base; paintAvatar(s); } }, 150); }
   }
   const say = (s, ev, ctx, p) => { if (!cfg.talk || s < 1) return; if (p != null && !chance(p)) return; const t = CASTX.say(persona(s).id, ev, ctx); if (t) bubble(s, t); };
   /* the announcer strip */
@@ -137,9 +140,22 @@
     slots.forEach((sl, i) => { sl.x1 = i < slots.length - 1 ? slots[i + 1].x0 : sl.x0 + cw; });
     paintHandStates();
   }
+  /* everything derived from the game position is computed once per position, not once per tap */
+  let TD = { k: '' };
+  function turnData() {
+    const k = G.handNo + ':' + G.log.length + ':' + G.turn + ':' + (G.done ? 1 : 0);
+    if (TD.k !== k) {
+      TD = { k, _legal: null, _play: null, _adv: null,
+        get legal() { return this._legal || (this._legal = G.legal(0)); },
+        get playable() { if (!this._play) { this._play = new Set(); this.legal.forEach(cb => cb.cards.forEach(c => this._play.add(c))); } return this._play; },
+        get advice() { return this._adv || (this._adv = AI.choose(G, 0, { skill: 1, bold: 0.45, patience: 0.5 })); } };
+    }
+    return TD;
+  }
+  const perf = []; const timed = (name, fn) => { const t0 = performance.now(); const r = fn(); perf.push([name, +(performance.now() - t0).toFixed(2)]); if (perf.length > 80) perf.shift(); return r; };
   function paintHandStates() {
     const my = humanLive && inHand && !G.done; let playable = null;
-    if (my && cfg.ghost && G.table) { playable = new Set(); G.legal(0).forEach(cb => cb.cards.forEach(c => playable.add(c))); }
+    if (my && cfg.ghost && G.table) playable = turnData().playable;
     cardEls.forEach((el, c) => { el.classList.toggle('sel', sel.has(c)); el.classList.toggle('hintc', !!(hintSet && hintSet.has(c))); el.classList.toggle('dimc', !!(playable && !playable.has(c))); });
   }
   /* Cards are picked by where the finger is along the row. On a phone a held finger shows a magnified copy of the card under it;
@@ -171,7 +187,7 @@
     if (e.pointerId !== pressId) return; pressId = null; peek(-1);
     if (!inHand) return; const sl = slotAt(e.clientX); if (!sl) return; const c = sl.c;
     if (sel.has(c)) sel.delete(c); else { if (sel.size >= 5) { toast('Five cards is the most you can play at once.'); return; } sel.add(c); }
-    hintSet = null; sfx('flip'); paintHandStates(); updateChip(); updateButtons(); renderCoach();
+    hintSet = null; sfx('flip'); timed('tap', () => { paintHandStates(); updateChip(); updateButtons(); renderCoach(); });
   });
 
   /* ---------- the middle of the table ---------- */
@@ -215,11 +231,13 @@
   function updateButtons() {
     const my = humanLive && inHand && !G.done, why = my && sel.size ? G.why(0, [...sel]) : 'x';
     $('#bPlay').classList.toggle('off', !(my && sel.size && !why)); $('#bPass').classList.toggle('off', !(my && G.canPass(0))); $('#bClear').disabled = !sel.size; $('#bHint').classList.toggle('off', !my);
+    ['#bPlay', '#bPass', '#bHint'].forEach(q => { const b = $(q); b.setAttribute('aria-disabled', b.classList.contains('off') ? 'true' : 'false'); });
     $('#bPlay span').textContent = sel.size ? (innerWidth < 400 && !(innerHeight <= 560 && innerWidth > innerHeight) ? 'Play ' + sel.size : 'Play ' + sel.size + (sel.size === 1 ? ' card' : ' cards')) : 'Play';
     $('#turnTag').textContent = my ? (G.table ? 'YOUR TURN' : 'YOU LEAD') : ''; $('#turnTag').classList.toggle('on', my);
   }
   function waitHuman() { return new Promise(res => { myTurnPending = res; }); }
-  function submit(mv) { if (myTurnPending) { const r = myTurnPending; myTurnPending = null; humanLive = false; updateButtons(); updateChip(); paintHandStates(); r(mv); } }
+  let idleTimer = 0;
+  function submit(mv) { clearTimeout(idleTimer); if (myTurnPending) { const r = myTurnPending; myTurnPending = null; humanLive = false; updateButtons(); updateChip(); paintHandStates(); r(mv); } }
   function whyNot(what) {
     if (!inHand || G.done) return;
     if (!humanLive) { toast('Hold on, it is not your turn yet.'); return; }
@@ -241,7 +259,7 @@
   let hintTimer = 0;
   function hint() {
     if (!(humanLive && inHand && !G.done)) return;
-    const r = AI.choose(G, 0, { skill: 1, bold: 0.45, patience: 0.5 });
+    const r = turnData().advice;
     if (r.pass) { hintSet = null; $('#statusChip').innerHTML = '<span class="you">💡 Coach says: pass. ' + r.why + '</span>'; }
     else { hintSet = new Set(r.cards); sel.clear(); r.cards.forEach(c => sel.add(c)); paintHandStates(); $('#statusChip').innerHTML = '<span class="you">💡 ' + E.name(r.combo) + '. ' + r.why + '</span>'; }
     paintHandStates(); updateButtons(); sfx('shine'); coachShown = r; renderCoach(); try { $('#panel').querySelector('[data-t=coach]').click(); } catch (e) { }
@@ -259,15 +277,15 @@
     const box = $('#t-coach'), my = humanLive && inHand && !G.done; let h = '';
     if (!inHand || !G.hands[0].length) { box.innerHTML = '<div class="card-b"><h4>Coach</h4><p>Deal a hand and the coach will tell you the cheapest way to win a trick, when to pass, and who is about to go out.</p></div>'; return; }
     const left = [1, 2, 3].map(s => ({ s, n: G.hands[s].length })), danger = left.filter(x => x.n <= 2);
-    if (danger.length) h += '<div class="card-b" style="border-color:#b4352e;background:#32140f"><h4 style="color:#ff9a90">Watch out</h4>' + danger.map(x => '<p><b>' + nameOf(x.s) + '</b> has ' + (x.n === 1 ? '<b class="bad">ONE card</b>' : '<b class="bad">two cards</b>') + '. ' + (x.n === 1 ? 'Do not lead a low single. ' + (G.R.guard ? 'The guard rule makes you play your highest.' : '') : 'They may be holding a pair: do not lead a low one.') + '</p>').join('') + '</div>';
+    if (danger.length) h += '<div class="card-b" style="border-color:#b4352e;background:#32140f"><h4 style="color:#ff9a90">Watch out</h4>' + danger.map(x => '<p><b>' + nameOf(x.s) + '</b> has ' + (x.n === 1 ? '<b class="bad">ONE card</b>' : '<b class="bad">two cards</b>') + '. ' + (x.n === 1 ? 'Do not lead a low single. ' + ((G.guardOn(0) && G.peekNext(0) === x.s) ? 'The guard rule: any single you play must be your highest.' : '') : 'They may be holding a pair: do not lead a low one.') + '</p>').join('') + '</div>';
     if (my) {
-      const legal = G.legal(0), show = cfg.coach === 'live' || coachShown;
-      if (cfg.coach === 'live' && !coachShown) coachShown = AI.choose(G, 0, { skill: 1, bold: 0.45, patience: 0.5 });
+      const legal = turnData().legal, show = cfg.coach === 'live' || coachShown;
+      if (cfg.coach === 'live' && !coachShown) coachShown = turnData().advice;
       h += '<div class="card-b"><h4>Your move <em>' + (G.table ? 'beat ' + E.name(G.table) : 'you lead') + '</em></h4>';
       if (show && coachShown) { const r = coachShown; h += '<div class="playrow"><div class="minis">' + (r.pass ? '<b class="mut">PASS</b>' : r.cards.map(c => cardNode(c).outerHTML).join('')) + '</div><small>' + (r.pass ? 'pass' : 'best') + '</small></div><p style="margin-top:8px">' + r.why + '</p>'; }
       else h += '<p>' + legal.length + ' play' + (legal.length === 1 ? '' : 's') + ' available' + (G.canPass(0) ? ', or you can pass.' : '.') + '</p><button class="btn-s" id="cShow">Show me the best play</button>';
       h += '</div>';
-      if (show && legal.length > 1) { const r = AI.choose(G, 0, { skill: 1, bold: 0.45, patience: 0.5 }); const top = (r.scored || []).filter(x => x.cb).sort((a, b) => b.v - a.v).slice(0, 5); h += '<div class="card-b"><h4>Other options</h4>' + top.map((x, i) => '<div class="playrow"><div class="minis">' + x.cb.cards.map(c => cardNode(c).outerHTML).join('') + '</div><small>' + (i === 0 ? 'top pick' : E.short(x.cb)) + '</small></div>').join('') + '</div>'; }
+      if (show && legal.length > 1) { const r = turnData().advice; const top = (r.scored || []).filter(x => x.cb).sort((a, b) => b.v - a.v).slice(0, 5); h += '<div class="card-b"><h4>Other options</h4>' + top.map((x, i) => '<div class="playrow"><div class="minis">' + x.cb.cards.map(c => cardNode(c).outerHTML).join('') + '</div><small>' + (i === 0 ? 'top pick' : E.short(x.cb)) + '</small></div>').join('') + '</div>'; }
     } else if (!danger.length) h += '<div class="card-b"><h4>Coach</h4><p>Watching the table. On your turn this shows your cheapest winning play, and tells you when passing is smarter.</p></div>';
     box.innerHTML = h; const b = $('#cShow', box); if (b) b.onclick = () => hint();
   }
@@ -278,14 +296,14 @@
     order.forEach(s => { h += '<span class="hd' + (s === 1 || s === 2 ? ' r' : '') + '" style="color:' + (s === 1 || s === 2 ? '#ff8a80' : '#cfd6d2') + '">' + E.SSYM[s] + '</span>'; for (let r = 0; r < 13; r++) { const c = r * 4 + s; h += '<span class="' + (mine.has(c) ? 'mine' : gone.has(c) ? 'gone' : '') + '">' + E.RN[r].replace('T', '10') + '</span>'; } });
     h += '</div><div class="legend"><span><i style="background:#e6c36a"></i>yours</span><span><i style="background:#00000060"></i>played</span><span><i style="background:#ffffff20"></i>unseen</span></div></div>';
     const unseen = G.unseen ? G.unseen(0) : [], twos = unseen.filter(c => (c >> 2) === 12).length, aces = unseen.filter(c => (c >> 2) === 11).length;
-    h += '<div class="card-b"><h4>Still out there</h4><p><b>' + twos + '</b> two' + (twos === 1 ? '' : 's') + ' and <b>' + aces + '</b> ace' + (aces === 1 ? '' : 's') + ' unseen. ' + (twos === 0 ? 'Every 2 is accounted for. Your highest card is the boss now.' : 'Somebody is holding a big card. It is not you.') + '</p><p class="mut">Cards left: ' + [1, 2, 3].map(s => nameOf(s) + ' ' + G.hands[s].length).join(' · ') + '</p></div>';
+    h += '<div class="card-b"><h4>Still out there</h4><p><b>' + twos + '</b> two' + (twos === 1 ? '' : 's') + ' and <b>' + aces + '</b> ace' + (aces === 1 ? '' : 's') + ' unseen. ' + (() => { const mine = G.hands[0], hiMine = mine.length ? Math.max.apply(null, mine.map(c => E.key(c, G.R))) : -1, hiOut = unseen.length ? Math.max.apply(null, unseen.map(c => E.key(c, G.R))) : -1; return !mine.length ? '' : hiMine > hiOut ? 'Nothing out there beats your best single. You hold the boss card.' : 'Somebody is still holding a single that beats your best.'; })() + '</p><p class="mut">Cards left: ' + [1, 2, 3].map(s => nameOf(s) + ' ' + G.hands[s].length).join(' · ') + '</p></div>';
     box.innerHTML = h;
   }
   function renderRulesTab() {
     const R = rules, pn = E.presetOf(R) === 'custom' ? 'Custom rules' : E.PRESETS[E.presetOf(R)].name, ord = R.suits.split('').map(ch => E.SSYM['cdhs'.indexOf(ch)]).join(' < ');
-    $('#t-rules').innerHTML = '<div class="card-b"><h4>How to win <em>' + pn + '</em></h4><p>Be the first to get rid of all 13 of your cards. Play a single card, a pair, three of a kind or a five-card hand, and everyone after you must play the same kind of hand, only higher, or pass.</p><p>The <b>2</b> is the highest card, then A K Q… down to the 3. Suits break ties: <b>' + ord + '</b>.</p></div>' +
+    $('#t-rules').innerHTML = '<div class="card-b"><h4>How to win <em>' + pn + '</em></h4><p>Be the first to get rid of all 13 of your cards. Play a single card, a pair, three of a kind or a five-card hand, and everyone after you must play the same number of cards, only higher, or pass.</p><p>The <b>2</b> is the highest card, then A K Q… down to the 3. Suits break ties: <b>' + ord + '</b>.</p></div>' +
       '<div class="card-b"><h4>Five-card hands <em>low → high</em></h4><table class="rk"><tr><td>Straight</td><td>five in a row' + (R.straights === 'hk' ? ' (2 can sit at either end of the low ones)' : ', no 2s') + '</td></tr><tr><td>Flush</td><td>five of one suit' + (R.flush === 'suit' ? ' — the suit decides first' : '') + '</td></tr><tr><td>Full house</td><td>three + two</td></tr><tr><td>Four of a kind</td><td>four + any card</td></tr><tr><td>Straight flush</td><td>the royalty</td></tr></table>' + (R.bombs ? '<p style="margin-top:8px"><b>Bombs are on:</b> four of a kind as four cards beats anything except a straight flush or a bigger bomb.</p>' : '') + '</div>' +
-      '<div class="card-b"><h4>This table</h4><table class="rk"><tr><td>Opening</td><td>' + (R.open ? 'must include the ' + E.label(E.lowestCard(R)) : 'any play') + '</td></tr><tr><td>Passing</td><td>' + (R.pass === 'lock' ? 'locks you out of the trick' : 'you can jump back in') + '</td></tr><tr><td>One card left</td><td>' + (R.guard ? 'next player must lead their highest single' : 'no guard rule') + '</td></tr><tr><td>Payout</td><td>per card left' + (R.mult ? ', bigger when stuck' : '') + (R.twos ? ', 2s count double' : '') + '</td></tr></table><p class="mut" style="margin-top:8px">Change any of this in ⚙ settings. Changes apply from the next hand.</p></div>';
+      '<div class="card-b"><h4>This table</h4><table class="rk"><tr><td>Opening</td><td>' + (R.open ? 'must include the ' + E.label(E.lowestCard(R)) : 'any play') + '</td></tr><tr><td>Passing</td><td>' + (R.pass === 'lock' ? 'locks you out of the trick' : 'you can jump back in') + '</td></tr><tr><td>One card left</td><td>' + (R.guard ? 'if the next player is down to one card, any single you play must be your highest' : 'no guard rule') + '</td></tr><tr><td>Payout</td><td>per card left' + (R.mult ? ', bigger when stuck' : '') + (R.twos ? ', 2s count double' : '') + '</td></tr></table><p class="mut" style="margin-top:8px">Change any of this in ⚙ settings. Changes apply from the next hand.</p></div>';
   }
   function renderStatsTab() {
     const s = stats, wr = s.hands ? Math.round(100 * s.wins / s.hands) : 0, avgLeft = s.losses ? (s.lostCards / s.losses).toFixed(1) : '–';
@@ -326,7 +344,7 @@
     const cb = ev.combo, two = cb.cards.some(c => (c >> 2) === 12), isBig = cb.n === 5 || cb.type === 'bomb';
     // the speaker's own line
     if (seat > 0) {
-      if (cb.type === 'quad' || cb.type === 'bomb') say(seat, 'quad', null, 1);
+      if (cb.type === 'quad' || cb.type === 'bomb') say(seat, 'quad', null, 1); else if (cb.type === 'sflush') say(seat, 'sflush', null, 1);
       else if (isBig) say(seat, 'big', null, 0.5);
       else if (two) say(seat, 'two', null, 0.4);
       else if (ev.leading && chance(0.12)) say(seat, 'lead');
@@ -341,6 +359,7 @@
     if (seat === 0 && G.table && ev.trick === (G.log.slice(-2)[0] || {}).trick) { const prev = G.log.slice(-2)[0]; if (prev && prev.type === 'play' && prev.seat > 0 && chance(0.28)) { say(prev.seat, 'beaten'); mood(prev.seat, ['glare', 'gasp', 'worry'], 1800); } }
     else if (seat > 0) { const prev = G.log.slice(-2)[0]; if (prev && prev.type === 'play' && prev.seat === 0 && chance(0.12)) { mood(seat, ['smirk', 'laugh'], 1500); } }
   }
+  let dreadTimer = 0;
   function dread(seat) {
     const t = $('#table'); let x, y;
     if (seat === 0) { const p = tPos($('#handRow')); x = p.x; y = p.y; } else { const p = tPos($('#seat' + seat)); x = p.x; y = p.y; }
@@ -348,7 +367,7 @@
     $$('.btseat').forEach(e => e.classList.remove('dreadseat')); if (seat > 0) $('#seat' + seat).classList.add('dreadseat');
     $('#dreadBan').textContent = seat === 0 ? 'YOU HAVE ONE CARD' : nameOf(seat).toUpperCase() + ' HAS ONE CARD';
     t.classList.add('dread'); sfx(seat === 0 ? 'shine' : 'drumroll'); fx('shock', x, y);
-    setTimeout(() => { t.classList.remove('dread'); $$('.btseat').forEach(e => e.classList.remove('dreadseat')); }, reduce ? 800 : 2600);
+    clearTimeout(dreadTimer); dreadTimer = setTimeout(() => { t.classList.remove('dread'); $$('.btseat').forEach(e => e.classList.remove('dreadseat')); }, reduce ? 800 : 2600);
   }
 
   /* ---------- a move happens ---------- */
@@ -367,7 +386,7 @@
     react(seat, ev);
     if (!ev.out) {
       const left = G.hands[seat].length;
-      if (left === 1 && !dreaded.has(seat)) { dreaded.add(seat); dread(seat); say(seat, 'last1', null, 1); announce('last1', null, 1); if (seat === 0) { const s = 1 + Math.floor(Math.random() * 3); setTimeout(() => say(s, 'youLast1', null, 0.8), 900); moodAll(['worry', 'gasp'], 2000, 0.8); } else { moodAll(['worry', 'gasp'], 1800, 0.5, seat); } }
+      if (left === 1 && !dreaded.has(seat)) { dreaded.add(seat); dread(seat); say(seat, 'last1', null, 1); announce('last1', null, 1); if (seat === 0) { const s = 1 + Math.floor(Math.random() * 3); later(() => say(s, 'youLast1', null, 0.8), 900); moodAll(['worry', 'gasp'], 2000, 0.8); } else { moodAll(['worry', 'gasp'], 1800, 0.5, seat); } }
       else if (left === 2 && !dreaded.has(seat + 10)) { dreaded.add(seat + 10); say(seat, 'last2', null, 0.7); announce('last2', null, 0.6); }
     }
     return ev;
@@ -389,13 +408,14 @@
   }
   async function humanMove() {
     hintSet = null; coachShown = null; humanLive = true; layoutHand();
-    const L = G.legal(0);
+    const L = turnData().legal;
     sfx('turn', L.length && L.some(cb => cb.cards.some(c => (c >> 2) >= 11)) ? 'hi' : undefined);
     updateChip(); updateButtons(); renderCoach(); paintHandStates();
     if (!L.length && G.canPass(0)) {
       $('#statusChip').innerHTML = '<span class="bad">Nothing in your hand beats ' + E.name(G.table) + '.' + (cfg.autopass ? ' Passing…' : '') + '</span>';
       if (cfg.autopass) { humanLive = false; updateButtons(); paintHandStates(); await sleep(1100); return { pass: true }; }
     }
+    clearTimeout(idleTimer); idleTimer = later(() => { if (humanLive) say(1 + Math.floor(Math.random() * 3), 'idle', null, 1); }, 25000);
     return waitHuman();
   }
   let handStake = cfg.stake;
@@ -444,13 +464,13 @@
     if (w === 0) {
       sfx('win'); sfx('potpush', net / stake); fx('fireworks', 3 + Math.min(3, stats.streak), W, H); fx('confetti', 90); fx('coins', wc.x, wc.y - 40, 16);
       if (stats.streak >= 2) { sfx('heat', Math.min(4, stats.streak + 1)); fx('flames', wc.x, wc.y, Math.min(3, stats.streak - 1), wc.x, wc.y); }
-      announce('youWin', null, 1); if (stats.streak >= 2) setTimeout(() => announce('streak'), 2500);
+      announce('youWin', null, 1); if (stats.streak >= 2) later(() => announce('streak'), 2500);
       for (let s = 1; s < 4; s++) { mood(s, ['lose', 'worry', 'glare', 'gasp'], 3000); }
       say(1 + Math.floor(Math.random() * 3), 'youWin', null, 1);
     } else {
       sfx('lose'); mood(w, ['win', 'laugh', 'smirk'], 4000); say(w, 'win', { n: 0 }, 1); announce('win', null, 0.8); fx('sparkles', wc.x, wc.y, 60, 20); fx('coins', wc.x, wc.y, 10);
-      const stuck = G.hands[0].length >= 8; if (stuck) { setTimeout(() => { fx('storm', tPos($('#handRow')).x, tPos($('#handRow')).y - 60); }, 400); const o = 1 + Math.floor(Math.random() * 3); setTimeout(() => say(o === w ? (w % 3) + 1 : o, 'youStuck', null, 1), 1600); announce('youStuck', null, 1); }
-      for (let s = 1; s < 4; s++) if (s !== w) { const stuckLeft = G.hands[s].length >= 8; if (stuckLeft && chance(0.6)) setTimeout(() => say(s, 'stuck', null, 1), 800 + s * 500); else if (chance(0.45)) setTimeout(() => say(s, 'lose', { w: nameOf(w) }, 1), 800 + s * 500); mood(s, ['lose', 'worry'], 2500); }
+      const stuck = G.hands[0].length >= 8; if (stuck) { later(() => { fx('storm', tPos($('#handRow')).x, tPos($('#handRow')).y - 60); }, 400); const o = 1 + Math.floor(Math.random() * 3); later(() => say(o === w ? (w % 3) + 1 : o, 'youStuck', null, 1), 1600); announce('youStuck', null, 1); }
+      for (let s = 1; s < 4; s++) if (s !== w) { const stuckLeft = G.hands[s].length >= 8; if (stuckLeft && chance(0.6)) later(() => say(s, 'stuck', null, 1), 800 + s * 500); else if (chance(0.45)) later(() => say(s, 'lose', { w: nameOf(w) }, 1), 800 + s * 500); mood(s, ['lose', 'worry'], 2500); }
     }
     await sleepRaw(reduce ? 200 : 2300);
     showResult(res, net, refilled);
@@ -464,7 +484,7 @@
         (s === w ? '<span class="good">out</span>' : '<div class="minis">' + G.hands[s].map(c => cardNode(c).outerHTML).join('') + '</div>') + '</td><td class="amt ' + (d > 0 ? 'good' : d < 0 ? 'bad' : '') + '">' + (s === w ? sg(d) : sg(d) + '<br><small class="mut" style="font:600 10px Inter">' + det.left + ' left' + (det.mult > 1 ? ' ×' + det.mult : '') + '</small>') + '</td></tr>';
     }
     const kind = y ? 'youWin' : G.hands[0].length >= 8 ? 'youLoseBig' : 'youLoseSmall';
-    const bonus = y && stats.streak >= 3 ? CASTX.summary('streak', { n: stats.streak }) : refilled ? CASTX.summary('broke') : '';
+    const bonus = y && stats.streak >= 3 ? CASTX.summary('streak', { n: stats.streak }) : refilled ? CASTX.summary('broke') : y && res.delta[0] >= 20 ? CASTX.summary('bigWin') : '';
     openSheet('<h2 class="winhead ' + (y ? 'y' : 'n') + '">' + (y ? 'You went out first!' : nameOf(w) + ' goes out') + '</h2><p class="lead">' + (net >= 0 ? 'You collect ' : 'You pay ') + '<b class="' + (net >= 0 ? 'good' : 'bad') + '">' + sg(net) + '</b> · bankroll ' + fmt(cfg.bank) + '</p>' +
       '<table class="tally">' + rows + '</table><div class="bigline">' + CASTX.summary(kind) + (bonus ? ' ' + bonus : '') + '</div><div class="tipline"><b>Tip:</b> ' + CASTX.tip() + '</div>' +
       '<div class="sheetbtns"><button class="act ghost" id="rSet"><span>⚙ Rules</span></button><button class="act raise" id="rNext"><span>Next hand</span><kbd>Space</kbd></button></div>');
@@ -479,9 +499,9 @@
     const tog = (id, on) => '<button class="tog' + (on ? ' on' : '') + '" data-k="' + id + '" aria-pressed="' + !!on + '"></button>';
     openSheet('<h2>Big Two <em>rules &amp; style</em></h2><p class="lead">Pick a preset, then tweak anything. Rule changes start with the next hand.</p>' +
       '<div class="pres">' + Object.keys(E.PRESETS).map(id => '<button data-pre="' + id + '"' + (pid === id ? ' class="on"' : '') + '>' + E.PRESETS[id].name + '<small>' + E.PRESETS[id].blurb + '</small></button>').join('') + '</div>' +
-      '<div class="row2"><div>Suit order<small>Low → high. Only matters on ties.</small></div>' + seg('suits', [['dchs', '♦ ♣ ♥ ♠'], ['cdhs', '♣ ♦ ♥ ♠'], ['cshd', '♣ ♠ ♥ ♦']], R.suits) + '</div>' +
+      '<div class="row2"><div>Suit order<small>Low → high. Breaks ties between equal cards.</small></div>' + seg('suits', [['dchs', '♦ ♣ ♥ ♠'], ['cdhs', '♣ ♦ ♥ ♠'], ['cshd', '♣ ♠ ♥ ♦']], R.suits) + '</div>' +
       '<div class="row2"><div>Straights<small>Whether a 2 can sit in a straight</small></div>' + seg('straights', [['hk', 'A-2-3-4-5 &amp; 2-3-4-5-6'], ['plain', '3 to A only']], R.straights) + '</div>' +
-      '<div class="row2"><div>Flushes<small>What decides between two flushes</small></div>' + seg('flush', [['rank', 'Highest card'], ['suit', 'Suit first']], R.flush) + '</div>' +
+      '<div class="row2"><div>Flushes<small>Ranks first: compare the cards from the top down, suit last. Suit first: suit decides, then ranks.</small></div>' + seg('flush', [['rank', 'Ranks first'], ['suit', 'Suit first']], R.flush) + '</div>' +
       '<div class="row2"><div>Bombs<small>Four of a kind as four cards beats anything but a straight flush</small></div>' + tog('bombs', R.bombs) + '</div>' +
       '<div class="row2"><div>Passing<small>Locked out for the trick, or free to jump back in</small></div>' + seg('pass', [['lock', 'Locked out'], ['free', 'Free']], R.pass) + '</div>' +
       '<div class="row2"><div>Guard rule<small>Next player on one card: a single must be your highest</small></div>' + tog('guard', R.guard) + '</div>' +
@@ -522,7 +542,7 @@
   function howto(done) {
     openSheet('<div class="howto"><h2>Welcome to <em>Big Two</em></h2><p class="lead">Be the first to get rid of all 13 of your cards. That is the whole game. The rest is pride.</p><ol>' +
       '<li><b>Tap cards</b> to pick them, then <b>Play</b>. A single, a pair, three of a kind, or a five-card hand (straight, flush, full house…).</li>' +
-      '<li><b>Beat the table.</b> Whatever is in the middle, you must answer with the same kind of hand, only higher. Or <b>Pass</b>.</li>' +
+      '<li><b>Beat the table.</b> Whatever is in the middle, answer with the same number of cards, only higher (among five-card hands a flush beats a straight, and so on up). Or <b>Pass</b>.</li>' +
       '<li><b>The 2 is the highest card.</b> Yes. Then Ace, King, down to 3. Suits break ties: ♦ ♣ ♥ ♠.</li>' +
       '<li><b>Smart sort</b> groups your hand into pairs and runs. The <b>💡 Hint</b> button shows the cheapest winning play. The bots are rude about it either way.</li></ol>' +
       '<div class="sheetbtns"><button class="act ghost" id="hRules"><span>⚙ House rules</span></button><button class="act raise" id="hGo"><span>Deal me in</span></button></div></div>');
@@ -544,6 +564,6 @@
     const ready = () => { openSheet('<h2>Ready to <em>climb</em>?</h2><p class="lead">' + fmt(cfg.bank) + ' bankroll · ' + (E.presetOf(rules) === 'custom' ? 'house rules' : E.PRESETS[E.presetOf(rules)].name) + ' · ' + cfg.opps.map(i => CASTX.byId[i].name).join(', ') + ' are waiting.</p><div class="sheetbtns"><button class="act ghost" id="gSet"><span>⚙ Rules</span></button><button class="act raise" id="gGo"><span>Deal</span><kbd>Space</kbd></button></div>'); $('#gGo').onclick = () => { closeSheet(); go(); }; $('#gSet').onclick = () => settings(ready); };
     if (!cfg.seen) howto(go); else ready();
   }
-  PM.bigtwo = { G, cfg: () => cfg, stats: () => stats, rules: () => rules, layoutHand, sel, state: () => ({ inHand, busy, TOK, humanLive }), _runHand: runHand, _dread: dread };
+  PM.bigtwo = { perf, G, cfg: () => cfg, stats: () => stats, rules: () => rules, layoutHand, sel, state: () => ({ inHand, busy, TOK, humanLive }), _runHand: runHand, _dread: dread };
   init();
 })();
