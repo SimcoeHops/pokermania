@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<script>/* freshness check: if the server's build differs from this page's build, reload once with a cache-busting URL */
+(function(){var T='19 Dec 22:14 CST';var B='336461261';window.PM_V=B;window.PM_T=T;document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('build');if(e){e.textContent='build '+B.slice(-6)+' · '+T;var h=document.querySelector('header'),f=function(){var sb=document.getElementById('sessBar'),r=(sb&&sb.offsetParent!==null?sb:h);if(r)e.style.top=Math.round(r.getBoundingClientRect().bottom+3)+'px'};f();addEventListener('resize',f);setInterval(f,1200)}});fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(j.v!==B&&sessionStorage.getItem('pm.reload')!==j.v){sessionStorage.setItem('pm.reload',j.v);var u=new URL(location.href);u.searchParams.set('b',j.v);location.replace(u.href)}}).catch(function(){})})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05100b">
+<title>PokerMania Big Two — the climbing card game with a sense of humor</title>
+<meta property="og:type" content="website"><meta property="og:title" content="PokerMania Big Two — the climbing card game with a sense of humor"><meta property="og:description" content="Big Two (Deuces, Pusoy Dos) against a table of characters. Smart sort, a friendly coach, house-rule presets. Free. Play money."><meta property="og:image" content="https://simcoehops.github.io/pokermania/assets/gfx/og_card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://simcoehops.github.io/pokermania/assets/gfx/og_card.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css?v=336461261">
+<link rel="stylesheet" href="bigtwo/css/bt.css?v=336461261">
+</head>
+<body class="bt th-classic">
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="spade">♦</span><b>BIG <em>TWO</em></b><small>Climb. Dump. Boast.</small></div>
+    <div class="pills btpills">
+      <span class="pill" id="pRules" title="Table rules">Hong Kong</span>
+      <span class="pill gold" id="pBank">$0</span>
+    </div>
+    <div class="tools">
+      <a class="ic" href="./" title="Back to the lobby" aria-label="Back to the lobby">⌂</a>
+      <button class="ic wide" id="bPanel" aria-label="Open the coach panel">Coach</button>
+      <button class="ic" id="bSound" title="Sound" aria-label="Toggle sound">🔊</button>
+      <button class="ic" id="bSettings" title="Rules, table and style" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+  <main>
+    <section id="tableWrap">
+      <div id="table">
+        <div class="btfelt"><div class="btfelt-tex"></div><div class="btmark">二</div></div>
+        <div id="annc" aria-live="polite"><span class="anp"><img id="anImg" alt=""></span><span id="anTx"></span></div>
+        <div id="board"><div id="oldPlays"></div><div id="curPlay"></div><div id="playTag"></div></div>
+        <div class="btseat s2" id="seat2"></div>
+        <div class="btseat s1" id="seat1"></div>
+        <div class="btseat s3" id="seat3"></div>
+        <div id="turnTag"></div>
+        <div id="dreadVig"></div><div id="dreadBan"></div>
+      </div>
+      <div id="handBar">
+        <div id="statusChip"></div>
+        <div id="handWrap"><div id="handRow"></div></div>
+        <div id="btnRow">
+          <button class="act fold" id="bPass"><span>Pass</span><kbd>P</kbd></button>
+          <button class="act ghost" id="bClear"><span>Clear</span><kbd>Esc</kbd></button>
+          <button class="act ghost" id="bHint"><span>💡 Hint</span><kbd>H</kbd></button>
+          <button class="act raise" id="bPlay"><span>Play</span><kbd>↵</kbd></button>
+        </div>
+        <div id="sortRow"><span>Sort</span><button data-sort="rank">Rank</button><button data-sort="suit">Suit</button><button data-sort="smart">Smart</button></div>
+      </div>
+    </section>
+    <aside id="panel">
+      <nav class="tabs"><button data-t="coach" class="on">Coach</button><button data-t="cards">Cards</button><button data-t="rules">Rules</button><button data-t="stats">Stats</button><button class="x" id="pClose" aria-label="Close">✕</button></nav>
+      <div class="pbody">
+        <div class="tab on" id="t-coach"></div><div class="tab" id="t-cards"></div><div class="tab" id="t-rules"></div><div class="tab" id="t-stats"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<div id="build" aria-hidden="true"></div>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/avframes.js"></script>
+<script src="js/cardsvg.js"></script>
+<script src="bigtwo/js/engine.js"></script>
+<script src="bigtwo/js/ai.js"></script>
+<script src="bigtwo/js/lines.js"></script>
+<script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("../sw.js?v="+window.PM_V).catch(function(){})})</script>
+<script src="bigtwo/js/bt.js"></script>
+</body>
+</html>
