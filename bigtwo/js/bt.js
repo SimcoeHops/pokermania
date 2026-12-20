@@ -15,7 +15,15 @@
 
   /* ---------- saved settings and stats ---------- */
   const DEFS = { rules: {}, theme: 'classic', announcer: 'bubbles', speed: 'normal', stake: 5, ghost: true, autopass: true, sort: 'rank', sound: true, fx: true, coach: 'ask', opps: null, bank: 500, seen: false, talk: true };
-  const load = (k, d) => { try { return Object.assign({}, d, JSON.parse(localStorage.getItem(KEY + '.' + k) || '{}')); } catch (e) { return Object.assign({}, d); } };
+  /* valid JSON of the wrong shape must never stop the game from starting: keep only fields whose type matches the default */
+  const load = (k, d) => {
+    let o = {}; try { const j = JSON.parse(localStorage.getItem(KEY + '.' + k) || '{}'); if (j && typeof j === 'object' && !Array.isArray(j)) o = j; } catch (e) { }
+    const r = Object.assign({}, d);
+    Object.keys(d).forEach(f => { const v = o[f], t = d[f]; if (v === undefined || v === null) return; if (Array.isArray(t)) { if (Array.isArray(v)) r[f] = v; } else if (typeof t === 'number') { if (typeof v === 'number' && isFinite(v)) r[f] = v; } else if (typeof t === 'object') { if (typeof v === 'object' && !Array.isArray(v)) r[f] = v; } else if (typeof v === typeof t) r[f] = v; });
+    if (Array.isArray(r.hist)) r.hist = r.hist.filter(x => typeof x === 'number' && isFinite(x));
+    if (r.opps === null && Array.isArray(o.opps)) r.opps = o.opps;
+    return r;
+  };
   let cfg = load('cfg', DEFS);
   let stats = load('stats', { hands: 0, wins: 0, losses: 0, net: 0, streak: 0, best: 0, bigWin: 0, lostCards: 0, hist: [], quads: 0, twos: 0 });
   const save = () => { try { localStorage.setItem(KEY + '.cfg', JSON.stringify(cfg)); localStorage.setItem(KEY + '.stats', JSON.stringify(stats)); } catch (e) { } };
@@ -27,7 +35,9 @@
   const G = new E.Game(rules, PM.rng);
   let TOK = 0, humanLive = false, sel = new Set(), hintSet = null, myTurnPending = null, sortMode = cfg.sort, busy = false, inHand = false, handLeader, streakShown = 0;
   let dreaded = new Set(), cardEls = new Map(), lastRows = [], seatFace = {}, bubTimer = {}, anTimer = 0, anFlick = 0, lastRoast = 0, sheetOpen = false;
-  const persona = i => CASTX.byId[cfg.opps[i - 1]];
+  const onTap = (el, fn) => el.addEventListener('click', fn);
+  let handOpps = cfg.opps.slice();   /* the faces at the table for the hand in progress; a reroll waits for the next deal */
+  const persona = i => CASTX.byId[handOpps[i - 1]];
   const sleep = ms => { const t = TOK; return sleepRaw(ms * ({ chill: 1.5, normal: 1, fast: 0.45 }[cfg.speed] || 1)).then(() => { if (t !== TOK) throw 'stale'; }); };
   const SEATN = ['You', 'p1', 'p2', 'p3'], nameOf = s => s === 0 ? 'You' : persona(s).name;
 
@@ -92,18 +102,18 @@
   /* ---------- the hand row ---------- */
   function handOrder() {
     const h = G.hands[0].slice();
-    if (sortMode === 'suit') return h.sort((a, b) => (rules.sr[a & 3] - rules.sr[b & 3]) || (E.key(a, rules) - E.key(b, rules))).map(c => ({ c }));
+    if (sortMode === 'suit') return h.sort((a, b) => (G.R.sr[a & 3] - G.R.sr[b & 3]) || (E.key(a, G.R) - E.key(b, G.R))).map(c => ({ c }));
     if (sortMode === 'smart' && h.length >= 2) {
-      const pl = AI.planner(h, rules), parts = pl.partition(); const rank = cb => cb.n >= 5 ? 0 : cb.n === 3 ? 1 : cb.n === 4 ? 1 : cb.n === 2 ? 2 : 3;
+      const pl = AI.planner(h, G.R), parts = pl.partition(); const rank = cb => cb.n >= 5 ? 0 : cb.n === 3 ? 1 : cb.n === 4 ? 1 : cb.n === 2 ? 2 : 3;
       const labels = { 0: '', 1: 'Triple', 2: 'Pair', 3: 'Singles' }, groups = [{ k: 3, cards: [] }];
       parts.filter(cb => cb.n > 1).sort((a, b) => rank(a) - rank(b) || a.key - b.key).forEach(cb => groups.push({ k: rank(cb), cb, cards: cb.cards.slice() }));
       parts.filter(cb => cb.n === 1).forEach(cb => groups[0].cards.push(cb.cards[0]));
-      groups[0].cards.sort((a, b) => E.key(a, rules) - E.key(b, rules));
+      groups[0].cards.sort((a, b) => E.key(a, G.R) - E.key(b, G.R));
       const out = []; const ordered = groups.slice(1).concat(groups[0]).filter(g => g.cards.length);
       ordered.forEach((g, gi) => g.cards.forEach((c, i) => out.push({ c, gap: i === 0 && gi > 0, label: i === 0 ? (g.cb ? ({ straight: 'Run', flush: 'Flush', full: 'Full house', quad: 'Four+1', sflush: 'Str. flush', bomb: 'Bomb', pair: 'Pair', triple: 'Triple' })[g.cb.type] : 'Singles') : '' })));
       return out;
     }
-    return h.sort((a, b) => E.key(a, rules) - E.key(b, rules)).map(c => ({ c }));
+    return h.sort((a, b) => E.key(a, G.R) - E.key(b, G.R)).map(c => ({ c }));
   }
   let fitCW = 60;
   function layoutHand(animateIn) {
@@ -166,8 +176,8 @@
     else if (!my) { const s = G.turn; h = '<span>' + nameOf(s) + ' is thinking…</span>'; }
     else {
       const guardNote = G.guardOn(0) ? ' · ' + nameOf(G.peekNext(0)) + ' has one card: singles must be your highest' : '';
-      if (!sel.size) h = '<span class="you">' + (G.openPending ? 'You start. Include the ' + E.label(E.lowestCard(rules)) : G.table ? 'Beat ' + E.name(G.table) + ' or pass' : 'You lead — play anything') + guardNote + '</span>';
-      else { const cb = E.classify([...sel], rules), why = G.why(0, [...sel]);
+      if (!sel.size) h = '<span class="you">' + (G.openPending ? 'You start. Include the ' + E.label(E.lowestCard(G.R)) : G.table ? 'Beat ' + E.name(G.table) + ' or pass' : 'You lead — play anything') + guardNote + '</span>';
+      else { const cb = E.classify([...sel], G.R), why = G.why(0, [...sel]);
         if (!cb) h = '<span>' + (sel.size === 1 ? '' : 'Not a play yet — ') + (why || '') + '</span>';
         else if (why) h = '<span class="bad">' + E.name(cb) + ' — ' + why + '</span>';
         else h = '<span class="good">✓ ' + E.name(cb) + (G.table ? ' beats ' + E.name(G.table) : '') + '</span>'; }
@@ -182,15 +192,6 @@
   }
   function waitHuman() { return new Promise(res => { myTurnPending = res; }); }
   function submit(mv) { if (myTurnPending) { const r = myTurnPending; myTurnPending = null; humanLive = false; updateButtons(); updateChip(); paintHandStates(); r(mv); } }
-  /* Taps fire on pointerup (iOS drops clicks when the layout moves under a finger); the click that follows is ignored. */
-  let lastTap = 0;
-  function onTap(el, fn) {
-    let sx = 0, sy = 0, down = false;
-    el.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; });
-    el.addEventListener('pointercancel', () => { down = false; });
-    el.addEventListener('pointerup', e => { if (!down) return; down = false; if (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12) return; lastTap = Date.now(); fn(e); });
-    el.addEventListener('click', e => { if (Date.now() - lastTap < 600) return; fn(e); });
-  }
   function whyNot(what) {
     if (!inHand || G.done) return;
     if (!humanLive) { toast('Hold on, it is not your turn yet.'); return; }
@@ -198,24 +199,30 @@
     if (!sel.size) { toast('Tap the cards you want to play first.'); return; }
     toast(G.why(0, [...sel]) || 'That is not a legal play.'); sfx('fold');
   }
-  onTap($('#bPlay'), () => { if ($('#bPlay').classList.contains('off')) return whyNot('play'); submit({ cards: [...sel] }); });
-  onTap($('#bPass'), () => { if ($('#bPass').classList.contains('off')) return whyNot('pass'); submit({ pass: true }); });
+  function tryPlay() {
+    const cards = [...sel];
+    if (!humanLive || !inHand || G.done || !cards.length || G.why(0, cards)) return whyNot('play');
+    submit({ cards });
+  }
+  onTap($('#bPlay'), tryPlay);
+  onTap($('#bPass'), () => { if (!humanLive || !inHand || G.done || !G.canPass(0)) return whyNot('pass'); submit({ pass: true }); });
   onTap($('#bClear'), () => { sel.clear(); hintSet = null; paintHandStates(); updateChip(); updateButtons(); renderCoach(); });
   onTap($('#bHint'), () => hint());
   $$('#sortRow button').forEach(b => b.onclick = () => { sortMode = b.dataset.sort; cfg.sort = sortMode; save(); paintSort(); layoutHand(); });
   const paintSort = () => $$('#sortRow button').forEach(b => b.classList.toggle('on', b.dataset.sort === sortMode));
+  let hintTimer = 0;
   function hint() {
     if (!(humanLive && inHand && !G.done)) return;
     const r = AI.choose(G, 0, { skill: 1, bold: 0.45, patience: 0.5 });
     if (r.pass) { hintSet = null; $('#statusChip').innerHTML = '<span class="you">💡 Coach says: pass. ' + r.why + '</span>'; }
-    else { hintSet = new Set(r.cards); sel.clear(); paintHandStates(); $('#statusChip').innerHTML = '<span class="you">💡 ' + E.name(r.combo) + '. ' + r.why + '</span>'; }
-    paintHandStates(); sfx('shine'); coachShown = r; renderCoach(); try { $('#panel').querySelector('[data-t=coach]').click(); } catch (e) { }
-    setTimeout(() => { hintSet = null; paintHandStates(); if (humanLive) updateChip(); }, 5200);
+    else { hintSet = new Set(r.cards); sel.clear(); r.cards.forEach(c => sel.add(c)); paintHandStates(); $('#statusChip').innerHTML = '<span class="you">💡 ' + E.name(r.combo) + '. ' + r.why + '</span>'; }
+    paintHandStates(); updateButtons(); sfx('shine'); coachShown = r; renderCoach(); try { $('#panel').querySelector('[data-t=coach]').click(); } catch (e) { }
+    clearTimeout(hintTimer); hintTimer = setTimeout(() => { hintSet = null; paintHandStates(); if (humanLive) updateChip(); }, 5200);
   }
   document.addEventListener('keydown', e => {
     if (sheetOpen) { if (e.key === ' ' || e.key === 'Enter') { const b = $('#sheet .act.raise, #sheet .act.call'); if (b && e.target.tagName !== 'BUTTON') { e.preventDefault(); b.click(); } } return; }
     if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
-    if (e.key === 'Enter') { e.preventDefault(); $('#bPlay').click(); } else if (e.key === 'p' || e.key === 'P') $('#bPass').click(); else if (e.key === 'Escape') $('#bClear').click(); else if (e.key === 'h' || e.key === 'H') $('#bHint').click();
+    if (e.key === 'Enter') { if (e.target.closest && e.target.closest('button,a,select,textarea')) return; e.preventDefault(); tryPlay(); } else if (e.key === 'p' || e.key === 'P') $('#bPass').click(); else if (e.key === 'Escape') $('#bClear').click(); else if (e.key === 'h' || e.key === 'H') $('#bHint').click();
   });
 
   /* ---------- panel ---------- */
@@ -224,7 +231,7 @@
     const box = $('#t-coach'), my = humanLive && inHand && !G.done; let h = '';
     if (!inHand || !G.hands[0].length) { box.innerHTML = '<div class="card-b"><h4>Coach</h4><p>Deal a hand and the coach will tell you the cheapest way to win a trick, when to pass, and who is about to go out.</p></div>'; return; }
     const left = [1, 2, 3].map(s => ({ s, n: G.hands[s].length })), danger = left.filter(x => x.n <= 2);
-    if (danger.length) h += '<div class="card-b" style="border-color:#b4352e;background:#32140f"><h4 style="color:#ff9a90">Watch out</h4>' + danger.map(x => '<p><b>' + nameOf(x.s) + '</b> has ' + (x.n === 1 ? '<b class="bad">ONE card</b>' : '<b class="bad">two cards</b>') + '. ' + (x.n === 1 ? 'Do not lead a low single. ' + (rules.guard ? 'The guard rule makes you play your highest.' : '') : 'They may be holding a pair: do not lead a low one.') + '</p>').join('') + '</div>';
+    if (danger.length) h += '<div class="card-b" style="border-color:#b4352e;background:#32140f"><h4 style="color:#ff9a90">Watch out</h4>' + danger.map(x => '<p><b>' + nameOf(x.s) + '</b> has ' + (x.n === 1 ? '<b class="bad">ONE card</b>' : '<b class="bad">two cards</b>') + '. ' + (x.n === 1 ? 'Do not lead a low single. ' + (G.R.guard ? 'The guard rule makes you play your highest.' : '') : 'They may be holding a pair: do not lead a low one.') + '</p>').join('') + '</div>';
     if (my) {
       const legal = G.legal(0), show = cfg.coach === 'live' || coachShown;
       if (cfg.coach === 'live' && !coachShown) coachShown = AI.choose(G, 0, { skill: 1, bold: 0.45, patience: 0.5 });
@@ -291,7 +298,7 @@
     const cb = ev.combo, two = cb.cards.some(c => (c >> 2) === 12), isBig = cb.n === 5 || cb.type === 'bomb';
     // the speaker's own line
     if (seat > 0) {
-      if (cb.type === 'quad' || cb.type === 'bomb' || cb.type === 'sflush') say(seat, 'quad', null, 1);
+      if (cb.type === 'quad' || cb.type === 'bomb') say(seat, 'quad', null, 1);
       else if (isBig) say(seat, 'big', null, 0.5);
       else if (two) say(seat, 'two', null, 0.4);
       else if (ev.leading && chance(0.12)) say(seat, 'lead');
@@ -318,7 +325,8 @@
 
   /* ---------- a move happens ---------- */
   async function doPlay(seat, cards) {
-    const cb = E.classify(cards, rules); let from = null;
+    const cb = E.classify(cards, G.R); let from = null;
+    if (!cb || G.why(seat, cards)) throw new Error('rejected play');
     if (seat === 0) from = cb.cards.map(c => cardEls.get(c) ? rectOf(cardEls.get(c)) : null);
     if (from && from.some(x => !x)) from = null;
     const ev = G.play(seat, cards);
@@ -327,7 +335,7 @@
     const was = $('#playTag'); was.classList.remove('on');
     await showPlay(seat, cb, from); playFx(seat, cb, ev);
     if (seat > 0) paintCount(seat);
-    if (cb.type === 'quad') stats.quads += seat === 0 ? 1 : 0; if (seat === 0 && cb.cards.some(c => (c >> 2) === 12)) stats.twos++;
+    if (seat === 0) { if (cb.type === 'quad' || cb.type === 'bomb') stats.quads++; stats.twos += cb.cards.filter(c => (c >> 2) === 12).length; }
     react(seat, ev);
     if (!ev.out) {
       const left = G.hands[seat].length;
@@ -352,19 +360,21 @@
     return mv;
   }
   async function humanMove() {
-    hintSet = null; coachShown = null; humanLive = true; if (sel.size && G.why(0, [...sel])) sel.clear(); layoutHand();
+    hintSet = null; coachShown = null; humanLive = true; layoutHand();
     const L = G.legal(0);
     sfx('turn', L.length && L.some(cb => cb.cards.some(c => (c >> 2) >= 11)) ? 'hi' : undefined);
     updateChip(); updateButtons(); renderCoach(); paintHandStates();
     if (!L.length && G.canPass(0)) {
       $('#statusChip').innerHTML = '<span class="bad">Nothing in your hand beats ' + E.name(G.table) + '.' + (cfg.autopass ? ' Passing…' : '') + '</span>';
-      if (cfg.autopass) { await sleep(1100); humanLive = false; updateButtons(); paintHandStates(); return { pass: true }; }
+      if (cfg.autopass) { humanLive = false; updateButtons(); paintHandStates(); await sleep(1100); return { pass: true }; }
     }
     return waitHuman();
   }
-  async function runHand() {
+  let handStake = cfg.stake;
+  function runHand() { return runHandInner().catch(e => { if (e !== 'stale') console.error(e); }); }
+  async function runHandInner() {
     const my = ++TOK; inHand = false; humanLive = false; sel.clear(); hintSet = null; coachShown = null; dreaded = new Set(); clearBoard(); busy = true;
-    G.R = rules; G.deal(handLeader); const first = G.starter;
+    G.R = E.makeRules(rules); handStake = cfg.stake; handOpps = cfg.opps.slice(); buildSeats(); G.deal(handLeader); const first = G.starter;
     cardEls.forEach(el => el.remove()); cardEls.clear(); $('#handRow').textContent = '';
     for (let s = 1; s < 4; s++) { seatFace[s] = ''; paintAvatar(s); $('#seat' + s).classList.remove('passed', 'turn', 'dreadseat'); $('#bub' + s).classList.remove('on'); const n = $('#seat' + s + ' .n'); n.textContent = '0'; $('#seat' + s + ' .stackback').textContent = ''; }
     paintBank(); sfx('shuffle'); announce('deal', null, 0.9); say(1 + Math.floor(Math.random() * 3), 'deal', null, 0.6);
@@ -373,7 +383,7 @@
     for (let s = 1; s < 4; s++) paintCount(s);
     await sleep(350);
     inHand = true; busy = false; refreshPanel(); paintTurn();
-    { const t = $('#playTag'); t.textContent = G.openPending ? nameOf(first) + (first === 0 ? ' start' : ' starts') + ' with the ' + E.label(E.lowestCard(rules)) : nameOf(first) + (first === 0 ? ' lead' : ' leads'); t.classList.add('on'); }
+    { const t = $('#playTag'); t.textContent = G.openPending ? nameOf(first) + (first === 0 ? ' start' : ' starts') + ' with the ' + E.label(E.lowestCard(G.R)) : nameOf(first) + (first === 0 ? ' lead' : ' leads'); t.classList.add('on'); }
     try {
       while (!G.done) {
         const s = G.turn; paintTurn(); updateChip(); updateButtons(); renderCardsTab(); paintHandStates();
@@ -384,16 +394,17 @@
           await sleep(rnd(650, 1350) * (G.hands[s].length <= 3 ? 1.25 : 1)); mv = await botMove(s);
         }
         if (TOK !== my) return;
+        if (s === 0 && !mv.pass && (!mv.cards || !mv.cards.length || G.why(0, mv.cards))) { toast('That is not a legal play. Pick again.'); continue; }
         if (mv.pass) await doPass(s); else { const ev = await doPlay(s, mv.cards); if (ev.out) { await finish(ev); return; } }
         if (TOK !== my) return;
         await sleep(160);
       }
-    } catch (e) { if (e !== 'stale') { console.error(e); toast('Something odd happened. Dealing again.'); setTimeout(() => runHand(), 800); } }
+    } catch (e) { if (e !== 'stale') { console.error(e); toast('Something odd happened. Dealing again.'); setTimeout(() => { if (TOK === my) runHand(); }, 800); } }
   }
 
   /* ---------- the end of a hand ---------- */
   async function finish(ev) {
-    inHand = false; humanLive = false; const res = ev.result, w = res.winner, stake = cfg.stake; paintTurn(); updateButtons(); updateChip();
+    inHand = false; humanLive = false; const res = ev.result, w = res.winner, stake = handStake; res.stake = stake; paintTurn(); updateButtons(); updateChip();
     const net = res.delta[0] * stake; cfg.bank += net; stats.hands++; stats.net += net;
     let refilled = false;
     if (w === 0) { stats.wins++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); stats.bigWin = Math.max(stats.bigWin, net); } else { stats.losses++; stats.streak = 0; stats.lostCards += G.hands[0].length; }
@@ -420,7 +431,7 @@
     lastRes = [res, net, refilled]; const w = res.winner, y = w === 0;
     let rows = '';
     for (let s = 0; s < 4; s++) {
-      const p = s === 0 ? null : persona(s), d = res.delta[s] * cfg.stake, det = res.detail[s];
+      const p = s === 0 ? null : persona(s), d = res.delta[s] * (res.stake || handStake), det = res.detail[s];
       rows += '<tr><td><div class="who">' + (p ? '<img src="assets/avatars/' + p.id + '.jpg" alt="">' : '<img src="assets/avatars/hero_pro.jpg" alt="" onerror="this.style.visibility=\'hidden\'">') + '<span>' + (p ? p.name : 'You') + (s === w ? ' 🏆' : '') + '</span></div></td><td class="left">' +
         (s === w ? '<span class="good">out</span>' : '<div class="minis">' + G.hands[s].map(c => cardNode(c).outerHTML).join('') + '</div>') + '</td><td class="amt ' + (d > 0 ? 'good' : d < 0 ? 'bad' : '') + '">' + (s === w ? sg(d) : sg(d) + '<br><small class="mut" style="font:600 10px Inter">' + det.left + ' left' + (det.mult > 1 ? ' ×' + det.mult : '') + '</small>') + '</td></tr>';
     }
@@ -474,7 +485,7 @@
       cfg[k] = on; if (k === 'sound') { PM.sfx.set(on); $('#bSound').textContent = on ? '🔊' : '🔇'; } if (k === 'fx') fx('enable', on); save(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); paintHandStates();
     });
     $$('[data-th]', sheet).forEach(b => b.onclick = () => { cfg.theme = b.dataset.th; save(); applyTheme(); $$('[data-th]', sheet).forEach(x => x.classList.toggle('on', x === b)); });
-    $('#shufOpps').onclick = () => { cfg.opps = pickOpps(); save(); buildSeats(); for (let s = 1; s < 4; s++) paintCount(s); settings(after); toast('New faces at the table.'); };
+    $('#shufOpps').onclick = () => { cfg.opps = pickOpps(); save(); settings(after); toast('New faces arrive with the next hand.'); };
     $('#sDone').onclick = () => { closeSheet(); refreshPanel(); after && after(); };
   }
   function applyTheme() { document.body.classList.remove('th-classic', 'th-jade', 'th-night'); document.body.classList.add('th-' + cfg.theme); fx('theme', { classic: 'vegas', jade: 'jade', night: 'royal' }[cfg.theme]); }

@@ -39,7 +39,7 @@
         last1: ['One card, partner. Just one.', 'Down to one. Do not look at me like that.'],
         win: ['That is how it is done in Amarillo.', 'Out! Somebody get this man a steak.', 'I would like to thank my mother and my stubbornness.'],
         lose: ['{w}. Alright. Alright. I am not mad. I am stoic.', 'Well, shoot. Good game, {w}.'],
-        stuck: ['Eleven cards. I will be in the car.', 'That hurt more than a Cowboys loss.'],
+        stuck: ['So many cards. I will be in the car.', 'That hurt more than a Cowboys loss.'],
         beaten: ['Oh, you want to play THAT way.', 'Fine. Take it. It is just a trick.'],
         youBig: ['Dang. That was nice.', 'Now that is a play you do not see every day.'],
         youLast1: ['One card? Well, I did not like this game anyway.', 'You are on one. I am sweating through my hat.'],
@@ -82,7 +82,7 @@
         stuck: ['So many cards! The Fates are cruel!', 'My hand is a burden, my lord.'],
         beaten: ['Cur! Thou hast countered my strike!', 'A fine parry, knave!'],
         youBig: ['What sorcery is this?!', 'A most devious hand, I swear it!'],
-        youLast1: ['One card! The foe is nearly spent! Or, uh, I am.', 'To arms! She is down to one!'],
+        youLast1: ['One card! The foe is nearly spent! Or, uh, I am.', 'To arms! They are down to one!'],
         youWin: ['Thou hast won! I salute thee, then I weep!', 'Well fought! Though I did not witness how.'],
         youStuck: ['Fear not, friend. Even St. George lost a few hands.', 'Alas, the cards were not with thee.'],
         idle: ['Fie! The delay! Did thy squire eat the clock?']
@@ -201,7 +201,7 @@
         lose: ['{w} won? This market is rigged.', 'Congrats {w}. Respect. Not a lot, but some.'],
         stuck: ['This is a temporary correction.', 'I am down bad. I am so down bad.'],
         beaten: ['What?! Bro, you beat me. That is a red candle.', 'Okay, that was clean. I am not mad. I am a little mad.'],
-        youBig: ['Dang, bro. That is a Chad play.', 'Nice! I am buying whatever you are on.'],
+        youBig: ['Dang, bro. That is a very big play.', 'Nice! I am buying whatever you are on.'],
         youLast1: ['Bro you are on ONE. That is insane.', 'You are about to win. I am taking notes.'],
         youWin: ['Okay, you win. I am hosting the rematch. I have a spreadsheet.', 'Bro, that was a masterclass. I am subscribing.'],
         youStuck: ['Brutal. Hold the line, bro.', 'Down bad, huh. Join the club.'],
@@ -222,7 +222,7 @@
         stuck: ['Look at all these cards! It is a mugging!', 'I am a victim of the shuffle!'],
         beaten: ['You gotta be kidding me! Who raised you?!', 'Ay! Watch it with the beating me!'],
         youBig: ['OH! Did you SEE that?! I saw that!', 'Okay okay okay. That was nice.'],
-        youLast1: ['You are on ONE?! I want a recount!', 'One card! Somebody sit on her!'],
+        youLast1: ['You are on ONE?! I want a recount!', 'One card! Somebody distract the dealer!'],
         youWin: ['You win. I am not crying. It is the onions. I had onions.', 'Nice game. Rematch? Double or nothing? Triple?'],
         youStuck: ['Aw. Come here. Come here. Have a slice.', 'That is rough. I am so sorry. (I am so happy.)'],
         idle: ['I got an appointment in 2030! Hurry up!']
@@ -392,7 +392,7 @@
   const SUMMARY = {
     youWin: ['You went out first. The other three are pretending it was a close one.', 'Victory! The cards in the other hands are crying.', 'Clean win. Somebody get you a trophy. Preferably a small one.', 'You won! The table is furious in a very civil way.', 'Out first. Elegance. Menace. A little luck.'],
     youLoseSmall: ['You were close. In the way that the Titanic was close to a port.', 'So close. And yet the opposite of winning.', 'A near miss. The kind they put on a plaque and then hide.', 'You lost, but with style. Mostly with a few cards.'],
-    youLoseBig: ['You are holding a LOT of cards. Consider it a dowry.', 'That is the kind of loss you tell people about at parties. Briefly.', 'Thirteen cards, zero turns. Impressive in its own way.', 'You have been served. In bulk.'],
+    youLoseBig: ['You are holding a LOT of cards. Consider it a collection.', 'That is the kind of loss you tell people about at parties. Briefly.', 'You have been served. In bulk.'],
     broke: ['The pit boss has seen your face and quietly slid you a fresh stack. Do not ask questions.', 'You are out of chips. A kind stranger has handed you more. This is not a metaphor.'],
     streak: ['{n} in a row. The other players have started whispering.', '{n} straight. Please stop. Please keep going.'],
     bigWin: ['Three people owe you money. All three would like to leave.', 'The pot is heavy. So is the silence at the table.']
@@ -400,14 +400,14 @@
 
   const TIPS = [
     'The 2 is the highest card. Yes, the lowest number is the highest card. This is Big Two, not Little Two.',
-    'The 3 of diamonds usually opens the first hand. It is the hardest card to get rid of and the easiest to be embarrassed by.',
+    'The lowest card (the 3 of diamonds in most rule sets) opens the first hand. It is the hardest card to get rid of and the easiest to be embarrassed by.',
     'Pairs and triples are the quickest way to get rid of cards. Singles are slow. Slow is how you lose.',
     'Passing is not weakness. Passing is saving your 2 for a trick that deserves it.',
     'When someone is down to one card, think twice before leading a single. The rules might force your highest card out.',
     'A straight beats a pair of whatever you are afraid of. Wait, no. Different types never compete. That is the rule.',
-    'The suit order (diamonds, clubs, hearts, spades) only matters on ties. Spades is the king of ties.',
+    'The suit order mostly matters on ties (and for flushes in some rule sets). In the usual order, spades is the king of ties.',
     'Spades beat hearts beat clubs beat diamonds. If you ever forget, remember: the order is alphabetical in a language nobody speaks.',
-    'If you hold the 3 of diamonds, you start. You also have no choice. That is called “destiny.”',
+    'If you hold the lowest card, you start the first hand. You also have no choice. That is called “destiny.”',
     'Save the two. The two is not a card. The two is a promise.',
     'Five-card hands rank: straight, flush, full house, four of a kind, straight flush. Memorise it. Or do not. I am not your boss.',
     'A flush beats a straight. A full house beats a flush. A bad mood beats everything.',

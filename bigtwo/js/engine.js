@@ -11,7 +11,7 @@
   const toCore = c => (((c >> 2) + 1) % 13) * 4 + (c & 3);                 // to the rest of the game's card numbering (2 low, A high) for drawing
   const fromCore = k => ((((k >> 2) + 12) % 13) * 4) + (k & 3);
   const cardStr = c => RN[c >> 2] + SN[c & 3];
-  const parse = s => RN.indexOf(s[0].toUpperCase()) * 4 + SN.indexOf(s[1].toLowerCase());
+  const parse = s => { const m = /^([3456789TJQKA2])([cdhs])$/i.exec(String(s)); if (!m) throw new RangeError('Invalid card: ' + s); return RN.indexOf(m[1].toUpperCase()) * 4 + SN.indexOf(m[2].toLowerCase()); };
   const label = c => RNAME[c >> 2] + SSYM[c & 3];
 
   /* ---------- rules ---------- */
@@ -31,14 +31,14 @@
     hk: { name: 'Hong Kong', blurb: 'The classic. No bombs.', rules: {} },
     sg: { name: 'Singapore', blurb: 'Flushes go by suit first.', rules: { flush: 'suit' } },
     pd: { name: 'Pusoy Dos', blurb: 'Filipino order, free passing.', rules: { suits: 'cshd', straights: 'plain', pass: 'free', guard: false } },
-    tw: { name: 'Taiwan Bombs', blurb: 'Four of a kind blows up anything.', rules: { suits: 'cdhs', bombs: true } }
+    tw: { name: 'Taiwan Bombs', blurb: 'Four matching cards blow up any ordinary play (only a higher bomb or a straight flush beats them).', rules: { suits: 'cdhs', bombs: true } }
   };
   function makeRules(o) {
     const r = Object.assign({}, DEFAULTS, o || {});
     if (typeof r.suits !== 'string' || r.suits.length !== 4 || [...'cdhs'].some(ch => r.suits.indexOf(ch) < 0)) r.suits = DEFAULTS.suits;
     r.sr = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) r.sr[SN.indexOf(r.suits[i])] = i;
     ['straights', 'flush', 'pass', 'lead'].forEach(k => { const ok = { straights: ['hk', 'plain'], flush: ['rank', 'suit'], pass: ['lock', 'free'], lead: ['winner', 'lowest'] }[k]; if (ok.indexOf(r[k]) < 0) r[k] = DEFAULTS[k]; });
-    ['bombs', 'open', 'guard', 'twos', 'mult'].forEach(k => { r[k] = !!r[k]; });
+    ['bombs', 'open', 'guard', 'twos', 'mult'].forEach(k => { r[k] = typeof r[k] === 'boolean' ? r[k] : DEFAULTS[k]; });
     return r;
   }
   const presetRules = id => makeRules((PRESETS[id] || PRESETS.hk).rules);
@@ -79,7 +79,8 @@
   }
   /** what is this set of cards, as a play? null when it is nothing legal */
   function classify(cards, R) {
-    const n = cards.length; if (!n || n > 5 || n === 4 && !R.bombs) return null;
+    if (!Array.isArray(cards)) return null; const n = cards.length; if (!n || n > 5 || n === 4 && !R.bombs) return null;
+    if (cards.some(c => !Number.isInteger(c) || c < 0 || c > 51)) return null;
     if (new Set(cards).size !== n) return null;
     const s = cards.slice().sort(cmpKey(R));
     if (n === 1) return { n: 1, type: 'single', cat: 0, key: key(s[0], R), cards: s };
@@ -182,7 +183,9 @@
     /** why can't I play these cards (a short, friendly reason), or '' when I can */
     why(seat, cards) {
       const R = this.R; if (this.done) return 'The hand is over.'; if (seat !== this.turn) return 'Not your turn.';
-      const cb = classify(cards, R); if (!cards.length) return '';
+      if (!Array.isArray(cards) || !cards.length) return 'Select at least one card.';
+      const own = this.hands[seat]; if (cards.some(c => !Number.isInteger(c) || own.indexOf(c) < 0)) return 'You do not hold those cards.';
+      const cb = classify(cards, R);
       if (!cb) return cards.length === 4 && !R.bombs ? 'Four cards is not a play here. Add a fifth for four of a kind.' : cards.length > 5 ? 'Five cards at most.' : 'Those cards do not make a play.';
       if (this.openPending && cards.indexOf(lowestCard(R)) < 0) return 'The opening play must include the ' + label(lowestCard(R)) + '.';
       if (this.table && !beats(cb, this.table)) return this.table.n !== cb.n && !(cb.type === 'bomb' || cb.type === 'sflush') ? 'You need ' + this.table.n + (this.table.n === 1 ? ' card' : ' cards') + ' to answer that.' : 'That does not beat ' + name(this.table) + '.';
@@ -193,7 +196,7 @@
       const R = this.R, cb = classify(cards, R); if (this.why(seat, cards) || !cb) throw new Error('illegal play: ' + (this.why(seat, cards) || 'unclassifiable'));
       const h = this.hands[seat]; cb.cards.forEach(c => h.splice(h.indexOf(c), 1));
       const ev = { type: 'play', seat, combo: cb, left: h.length, trick: this.trickNo, leading: this.table === null, first: this.openPending };
-      this.openPending = false; this.table = cb; this.lastBy = seat; this.passRun = 0; this.passed = [false, false, false, false];
+      this.openPending = false; this.table = cb; this.lastBy = seat; this.passRun = 0; if (R.pass !== 'lock') this.passed = [false, false, false, false];
       this.played.push(...cb.cards); this.log.push(ev);
       if (!h.length) { this.done = true; this.winner = seat; ev.out = true; ev.result = this.settle(); return ev; }
       this.turn = this.peekNext(seat); return ev;

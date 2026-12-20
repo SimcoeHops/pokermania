@@ -9,7 +9,8 @@
   function strength(cb) {
     if (cb.type === 'bomb') return 0.97;
     if (cb.n < 5) return Math.min(1, cb.key / 51);
-    return Math.min(1, 0.18 + 0.15 * cb.cat + Math.min(0.12, cb.key / 2400));
+    const top = cb.cards[cb.cards.length - 1] >> 2, within = (cb.type === 'flush' || cb.type === 'sflush') ? top / 12 : Math.min(1, cb.key / 52);   // rank inside its own category, not a raw key
+    return Math.min(1, 0.18 + 0.15 * cb.cat + 0.12 * within);
   }
   const playCost = cb => 1 - 0.55 * Math.pow(strength(cb), 3);   // a strong play "costs" less than a turn: it wins the trick, so you do not need a lead
 
@@ -56,9 +57,17 @@
     const spend = 0.95 - 0.55 * P.bold, noise = (1 - P.skill) * 0.9;
     const hi = hand.reduce((b, c) => E.key(c, R) > E.key(b, R) ? c : b, hand[0]);
     let best = null, bestV = -1e9, scored = [];
+    const unseenHi = (() => { let m = -1; (G.unseen ? G.unseen(seat) : []).forEach(c => { m = Math.max(m, E.key(c, R)); }); return m; })();
+    const forcedWin = (cb, rem) => {
+      if (R.bombs || cb.n !== 1 || G.unseen === undefined) return false;           // keep this to the plain, certain case: an unbeatable single
+      if (E.key(cb.cards[0], R) < unseenHi) return false;
+      const left = hand.filter(c => cb.cards.indexOf(c) < 0);
+      return left.length > 0 && !!E.classify(left, R);
+    };
     legal.forEach(cb => {
       const rem = pl.full & ~pl.maskOf(cb); let v;
       if (rem === 0) v = 1000;                      // going out always wins the game
+      else if (forcedWin(cb, rem)) v = 900;         // an unbeatable play followed by one last play: nobody can stop it
       else {
         const s = strength(cb);
         v = -pl.cost(rem) + 0.1 * cb.n - spend * s * s * (1 - 0.3 * danger);
@@ -95,8 +104,8 @@
     }
     if (danger >= 2) return 'An opponent is nearly out: take control now.';
     const lowest = scored.filter(x => x.cb).every(x => E.beats(x.cb, G.table) && x.cb.key >= cb.key || x.cb.n !== cb.n);
-    if (cb.cards.some(c => (c >> 2) === 12)) return 'This uses a 2. It is a strong card to spend; it wins the trick.';
-    return lowest && beaters > 1 ? 'The cheapest play that wins the trick.' : 'Wins the trick without breaking up a combination.';
+    if (cb.cards.some(c => (c >> 2) === 12)) return 'This uses a 2. It is a strong card to spend, but it beats the table.';
+    return lowest && beaters > 1 ? 'The cheapest play that beats the table.' : 'Beats the table and keeps your combinations together.';
   }
 
   BT.ai = { choose, planner, strength, explain, DEFAULT };

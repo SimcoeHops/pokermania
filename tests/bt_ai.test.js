@@ -19,4 +19,9 @@ let w = 0, N = 300; for (let i = 0; i < N; i++) if (play(E.presetRules('hk'), [P
 ok(w / N > 0.5, 'smart AI beats three random players more than half the time (' + (100 * w / N).toFixed(0) + '%)');
 w = 0; for (let i = 0; i < N; i++) if (play(E.presetRules('hk'), [PERS[0], 0, 0, 0], (G, s, p) => s === 0 ? AI.choose(G, s, p) : greedy(G, s)) === 0) w++;
 ok(w / N > 0.3, 'smart AI beats three greedy players more than a fair share (' + (100 * w / N).toFixed(0) + '%)');
+{ // tactical: with 3d and 2s left, lead the unbeatable 2s and win
+  const C = x => x.split(' ').map(E.parse), G = new E.Game(E.makeRules({ open: false, guard: false, bombs: false })); G.deal();
+  G.hands = [C('3d 2s'), C('4d 5d 6d 7d 8d 9d 4c 5c 6c 7c'), C('4h 5h 6h 7h 8h 9h 4s 5s 6s 7s'), C('Jd Jc Jh Qd Qc Qh Kd Kc Kh Ad')]; G.played = []; G.turn = 0; G.table = null; G.openPending = false;
+  for (let i = 0; i < 20; i++) ok(AI.choose(G, 0, { skill: 1, bold: 0.5, patience: 0.5 }).cards[0] === E.parse('2s'), 'AI takes the forced win with the unbeatable 2');
+}
 console.log(bad ? 'BIG TWO AI FAILED (' + bad + ' of ' + n + ')' : 'big two AI OK (' + n + ' checks)'); process.exit(bad ? 1 : 0);

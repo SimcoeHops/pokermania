@@ -103,4 +103,23 @@ for (let i = 0; i < 600; i++) {
 /* settle */
 { const G = new E.Game(E.makeRules({ mult: true, twos: false }), mkRng(9)); G.deal(); G.winner = 0; G.hands = [[], new Array(5).fill(1), new Array(9).fill(1), new Array(13).fill(1)]; const r = G.settle(); ok(r.detail[1].owes === 5 && r.detail[2].owes === 18 && r.detail[3].owes === 52 && r.delta[0] === 75, 'settle with multipliers: ' + JSON.stringify(r.delta)); }
 { const G = new E.Game(E.makeRules({ mult: false, twos: true }), mkRng(9)); G.deal(); G.winner = 0; G.hands = [[], [E.parse('2s'), E.parse('2h'), E.parse('3d')], [], []]; const r = G.settle(); ok(r.detail[1].owes === 5, 'twos count double'); }
+
+/* ----- regressions from the external review ----- */
+{ // locked passing: a pass stays in force after someone else overcalls
+  const mk = pass => { const G = new E.Game(E.makeRules({ pass, open: false, guard: false }), mkRng(1)); G.deal(); G.hands = [C('3d 9c Ks'), C('4d 2s 8h'), C('5d Jc Qh'), C('6d 7c Th')]; G.turn = 0; G.openPending = false; G.table = null; return G; };
+  for (const mode of ['lock', 'free']) {
+    const G = mk(mode); G.play(0, C('3d')); G.pass(1); G.play(2, C('5d')); G.pass(3);
+    if (mode === 'lock') { ok(G.passed[1] === true, 'lock: seat 1 stays locked after an overcall'); G.pass(0); ok(G.table === null && G.turn === 2, 'lock: trick over, seat 2 leads'); }
+    else { ok(!G.passed[1], 'free: passes clear on overcall'); G.pass(0); ok(G.turn === 1 && G.table !== null, 'free: seat 1 may jump back in'); ok(G.legal(1).some(cb => cb.cards[0] === E.parse('2s')), 'free: the 2 is playable'); }
+  }
+}
+{ // authority: cards you do not hold, empty plays, bad encodings
+  const G = new E.Game(E.makeRules({ open: false, guard: false }), mkRng(2)); G.deal(); G.hands = [C('4d 7c As'), C('2s 3d 8h'), C('5d Jc Qh'), C('6d 9c Th')]; G.turn = 0; G.openPending = false; G.table = null;
+  const snap = JSON.stringify(G.hands);
+  ok(G.why(0, C('2s')) !== '', 'why: card owned by someone else'); let threw = false; try { G.play(0, C('2s')); } catch (e) { threw = true; }
+  ok(threw && JSON.stringify(G.hands) === snap && G.table === null, 'play of an unowned card throws and changes nothing');
+  ok(G.why(0, []) !== '', 'empty play is not legal'); threw = false; try { G.play(0, []); } catch (e) { threw = true; } ok(threw, 'empty play throws');
+  ok(E.classify([52], R) === null && E.classify([-1], R) === null && E.classify([1.5], R) === null, 'out-of-range cards are not plays');
+  threw = false; try { E.parse('4x'); } catch (e) { threw = true; } ok(threw, 'parse rejects junk');
+}
 console.log(bad ? 'BIG TWO ENGINE FAILED (' + bad + ' of ' + n + ')' : 'big two engine OK (' + n + ' checks)'); process.exit(bad ? 1 : 0);

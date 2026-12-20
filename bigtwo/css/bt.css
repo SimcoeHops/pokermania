@@ -208,3 +208,4 @@ body.th-night .btmark{color:#7fe9ff}
 #btnRow .act.off{opacity:.38;filter:saturate(.6)}
 #btnRow .act,#handRow .card,#sortRow button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #btnRow .act:hover{filter:none}
+#btnRow .act.off{cursor:default}
