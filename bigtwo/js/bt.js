@@ -192,11 +192,19 @@
 
   /* ---------- the middle of the table ---------- */
   function seatCenter(s) { if (s === 0) { const r = rectOf($('#handRow')); return { cx: r.cx, cy: r.y + r.h * 0.4 }; } return rectOf($('#seat' + s)); }
+  /* a play is shown in the order a person reads it: A-2-3-4-5 and 2-3-4-5-6 lead with the low cards, not with the engine's rank order */
+  function displayOrder(cb) {
+    const cs = cb.cards.slice(); if (cb.n !== 5 || (cb.type !== 'straight' && cb.type !== 'sflush')) return cs;
+    const rk = cs.map(c => c >> 2); if (rk.indexOf(12) < 0) return cs;
+    const wheel = rk.indexOf(11) >= 0, k = c => { const r = c >> 2; return r === 12 ? -1 : (r === 11 && wheel) ? -2 : r; };
+    return cs.sort((a, b) => k(a) - k(b));
+  }
   function showPlay(seat, cb, from) {
     const cur = $('#curPlay'), old = $('#oldPlays');
     if (cur.children.length) { const g = document.createElement('div'); g.className = 'grp'; while (cur.firstChild) g.appendChild(cur.firstChild); g.style.setProperty('--ox', rnd(-46, 46) + 'px'); g.style.setProperty('--oy', rnd(-26, 26) + 'px'); g.style.setProperty('--or', rnd(-12, 12) + 'deg'); old.appendChild(g); while (old.children.length > 2) old.removeChild(old.firstChild); }
     cur.className = cb.n >= 5 ? 'five' : ''; cur.textContent = '';
-    cb.cards.forEach(c => cur.appendChild(cardNode(c)));
+    const ord = displayOrder(cb); ord.forEach(c => cur.appendChild(cardNode(c)));
+    if (from) { const m = new Map(cb.cards.map((c, i) => [c, from[i]])); from = ord.map(c => m.get(c)); }
     const o = from || seatCenter(seat), els = $$('.card', cur);
     els.forEach((e, i) => {
       const r = rectOf(e), f = from && from[i] ? from[i] : o, dx = f.cx - r.cx, dy = f.cy - r.cy, sc = from && from[i] ? Math.max(.6, f.w / r.w) : .45;
@@ -564,6 +572,6 @@
     const ready = () => { openSheet('<h2>Ready to <em>climb</em>?</h2><p class="lead">' + fmt(cfg.bank) + ' bankroll · ' + (E.presetOf(rules) === 'custom' ? 'house rules' : E.PRESETS[E.presetOf(rules)].name) + ' · ' + cfg.opps.map(i => CASTX.byId[i].name).join(', ') + ' are waiting.</p><div class="sheetbtns"><button class="act ghost" id="gSet"><span>⚙ Rules</span></button><button class="act raise" id="gGo"><span>Deal</span><kbd>Space</kbd></button></div>'); $('#gGo').onclick = () => { closeSheet(); go(); }; $('#gSet').onclick = () => settings(ready); };
     if (!cfg.seen) howto(go); else ready();
   }
-  PM.bigtwo = { perf, G, cfg: () => cfg, stats: () => stats, rules: () => rules, layoutHand, sel, state: () => ({ inHand, busy, TOK, humanLive }), _runHand: runHand, _dread: dread };
+  PM.bigtwo = { perf, displayOrder, G, cfg: () => cfg, stats: () => stats, rules: () => rules, layoutHand, sel, state: () => ({ inHand, busy, TOK, humanLive }), _runHand: runHand, _dread: dread };
   init();
 })();

@@ -27,3 +27,7 @@ const {chromium}=require('playwright');
  const p=await ctx.newPage();await p.goto('http://localhost:8099/bigtwo/index.html');await p.waitForTimeout(400);await p.click('#gGo').catch(()=>{});await p.waitForTimeout(1500);
  await p.tap('#bPlay',{force:true});await p.waitForTimeout(150);ck(await p.evaluate(()=>document.querySelector('#toast').classList.contains('on')),'dead Play button explains itself');await ctx.close()}
 console.log(bad?'REG FAIL':'REG OK');await b.close()})();
+// (appended) a wheel straight is shown in reading order
+(async()=>{const {chromium}=require('playwright');const b=await chromium.launch();const p=await b.newPage();await p.addInitScript(()=>localStorage.setItem('pm.bt.v1.cfg',JSON.stringify({seen:true})));await p.goto('http://localhost:8099/bigtwo/index.html');await p.waitForTimeout(500);
+const r=await p.evaluate(()=>{const E=BT.engine,C=s=>s.split(' ').map(E.parse),R=E.makeRules(),f=s=>PM.bigtwo.displayOrder(E.classify(C(s),R)).map(E.label).join(' ');return [f('3d 4h 5c Ad 2s'),f('2d 3c 4h 5s 6d'),f('3d 4c 5h 6s 7d')]});
+console.log(r.join(' | '));const ok=r[0].startsWith('A')&&r[0].split(' ')[1].startsWith('2')&&r[1].startsWith('2')&&r[2].startsWith('3');console.log(ok?'WHEEL OK':'WHEEL FAIL');await b.close()})();
