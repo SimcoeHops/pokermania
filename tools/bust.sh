@@ -7,6 +7,7 @@ sed -i -E "s#((src|href)=\"(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v
 sed -i -E "s#((src|href)=\"blackjack/(js|vendor)/[^\"?]+\.js)(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" poker.html
 sed -i -E "s#((src|href)=\"blackjack/(js|css|vendor)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" blackjack/index.html
 sed -i -E "s#((src|href)=\"(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\1?v=$v\"#g" blackjack/index.html
+sed -i -E "s#((src|href)=\"blackjack/(js|vendor)/[^\"?]+\.js)(\?v=[0-9a-z]+)?\"#\\1?v=$v\"#g" bigtwo/index.html
 sed -i -E "s#((src|href)=\"bigtwo/(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\\1?v=$v\"#g" bigtwo/index.html
 sed -i -E "s#((src|href)=\"(js|css)/[^\"?]+\.(js|css))(\?v=[0-9a-z]+)?\"#\\1?v=$v\"#g" bigtwo/index.html
 sed -i -E "s#var B='[0-9a-z]*'#var B='$v'#" index.html poker.html learn.html blackjack/index.html bigtwo/index.html

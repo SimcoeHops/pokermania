@@ -41,7 +41,8 @@
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
   const onTap = (el, fn) => el.addEventListener('click', fn);
   let handOpps = cfg.opps.slice();   /* the faces at the table for the hand in progress; a reroll waits for the next deal */
-  const persona = i => CASTX.byId[handOpps[i - 1]];
+  let MODE = 'solo', humans = {}, MPI = null, GR = null, mpScore = 0, mpStreak = 0;   /* MODE: solo, host (friends share the table) or guest (the host runs the game). humans: local seat -> a real person's face */
+  const persona = i => humans[i] || CASTX.byId[handOpps[i - 1]];
   const sleep = ms => { const t = TOK; return sleepRaw(ms * ({ chill: 1.5, normal: 1, fast: 0.45 }[cfg.speed] || 1)).then(() => { if (t !== TOK) throw 'stale'; }); };
   const SEATN = ['You', 'p1', 'p2', 'p3'], nameOf = s => s === 0 ? 'You' : persona(s).name;
 
@@ -88,7 +89,7 @@
     const dur = ms || Math.min(4200, 1700 + text.length * 48); bubTimer[s] = setTimeout(() => el.classList.remove('on'), dur / ({ chill: 0.8, normal: 1, fast: 1.3 }[cfg.speed] || 1));
     const id = persona(s).id; if (avHas(id, 'talk')) { let k = 0; const base = seatFace[s] || ''; clearInterval(talkIv[s]); const iv = talkIv[s] = setInterval(() => { k++; seatFace[s] = k % 2 ? 'talk' : base; paintAvatar(s); if (k > Math.min(14, text.length / 4)) { clearInterval(iv); seatFace[s] = base; paintAvatar(s); } }, 150); }
   }
-  const say = (s, ev, ctx, p) => { if (!cfg.talk || s < 1) return; if (p != null && !chance(p)) return; const t = CASTX.say(persona(s).id, ev, ctx); if (t) bubble(s, t); };
+  const say = (s, ev, ctx, p) => { if (!cfg.talk || s < 1 || humans[s]) return; if (p != null && !chance(p)) return; const t = CASTX.say(persona(s).id, ev, ctx); if (t) bubble(s, t); };
   /* the announcer strip */
   function announce(ev, ctx, p) {
     if (!cfg.talk || cfg.announcer === 'off') return; if (p != null && !chance(p)) return;
@@ -322,7 +323,7 @@
       '<div class="card-b"><h4>Fun facts</h4><p>Biggest win: <b>' + sg(s.bigWin) + '</b> · Quads played: <b>' + s.quads + '</b> · Twos thrown: <b>' + s.twos + '</b></p><button class="btn-s" id="resetStats">Reset stats and bankroll</button></div>';
     const b = $('#resetStats'); if (b) b.onclick = () => { if (confirm('Reset your stats and put the bankroll back to $500?')) { stats = { hands: 0, wins: 0, losses: 0, net: 0, streak: 0, best: 0, bigWin: 0, lostCards: 0, hist: [], quads: 0, twos: 0 }; cfg.bank = 500; save(); paintBank(); renderStatsTab(); } };
   }
-  const paintBank = () => { $('#pBank').textContent = fmt(cfg.bank); const id = E.presetOf(rules); $('#pRules').textContent = id === 'custom' ? 'Custom rules' : E.PRESETS[id].name; };
+  const paintBank = () => { $('#pBank').textContent = MODE === 'solo' ? fmt(cfg.bank) : 'Table ' + sg(mpScore); const id = E.presetOf(rules); $('#pRules').textContent = id === 'custom' ? 'Custom rules' : E.PRESETS[id].name; };
   const refreshPanel = () => { renderCoach(); renderCardsTab(); renderRulesTab(); renderStatsTab(); };
   $$('.tabs button[data-t]').forEach(b => b.onclick = () => { $$('.tabs button[data-t]').forEach(x => x.classList.toggle('on', x === b)); $$('.pbody .tab').forEach(t => t.classList.toggle('on', t.id === 't-' + b.dataset.t)); refreshPanel(); });
   $('#bPanel').onclick = () => $('#panel').classList.toggle('open'); $('#pClose').onclick = () => $('#panel').classList.remove('open');
@@ -383,10 +384,12 @@
   /* ---------- a move happens ---------- */
   async function doPlay(seat, cards) {
     const cb = E.classify(cards, G.R); let from = null;
-    if (!cb || G.why(seat, cards)) throw new Error('rejected play');
+    if (!cb || (MODE !== 'guest' && G.why(seat, cards))) throw new Error('rejected play');
     if (seat === 0) from = cb.cards.map(c => cardEls.get(c) ? rectOf(cardEls.get(c)) : null);
     if (from && from.some(x => !x)) from = null;
-    const ev = G.play(seat, cards);
+    const ev = G.play(seat, cards, MODE === 'guest');
+    if (MODE === 'guest' && ev.out && GR) { ev.result = GR.result; G.hands = GR.hands; }
+    if (MPI) MPI.played(seat, cards, ev, handStake);
     if (seat === 0) { cb.cards.forEach(c => { const el = cardEls.get(c); if (el) { el.remove(); cardEls.delete(c); } }); sel.clear(); hintSet = null; coachShown = null; layoutHand(); }
     $('#seat' + seat) && $('#seat' + seat).classList.remove('passed');
     const was = $('#playTag'); was.classList.remove('on');
@@ -402,7 +405,7 @@
     return ev;
   }
   async function doPass(seat) {
-    const ev = G.pass(seat); $('#seat' + seat) && seat > 0 && $('#seat' + seat).classList.add('passed'); sfx('check');
+    const ev = G.pass(seat); if (MPI) MPI.passed(seat, ev); $('#seat' + seat) && seat > 0 && $('#seat' + seat).classList.add('passed'); sfx('check');
     if (seat > 0) { say(seat, 'pass', null, 0.1); mood(seat, ['sideL', 'sideR', 'yawn', 'content'], 1200); } else if (chance(0.15)) say(1 + Math.floor(Math.random() * 3), 'pass', null, 1);
     if (ev.trickOver) { await sleep(280); await sweep(ev.winner); for (let s = 1; s < 4; s++) $('#seat' + s).classList.remove('passed'); if (chance(0.18)) announce('play'); }
     return ev;
@@ -428,11 +431,9 @@
     clearTimeout(idleTimer); idleTimer = later(() => { if (humanLive) say(1 + Math.floor(Math.random() * 3), 'idle', null, 1); }, 25000);
     return waitHuman();
   }
-  let handStake = cfg.stake;
-  function runHand() { return runHandInner().catch(e => { if (e !== 'stale') console.error(e); }); }
-  async function runHandInner() {
-    const my = ++TOK; inHand = false; humanLive = false; sel.clear(); hintSet = null; coachShown = null; dreaded = new Set(); clearBoard(); busy = true;
-    G.R = E.makeRules(rules); handStake = cfg.stake; handOpps = cfg.opps.slice(); buildSeats(); G.deal(handLeader); const first = G.starter;
+  let handStake = cfg.stake, home = () => { };
+  async function presentDeal() {
+    const first = G.starter;
     cardEls.forEach(el => el.remove()); cardEls.clear(); $('#handRow').textContent = '';
     for (let s = 1; s < 4; s++) { seatFace[s] = ''; paintAvatar(s); $('#seat' + s).classList.remove('passed', 'turn', 'dreadseat'); $('#bub' + s).classList.remove('on'); const n = $('#seat' + s + ' .n'); n.textContent = '0'; $('#seat' + s + ' .stackback').textContent = ''; }
     paintBank(); sfx('shuffle'); announce('deal', null, 0.9); say(1 + Math.floor(Math.random() * 3), 'deal', null, 0.6);
@@ -442,11 +443,19 @@
     await sleep(350);
     inHand = true; busy = false; refreshPanel(); paintTurn();
     { const t = $('#playTag'); t.textContent = G.openPending ? nameOf(first) + (first === 0 ? ' start' : ' starts') + ' with the ' + E.label(E.lowestCard(G.R)) : nameOf(first) + (first === 0 ? ' lead' : ' leads'); t.classList.add('on'); }
+  }
+  function runHand() { return runHandInner().catch(e => { if (e !== 'stale') console.error(e); }); }
+  async function runHandInner() {
+    const my = ++TOK; inHand = false; humanLive = false; sel.clear(); hintSet = null; coachShown = null; dreaded = new Set(); clearBoard(); busy = true;
+    humans = MPI ? (MPI.beforeDeal() || {}) : {};
+    G.R = E.makeRules(rules); handStake = cfg.stake; handOpps = cfg.opps.slice(); buildSeats(); G.deal(handLeader); if (MPI) MPI.dealt(handStake);
+    await presentDeal();
     try {
       while (!G.done) {
         const s = G.turn; paintTurn(); updateChip(); updateButtons(); renderCardsTab(); paintHandStates();
         let mv;
         if (s === 0) mv = await humanMove();
+        else if (MPI && MPI.isRemote(s)) mv = await MPI.move(s, () => botMove(s));
         else {
           if (avHas(persona(s).id, 'think') && chance(0.6)) mood(s, ['think', 'sideL', 'sideR'], 1100);
           await sleep(rnd(650, 1350) * (G.hands[s].length <= 3 ? 1.25 : 1)); mv = await botMove(s);
@@ -460,21 +469,59 @@
     } catch (e) { if (e !== 'stale') { console.error(e); toast('Something odd happened. Dealing again.'); setTimeout(() => { if (TOK === my) runHand(); }, 800); } }
   }
 
+
+  /* ---------- playing together: the guest's side. The host runs the game; this phone shows it from its own seat and sends this player's moves. ---------- */
+  function setRoster(roster) {
+    humans = {}; handOpps = [null, null, null];
+    roster.forEach((r, i) => { if (!i) return; if (r.human) humans[i] = { id: r.img, name: r.name, tag: r.host ? 'the host' : 'friend', human: true }; else handOpps[i - 1] = r.pid; });
+  }
+  function guestReset() { const my = ++TOK; inHand = false; humanLive = false; myTurnPending = null; sel.clear(); hintSet = null; coachShown = null; dreaded = new Set(); clearBoard(); busy = true; closeSheet(); GR = null; return my; }
+  function guestRefresh() { paintTurn(); updateChip(); updateButtons(); renderCardsTab(); paintHandStates(); }
+  async function guestDeal(m) {
+    try { guestReset(); rules = E.makeRules(m.rules); G.R = E.makeRules(m.rules); handStake = m.stake; setRoster(m.roster); buildSeats(); G.loadView(m.view); mpScore = m.scores ? m.scores[0] : mpScore; paintBank(); await presentDeal(); guestRefresh(); }
+    catch (e) { if (e !== 'stale') console.error(e); }
+  }
+  async function guestEvent(m) {
+    const my = TOK; if (!inHand) return;
+    try {
+      if (m.k === 'pass') await doPass(m.seat);
+      else { GR = m.result ? { result: m.result, hands: m.hands } : null; const ev = await doPlay(m.seat, m.cards); if (ev.out) { await finish(ev); return; } }
+      if (TOK !== my) return; await sleep(160); guestRefresh();
+    } catch (e) { if (e !== 'stale') console.error(e); }
+  }
+  async function guestTurn(m) {
+    if (!inHand || G.done || G.turn !== 0) return; const my = TOK; guestRefresh(); if (m.err) { toast(m.err); sfx('fold'); }
+    try { const mv = await humanMove(); if (TOK !== my) return; if (MPI) MPI.send({ t: 'mv', tid: m.tid, mv }); } catch (e) { if (e !== 'stale') console.error(e); }
+  }
+  async function guestSync(m) {   /* rejoining in the middle of a hand: rebuild the table from the host's view */
+    try {
+      guestReset(); rules = E.makeRules(m.rules); G.R = E.makeRules(m.rules); handStake = m.stake; setRoster(m.roster); buildSeats(); G.loadView(m.view); mpScore = m.scores ? m.scores[0] : mpScore; paintBank();
+      cardEls.forEach(el => el.remove()); cardEls.clear(); $('#handRow').textContent = ''; for (let s = 1; s < 4; s++) { seatFace[s] = ''; paintAvatar(s); paintCount(s); }
+      layoutHand(); inHand = true; busy = false; refreshPanel();
+      if (G.table) await showPlay(G.lastBy, G.table, null);
+      guestRefresh();
+    } catch (e) { if (e !== 'stale') console.error(e); }
+  }
+
   /* ---------- the end of a hand ---------- */
   async function finish(ev) {
     inHand = false; humanLive = false; const res = ev.result, w = res.winner, stake = handStake; res.stake = stake; paintTurn(); updateButtons(); updateChip();
-    const net = res.delta[0] * stake; cfg.bank += net; stats.hands++; stats.net += net;
-    let refilled = false;
-    if (w === 0) { stats.wins++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); stats.bigWin = Math.max(stats.bigWin, net); } else { stats.losses++; stats.streak = 0; stats.lostCards += G.hands[0].length; }
-    stats.hist.push(w === 0 ? Math.max(1, Math.round(net / stake)) : -Math.max(1, Math.round(-net / stake))); stats.hist = stats.hist.slice(-40);
-    if (cfg.bank <= 0) { cfg.bank = 500; refilled = true; }
-    save(); paintBank(); handLeader = w;
+    const net = res.delta[0] * stake; let refilled = false, streak = 0;
+    if (MODE === 'solo') {
+      cfg.bank += net; stats.hands++; stats.net += net;
+      if (w === 0) { stats.wins++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); stats.bigWin = Math.max(stats.bigWin, net); } else { stats.losses++; stats.streak = 0; stats.lostCards += G.hands[0].length; }
+      stats.hist.push(w === 0 ? Math.max(1, Math.round(net / stake)) : -Math.max(1, Math.round(-net / stake))); stats.hist = stats.hist.slice(-40);
+      if (cfg.bank <= 0) { cfg.bank = 500; refilled = true; }
+      streak = stats.streak;
+    } else { mpStreak = w === 0 ? mpStreak + 1 : 0; streak = mpStreak; if (res.scores) mpScore = res.scores[0]; }
+    res.streak = streak;
+    if (MODE !== 'guest') handLeader = w; save(); paintBank();
     for (let s = 1; s < 4; s++) { $('#seat' + s).classList.remove('turn'); paintCount(s); }
     const wc = w === 0 ? { x: tPos($('#handRow')).x, y: tPos($('#handRow')).y } : tPos($('#seat' + w)), W = $('#table').clientWidth, H = $('#table').clientHeight;
     if (w === 0) {
-      sfx('win'); sfx('potpush', net / stake); fx('fireworks', 3 + Math.min(3, stats.streak), W, H); fx('confetti', 90); fx('coins', wc.x, wc.y - 40, 16);
-      if (stats.streak >= 2) { sfx('heat', Math.min(4, stats.streak + 1)); fx('flames', wc.x, wc.y, Math.min(3, stats.streak - 1), wc.x, wc.y); }
-      announce('youWin', null, 1); if (stats.streak >= 2) later(() => announce('streak'), 2500);
+      sfx('win'); sfx('potpush', net / stake); fx('fireworks', 3 + Math.min(3, streak), W, H); fx('confetti', 90); fx('coins', wc.x, wc.y - 40, 16);
+      if (streak >= 2) { sfx('heat', Math.min(4, streak + 1)); fx('flames', wc.x, wc.y, Math.min(3, streak - 1), wc.x, wc.y); }
+      announce('youWin', null, 1); if (streak >= 2) later(() => announce('streak'), 2500);
       for (let s = 1; s < 4; s++) { mood(s, ['lose', 'worry', 'glare', 'gasp'], 3000); }
       say(1 + Math.floor(Math.random() * 3), 'youWin', null, 1);
     } else {
@@ -494,11 +541,11 @@
         (s === w ? '<span class="good">out</span>' : '<div class="minis">' + G.hands[s].map(c => cardNode(c).outerHTML).join('') + '</div>') + '</td><td class="amt ' + (d > 0 ? 'good' : d < 0 ? 'bad' : '') + '">' + (s === w ? sg(d) : sg(d) + '<br><small class="mut" style="font:600 10px Inter">' + det.left + ' left' + (det.mult > 1 ? ' ×' + det.mult : '') + '</small>') + '</td></tr>';
     }
     const kind = y ? 'youWin' : G.hands[0].length >= 8 ? 'youLoseBig' : 'youLoseSmall';
-    const bonus = y && stats.streak >= 3 ? CASTX.summary('streak', { n: stats.streak }) : refilled ? CASTX.summary('broke') : y && res.delta[0] >= 20 ? CASTX.summary('bigWin') : '';
-    openSheet('<h2 class="winhead ' + (y ? 'y' : 'n') + '">' + (y ? 'You went out first!' : nameOf(w) + ' goes out') + '</h2><p class="lead">' + (net >= 0 ? 'You collect ' : 'You pay ') + '<b class="' + (net >= 0 ? 'good' : 'bad') + '">' + sg(net) + '</b> · bankroll ' + fmt(cfg.bank) + '</p>' +
-      '<table class="tally">' + rows + '</table><div class="bigline">' + CASTX.summary(kind) + (bonus ? ' ' + bonus : '') + '</div><div class="tipline"><b>Tip:</b> ' + CASTX.tip() + '</div>' +
-      '<div class="sheetbtns"><button class="act ghost" id="rSet"><span>⚙ Rules</span></button><button class="act raise" id="rNext"><span>Next hand</span><kbd>Space</kbd></button></div>');
-    $('#rNext').onclick = () => { closeSheet(); refreshPanel(); runHand(); }; $('#rSet').onclick = () => settings(() => showResult(res, net, refilled));
+    const bonus = y && (res.streak || 0) >= 3 ? CASTX.summary('streak', { n: res.streak }) : refilled ? CASTX.summary('broke') : y && res.delta[0] >= 20 ? CASTX.summary('bigWin') : '';
+    openSheet('<h2 class="winhead ' + (y ? 'y' : 'n') + '">' + (y ? 'You went out first!' : nameOf(w) + ' goes out') + '</h2><p class="lead">' + (net >= 0 ? 'You collect ' : 'You pay ') + '<b class="' + (net >= 0 ? 'good' : 'bad') + '">' + sg(net) + '</b> · ' + (MODE === 'solo' ? 'bankroll ' + fmt(cfg.bank) : 'table score ' + sg(mpScore)) + '</p>' +
+      '<table class="tally">' + rows + '</table>' + (res.scores ? '<div class="mpscore">' + res.scores.map((v, i) => '<span class="' + (v > 0 ? 'good' : v < 0 ? 'bad' : '') + '">' + nameOf(i) + ' <b>' + sg(v) + '</b></span>').join('') + '</div>' : '') + '<div class="bigline">' + CASTX.summary(kind) + (bonus ? ' ' + bonus : '') + '</div><div class="tipline"><b>Tip:</b> ' + CASTX.tip() + '</div>' +
+      '<div class="sheetbtns"><button class="act ghost" id="rSet"><span>⚙ Rules</span></button>' + (MODE === 'guest' ? '<button class="act raise off" id="rNext" aria-disabled="true"><span>Waiting for the host…</span></button>' : '<button class="act raise" id="rNext"><span>Next hand</span><kbd>Space</kbd></button>') + '</div>');
+    $('#rNext').onclick = () => { if (MODE === 'guest') return; closeSheet(); refreshPanel(); runHand(); }; $('#rSet').onclick = () => settings(() => showResult(res, net, refilled));
     refreshPanel(); sheetOpen = true;
   }
 
@@ -545,6 +592,12 @@
     $$('[data-th]', sheet).forEach(b => b.onclick = () => { cfg.theme = b.dataset.th; save(); applyTheme(); $$('[data-th]', sheet).forEach(x => x.classList.toggle('on', x === b)); });
     $('#shufOpps').onclick = () => { cfg.opps = pickOpps(); save(); settings(after); toast('New faces arrive with the next hand.'); };
     $('#sDone').onclick = () => { closeSheet(); refreshPanel(); after && after(); };
+    if (MODE === 'guest') {   /* the host sets the rules and the stake; a guest only sets what is theirs */
+      $$('.pres', sheet).forEach(e => e.remove());
+      $$('.row2', sheet).forEach(r => { const k = $('[data-k]', r); if (k && ['suits', 'straights', 'flush', 'bombs', 'pass', 'guard', 'open', 'lead', 'mult', 'twos', 'stake'].indexOf(k.dataset.k) >= 0) r.remove(); });
+      $$('.opps', sheet).forEach(e => { if (e.previousElementSibling && e.previousElementSibling.tagName === 'H3') e.previousElementSibling.remove(); e.remove(); });
+      const ld = $('.lead', sheet); if (ld) ld.textContent = 'The host sets the rules and the stake. These are your own table and sound settings.';
+    }
   }
   function applyTheme() { document.body.classList.remove('th-classic', 'th-jade', 'th-night'); document.body.classList.add('th-' + cfg.theme); fx('theme', { classic: 'vegas', jade: 'jade', night: 'royal' }[cfg.theme]); }
 
@@ -571,9 +624,17 @@
     paintSort(); buildSeats(); paintBank(); refreshPanel();
     const a = CASTX.ANN[cfg.announcer]; if (a) $('#anImg').src = a.img;
     const go = () => { PM.sfx.unlock(); runHand(); };
-    const ready = () => { openSheet('<h2>Ready to <em>climb</em>?</h2><p class="lead">' + fmt(cfg.bank) + ' bankroll · ' + (E.presetOf(rules) === 'custom' ? 'house rules' : E.PRESETS[E.presetOf(rules)].name) + ' · ' + cfg.opps.map(i => CASTX.byId[i].name).join(', ') + ' are waiting.</p><div class="sheetbtns"><button class="act ghost" id="gSet"><span>⚙ Rules</span></button><button class="act raise" id="gGo"><span>Deal</span><kbd>Space</kbd></button></div>'); $('#gGo').onclick = () => { closeSheet(); go(); }; $('#gSet').onclick = () => settings(ready); };
+    const ready = () => { openSheet('<h2>Ready to <em>climb</em>?</h2><p class="lead">' + fmt(cfg.bank) + ' bankroll · ' + (E.presetOf(rules) === 'custom' ? 'house rules' : E.PRESETS[E.presetOf(rules)].name) + ' · ' + cfg.opps.map(i => CASTX.byId[i].name).join(', ') + ' are waiting.</p><div class="sheetbtns"><button class="act ghost" id="gSet"><span>⚙ Rules</span></button><button class="act ghost" id="gTog"><span>👥 Friends</span></button><button class="act raise" id="gGo"><span>Deal</span><kbd>Space</kbd></button></div>'); $('#gGo').onclick = () => { closeSheet(); go(); }; $('#gSet').onclick = () => settings(ready); $('#gTog').onclick = () => { if (PM.bigtwo.mpApi) PM.bigtwo.mpApi.lobby(); else toast('Playing together is not available here.'); }; };
+    home = () => { if (!cfg.seen) howto(go); else ready(); };
+    if (/[#&]join=/.test(location.hash)) return;   /* arriving from a friend's link: mp.js takes it from here */
     if (!cfg.seen) howto(go); else ready();
   }
   PM.bigtwo = { perf, displayOrder, G, cfg: () => cfg, stats: () => stats, rules: () => rules, layoutHand, sel, state: () => ({ inHand, busy, TOK, humanLive }), _runHand: runHand, _dread: dread };
+  /* the seam that mp.js plugs into (the network side of playing together) */
+  PM.bigtwo.mp = {
+    install: m => { MPI = m; }, reset: () => guestReset(), mode: () => MODE, setMode: m => { MODE = m; if (m === 'solo') { mpScore = 0; mpStreak = 0; humans = {}; } paintBank(); },
+    guest: { deal: guestDeal, event: guestEvent, turn: guestTurn, sync: guestSync }, G, rules: () => rules, stake: () => handStake, opps: () => handOpps.slice(), humans: () => humans, inHand: () => inHand,
+    openSheet, closeSheet, toast, bubble, sfx, home: () => home(), cfg: () => cfg, runHand, resetScore: () => { mpScore = 0; mpStreak = 0; paintBank(); }, persona
+  };
   init();
 })();

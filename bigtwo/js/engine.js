@@ -192,9 +192,10 @@
       if (this.guardOn(seat) && cb.n === 1) { const h = this.hands[seat], hi = h.reduce((b, c) => key(c, R) > key(b, R) ? c : b, h[0]); if (cards[0] !== hi) return 'Next player has one card left: a single must be your highest card.'; }
       return '';
     }
-    play(seat, cards) {
-      const R = this.R, cb = classify(cards, R); if (this.why(seat, cards) || !cb) throw new Error('illegal play: ' + (this.why(seat, cards) || 'unclassifiable'));
-      const h = this.hands[seat]; cb.cards.forEach(c => h.splice(h.indexOf(c), 1));
+    play(seat, cards, trust) {
+      /* `trust` is for a mirror (a guest's copy of the table): the host already judged the play, and the other hands are only counts of -1 placeholders */
+      const R = this.R, cb = classify(cards, R); if (!cb || (!trust && this.why(seat, cards))) throw new Error('illegal play: ' + (this.why(seat, cards) || 'unclassifiable'));
+      const h = this.hands[seat]; cb.cards.forEach(c => { const i = h.indexOf(c); if (i >= 0) h.splice(i, 1); else if (trust && h.indexOf(-1) >= 0) h.splice(h.indexOf(-1), 1); else throw new Error('card not held'); });
       const ev = { type: 'play', seat, combo: cb, left: h.length, trick: this.trickNo, leading: this.table === null, first: this.openPending };
       this.openPending = false; this.table = cb; this.lastBy = seat; this.passRun = 0; if (R.pass !== 'lock') this.passed = [false, false, false, false];
       this.played.push(...cb.cards); this.log.push(ev);
@@ -219,6 +220,18 @@
         const m = R.mult ? multOf(left) : 1, owes = v * m; delta[s] -= owes; delta[w] += owes; detail.push({ left, owes, mult: m });
       }
       return { winner: w, delta, detail };
+    }
+    /** what `seat` is allowed to know, with seats renumbered so that `seat` becomes 0 (the order around the table is kept). Other hands are only their sizes. */
+    viewFor(seat) {
+      const rot = a => [0, 1, 2, 3].map(i => a[(i + seat) % 4]);
+      return { handNo: this.handNo, done: this.done, winner: this.winner < 0 ? -1 : (this.winner - seat + 4) % 4, hands: rot(this.hands.map((h, i) => i === seat ? h.slice() : h.map(() => -1))),
+        table: this.table ? this.table.cards.slice() : null, lastBy: this.lastBy < 0 ? -1 : (this.lastBy - seat + 4) % 4, passed: rot(this.passed), passRun: this.passRun, turn: (this.turn - seat + 4) % 4,
+        starter: (this.starter - seat + 4) % 4, openPending: !!this.openPending, trickNo: this.trickNo, played: this.played.slice() };
+    }
+    /** become a mirror of a view made by viewFor */
+    loadView(v) {
+      this.handNo = v.handNo; this.done = !!v.done; this.winner = v.winner; this.hands = v.hands.map(h => h.slice()); this.table = v.table ? classify(v.table, this.R) : null; this.lastBy = v.lastBy;
+      this.passed = v.passed.slice(); this.passRun = v.passRun; this.turn = v.turn; this.starter = v.starter; this.openPending = !!v.openPending; this.trickNo = v.trickNo; this.played = v.played.slice(); this.log = []; this.counts = this.hands.map(h => h.length);
     }
     /** every card nobody has seen yet from the point of view of `seat` (their own hand and all played cards are known) */
     unseen(seat) { const known = new Set(this.hands[seat].concat(this.played)); const o = []; for (let c = 0; c < 52; c++) if (!known.has(c)) o.push(c); return o; }
