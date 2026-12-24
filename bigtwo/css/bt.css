@@ -299,3 +299,19 @@ html,body.bt,body.bt *{touch-action:manipulation}
 .mpscore{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin:8px 0 2px;font:600 12px Inter,system-ui,sans-serif}.mpscore span{opacity:.9}
 .emos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.emos .btn-s{padding:12px 8px;font-size:14px}
 @media(max-width:360px){body.bt .top{gap:3px;padding:6px 5px}body.bt .tools{gap:2px}body.bt .ic{width:27px;height:27px;font-size:13px;border-radius:8px}body.bt .ic.wide{width:auto;padding:0 6px;font-size:11px}body.bt .brand .spade{display:none}body.bt .brand b{font-size:11px;letter-spacing:.06em}body.bt .pills .pill{font-size:10.5px;padding:3px 7px}}
+/* bigger faces: the characters carry the game, and the table has room (portrait phones and desktop; the landscape-phone layout keeps its compact seats) */
+@media (orientation:portrait),(min-height:561px){
+  .btseat .bjav{width:80px;height:80px;border-width:3px}.btseat.s1 .bjav,.btseat.s3 .bjav{width:76px;height:76px}
+  .btseat .plate2{gap:10px;padding:6px 16px 6px 6px}.btseat.s1 .plate2,.btseat.s3 .plate2{padding:9px 10px 7px;gap:4px}
+  .btseat .nm{font-size:15px;max-width:104px}.btseat .sub{font-size:11px}
+  .btseat.s1{left:15%}.btseat.s3{left:85%}.btseat.s2{top:30%}
+}
+@media (orientation:portrait) and (max-width:430px){
+  .btseat .bjav{width:62px;height:62px}.btseat.s1 .bjav,.btseat.s3 .bjav{width:64px;height:64px}.btseat .nm{font-size:13.5px;max-width:84px}.btseat.s1 .nm,.btseat.s3 .nm{max-width:72px}
+  .btseat .plate2{gap:8px}.btseat.s1{left:15.5%}.btseat.s3{left:84.5%}.btseat.s2{top:30%}
+}
+@media (orientation:portrait) and (max-width:360px){
+  .btseat .bjav{width:50px;height:50px}.btseat.s1 .bjav,.btseat.s3 .bjav{width:54px;height:54px}.btseat .nm{font-size:12px;max-width:66px}.btseat.s1 .nm,.btseat.s3 .nm{max-width:60px}
+  .btseat.s1{left:16.5%}.btseat.s3{left:83.5%}
+}
+@media (orientation:landscape) and (min-height:561px){.btseat .bjav{width:70px;height:70px}.btseat.s1 .bjav,.btseat.s3 .bjav{width:72px;height:72px}.btseat.s2{top:25%}}
